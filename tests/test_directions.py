@@ -109,3 +109,23 @@ def test_cause_decomposition_adds_up(panel, reference):
             + r.cause_interest_vs_ref_md
         )
         assert abs(causes - diff) < 0.01
+
+
+def test_pension_allowance_removal_raises_revenue_and_is_contractionary(panel, reference):
+    """Removing the 10 % pension allowance is a tax rise: statutory yield equals the official
+    costing (2026 EUR), the balance improves and demand falls; half removal yields half."""
+    from france_2040.config import PENSION_ALLOWANCE_REMOVAL_MD
+
+    full = _run(panel, reference, {"ir_abattement_pensions": 1.0})
+    half = _run(panel, reference, {"ir_abattement_pensions": 0.5})
+    assert full.tier_breakdown_2040_md["tier1_statutory_md"] == pytest.approx(
+        PENSION_ALLOWANCE_REMOVAL_MD, abs=0.01
+    )
+    assert half.tier_breakdown_2040_md["tier1_statutory_md"] == pytest.approx(
+        PENSION_ALLOWANCE_REMOVAL_MD / 2, abs=0.01
+    )
+    gap = (
+        full.apu_rows[Y2040].maastricht_balance_md - reference.apu_rows[Y2040].maastricht_balance_md
+    )
+    assert gap > 0.0
+    assert full.apu_rows[Y2030].yd_pct < 0.0

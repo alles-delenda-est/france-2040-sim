@@ -12,6 +12,7 @@ from france_2040.config import (
     FISCAL_MULTIPLIER,
     GDP_2026_MD,
     HEADLINE_YEAR,
+    PENSION_ALLOWANCE_REMOVAL_MD,
     REF_INFLATION,
     REF_REAL_GROWTH,
     START_YEAR,
@@ -111,6 +112,9 @@ def _estimate_lever_impacts_2026_md(
             else -levers.get("dmto_reduction", 0.0) * 0.138
         ),
         "is_impots_prod": levers.get("is_impots_prod", 0.0) * 2.6,
+        # Pensioners' labour supply does not respond; no behavioural leakage is applied
+        "ir_abattement_pensions": min(1.0, max(0.0, levers.get("ir_abattement_pensions", 0.0)))
+        * PENSION_ALLOWANCE_REMOVAL_MD,
     }
 
     # Tier 3 assumed public-spending savings paths (+ improves primary balance)

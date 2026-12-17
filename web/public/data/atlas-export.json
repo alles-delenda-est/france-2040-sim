@@ -644,6 +644,24 @@
       "summary": "D\u00e9place la composition des flux non-UE vers l'emploi qualifi\u00e9 (volume fixe Insee ; born\u00e9 par UE/asile/CEDH art. 8).",
       "citation": "Insee projections ; Convention de Gen\u00e8ve / Directive 2003/86",
       "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+    },
+    {
+      "id": "ir_abattement_pensions",
+      "num": 26,
+      "label": "Suppression de l'abattement de 10 % sur les pensions (IR)",
+      "family": "pensions_capitalisation",
+      "tier": 1,
+      "secondary_tier": null,
+      "unit": "part supprim\u00e9e 0..1",
+      "min_val": 0.0,
+      "max_val": 1.0,
+      "step": 0.25,
+      "default": 0.0,
+      "supports_financement": true,
+      "is_financing_only": false,
+      "summary": "Volet fiscal du paquet \u00c9quinoxe : supprime tout ou partie de l'abattement de 10 % sur les pensions \u00e0 l'IR (\u2248 5,0 Md\u20ac en 2026, co\u00fbt concentr\u00e9 sur les d\u00e9ciles 6 \u00e0 10). Distinct des r\u00e9ductions progressives de pensions \u00c9quinoxe (20,5 Md\u20ac, pension_mode).",
+      "citation": "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md\u20ac en 2025) ; CapiModel A0 = 7,0 Md\u20ac",
+      "tier_badge": "T1 \u00b7 Moteur statutaire (pr\u00e9cis)"
     }
   ],
   "scenarios": {
