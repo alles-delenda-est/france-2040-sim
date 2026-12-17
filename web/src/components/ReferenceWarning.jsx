@@ -28,12 +28,13 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
         années
       </h2>
       <p>
-        Chaque paquet est mesuré par rapport à une trajectoire « sans réforme ». Par défaut, ce
-        simulateur utilise la <strong>trajectoire officielle</strong> (PLF 2027 : déficit 5,4 % en
-        2026 → 2,8 % en 2029). Ce n&apos;est pas une prévision à politique inchangée mais un{' '}
-        <strong>plan</strong>, qui suppose environ 3 points de PIB de mesures non encore votées.
-        Aucune trajectoire officielle n&apos;existe après 2029 : le solde primaire de 2029 est
-        ensuite maintenu, plus le coût du vieillissement (COR, Commission).
+        Chaque paquet est mesuré par rapport à une trajectoire « sans réforme ». Ce simulateur
+        utilise par défaut la <strong>trajectoire de la Commission européenne à politique
+        inchangée</strong> (déficit 5,5 % en 2026, 5,4 % en 2027, 5,7 % en 2028) : aucune économie
+        non encore votée n&apos;est comptée. La <strong>trajectoire officielle</strong> du
+        gouvernement (PLF 2027 : 5,4 % en 2026 → 2,8 % en 2029) n&apos;est montrée qu&apos;à titre
+        de comparaison : c&apos;est un <strong>plan</strong>, qui suppose environ 3 points de PIB de
+        mesures non encore votées, et aucune trajectoire officielle n&apos;existe après 2029.
       </p>
       <ul>
         <li>
@@ -53,9 +54,9 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
         </li>
       </ul>
       <p>
-        <strong>Conséquence :</strong> mesuré contre le plan officiel, un paquet paraît plus
-        solvable qu&apos;il ne l&apos;est, car l&apos;effort déjà supposé par le plan s&apos;ajoute
-        au sien. Comparez toujours avec la trajectoire de la Commission ci-dessous.
+        <strong>Pourquoi ce choix :</strong> mesuré contre le plan officiel, un paquet paraîtrait
+        plus solvable qu&apos;il ne l&apos;est, car l&apos;effort supposé par le plan
+        s&apos;ajouterait au sien. Le tableau ci-dessous montre l&apos;écart.
       </p>
 
       <table className="reference-table">
