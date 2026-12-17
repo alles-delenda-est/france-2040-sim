@@ -88,8 +88,10 @@ def reference_request_for(request: SimulationRequest) -> SimulationRequest:
     )
 
 
-def _reference_key(req: SimulationRequest) -> tuple[object, ...]:
-    return (req.reference_variant, req.band, req.ai_enabled, req.sigma_zero_floor)
+def reference_key(req: SimulationRequest) -> tuple[object, ...]:
+    # Effective AI, as the simulator applies it (the floor switches AI off)
+    effective_ai = req.ai_enabled and not req.sigma_zero_floor
+    return (req.reference_variant, req.band, effective_ai, req.sigma_zero_floor)
 
 
 def _band_multiplier(band: EpistemicBand) -> float:
@@ -228,7 +230,7 @@ def run_simulation(
         )
     validate_variant(request.reference_variant)
     if reference_result is not None:
-        got, want = _reference_key(reference_result.request), _reference_key(request)
+        got, want = reference_key(reference_result.request), reference_key(request)
         if got != want:
             raise ValueError(
                 "reference_result does not match this request's reference path and macro "
