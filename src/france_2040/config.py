@@ -34,14 +34,22 @@ FINANCEMENT_MODES: tuple[FinancementMode, ...] = (
 
 # 2025/2026 consolidated Maastricht APU baseline anchors (Md EUR, budget_fr_sim_test E1-E12)
 GDP_2026_MD: float = 3_075.0
-DEBT_2026_MD: float = 3_620.0  # ~117.7% GDP
-PRIMARY_DEFICIT_RATIO_2026: float = -0.029  # -2.9% GDP primary deficit before interest
+# Gross Maastricht debt at the START of 2026 = end-2025 stock: 115.7 % of 2025 GDP (Insee,
+# comptes nationaux, 29 May 2026; 2025 GDP ~2,990 Md EUR from the 152.5 Md EUR = 5.1 % deficit)
+DEBT_2026_MD: float = 3_460.0
+# 2026 APU interest charge, PLF 2027 (Oct 2026): 79.2 Md EUR -> effective rate on the stock
+INTEREST_2026_MD: float = 79.2
+# The reference primary balance is in macro/reference_path.py (sourced, two variants)
 REVENUE_RATIO_2026: float = 0.514
 SPENDING_RATIO_2026: float = 0.543
 
 REF_REAL_GROWTH: float = 0.011  # 1.1%/yr baseline real GDP growth
 REF_INFLATION: float = 0.020  # 2.0%/yr baseline CPI
-RATE_STAR: float = 0.0438  # Weighted BTF/OAT issuance rate
+# Weighted BTF/OAT issuance rate at today's debt ratio. Calibrated so the model reproduces
+# the official interest path: 79 Md EUR (2026), ~91 Md EUR (2027, PLF 2027) and just over
+# 100 Md EUR by 2029 (Cour des comptes, June 2026). Was 4.38 %, which overstated interest.
+RATE_STAR: float = 0.035
+SPREAD_DEBT_RATIO_REF: float = 1.157  # debt ratio at which RATE_STAR applies (end-2025)
 DEBT_INERTIA_M: float = 8.45  # Average debt maturity (years)
 SPREAD_BETA_BP_PER_PT: float = 3.0  # 3 bp per debt/GDP percentage point
 SPREAD_MAX: float = 0.04  # +400 bp cap

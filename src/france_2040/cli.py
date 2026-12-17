@@ -9,6 +9,7 @@ from pathlib import Path
 
 from france_2040.config import BANDS
 from france_2040.levers import LEVERS, TIER_LABELS
+from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
 from france_2040.panel.allocation import build_40k_allocation
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.presets import PRESETS
@@ -20,9 +21,15 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
     panel = build_synthetic_panel()
     alloc = build_40k_allocation()
 
-    # Run reference (statu_quo) first so every preset decomposes causes cleanly vs status quo
-    ref_req = SimulationRequest(levers={}, financement={}, band="central", ai_enabled=True)
-    ref_res = run_simulation(ref_req, panel=panel)
+    # Run both reference paths first; every preset is measured against the default one
+    # (macro/reference_path.py) and its prudent floor is also shown against the other.
+    refs = {
+        v: run_simulation(
+            SimulationRequest(levers={}, financement={}, reference_variant=v), panel=panel
+        )
+        for v in REFERENCE_VARIANTS
+    }
+    ref_res = refs[DEFAULT_REFERENCE_VARIANT]
 
     use_pe = include_policyengine_microsim and is_policyengine_available()
     scenarios_out: dict[str, object] = {}
@@ -55,6 +62,21 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             panel=panel,
             reference_result=ref_res if preset.id != "statu_quo" else None,
         )
+        floor_by_reference = {}
+        for v, ref_v in refs.items():
+            res_v = run_simulation(
+                SimulationRequest(
+                    levers=preset.levers,
+                    financement=preset.financement,
+                    band="prudent",
+                    ai_enabled=False,
+                    sigma_zero_floor=True,
+                    reference_variant=v,
+                ),
+                panel=panel,
+                reference_result=ref_v if preset.id != "statu_quo" else None,
+            )
+            floor_by_reference[v] = _headline(res_v)
         scenarios_out[preset.id] = {
             "id": preset.id,
             "label": preset.label,
@@ -63,10 +85,13 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "financement": preset.financement,
             "bands": bands_out,
             "prudent_ai_zero_floor": _serialize_result(floor_res),
+            "prudent_floor_by_reference": floor_by_reference,
         }
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
+        "reference_default": DEFAULT_REFERENCE_VARIANT,
+        "reference_paths": {v: _headline(r) for v, r in refs.items()},
         "panel_meta": {
             "n_sample": alloc["total_records"],
             "kish_deff": round(float(alloc["kish_deff"]), 3),
@@ -83,6 +108,26 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             for lv in LEVERS
         ],
         "scenarios": scenarios_out,
+    }
+
+
+def _headline(res) -> dict[str, object]:
+    """Compact year path (balance, primary, interest, debt) for side-by-side display."""
+    keep = (2026, 2027, 2028, 2029, 2030, 2035, 2040, 2045, 2050, 2056)
+    return {
+        "is_solvent_2056": res.is_solvent_2056,
+        "years": [
+            {
+                "year": r.year,
+                "balance_pct_gdp": r.maastricht_balance_pct_gdp,
+                "primary_pct_gdp": r.primary_balance_pct_gdp,
+                "interest_pct_gdp": r.interest_pct_gdp,
+                "debt_pct_gdp": r.debt_pct_gdp,
+                "surplus_beyond_zero_debt_md": r.surplus_beyond_zero_debt_md,
+            }
+            for r in res.apu_rows
+            if r.year in keep
+        ],
     }
 
 

@@ -27,6 +27,11 @@ from france_2040.macro.lvt_housing import (
     compute_rent_absorption_share,
 )
 from france_2040.macro.pensions import PensionTailSummary, project_pension_module
+from france_2040.macro.reference_path import (
+    DEFAULT_REFERENCE_VARIANT,
+    ReferenceVariant,
+    validate_variant,
+)
 from france_2040.panel.generator import SyntheticPanel, build_synthetic_panel
 from france_2040.panel.transitions import step_panel_year
 from france_2040.tax_benefit.policyengine_bridge import (
@@ -48,6 +53,9 @@ class SimulationRequest:
     run_policyengine_microsim: bool = False
     # How the funded-pension transition cost is financed (decision 2026-12-17: debt by default)
     pension_transition_financement: Literal["deficit", "tva", "csg"] = "deficit"
+    # Reference path every package is measured against (macro/reference_path.py). "officiel"
+    # = government PLF 2027 plan (decision 2026-12-17); "commission" = EC no-policy-change.
+    reference_variant: ReferenceVariant = DEFAULT_REFERENCE_VARIANT
 
 
 @dataclass(frozen=True)
@@ -201,6 +209,15 @@ def run_simulation(
             f"pension_transition_financement must be deficit/tva/csg, "
             f"got {request.pension_transition_financement!r}"
         )
+    validate_variant(request.reference_variant)
+    if (
+        reference_result is not None
+        and reference_result.request.reference_variant != request.reference_variant
+    ):
+        raise ValueError(
+            "reference_result was computed on a different reference path "
+            f"({reference_result.request.reference_variant!r} vs {request.reference_variant!r})"
+        )
     base_panel = panel if panel is not None else build_synthetic_panel()
     years = list(range(START_YEAR, END_YEAR + 1))
     n_years = len(years)
@@ -337,6 +354,7 @@ def run_simulation(
         non_demand_balance_by_year_md=non_demand_series,
         debt_only_financing_by_year_md=debt_only_series,
         reference_rows=ref_apu,
+        reference_variant=request.reference_variant,
     )
 
     # Advance 40,000-household longitudinal panel from 2026 to 2056

@@ -12,13 +12,18 @@ from france_2040.config import (
     EPS_DEMAND,
     EPS_OFFRE,
     GDP_2026_MD,
-    PRIMARY_DEFICIT_RATIO_2026,
+    INTEREST_2026_MD,
     RATE_STAR,
     REF_INFLATION,
     REF_REAL_GROWTH,
     SPREAD_BETA_BP_PER_PT,
+    SPREAD_DEBT_RATIO_REF,
     SPREAD_MAX,
     START_YEAR,
+)
+from france_2040.macro.reference_path import (
+    DEFAULT_REFERENCE_VARIANT,
+    reference_primary_path,
 )
 
 
@@ -52,11 +57,14 @@ class YearlyApuRow:
     cause_demand_vs_ref_md: float
     cause_supply_vs_ref_md: float
     cause_interest_vs_ref_md: float
+    primary_balance_pct_gdp: float
+    interest_pct_gdp: float
+    reference_primary_pct_gdp: float
+    # Surplus left over once gross debt reaches zero (debt is floored at zero, not negative)
+    surplus_beyond_zero_debt_md: float
 
 
-def issuance_rate(
-    debt_ratio_prev: float, debt_ratio_ref: float = DEBT_2026_MD / GDP_2026_MD
-) -> float:
+def issuance_rate(debt_ratio_prev: float, debt_ratio_ref: float = SPREAD_DEBT_RATIO_REF) -> float:
     spread_raw = (SPREAD_BETA_BP_PER_PT / 100.0) * (debt_ratio_prev - debt_ratio_ref)
     spread = min(SPREAD_MAX, max(-0.015, spread_raw))
     return min(0.25, max(0.0, RATE_STAR + spread))
@@ -73,6 +81,7 @@ def project_apu_e1_e12(
     non_demand_balance_by_year_md: list[float] | None = None,
     debt_only_financing_by_year_md: list[float] | None = None,
     reference_rows: list[YearlyApuRow] | None = None,
+    reference_variant: str = DEFAULT_REFERENCE_VARIANT,
 ) -> list[YearlyApuRow]:
     """Run consolidated 3-bloc APU E1–E12 over 2026–2056.
 
@@ -83,12 +92,13 @@ def project_apu_e1_e12(
     that reduce gross debt without changing the Maastricht balance.
     """
     n = len(ex_ante_by_year_md)
+    ref_primary_ratios = reference_primary_path(reference_variant)
     non_demand = non_demand_balance_by_year_md or [0.0] * n
     debt_only = debt_only_financing_by_year_md or [0.0] * n
     years = list(range(START_YEAR, END_YEAR + 1))
     yb = GDP_2026_MD
     debt = DEBT_2026_MD
-    i_avg = 0.0245  # 2026 effective stock interest rate (~89 Md / 3620 Md)
+    i_avg = INTEREST_2026_MD / DEBT_2026_MD  # 2026 effective rate on the stock (~2.3 %)
     s_demand = 0.0
     rows: list[YearlyApuRow] = []
 
@@ -111,8 +121,8 @@ def project_apu_e1_e12(
         stab_demand = EPS_DEMAND * (yd_pct / 100.0) * yb
         stab_supply = EPS_OFFRE * (ys_pct / 100.0) * yb
 
-        # E8: reference primary balance (-2.9% GDP + mild ageing drift) + measures + stabilisers
-        ref_primary_ratio = PRIMARY_DEFICIT_RATIO_2026 - 0.0004 * min(idx, 20)
+        # E8: sourced reference primary balance (macro/reference_path.py) + measures + stabilisers
+        ref_primary_ratio = ref_primary_ratios[idx]
         ref_primary = ref_primary_ratio * yb
         ex_ante = ex_ante_by_year_md[idx]
         fin = financement_by_year_md[idx]
@@ -126,6 +136,9 @@ def project_apu_e1_e12(
         interest = i_avg * debt
         maastricht_bal = primary - interest
         debt_next = debt + interest - primary - debt_only[idx]
+        # Gross debt cannot go below zero; any further surplus is reported, not netted
+        surplus_beyond_zero = max(0.0, -debt_next)
+        debt_next = max(0.0, debt_next)
         delta_d = max(0.0, debt_next - debt)
         phi = min(1.0, (1.0 / DEBT_INERTIA_M) + delta_d / max(debt, 1.0))
         i_avg = (1.0 - phi) * i_avg + phi * i_new
@@ -178,6 +191,10 @@ def project_apu_e1_e12(
                 cause_demand_vs_ref_md=round(c_dem, 3),
                 cause_supply_vs_ref_md=round(c_sup, 3),
                 cause_interest_vs_ref_md=round(c_int, 3),
+                primary_balance_pct_gdp=round(100.0 * primary / gdp, 3),
+                interest_pct_gdp=round(100.0 * interest / gdp, 3),
+                reference_primary_pct_gdp=round(100.0 * ref_primary_ratio, 3),
+                surplus_beyond_zero_debt_md=round(surplus_beyond_zero, 3),
             )
         )
     return rows

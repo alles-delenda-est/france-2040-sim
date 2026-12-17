@@ -8,11 +8,13 @@ from france_2040.config import (
     AGE_LEGAL_SAVINGS_MD_PER_YEAR,
     END_YEAR,
     EQUINOXE_SAVINGS_MD,
+    GDP_2026_MD,
     PENSION_INDEXATION_MD_PER_PP,
     REF_REAL_GROWTH,
     START_YEAR,
     TAIL_END_YEAR,
 )
+from france_2040.macro.reference_path import pension_ageing_cost_pct
 
 
 @dataclass(frozen=True)
@@ -83,14 +85,14 @@ def project_pension_module(
     repay_fund = 0.0
     nominal_r = (1.0 + real_return) * (1.0 + inflation) - 1.0
 
-    # Baseline COR 2026 PAYG structural drift (% of 2026 pensions ~435 Md EUR)
     rows: list[PensionYearRow] = []
     for t, y in enumerate(years):
         # Nominal-GDP scaling, same convention as every other lever in the simulator, so a
         # measure held constant as a share of GDP gives no demand impulse
         i_factor = (1.0 + inflation + real_growth) ** t
-        # Demographic dependency drift peaking around 2050–2065
-        demo_drift_md = -12.0 * min(t / 12.0, 1.0) - 22.0 * max(0.0, min((t - 8) / 25.0, 1.0))
+        # PAYG demographic drift: COR June 2026 pension-system balance, the SAME table the
+        # reference path uses (macro/reference_path.py), in 2026-GDP-scale Md EUR
+        demo_drift_md = -pension_ageing_cost_pct(y) / 100.0 * GDP_2026_MD
 
         # Loi 2025-1403: 2026–2027 suspension, full age_legal ramp from 2028
         age_shift = max(age_legal - 64.0, -2.0)
