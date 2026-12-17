@@ -131,7 +131,8 @@ def _estimate_lever_impacts_2026_md(
             else -levers.get("dmto_reduction", 0.0) * 0.138
         ),
         "is_impots_prod": levers.get("is_impots_prod", 0.0) * 2.6,
-        # Pensioners' labour supply does not respond; no behavioural leakage is applied
+        # Removal of the 10 % pension allowance, clamped to [0, 1]. No behavioural leakage:
+        # pensioners' labour supply does not respond.
         "ir_abattement_pensions": min(1.0, max(0.0, levers.get("ir_abattement_pensions", 0.0)))
         * PENSION_ALLOWANCE_REMOVAL_MD,
     }

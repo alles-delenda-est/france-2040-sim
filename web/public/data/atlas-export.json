@@ -658,9 +658,9 @@
       "max_val": 1.0,
       "step": 0.25,
       "default": 0.0,
-      "supports_financement": true,
+      "supports_financement": false,
       "is_financing_only": false,
-      "summary": "Volet fiscal du paquet \u00c9quinoxe : supprime tout ou partie de l'abattement de 10 % sur les pensions \u00e0 l'IR (\u2248 5,0 Md\u20ac en 2026, co\u00fbt concentr\u00e9 sur les d\u00e9ciles 6 \u00e0 10). Distinct des r\u00e9ductions progressives de pensions \u00c9quinoxe (20,5 Md\u20ac, pension_mode).",
+      "summary": "Volet fiscal du paquet \u00c9quinoxe : supprime tout ou partie de l'abattement de 10 % sur les pensions \u00e0 l'IR (\u2248 5,0 Md\u20ac en 2026 ; selon un amendement parlementaire, 90 % du co\u00fbt porte sur les d\u00e9ciles 6 \u00e0 10 \u2014 incidence par m\u00e9nage non encore mod\u00e9lis\u00e9e). Distinct des r\u00e9ductions progressives de pensions \u00c9quinoxe (20,5 Md\u20ac, pension_mode).",
       "citation": "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md\u20ac en 2025) ; CapiModel A0 = 7,0 Md\u20ac",
       "tier_badge": "T1 \u00b7 Moteur statutaire (pr\u00e9cis)"
     }
