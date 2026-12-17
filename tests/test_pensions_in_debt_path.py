@@ -78,8 +78,8 @@ def test_tax_financed_transition_lowers_debt_and_is_contractionary(panel, refere
     # tax is largest at the outset and then eases)
     for idx in (1, 2):
         assert tax_fin.apu_rows[idx].yd_pct < debt_fin.apu_rows[idx].yd_pct
-    # The tax exactly offsets the transition cost, once, every year, and with no debt to
-    # repay nothing is swept from funded capital: the net balance effect is exactly zero
+    # Tax-financed: the levies on funded capital cover the cost first (capped at the cost),
+    # the tax covers the rest; together they exactly offset the transition cost
     for row, prow in zip(tax_fin.apu_rows, tax_fin.pension_summary.rows):
         levy = min(prow.levy_capacity_md, max(0.0, -prow.transition_cost_md))
         assert row.non_demand_md == pytest.approx(prow.transition_cost_md + levy, abs=1e-3)
@@ -146,3 +146,33 @@ def test_chile_transition_reproduces_capimodel():
     # 100 % of contributions diverted from 2027 (scope-adjusted to CapiModel's 367 Md base)
     r2027 = next(r for r in s.rows if r.year == 2027)
     assert -r2027.transition_cost_md == pytest.approx(1.078 * 0.81 * 440.0 * 1.027, rel=0.01)
+
+
+def test_tax_financed_chile_has_the_same_net_balance_effect_as_equinoxe(panel, reference):
+    """Under tax financing the switch itself is balance-neutral (tax + levies = cost), so the
+    only net balance effect left is the Équinoxe cuts, as in Équinoxe-only mode."""
+    eq = _run(panel, reference, {"pension_mode": EQUINOXE})
+    chile = _run(panel, reference, {"pension_mode": CHILE}, pension_transition_financement="tva")
+    for a, b in zip(chile.apu_rows, eq.apu_rows, strict=True):
+        net_a = a.ex_ante_md + a.financement_md + a.non_demand_md
+        net_b = b.ex_ante_md + b.financement_md + b.non_demand_md
+        assert net_a == pytest.approx(net_b, abs=1e-2)
+
+
+def test_levies_never_exceed_outstanding_transition_debt():
+    for hlm in (0.0, 20.0, 30.0):
+        s = project_pension_module(
+            pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=hlm
+        )
+        for r in s.rows:
+            assert 0.0 <= r.tauk_sweep_md <= r.levy_capacity_md + 1e-9
+            assert r.transition_debt_md >= -1e-6
+    # More HLM proceeds -> lower memo debt peak, earlier or equal clearance
+    lo = project_pension_module(
+        pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=0.0
+    )
+    hi = project_pension_module(
+        pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=30.0
+    )
+    assert hi.peak_debt_md < lo.peak_debt_md
+    assert hi.debt_free_year is not None and hi.debt_free_year <= (lo.debt_free_year or 9999)

@@ -127,7 +127,8 @@ def project_pension_module(
       0 = Status quo PAYG
       1 = Équinoxe balanced PAYG
       2 = Sweden NDC + 4% PPM funded pillar + ABM
-      3 = Chile financed capitalisation (recognition bonds + single-pocket repayFund + tauK=2.5%)
+      3 = Chile financed capitalisation, calibrated to CapiModel chili_finance (levies on
+          funded capital repay the transition debt; see docs/PENSION_TRANSITION_CALIBRATION.md)
     Note: ``hlm_cdc_annual_md`` (#16) is strictly ESA 2010 financing (reduces gross transition
     debt / feeds bond redemptions without counting as Maastricht deficit reduction).
     """

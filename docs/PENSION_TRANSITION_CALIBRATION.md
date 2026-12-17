@@ -40,8 +40,9 @@ nets to zero. The simulator already treats it as a memo item.
   #16 (`hlm_cdc_transition`).
 - **Levies on funded capital** (APU revenue, no demand effect): min(debt outstanding,
   l(year) × D_t). l(year) is CapiModel's lambda levy + tauK + surplus levy, divided by D_t.
-- **Memo interest:** 3.5 %, the same as the simulator's issuance rate (`RATE_STAR`) and
-  CapiModel's `r_d`.
+- **Memo interest:** a flat 3.5 %, as in CapiModel's `r_d`. This equals the simulator's
+  issuance rate (`RATE_STAR`) only at today's debt ratio. The public accounts add a risk
+  premium as debt rises; see the next section.
 
 | Year | c (cost ratio) | l (levy ratio) |
 |---|---|---|
@@ -74,6 +75,23 @@ These figures are a model replay, not CapiModel output. With the preset's HLM pr
 | Repaid | 2073 | 2073 | 0 |
 | Without HLM proceeds | 3,139 Md€ peak in 2066, repaid 2075 | — | HLM is worth ≈ 1.4 tn€ once interest compounds |
 
+## The memo debt is not the cost to the public accounts
+
+The 1,733 Md€ peak is a **CapiModel-basis memo**: the transition's own debt at a flat 3.5 %.
+The public accounts (APU) run the same flows through the simulator's debt dynamics. There, the
+issuance rate rises by 3 bp per point of debt/GDP above 115.7 %, capped at +400 bp, and that
+higher rate applies to **all** public debt, not only the transition's. Chile mode alone, against
+Équinoxe alone (prudent floor, AI = 0, HLM 20 Md€/yr, no other levers):
+
+| Reference | Extra public debt, 2040 | Extra public debt, 2056 | Average rate on all debt, 2056 (Chile vs Équinoxe) |
+|---|---|---|---|
+| commission | +2.3 tn€ (+48 pts of GDP) | **+10.4 tn€ (+135 pts)** | 7.3 % vs 6.3 % |
+| officiel | +2.1 tn€ (+44 pts) | +6.2 tn€ (+80 pts) | 5.1 % vs 3.2 % |
+
+The net transition cost behind this is about 1.6 tn€. The rest is the interest snowball. **The
+risk-premium assumption (3 bp per point, cap +400 bp) is unsourced and is now one of the most
+important parameters in the model.** It is catalogued in the parameter-catalogue PR.
+
 ## Effect on the headline (prudent floor, AI = 0, full package)
 
 | Reference | Balance 2056 | Debt 2040 | Debt 2056 |
@@ -86,8 +104,10 @@ These figures are a model replay, not CapiModel output. With the preset's HLM pr
 ## Tax-financed option
 
 With `pension_transition_financement = "tva" | "csg"`, no transition debt is issued. The levies
-on funded capital still apply and cover the cost first. The tax covers only the **net**
-remainder. Because CapiModel diverts 100 % of contributions at once, while the levies only
+on funded capital are then treated as a standing rule: at the fitted share l(year), capped at
+the year's cost. This departs from CapiModel, where levies apply "only while debt is
+outstanding". The levies cover the cost first, and the tax covers only the **net** remainder.
+HLM proceeds do not reduce this tax, because they are financing (debt only), not revenue. Because CapiModel diverts 100 % of contributions at once, while the levies only
 build up from about 2030, the tax needed is **12.8 % of GDP in 2027**, then 9.2 % (2028),
 6.0 % (2029), 2.9 % (2030) and below 1 % from 2040. That is a feature of CapiModel's design, not
 an artefact of the port.
@@ -108,4 +128,9 @@ an artefact of the port.
 - **Possible CapiModel double count (to check in CapiModel):** the repayment fund and the PAYG
   balance may both use the same fund-return, HLM and Équinoxe flows. If confirmed, CapiModel's
   debt is understated.
-- Sweden mode is unchanged, but it still uses an unsourced 0.45 factor (parameter-catalogue PR).
+- Sweden mode's public-accounts flows are unchanged. Its memo peak moves from 10.5 to
+  10.3 Md€ because the memo rate is now 3.5 %. It still uses an unsourced 0.45 factor
+  (parameter-catalogue PR).
+- The levy is gated on the **memo** debt, not on public debt. CapiModel's rule ends the levies
+  once its own transition debt is repaid (2073). Public debt can still be higher at that point,
+  because of the risk premium.
