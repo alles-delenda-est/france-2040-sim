@@ -126,6 +126,7 @@ export default function ScenarioCharts({
   const headline = scenario.bands[band]
   const floor = scenario.prudent_ai_zero_floor
   const sqHeadline = statuQuo.bands[band]
+  const sqFloor = statuQuo.prudent_ai_zero_floor
 
   const getYearRow = (res, yr) => res.apu_rows.find((r) => r.year === yr) || res.apu_rows[0]
   const h2040 = getYearRow(headline, 2040)
@@ -146,11 +147,18 @@ export default function ScenarioCharts({
       points: floor.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
     },
     {
-      label: 'Statu quo',
+      label: `Statu quo (${band}, IA active)`,
       color: '#94a3b8',
       width: 1.6,
       dash: '3 3',
       points: sqHeadline.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
+    },
+    {
+      label: 'Statu quo, plancher (IA = 0) — à comparer au plancher',
+      color: '#f87171',
+      width: 1.6,
+      dash: '2 4',
+      points: sqFloor.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
     },
   ]
 
@@ -167,11 +175,18 @@ export default function ScenarioCharts({
       points: floor.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
     },
     {
-      label: 'Statu quo',
+      label: `Statu quo (${band}, IA active)`,
       color: '#94a3b8',
       width: 1.6,
       dash: '3 3',
       points: sqHeadline.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
+    },
+    {
+      label: 'Statu quo, plancher (IA = 0) — à comparer au plancher',
+      color: '#f87171',
+      width: 1.6,
+      dash: '2 4',
+      points: sqFloor.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
     },
   ]
 

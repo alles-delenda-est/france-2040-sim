@@ -13,7 +13,12 @@ from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENC
 from france_2040.panel.allocation import build_40k_allocation
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.presets import PRESETS
-from france_2040.simulator import SimulationRequest, reference_request_for, run_simulation
+from france_2040.simulator import (
+    SimulationRequest,
+    reference_key,
+    reference_request_for,
+    run_simulation,
+)
 from france_2040.tax_benefit.policyengine_bridge import is_policyengine_available
 
 
@@ -27,7 +32,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
 
     def ref_for(req: SimulationRequest):
         rreq = reference_request_for(req)
-        key = (rreq.reference_variant, rreq.band, rreq.ai_enabled, rreq.sigma_zero_floor)
+        key = reference_key(rreq)
         if key not in ref_cache:
             ref_cache[key] = run_simulation(rreq, panel=panel)
         return ref_cache[key]
