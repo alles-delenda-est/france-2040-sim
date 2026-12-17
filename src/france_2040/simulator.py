@@ -76,6 +76,23 @@ class SimulationResult:
     is_solvent_2056: bool
 
 
+def reference_request_for(request: SimulationRequest) -> SimulationRequest:
+    """The no-reform request a scenario must be measured against: same reference path, same
+    band and same AI / floor assumptions, so the comparison isolates the policy package."""
+    return SimulationRequest(
+        levers={},
+        financement={},
+        band=request.band,
+        ai_enabled=request.ai_enabled,
+        sigma_zero_floor=request.sigma_zero_floor,
+        reference_variant=request.reference_variant,
+    )
+
+
+def _reference_key(req: SimulationRequest) -> tuple[object, ...]:
+    return (req.reference_variant, req.band, req.ai_enabled, req.sigma_zero_floor)
+
+
 def _band_multiplier(band: EpistemicBand) -> float:
     return {"prudent": 0.65, "central": 1.0, "ambitieux": 1.35}[band]
 
@@ -214,14 +231,13 @@ def run_simulation(
             f"got {request.pension_transition_financement!r}"
         )
     validate_variant(request.reference_variant)
-    if (
-        reference_result is not None
-        and reference_result.request.reference_variant != request.reference_variant
-    ):
-        raise ValueError(
-            "reference_result was computed on a different reference path "
-            f"({reference_result.request.reference_variant!r} vs {request.reference_variant!r})"
-        )
+    if reference_result is not None:
+        got, want = _reference_key(reference_result.request), _reference_key(request)
+        if got != want:
+            raise ValueError(
+                "reference_result does not match this request's reference path and macro "
+                f"assumptions (got {got}, need {want}); build it with reference_request_for()"
+            )
     base_panel = panel if panel is not None else build_synthetic_panel()
     years = list(range(START_YEAR, END_YEAR + 1))
     n_years = len(years)

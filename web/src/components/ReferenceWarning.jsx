@@ -5,10 +5,12 @@ const LABELS = {
   commission: 'Commission européenne (à politique inchangée)',
 }
 
-const fmt = (v, digits = 1) =>
-  typeof v === 'number' && Number.isFinite(v)
-    ? v.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
-    : '—'
+const fmt = (v, digits = 1) => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return '—'
+  // Avoid printing "-0,0" for tiny negative values
+  const n = Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v
+  return n.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
 
 function yearRow(path, year) {
   return path?.years?.find((r) => r.year === year)
@@ -57,7 +59,7 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
       </p>
 
       <table className="reference-table">
-        <caption>En % du PIB · colonnes du paquet : plancher prudent, IA = 0</caption>
+        <caption>En % du PIB · toutes les colonnes : plancher prudent, sans gain de productivité IA</caption>
         <thead>
           <tr>
             <th scope="col">Trajectoire de référence</th>
@@ -90,8 +92,9 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
         </tbody>
       </table>
       <p className="muted-note">
-        Au-delà de 2036 environ, ces trajectoires sont des extrapolations du modèle, pas des
-        projections publiées. Par honnêteté : depuis la création du HCFP (2013), les prévisions à
+        Après les derniers chiffres publiés (2029 pour la trajectoire officielle, 2028 pour la
+        Commission), ces trajectoires sont des extrapolations du modèle, pas des projections
+        publiées. Par honnêteté : depuis la création du HCFP (2013), les prévisions à
         un an sont à peu près sans biais, et le déficit 2025 a été inférieur de 0,3 point à la
         prévision ; l&apos;optimisme se concentre dans les objectifs pluriannuels. Sources :
         docs/REFERENCE_PATH.md.
