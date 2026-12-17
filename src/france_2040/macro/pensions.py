@@ -10,11 +10,60 @@ from france_2040.config import (
     EQUINOXE_SAVINGS_MD,
     GDP_2026_MD,
     PENSION_INDEXATION_MD_PER_PP,
+    RATE_STAR,
     REF_REAL_GROWTH,
     START_YEAR,
     TAIL_END_YEAR,
 )
-from france_2040.macro.reference_path import pension_ageing_cost_pct
+from france_2040.macro.reference_path import interp_table, pension_ageing_cost_pct
+
+# ---------------------------------------------------------------------------------------------
+# Chile-mode (pension_mode 3) calibration to CapiModel `chili_finance`, consolidated basis
+# (fiscalTransferMode 'none': the State transfer is intra-APU and nets to zero), CapiModel
+# commit ebc9fc9, central return 4.5 % real, COR 'realistic' demography. Engine result:
+# transition debt peaks at 1,976 Md EUR (27 % of GDP) in 2065 and is repaid in 2073.
+# Reduced form, fitted year by year to the engine's own flows (see
+# docs/PENSION_TRANSITION_CALIBRATION.md). A different demography, return or employment
+# assumption needs a refit.
+#
+# 100 % of payroll pension contributions are diverted to funded accounts from 2027; the
+# engine's base is 367 Md EUR in 2027 vs this module's 452 Md EUR, hence the scope factor.
+CHILE_SCOPE: float = 0.81
+SWEDEN_COST_FACTOR: float = 0.45  # unchanged, unsourced (see the Sweden branch below)
+# Gross financing need of the switch (legacy PAYG pensions still paid + recognition-bond
+# redemptions, net of the PAYG run-off), as a share of diverted contributions. HLM sale
+# proceeds are EXCLUDED here (they are ESA 2010 financing, lever #16, debt only).
+CHILE_COST_RATIO_KNOTS: dict[int, float] = {
+    2027: 1.078,
+    2031: 1.027,
+    2035: 0.967,
+    2040: 0.967,
+    2044: 0.954,
+    2047: 0.93,
+    2051: 0.77,
+    2055: 0.55,
+    2059: 0.32,
+    2063: 0.35,
+    2067: 0.25,
+    2071: 0.22,
+    2075: 0.22,
+}
+# Levies on funded capital that repay the transition debt (30 % lambda levy on inflows,
+# tauK 2.5 % of the fund, levy on fund growth above 1 %/yr), as a share of diverted
+# contributions. They apply only while transition debt is outstanding.
+CHILE_LEVY_RATIO_KNOTS: dict[int, float] = {
+    2027: 0.03,
+    2030: 0.78,
+    2033: 0.87,
+    2047: 0.91,
+    2051: 0.80,
+    2054: 0.68,
+    2057: 0.30,
+    2071: 0.30,
+    2072: 0.80,
+    2073: 1.0,
+    2075: 1.0,
+}
 
 
 @dataclass(frozen=True)
@@ -28,6 +77,9 @@ class PensionYearRow:
     abm_factor: float
     age_effect_md: float  # age-lever component of reform_effect_md (for behavioural erosion)
     tauk_sweep_md: float  # funded-capital sweep repaying transition debt (APU revenue)
+    # Levies the funded accounts could pay this year (Chile mode), before the debt cap; used
+    # when the transition is tax-financed, so the tax covers only the NET cost
+    levy_capacity_md: float
     # Flows into the consolidated APU accounts, vs the status-quo pension system (nominal Md):
     reform_effect_md: float  # savings from age / indexation / Équinoxe / ABM (+ = better balance)
     transition_cost_md: float  # diverted contributions net of PAYG phase-out (- = cost)
@@ -54,7 +106,7 @@ def project_pension_module(
     real_return: float = 0.045,
     inflation: float = 0.020,
     real_growth: float = REF_REAL_GROWTH,
-    rate_d: float = 0.0438,
+    rate_d: float = RATE_STAR,
 ) -> PensionTailSummary:
     """Project pension flows 2026–2075 and their effect on the consolidated public accounts.
 
@@ -115,23 +167,24 @@ def project_pension_module(
         contrib_base_md = 440.0 * ((1.0 + inflation + 0.007) ** t)
         # Reforms act from 2027 (t >= 1), like every other lever
         capi_share = (
-            0.0
-            if pension_mode in (0, 1) or t == 0
-            else (0.14 if pension_mode == 2 else min(1.0, 0.08 + 0.92 * min(t / 35.0, 1.0)))
+            0.0 if pension_mode in (0, 1) or t == 0 else (0.14 if pension_mode == 2 else 1.0)
         )
-        diverted_contrib_md = contrib_base_md * capi_share * (0.28 if pension_mode == 3 else 1.0)
-
-        # Chile mode: legacy PAYG pensions shrink as funded cohorts retire
-        payg_phaseout_relief = (
-            diverted_contrib_md * 0.45 * min(1.0, max(0.0, (t - 15) / 28.0))
-            if pension_mode == 3
-            else 0.0
+        diverted_contrib_md = (
+            contrib_base_md * capi_share * (CHILE_SCOPE if pension_mode == 3 else 1.0)
         )
         # Mode-specific part (the pension-system switch itself) vs parametric levers (age,
         # indexation), which are separate levers in France 2040
         mode_effect_md = equinoxe_savings_md * i_factor
         reform_effect_md = (age_savings_md + index_savings_md) * i_factor + mode_effect_md
-        transition_cost_md = -diverted_contrib_md * 0.45 + payg_phaseout_relief
+        if pension_mode == 3:
+            # Gross cost net of the PAYG run-off (CapiModel calibration, see above)
+            transition_cost_md = -interp_table(CHILE_COST_RATIO_KNOTS, y) * diverted_contrib_md
+            levy_capacity_md = interp_table(CHILE_LEVY_RATIO_KNOTS, y) * diverted_contrib_md
+        else:
+            # Sweden (4 % PPM pillar): unchanged by this calibration. The 0.45 factor is
+            # unsourced (open question for Patrick, parameter-catalogue PR)
+            transition_cost_md = -diverted_contrib_md * SWEDEN_COST_FACTOR
+            levy_capacity_md = 0.0
         payg_net_flow = demo_drift_md * i_factor + reform_effect_md + transition_cost_md
 
         # Sweden ABM cuts indexation automatically instead of accumulating debt; the cut is a
@@ -168,10 +221,14 @@ def project_pension_module(
         # sweep moves funded (private) capital into repaying transition debt, so it is APU
         # revenue with no demand effect, booked in the debt path via ``tauk_sweep_md``.
         k_growth = k_t * nominal_r
-        k_t = k_t + k_growth + diverted_contrib_md * 0.45
+        k_t = (
+            k_t
+            + k_growth
+            + diverted_contrib_md * (1.0 if pension_mode == 3 else SWEDEN_COST_FACTOR)
+        )
         tau_k_sweep = 0.0
-        if pension_mode == 3 and k_t > 200.0 * i_factor and d_t > 0.0:
-            tau_k_sweep = min(d_t, 0.025 * max(0.0, k_t - 200.0 * i_factor), max(0.0, k_growth))
+        if pension_mode == 3 and t >= 1 and d_t > 0.0:
+            tau_k_sweep = min(d_t, levy_capacity_md, max(0.0, k_t))
             k_t -= tau_k_sweep
             d_t -= tau_k_sweep
 
@@ -186,6 +243,7 @@ def project_pension_module(
                 abm_factor=round(abm_factor, 4),
                 age_effect_md=age_savings_md * i_factor,
                 tauk_sweep_md=tau_k_sweep,
+                levy_capacity_md=levy_capacity_md,
                 reform_effect_md=reform_effect_md,
                 transition_cost_md=transition_cost_md,
                 state_transfer_memo_md=round(state_transfer_memo_md, 2),
