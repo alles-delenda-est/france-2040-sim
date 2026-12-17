@@ -6,14 +6,15 @@ assumption in the simulator. Sources and the track record of official forecasts 
 
 Two variants, both % of GDP:
 
-* ``"officiel"`` (default, decision 2026-12-17): the government's latest trajectory, PLF 2027
+* ``"commission"`` (DEFAULT, Patrick's decision of 2026-12-17: no unvoted savings): European
+  Commission autumn 2026 forecast, no-policy-change convention (deficit 5.5 / 5.4 / 5.7 % for
+  2026–28), then the 2028 primary balance held, plus ageing drift, as in the Commission's
+  Debt Sustainability Monitor.
+* ``"officiel"`` (variant, for comparison only): the government's latest trajectory, PLF 2027
   (Oct 2026), deficit 5.4 / 5.0 / 3.9 / 2.8 % for 2026–29. **It is a consolidation PLAN, not a
   no-policy-change baseline:** it assumes ~3 points of GDP of measures that are not yet
   legislated. There is no official path after 2029, so the 2029 primary balance is held, plus
   ageing drift. French multi-year plans have repeatedly been missed (see the docs).
-* ``"commission"``: European Commission autumn 2026 forecast, no-policy-change convention
-  (deficit 5.5 / 5.4 / 5.7 % for 2026–28), then the 2028 primary balance held, plus ageing
-  drift, as in the Commission's Debt Sustainability Monitor.
 
 Primary-balance anchors are derived as (official deficit − interest), with the interest
 charge this model computes after calibration to the PLF 2027 interest path (79 Md EUR in 2026,
@@ -40,8 +41,8 @@ from typing import Literal
 from france_2040.config import END_YEAR, START_YEAR
 
 ReferenceVariant = Literal["officiel", "commission"]
-REFERENCE_VARIANTS: tuple[str, ...] = ("officiel", "commission")
-DEFAULT_REFERENCE_VARIANT: ReferenceVariant = "officiel"
+REFERENCE_VARIANTS: tuple[str, ...] = ("commission", "officiel")  # default first
+DEFAULT_REFERENCE_VARIANT: ReferenceVariant = "commission"
 
 # Primary balance anchors, % of GDP (positive = surplus). After the last anchor the balance is
 # held constant, then ageing drift is added from 2030.

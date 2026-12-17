@@ -15,11 +15,12 @@ result.
 >   Source: HCFP study note 2025-1.
 > - The 2026 budget law forecast a 5.0 % deficit for 2026, already re-estimated at 5.4 %.
 >
-> The default reference ("officiel") is the government's PLF 2027 **plan**. It is not a
-> no-policy-change projection: it assumes about 3 points of GDP of measures that are not yet
-> legislated. A package measured against it therefore looks more solvent than it is, because
-> the plan's assumed effort is added to the package's own. Always compare with the
-> "commission" variant.
+> **The default reference is therefore the European Commission's no-policy-change path
+> ("commission"; Patrick's decision of 2026-12-17: no unvoted savings).** The government's
+> PLF 2027 **plan** ("officiel") is kept for comparison only. It is not a no-policy-change
+> projection: it assumes about 3 points of GDP of measures that are not yet legislated. A
+> package measured against it would look more solvent than it is, because the plan's assumed
+> effort would be added to the package's own.
 
 ## The two variants
 

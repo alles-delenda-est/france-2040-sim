@@ -54,8 +54,9 @@ class SimulationRequest:
     run_policyengine_microsim: bool = False
     # How the funded-pension transition cost is financed (decision 2026-12-17: debt by default)
     pension_transition_financement: Literal["deficit", "tva", "csg"] = "deficit"
-    # Reference path every package is measured against (macro/reference_path.py). "officiel"
-    # = government PLF 2027 plan (decision 2026-12-17); "commission" = EC no-policy-change.
+    # Reference path every package is measured against (macro/reference_path.py).
+    # "commission" (default, decision 2026-12-17: no unvoted savings) = EC no-policy-change;
+    # "officiel" = government PLF 2027 plan, shown for comparison only.
     reference_variant: ReferenceVariant = DEFAULT_REFERENCE_VARIANT
 
 
