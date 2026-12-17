@@ -58,6 +58,14 @@ export default function App() {
         },
       }
     : baseScenario
+
+  // Size of the transition tax at its start (2027), read from the exported results
+  const taxRows = finOptions?.tva?.prudent_ai_zero_floor?.apu_rows
+  const baseRows = baseScenario.prudent_ai_zero_floor?.apu_rows
+  const tax2027Pct =
+    taxRows && baseRows && taxRows[1] && baseRows[1]
+      ? (100 * (taxRows[1].financement_md - baseRows[1].financement_md)) / taxRows[1].gdp_md
+      : null
   const statuQuo = data.scenarios.statu_quo
 
   return (
@@ -94,7 +102,10 @@ export default function App() {
             <select
               id="preset-select"
               value={activeScenario.id}
-              onChange={(e) => setPresetId(e.target.value)}
+              onChange={(e) => {
+                setPresetId(e.target.value)
+                setTransitionFin('deficit')
+              }}
             >
               {scenarioList.map((sc) => (
                 <option key={sc.id} value={sc.id}>
@@ -106,8 +117,8 @@ export default function App() {
 
           {finOptions && (
             <div className="control-group">
-              <span>Financement de la transition vers la capitalisation</span>
-              <div className="filter-pills">
+              <span id="transition-fin-label">Financement de la transition vers la capitalisation</span>
+              <div className="filter-pills" role="group" aria-labelledby="transition-fin-label">
                 {[
                   { id: 'deficit', label: 'Emprunt (dette)' },
                   { id: 'tva', label: 'Impôt (TVA ou CSG)' },
@@ -124,16 +135,18 @@ export default function App() {
                 ))}
               </div>
               <small className="muted-note">
-                Impôt : environ 13 % du PIB en 2027, puis décroissant à mesure que les
-                prélèvements sur les fonds de capitalisation montent en charge. TVA et CSG ont le
-                même effet macroéconomique dans cette version (incidence par ménage non modélisée).
+                {tax2027Pct !== null
+                  ? `Impôt : environ ${tax2027Pct.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % du PIB en 2027, puis décroissant`
+                  : 'Impôt : décroissant'}{' '}
+                à mesure que les prélèvements sur les fonds de capitalisation montent en charge. TVA et CSG ont le même effet macroéconomique dans cette version.
+                L&apos;incidence par ménage affichée correspond au financement par emprunt.
               </small>
             </div>
           )}
 
           <div className="control-group">
-            <span>Fourchette d&apos;incertitude (élasticités + IA)</span>
-            <div className="filter-pills">
+            <span id="band-label">Fourchette d&apos;incertitude (élasticités + IA)</span>
+            <div className="filter-pills" role="group" aria-labelledby="band-label">
               {[
                 { id: 'prudent', label: 'Prudent' },
                 { id: 'central', label: 'Central' },
@@ -144,6 +157,7 @@ export default function App() {
                   type="button"
                   className={`pill-btn ${band === b.id ? 'active' : ''}`}
                   onClick={() => setBand(b.id)}
+                  aria-pressed={band === b.id}
                 >
                   {b.label}
                 </button>
