@@ -4,7 +4,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from france_2040.config import END_YEAR, START_YEAR, TAIL_END_YEAR
+from france_2040.config import (
+    AGE_LEGAL_SAVINGS_MD_PER_YEAR,
+    END_YEAR,
+    EQUINOXE_SAVINGS_MD,
+    PENSION_INDEXATION_MD_PER_PP,
+    REF_REAL_GROWTH,
+    START_YEAR,
+    TAIL_END_YEAR,
+)
 
 
 @dataclass(frozen=True)
@@ -16,6 +24,12 @@ class PensionYearRow:
     repay_fund_md: float
     hlm_financing_md: float
     abm_factor: float
+    age_effect_md: float  # age-lever component of reform_effect_md (for behavioural erosion)
+    tauk_sweep_md: float  # funded-capital sweep repaying transition debt (APU revenue)
+    # Flows into the consolidated APU accounts, vs the status-quo pension system (nominal Md):
+    reform_effect_md: float  # savings from age / indexation / Équinoxe / ABM (+ = better balance)
+    transition_cost_md: float  # diverted contributions net of PAYG phase-out (- = cost)
+    state_transfer_memo_md: float  # intra-APU transfer: nets to zero, NOT in the balance
 
 
 @dataclass(frozen=True)
@@ -37,9 +51,23 @@ def project_pension_module(
     hlm_cdc_annual_md: float,
     real_return: float = 0.045,
     inflation: float = 0.020,
+    real_growth: float = REF_REAL_GROWTH,
     rate_d: float = 0.0438,
 ) -> PensionTailSummary:
-    """Project pension flows 2026–2075 with single-pocket conservation & CPI-indexed transfers.
+    """Project pension flows 2026–2075 and their effect on the consolidated public accounts.
+
+    The module is the single source of pension flows for the debt path. Each row reports, vs
+    the status-quo system: ``reform_effect_md`` (changes to pensions paid: age, indexation,
+    Équinoxe, Swedish ABM cuts; these move household income, hence demand) and
+    ``transition_cost_md`` (contributions diverted to funded accounts outside general
+    government, net of the later PAYG phase-out; no demand effect). ``transition_debt_md``
+    is a memo: the cumulative debt of the pension-system switch alone (Équinoxe or ABM savings
+    plus the funded transition cost, excluding the separate age and indexation levers), at
+    ``rate_d``.
+
+    The State's "CPI-indexed transfer" to the pension system in Chile mode is an intra-APU
+    flow: it nets to zero in consolidated Maastricht accounts and is reported as a memo only
+    (it previously entered the pension balance with no payer).
 
     Modes:
       0 = Status quo PAYG
@@ -58,53 +86,71 @@ def project_pension_module(
     # Baseline COR 2026 PAYG structural drift (% of 2026 pensions ~435 Md EUR)
     rows: list[PensionYearRow] = []
     for t, y in enumerate(years):
-        i_factor = (1.0 + inflation) ** t
+        # Nominal-GDP scaling, same convention as every other lever in the simulator, so a
+        # measure held constant as a share of GDP gives no demand impulse
+        i_factor = (1.0 + inflation + real_growth) ** t
         # Demographic dependency drift peaking around 2050–2065
         demo_drift_md = -12.0 * min(t / 12.0, 1.0) - 22.0 * max(0.0, min((t - 8) / 25.0, 1.0))
 
         # Loi 2025-1403: 2026–2027 suspension, full age_legal ramp from 2028
         age_shift = max(age_legal - 64.0, -2.0)
-        age_savings_md = (age_shift * 9.5 * min(max(t - 1, 0) / 6.0, 1.0)) if t >= 2 else 0.0
-        index_savings_md = -indexation_pensions_pp * 8.2 * min(t / 4.0, 1.0)
+        age_savings_md = (
+            (age_shift * AGE_LEGAL_SAVINGS_MD_PER_YEAR * min(max(t - 1, 0) / 6.0, 1.0))
+            if t >= 2
+            else 0.0
+        )
+        index_savings_md = (
+            -indexation_pensions_pp * PENSION_INDEXATION_MD_PER_PP * min(t / 4.0, 1.0)
+        )
 
-        equinoxe_savings_md = (26.0 * min(t / 10.0, 1.0)) if pension_mode in (1, 3) else 0.0
-        cpi_transfer_md = 45.0 * max(0.0, 1.0 - t / 48.0) if pension_mode == 3 else 0.0
+        equinoxe_savings_md = (
+            (EQUINOXE_SAVINGS_MD * min(t / 10.0, 1.0)) if pension_mode in (1, 3) else 0.0
+        )
+        state_transfer_memo_md = 45.0 * max(0.0, 1.0 - t / 48.0) if pension_mode == 3 else 0.0
 
-        # Active pension contributions (~440 Md in 2026 growing with nominal wages)
+        # Active pension contributions (~440 Md in 2026) grow with nominal WAGES: inflation +
+        # 0.7% real (CapiModel's wage assumption), slightly below nominal GDP, deliberately
         contrib_base_md = 440.0 * ((1.0 + inflation + 0.007) ** t)
+        # Reforms act from 2027 (t >= 1), like every other lever
         capi_share = (
             0.0
-            if pension_mode in (0, 1)
+            if pension_mode in (0, 1) or t == 0
             else (0.14 if pension_mode == 2 else min(1.0, 0.08 + 0.92 * min(t / 35.0, 1.0)))
         )
         diverted_contrib_md = contrib_base_md * capi_share * (0.28 if pension_mode == 3 else 1.0)
 
-        # Single-pocket PAYG net flow (CPI-indexed transfers + cohort phaseout in Chile mode)
+        # Chile mode: legacy PAYG pensions shrink as funded cohorts retire
         payg_phaseout_relief = (
             diverted_contrib_md * 0.45 * min(1.0, max(0.0, (t - 15) / 28.0))
             if pension_mode == 3
             else 0.0
         )
-        payg_net_flow = (
-            demo_drift_md * i_factor
-            + (age_savings_md + index_savings_md + equinoxe_savings_md + cpi_transfer_md) * i_factor
-            - diverted_contrib_md * 0.45
-            + payg_phaseout_relief
-        )
+        # Mode-specific part (the pension-system switch itself) vs parametric levers (age,
+        # indexation), which are separate levers in France 2040
+        mode_effect_md = equinoxe_savings_md * i_factor
+        reform_effect_md = (age_savings_md + index_savings_md) * i_factor + mode_effect_md
+        transition_cost_md = -diverted_contrib_md * 0.45 + payg_phaseout_relief
+        payg_net_flow = demo_drift_md * i_factor + reform_effect_md + transition_cost_md
 
-        # Sweden ABM cuts indexation automatically instead of accumulating debt
+        # Sweden ABM cuts indexation automatically instead of accumulating debt; the cut is a
+        # reduction in pensions paid, so it belongs to the reform effect
         abm_factor = 1.0
-        if pension_mode == 2 and payg_net_flow < 0:
+        if pension_mode == 2 and t >= 1 and payg_net_flow < 0:
             abm_factor = max(0.92, 1.0 + payg_net_flow / max(440.0 * i_factor, 1.0))
-            payg_net_flow = max(payg_net_flow, -2.0 * i_factor)
+            capped = max(payg_net_flow, -2.0 * i_factor)
+            reform_effect_md += capped - payg_net_flow
+            mode_effect_md += capped - payg_net_flow
+            payg_net_flow = capped
 
-        # Single-pocket conservation (CapiModel PR #69): repay_fund receives ONLY residual surplus
+        # Memo: cumulative debt of the pension-system SWITCH (Équinoxe/ABM savings + funded
+        # transition cost), excluding the separate age and indexation levers; single pocket.
+        # HLM/CDC proceeds (#16) are financing (ESA 2010): they repay debt, never the deficit.
+        reform_flow = mode_effect_md + transition_cost_md
         interest_d = d_t * rate_d
-        net_after_int = payg_net_flow - interest_d
-        hlm_fin = (hlm_cdc_annual_md * i_factor) if (pension_mode == 3 and t < 20) else 0.0
+        net_after_int = reform_flow - interest_d
+        hlm_fin = (hlm_cdc_annual_md * i_factor) if (pension_mode == 3 and 1 <= t < 20) else 0.0
 
         if net_after_int < 0:
-            # Any HLM/CDC proceeds offset gross borrowing without double-counting PAYG surplus
             net_borrow = max(0.0, -net_after_int - hlm_fin)
             repay_added = max(0.0, hlm_fin - max(0.0, -net_after_int))
             d_t += net_borrow
@@ -112,13 +158,16 @@ def project_pension_module(
         else:
             repay_added = net_after_int + hlm_fin
             repay_fund += repay_added
-            repay_draw = min(d_t, repay_fund)
-            d_t -= repay_draw
-            repay_fund -= repay_draw
+        repay_draw = min(d_t, repay_fund)
+        d_t -= repay_draw
+        repay_fund -= repay_draw
 
-        # Funded pot growth & tauK (2.5% sweep on surplus above floor in Chile mode)
+        # Funded pot growth & tauK (2.5% sweep on surplus above floor in Chile mode). The
+        # sweep moves funded (private) capital into repaying transition debt, so it is APU
+        # revenue with no demand effect, booked in the debt path via ``tauk_sweep_md``.
         k_growth = k_t * nominal_r
         k_t = k_t + k_growth + diverted_contrib_md * 0.45
+        tau_k_sweep = 0.0
         if pension_mode == 3 and k_t > 200.0 * i_factor and d_t > 0.0:
             tau_k_sweep = min(d_t, 0.025 * max(0.0, k_t - 200.0 * i_factor), max(0.0, k_growth))
             k_t -= tau_k_sweep
@@ -133,6 +182,11 @@ def project_pension_module(
                 repay_fund_md=round(repay_fund, 2),
                 hlm_financing_md=round(hlm_fin, 2),
                 abm_factor=round(abm_factor, 4),
+                age_effect_md=age_savings_md * i_factor,
+                tauk_sweep_md=tau_k_sweep,
+                reform_effect_md=reform_effect_md,
+                transition_cost_md=transition_cost_md,
+                state_transfer_memo_md=round(state_transfer_memo_md, 2),
             )
         )
 

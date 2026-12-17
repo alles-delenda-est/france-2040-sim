@@ -1,0 +1,124 @@
+"""The pension module feeds the debt path (docs/REVIEW_2026-12-17.md, finding 2).
+
+Accounting facts encoded here: a funded transition costs the public accounts until legacy
+pensions shrink; Équinoxe has ONE value everywhere; every euro the pension module books
+reaches the consolidated balance (no payer-less transfers); asset sales cut debt, not the
+deficit (ESA 2010).
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from france_2040.config import EQUINOXE_SAVINGS_MD, REF_INFLATION, REF_REAL_GROWTH
+from france_2040.panel.generator import build_synthetic_panel
+from france_2040.simulator import SimulationRequest, run_simulation
+
+Y2030, Y2035, Y2040 = 4, 9, 14
+CHILE, EQUINOXE = 3.0, 1.0
+
+
+@pytest.fixture(scope="module")
+def panel():
+    return build_synthetic_panel()
+
+
+@pytest.fixture(scope="module")
+def reference(panel):
+    return run_simulation(SimulationRequest(levers={}, financement={}), panel=panel)
+
+
+def _run(panel, reference, levers, **kw):
+    return run_simulation(
+        SimulationRequest(levers=levers, financement={}, **kw),
+        panel=panel,
+        reference_result=reference,
+    )
+
+
+def test_status_quo_pension_settings_match_reference(panel, reference):
+    res = _run(panel, reference, {"pension_mode": 0.0, "age_legal": 64.0})
+    assert res.apu_rows[-1].debt_md == reference.apu_rows[-1].debt_md
+
+
+def test_funded_transition_costs_more_debt_than_equinoxe_alone(panel, reference):
+    """Chile mode = Équinoxe + diverted contributions, so it must add debt relative to
+    Équinoxe alone while the funded accounts build up."""
+    eq = _run(panel, reference, {"pension_mode": EQUINOXE})
+    chile = _run(panel, reference, {"pension_mode": CHILE})
+    assert chile.apu_rows[Y2035].debt_md > eq.apu_rows[Y2035].debt_md
+    assert chile.apu_rows[Y2035].non_demand_md < 0.0  # the transition cost is booked
+
+
+def test_equinoxe_has_a_single_value(panel, reference):
+    """At full ramp, the Équinoxe effect in the debt path equals the config constant."""
+    eq = _run(panel, reference, {"pension_mode": EQUINOXE})
+    t = Y2040
+    expected = EQUINOXE_SAVINGS_MD * (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** t
+    assert eq.pension_summary.rows[t].reform_effect_md == pytest.approx(expected, rel=1e-9)
+    assert eq.apu_rows[t].cause_ex_ante_vs_ref_md == pytest.approx(expected, abs=1e-2)
+
+
+def test_every_pension_euro_reaches_the_public_accounts(panel, reference):
+    """Conservation: the ex-ante cause equals the module's reform effect + transition cost,
+    year by year. The intra-APU state transfer is a memo and must not appear."""
+    chile = _run(panel, reference, {"pension_mode": CHILE})
+    for row, prow in zip(chile.apu_rows, chile.pension_summary.rows):
+        booked = prow.reform_effect_md + prow.transition_cost_md + prow.tauk_sweep_md
+        assert row.cause_ex_ante_vs_ref_md == pytest.approx(booked, abs=1e-2)
+    assert any(p.state_transfer_memo_md > 0 for p in chile.pension_summary.rows)
+
+
+def test_tax_financed_transition_lowers_debt_and_is_contractionary(panel, reference):
+    debt_fin = _run(panel, reference, {"pension_mode": CHILE})
+    tax_fin = _run(panel, reference, {"pension_mode": CHILE}, pension_transition_financement="csg")
+    assert tax_fin.apu_rows[Y2040].debt_md < debt_fin.apu_rows[Y2040].debt_md
+    assert tax_fin.apu_rows[Y2030].yd_pct < debt_fin.apu_rows[Y2030].yd_pct
+    # The tax exactly offsets the transition cost, once, every year, and with no debt to
+    # repay nothing is swept from funded capital: the net balance effect is exactly zero
+    for row, prow in zip(tax_fin.apu_rows, tax_fin.pension_summary.rows):
+        assert row.financement_md == pytest.approx(max(0.0, -prow.transition_cost_md), abs=1e-3)
+        assert row.non_demand_md == pytest.approx(prow.transition_cost_md, abs=1e-3)
+
+
+def test_unknown_transition_financing_is_rejected(panel, reference):
+    with pytest.raises(ValueError):
+        _run(panel, reference, {"pension_mode": CHILE}, pension_transition_financement="gift")
+
+
+def test_transition_cost_has_no_demand_effect(panel, reference):
+    """Chile = Équinoxe + transition; the transition must not move demand, so under deficit
+    financing both modes have the same demand-side output."""
+    eq = _run(panel, reference, {"pension_mode": EQUINOXE})
+    chile = _run(panel, reference, {"pension_mode": CHILE})
+    for a, b in zip(eq.apu_rows, chile.apu_rows):
+        assert a.yd_pct == pytest.approx(b.yd_pct, abs=1e-4)
+
+
+def test_no_pension_flows_in_base_year(panel, reference):
+    """Reforms act from 2027: nothing is booked in 2026 in any mode."""
+    for mode in (1.0, 2.0, 3.0):
+        res = _run(panel, reference, {"pension_mode": mode, "age_legal": 66.0})
+        p0 = res.pension_summary.rows[0]
+        assert p0.reform_effect_md == 0.0 and p0.transition_cost_md == 0.0
+        assert p0.hlm_financing_md == 0.0
+        assert res.apu_rows[0].yd_pct == 0.0
+
+
+def test_age_erosion_is_twenty_percent_of_age_savings(panel, reference):
+    res = _run(panel, reference, {"age_legal": 66.0})
+    for row, prow in zip(res.apu_rows, res.pension_summary.rows):
+        assert row.behav_md == pytest.approx(-0.20 * prow.age_effect_md, abs=1e-3)
+
+
+def test_hlm_proceeds_cut_debt_but_not_the_deficit(panel, reference):
+    """ESA 2010: asset-sale proceeds are financing. Same balance in the first year of
+    proceeds (before interest savings accrue), lower debt."""
+    base = _run(panel, reference, {"pension_mode": CHILE})
+    hlm = _run(panel, reference, {"pension_mode": CHILE, "hlm_cdc_transition": 5.0})
+    first = next(i for i, p in enumerate(hlm.pension_summary.rows) if p.hlm_financing_md > 0)
+    assert hlm.apu_rows[first].maastricht_balance_md == pytest.approx(
+        base.apu_rows[first].maastricht_balance_md, abs=1e-6
+    )
+    gap = base.apu_rows[first].debt_md - hlm.apu_rows[first].debt_md
+    assert gap == pytest.approx(hlm.pension_summary.rows[first].hlm_financing_md, abs=1e-2)

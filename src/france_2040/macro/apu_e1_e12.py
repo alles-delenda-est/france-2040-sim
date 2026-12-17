@@ -33,6 +33,7 @@ class YearlyApuRow:
     ex_ante_md: float
     financement_md: float
     behav_md: float
+    non_demand_md: float
     stab_demand_md: float
     stab_supply_md: float
     primary_balance_md: float
@@ -69,9 +70,21 @@ def project_apu_e1_e12(
     ys_structural_pct_by_year: list[float],
     ai_level_pct_by_year: list[float],
     contractionary_impulse_by_year_md: list[float],
+    non_demand_balance_by_year_md: list[float] | None = None,
+    debt_only_financing_by_year_md: list[float] | None = None,
     reference_rows: list[YearlyApuRow] | None = None,
 ) -> list[YearlyApuRow]:
-    """Run consolidated 3-bloc APU E1–E12 over 2026–2056."""
+    """Run consolidated 3-bloc APU E1–E12 over 2026–2056.
+
+    ``non_demand_balance_by_year_md``: discretionary balance effects that do not move demand
+    (e.g. pension contributions diverted to funded accounts); counted in the balance, in debt
+    and in the ex-ante cause, but not in the demand impulse.
+    ``debt_only_financing_by_year_md``: ESA 2010 financial transactions (asset-sale proceeds)
+    that reduce gross debt without changing the Maastricht balance.
+    """
+    n = len(ex_ante_by_year_md)
+    non_demand = non_demand_balance_by_year_md or [0.0] * n
+    debt_only = debt_only_financing_by_year_md or [0.0] * n
     years = list(range(START_YEAR, END_YEAR + 1))
     yb = GDP_2026_MD
     debt = DEBT_2026_MD
@@ -104,14 +117,15 @@ def project_apu_e1_e12(
         ex_ante = ex_ante_by_year_md[idx]
         fin = financement_by_year_md[idx]
         behav = behav_by_year_md[idx]
-        primary = ref_primary + ex_ante + fin + behav + stab_demand + stab_supply
+        nd = non_demand[idx]
+        primary = ref_primary + ex_ante + fin + nd + behav + stab_demand + stab_supply
 
         # E9-E11: debt inertia & endogenous interest rate
         debt_ratio_prev = debt / max(gdp, 1.0)
         i_new = issuance_rate(debt_ratio_prev)
         interest = i_avg * debt
         maastricht_bal = primary - interest
-        debt_next = debt + interest - primary
+        debt_next = debt + interest - primary - debt_only[idx]
         delta_d = max(0.0, debt_next - debt)
         phi = min(1.0, (1.0 / DEBT_INERTIA_M) + delta_d / max(debt, 1.0))
         i_avg = (1.0 - phi) * i_avg + phi * i_new
@@ -124,7 +138,9 @@ def project_apu_e1_e12(
 
         if reference_rows is not None:
             ref_r = reference_rows[idx]
-            c_ex = (ex_ante + fin) - (ref_r.ex_ante_md + ref_r.financement_md)
+            c_ex = (ex_ante + fin + nd) - (
+                ref_r.ex_ante_md + ref_r.financement_md + ref_r.non_demand_md
+            )
             c_beh = behav - ref_r.behav_md
             c_dem = stab_demand - ref_r.stab_demand_md
             c_sup = stab_supply - ref_r.stab_supply_md
@@ -143,6 +159,7 @@ def project_apu_e1_e12(
                 ex_ante_md=round(ex_ante, 3),
                 financement_md=round(fin, 3),
                 behav_md=round(behav, 3),
+                non_demand_md=round(nd, 3),
                 stab_demand_md=round(stab_demand, 3),
                 stab_supply_md=round(stab_supply, 3),
                 primary_balance_md=round(primary, 3),
