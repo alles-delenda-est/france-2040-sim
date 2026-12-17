@@ -99,7 +99,10 @@ def test_package_cannot_change_its_reference(panel, refs):
 def test_debt_is_never_negative_and_surplus_is_reported(panel):
     pkg = PRESET_BY_ID["paquet_complet_2040"]  # reaches zero debt on the official path
     res = run_simulation(
-        SimulationRequest(levers=pkg.levers, financement=pkg.financement), panel=panel
+        SimulationRequest(
+            levers=pkg.levers, financement=pkg.financement, reference_variant="officiel"
+        ),
+        panel=panel,
     )
     assert all(r.debt_md >= 0.0 for r in res.apu_rows)
     assert any(r.surplus_beyond_zero_debt_md > 0.0 for r in res.apu_rows)
@@ -125,3 +128,11 @@ def test_unknown_or_mismatched_reference_is_rejected(panel, refs):
             panel=panel,
             reference_result=refs["officiel"],
         )
+
+
+def test_default_reference_counts_no_unvoted_savings():
+    """Decision 2026-12-17: the default is the Commission no-policy-change path."""
+    from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT
+
+    assert DEFAULT_REFERENCE_VARIANT == "commission"
+    assert SimulationRequest(levers={}, financement={}).reference_variant == "commission"
