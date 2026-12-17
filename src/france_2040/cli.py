@@ -37,7 +37,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             ref_cache[key] = run_simulation(rreq, panel=panel)
         return ref_cache[key]
 
-    def floor_request(preset, variant: str) -> SimulationRequest:
+    def floor_request(preset, variant: str, transition_fin: str) -> SimulationRequest:
         return SimulationRequest(
             levers=preset.levers,
             financement=preset.financement,
@@ -45,16 +45,20 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             ai_enabled=False,
             sigma_zero_floor=True,
             reference_variant=variant,
+            pension_transition_financement=transition_fin,
         )
 
     # Reference paths shown in the warning: prudent floor, AI = 0, i.e. no assumption that
     # appears in no official source (this is also what is checked against the sources)
-    floor_refs = {v: ref_for(floor_request(PRESETS[0], v)) for v in REFERENCE_VARIANTS}
+    floor_refs = {v: ref_for(floor_request(PRESETS[0], v, "deficit")) for v in REFERENCE_VARIANTS}
 
     use_pe = include_policyengine_microsim and is_policyengine_available()
     scenarios_out: dict[str, object] = {}
 
-    for preset in PRESETS:
+    def run_set(preset, transition_fin: str, with_microsim: bool) -> dict[str, object]:
+        """All bands, the prudent floor and the floor under each reference, for one choice of
+        how the funded-pension transition is financed."""
+        is_ref = preset.id == "statu_quo"
         bands_out: dict[str, object] = {}
         for band in BANDS:
             req = SimulationRequest(
@@ -62,44 +66,56 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
                 financement=preset.financement,
                 band=band,
                 ai_enabled=True,
-                run_policyengine_microsim=(use_pe and band == "central"),
+                run_policyengine_microsim=(with_microsim and band == "central"),
+                pension_transition_financement=transition_fin,
             )
             res = run_simulation(
-                req,
-                panel=panel,
-                reference_result=ref_for(req) if preset.id != "statu_quo" else None,
+                req, panel=panel, reference_result=None if is_ref else ref_for(req)
             )
             bands_out[band] = _serialize_result(res)
-
         floor_by_reference = {}
         for v in REFERENCE_VARIANTS:
-            freq = floor_request(preset, v)
+            freq = floor_request(preset, v, transition_fin)
             floor_by_reference[v] = _headline(
                 run_simulation(
-                    freq,
-                    panel=panel,
-                    reference_result=ref_for(freq) if preset.id != "statu_quo" else None,
+                    freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
                 )
             )
-        freq = floor_request(preset, DEFAULT_REFERENCE_VARIANT)
+        freq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, transition_fin)
         floor_res = run_simulation(
-            freq,
-            panel=panel,
-            reference_result=ref_for(freq) if preset.id != "statu_quo" else None,
+            freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
         )
-        scenarios_out[preset.id] = {
-            "id": preset.id,
-            "label": preset.label,
-            "tagline": preset.tagline,
-            "levers": preset.levers,
-            "financement": preset.financement,
+        return {
             "bands": bands_out,
             "prudent_ai_zero_floor": _serialize_result(floor_res),
             "prudent_floor_by_reference": floor_by_reference,
         }
 
+    for preset in PRESETS:
+        main = run_set(preset, "deficit", use_pe)
+        entry: dict[str, object] = {
+            "id": preset.id,
+            "label": preset.label,
+            "tagline": preset.tagline,
+            "levers": preset.levers,
+            "financement": preset.financement,
+            **main,
+        }
+        # A funded-pension transition can be financed by borrowing (default) or by a tax rise.
+        # VAT and CSG have the same macro effect in this version (their distribution differs
+        # but is not modelled yet), so one tax option is exported.
+        if preset.levers.get("pension_mode", 0.0) == 3.0:
+            entry["transition_financing"] = {
+                "default": "deficit",
+                "options": {
+                    "deficit": None,  # the top-level results
+                    "tva": run_set(preset, "tva", with_microsim=False),
+                },
+            }
+        scenarios_out[preset.id] = entry
+
     return {
-        "schema_version": "1.1.0",
+        "schema_version": "1.2.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
         "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},
         "reference_paths_assumptions": "prudent band, AI = 0 (as calibrated on the sources)",

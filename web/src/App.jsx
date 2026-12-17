@@ -8,6 +8,7 @@ export default function App() {
   const [error, setError] = useState(null)
   const [presetId, setPresetId] = useState('paquet_complet_2040')
   const [band, setBand] = useState('central')
+  const [transitionFin, setTransitionFin] = useState('deficit')
 
   useEffect(() => {
     fetch('./data/atlas-export.json')
@@ -39,7 +40,24 @@ export default function App() {
   }
 
   const scenarioList = Object.values(data.scenarios)
-  const activeScenario = data.scenarios[presetId] || scenarioList[0]
+  const baseScenario = data.scenarios[presetId] || scenarioList[0]
+  // Funded-pension transition: borrowing (default) or tax financing, when the package has one
+  const finOptions = baseScenario.transition_financing?.options
+  const altResults = finOptions && transitionFin !== 'deficit' ? finOptions[transitionFin] : null
+  // Household microsimulation is run for the borrowing case only; keep it on display
+  const activeScenario = altResults
+    ? {
+        ...baseScenario,
+        ...altResults,
+        bands: {
+          ...altResults.bands,
+          central: {
+            ...altResults.bands.central,
+            microsim: baseScenario.bands.central?.microsim ?? null,
+          },
+        },
+      }
+    : baseScenario
   const statuQuo = data.scenarios.statu_quo
 
   return (
@@ -85,6 +103,33 @@ export default function App() {
               ))}
             </select>
           </div>
+
+          {finOptions && (
+            <div className="control-group">
+              <span>Financement de la transition vers la capitalisation</span>
+              <div className="filter-pills">
+                {[
+                  { id: 'deficit', label: 'Emprunt (dette)' },
+                  { id: 'tva', label: 'Impôt (TVA ou CSG)' },
+                ].map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    className={`pill-btn ${transitionFin === o.id ? 'active' : ''}`}
+                    onClick={() => setTransitionFin(o.id)}
+                    aria-pressed={transitionFin === o.id}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              <small className="muted-note">
+                Impôt : environ 13 % du PIB en 2027, puis décroissant à mesure que les
+                prélèvements sur les fonds de capitalisation montent en charge. TVA et CSG ont le
+                même effet macroéconomique dans cette version (incidence par ménage non modélisée).
+              </small>
+            </div>
+          )}
 
           <div className="control-group">
             <span>Fourchette d&apos;incertitude (élasticités + IA)</span>
