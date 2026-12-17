@@ -21,14 +21,22 @@ def panel():
     return build_synthetic_panel()
 
 
+def _floor(variant, levers=None):
+    """Prudent band, AI = 0: no assumption that appears in no official source."""
+    return SimulationRequest(
+        levers=levers or {},
+        financement={},
+        band="prudent",
+        ai_enabled=False,
+        sigma_zero_floor=True,
+        reference_variant=variant,
+    )
+
+
 @pytest.fixture(scope="module")
 def refs(panel):
-    return {
-        v: run_simulation(
-            SimulationRequest(levers={}, financement={}, reference_variant=v), panel=panel
-        )
-        for v in ("officiel", "commission")
-    }
+    """References as calibrated on the sources."""
+    return {v: run_simulation(_floor(v), panel=panel) for v in ("officiel", "commission")}
 
 
 @pytest.mark.parametrize(
@@ -43,7 +51,7 @@ def refs(panel):
 def test_reference_reproduces_published_deficits(refs, variant, targets):
     rows = refs[variant].apu_rows
     for year, deficit in targets.items():
-        assert -rows[YEARS[year]].maastricht_balance_pct_gdp == pytest.approx(deficit, abs=0.2)
+        assert -rows[YEARS[year]].maastricht_balance_pct_gdp == pytest.approx(deficit, abs=0.15)
 
 
 def test_interest_matches_official_path(refs):
@@ -71,16 +79,21 @@ def test_ageing_drift_follows_sources():
 
 
 def test_package_cannot_change_its_reference(panel, refs):
+    """Scenario minus reference primary balance is fully explained by the package's own
+    causes: the reference primary balance is identical in both runs."""
     ref = refs["commission"]
     res = run_simulation(
-        SimulationRequest(
-            levers={"tva_normal": 3.0}, financement={}, reference_variant="commission"
-        ),
-        panel=panel,
-        reference_result=ref,
+        _floor("commission", {"tva_normal": 3.0, "ondam": 1.0}), panel=panel, reference_result=ref
     )
     for a, b in zip(res.apu_rows, ref.apu_rows, strict=True):
         assert a.reference_primary_pct_gdp == b.reference_primary_pct_gdp
+        own = (
+            a.cause_ex_ante_vs_ref_md
+            + a.cause_behav_vs_ref_md
+            + a.cause_demand_vs_ref_md
+            + a.cause_supply_vs_ref_md
+        )
+        assert a.primary_balance_md - b.primary_balance_md == pytest.approx(own, abs=0.01)
 
 
 def test_debt_is_never_negative_and_surplus_is_reported(panel):
@@ -104,9 +117,11 @@ def test_unknown_or_mismatched_reference_is_rejected(panel, refs):
         run_simulation(
             SimulationRequest(levers={}, financement={}, reference_variant="rose"), panel=panel
         )
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError):  # different reference path
+        run_simulation(_floor("commission"), panel=panel, reference_result=refs["officiel"])
+    with pytest.raises(ValueError):  # same path, but AI on vs AI off
         run_simulation(
-            SimulationRequest(levers={}, financement={}, reference_variant="commission"),
+            SimulationRequest(levers={}, financement={}, reference_variant="officiel"),
             panel=panel,
             reference_result=refs["officiel"],
         )

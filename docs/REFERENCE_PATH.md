@@ -69,13 +69,22 @@ ageing costs have a single source.
 
 ## Calibration check (tests)
 
+The checks use the reference **without the model's AI productivity boost** (prudent band, AI = 0).
+No official source contains that boost.
+
 | Check | Model | Target |
 |---|---|---|
-| officiel deficits 2026–29 | 5.36 / 4.89 / 3.87 / 2.68 | 5.4 / 5.0 / 3.9 / 2.8 |
-| commission deficits 2026–28 | 5.46 / 5.39 / 5.69 | 5.5 / 5.4 / 5.7 |
-| Interest 2026 / 2027 / 2029 (Md€) | 79.2 / 89.7 / 108 | 79.2 / ~91 / >100 |
-| commission debt 2036 | 139.8 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
-| Long run, 2056 | officiel: deficit 3.2 %, debt 102 %; commission: deficit 16.4 %, debt 244 % | extrapolation, no published source |
+| officiel deficits 2026–29 | 5.38 / 4.93 / 3.95 / 2.81 | 5.4 / 5.0 / 3.9 / 2.8 |
+| commission deficits 2026–28 | 5.48 / 5.43 / 5.77 | 5.5 / 5.4 / 5.7 |
+| Interest 2026 / 2027 / 2029 (Md€) | 79.2 / ~90 / ~110 | 79.2 / ~91 / >100 |
+| commission debt 2036 | 145.4 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
+| Long run, 2056 | officiel: deficit 5.4 %, debt 130 %; commission: deficit 21.8 %, debt 290 % | extrapolation, no published source |
+
+**Like-for-like comparison.** Every scenario is measured against a reference built with the
+same reference path, uncertainty band and AI / floor settings (`reference_request_for()` in
+`simulator.py`). A mismatched reference raises an error. The scenario's AI assumption therefore
+appears in both runs and cancels out of the package's measured effect. The reference paths
+shown in the Atlas warning are the AI = 0 ones.
 
 Debt is floored at zero. Any surplus beyond that is reported in `surplus_beyond_zero_debt_md`
 and is never netted as negative debt.
@@ -92,6 +101,8 @@ and is never netted as negative debt.
   - the HCFP finding that government growth forecasts for 2004–2023 exceeded outcomes by about
     1 point a year (study note 2024-2, quoted in the Coquerel report) was not checked against
     the note itself, so it is left off the Atlas warning.
+- After the last anchor (2029 for officiel, 2028 for commission), every value is a model
+  extrapolation.
 - The 2056 values are model extrapolations. The commission variant explodes after about 2036
   because r > g and the spread rises with debt. That is what "no policy change" means; it is not
   a forecast.

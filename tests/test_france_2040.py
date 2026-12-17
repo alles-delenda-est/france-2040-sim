@@ -15,7 +15,7 @@ from france_2040.macro.lvt_housing import (
 from france_2040.panel.allocation import build_40k_allocation
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.presets import PRESET_BY_ID
-from france_2040.simulator import SimulationRequest, run_simulation
+from france_2040.simulator import SimulationRequest, reference_request_for, run_simulation
 from france_2040.tax_benefit.policyengine_bridge import (
     compute_panel_incidence_with_policyengine,
     is_policyengine_available,
@@ -80,20 +80,16 @@ def test_incremental_lvt_exact_post_capitalisation_and_rent_absorption():
 def test_paquet_complet_floor_runs_and_cause_decomposition_adds_up():
     """Solvency is a REPORTED result, never asserted: tests check mechanics, not conclusions."""
     panel = build_synthetic_panel()
-    ref = run_simulation(SimulationRequest(levers={}, financement={}), panel=panel)
     p = PRESET_BY_ID["paquet_complet_2040"]
-
-    res_floor = run_simulation(
-        SimulationRequest(
-            levers=p.levers,
-            financement=p.financement,
-            band="prudent",
-            ai_enabled=False,
-            sigma_zero_floor=True,
-        ),
-        panel=panel,
-        reference_result=ref,
+    req = SimulationRequest(
+        levers=p.levers,
+        financement=p.financement,
+        band="prudent",
+        ai_enabled=False,
+        sigma_zero_floor=True,
     )
+    ref = run_simulation(reference_request_for(req), panel=panel)
+    res_floor = run_simulation(req, panel=panel, reference_result=ref)
     assert isinstance(res_floor.is_solvent_2056, bool)
 
     # E1-E12 cause decomposition residual check (rows rounded to 1e-3 Md)
