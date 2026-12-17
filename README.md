@@ -1,5 +1,8 @@
 # France 2040 Simulator (`france-2040-sim`)
 
+> [!CAUTION]
+> **Pre-alpha: results are not valid.** A review of the first version (2026-12-17) found defects that decide the headline results, including a wrong-signed demand effect and a pension transition missing from the debt path. Do not quote, publish or present any figure from this simulator until the fixes listed in [`docs/REVIEW_2026-12-17.md`](docs/REVIEW_2026-12-17.md) are merged.
+
 Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web application projecting France's economy, public finances, pension transition, and household living standards over **2026–2056** (headline milestone **2040**) plus a **2057–2075** macro pension/debt solvency tail.
 
 ## Key Design Principles
@@ -9,7 +12,7 @@ Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web appli
    - **Tier 2 (`T2 · Canal macro — élasticité sourcée`)**: Driven by a cited macro/structural elasticity with `Prudent / Central / Ambitieux` uncertainty bands.
    - **Tier 3 (`T3 · Trajectoire d'économies supposée`)**: Assumed multi-year public-spending savings path with an explicit benchmark & sensitivity band.
 2. **No Free Lunches (`financement` rule):** Every tax-cut lever explicitly pairs with a funding rule (`deficit`, `tva`, `csg`, `lvt_incremental`, or `depenses`), including post-capitalisation land-value tax shrinkage and private-tenant rent absorption (`absorption_loyers`).
-3. **Side-by-Side Epistemic Credibility:** Every headline scenario runs alongside its **`Prudent / AI = 0`** counterpart; the flagship package (`paquet_complet_2040`) is tested to remain solvent under the `AI = 0` floor.
+3. **Side-by-Side Epistemic Credibility:** Every headline scenario runs alongside its **`Prudent / AI = 0`** counterpart; whether the flagship package (`paquet_complet_2040`) remains solvent under the `AI = 0` floor is a *reported result*, not an assumption.
 4. **Open 40,000-Household Panel + Pluggable Adapters:** Default `PublishedTablesAdapter` calibrates 40,000 households (`I1–I6` income ladder + `W1–W3` tiered wealth booster, Kish `deff ≈ 1.42`, `n_eff ≈ 28,000`) from open DGFiP / Insee / WID / `LVTShift` tables via quantile placement, *gpinter*-style Pareto tails, and Deville–Särndal bounded-logit raking.
 
 ## Quickstart

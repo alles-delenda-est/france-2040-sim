@@ -43,6 +43,13 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      <div className="prealpha-banner" role="alert">
+        <strong>Version pré-alpha — résultats non valides.</strong> Une revue du
+        17 décembre 2026 a relevé des défauts qui déterminent les résultats principaux
+        (effet de demande de signe inversé, transition des retraites absente de la
+        trajectoire de dette). Ne citez ni ne publiez aucun chiffre de ce simulateur
+        avant leur correction.
+      </div>
       <header className="hero-header">
         <div>
           <span className="eyebrow">Atlas de campagne France 2040 · Simulateur micro-macro unifié</span>
