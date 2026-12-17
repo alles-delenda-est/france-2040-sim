@@ -1,0 +1,387 @@
+import React from 'react'
+
+function SvgTrajectoryChart({ title, unit, seriesList, refLineY = null }) {
+  const width = 560
+  const height = 220
+  const padL = 46
+  const padR = 16
+  const padT = 16
+  const padB = 28
+
+  const allVals = seriesList.flatMap((s) => s.points.map((p) => p.y))
+  if (refLineY !== null) allVals.push(refLineY)
+  const minY = Math.floor(Math.min(...allVals) - 2)
+  const maxY = Math.ceil(Math.max(...allVals) + 2)
+  const years = seriesList[0]?.points.map((p) => p.x) || []
+  const minX = years[0] || 2026
+  const maxX = years[years.length - 1] || 2056
+
+  const toX = (x) =>
+    padL + ((x - minX) / Math.max(maxX - minX, 1)) * (width - padL - padR)
+  const toY = (y) =>
+    height - padB - ((y - minY) / Math.max(maxY - minY, 1e-6)) * (height - padT - padB)
+
+  const ticksY = 4
+  const yLabels = Array.from({ length: ticksY + 1 }, (_, i) => {
+    const val = minY + ((maxY - minY) * i) / ticksY
+    return { val, py: toY(val) }
+  })
+
+  return (
+    <div className="chart-box">
+      <div className="chart-header">
+        <h4>{title}</h4>
+        <span className="muted-note">{unit}</span>
+      </div>
+      <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg" role="img" aria-label={title}>
+        {yLabels.map((t, i) => (
+          <g key={i}>
+            <line
+              x1={padL}
+              y1={t.py}
+              x2={width - padR}
+              y2={t.py}
+              stroke="#334155"
+              strokeDasharray="3 3"
+              strokeWidth="1"
+            />
+            <text x={padL - 6} y={t.py + 4} textAnchor="end" className="axis-label">
+              {t.val.toFixed(0)}
+            </text>
+          </g>
+        ))}
+
+        {refLineY !== null && (
+          <g>
+            <line
+              x1={padL}
+              y1={toY(refLineY)}
+              x2={width - padR}
+              y2={toY(refLineY)}
+              stroke="#f43f5e"
+              strokeDasharray="5 4"
+              strokeWidth="1.5"
+            />
+            <text
+              x={width - padR - 4}
+              y={toY(refLineY) - 4}
+              textAnchor="end"
+              className="ref-label"
+            >
+              Maastricht {refLineY.toFixed(1)} %
+            </text>
+          </g>
+        )}
+
+        {[2026, 2032, 2040, 2048, 2056].map((yr) => (
+          <text key={yr} x={toX(yr)} y={height - 8} textAnchor="middle" className="axis-label">
+            {yr}
+          </text>
+        ))}
+
+        {seriesList.map((s) => {
+          const d = s.points
+            .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${toX(p.x).toFixed(1)} ${toY(p.y).toFixed(1)}`)
+            .join(' ')
+          return (
+            <path
+              key={s.label}
+              d={d}
+              fill="none"
+              stroke={s.color}
+              strokeWidth={s.width || 2.5}
+              strokeDasharray={s.dash || undefined}
+            />
+          )
+        })}
+      </svg>
+      <div className="chart-legend">
+        {seriesList.map((s) => (
+          <span key={s.label} className="legend-item">
+            <span className="legend-swatch" style={{ backgroundColor: s.color }} />
+            {s.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const CHANNEL_LABELS = {
+  labour_wedge: 'Coin socio-fiscal & activation',
+  age_legal_participation: 'Âge légal & participation',
+  housing_plu_mobility: 'Logement / PLU / ZAN & mobilité',
+  corporate_capital_is: "Coût du capital & IS / impôts de prod.",
+  energy_industrial: 'Énergie post-ARENH & permis',
+  immigration_mix: 'Mix qualification immigration hors UE',
+  ai_tfp_level: 'PTF IA × Travail (Φ borné, transitoire)',
+  cyclical_demand: 'Effet demande conjoncturel résiduel',
+}
+
+export default function ScenarioCharts({
+  scenario,
+  statuQuo,
+  band,
+}) {
+  const headline = scenario.bands[band]
+  const floor = scenario.prudent_ai_zero_floor
+  const sqHeadline = statuQuo.bands[band]
+
+  const getYearRow = (res, yr) => res.apu_rows.find((r) => r.year === yr) || res.apu_rows[0]
+  const h2040 = getYearRow(headline, 2040)
+  const h2056 = getYearRow(headline, 2056)
+  const f2040 = getYearRow(floor, 2040)
+  const f2056 = getYearRow(floor, 2056)
+
+  const debtSeries = [
+    {
+      label: `Scénario (${band}, IA active)`,
+      color: '#2dd4bf',
+      points: headline.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
+    },
+    {
+      label: 'Plancher Prudent / AI = 0 (σ = 0)',
+      color: '#f59e0b',
+      dash: '6 4',
+      points: floor.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
+    },
+    {
+      label: 'Statu quo',
+      color: '#94a3b8',
+      width: 1.6,
+      dash: '3 3',
+      points: sqHeadline.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
+    },
+  ]
+
+  const balanceSeries = [
+    {
+      label: `Scénario (${band}, IA active)`,
+      color: '#2dd4bf',
+      points: headline.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
+    },
+    {
+      label: 'Plancher Prudent / AI = 0 (σ = 0)',
+      color: '#f59e0b',
+      dash: '6 4',
+      points: floor.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
+    },
+    {
+      label: 'Statu quo',
+      color: '#94a3b8',
+      width: 1.6,
+      dash: '3 3',
+      points: sqHeadline.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
+    },
+  ]
+
+  const microsim = scenario.bands.central?.microsim
+
+  return (
+    <div className="scenario-dashboard">
+      <div className="comparison-banner">
+        <div className="kpi-card kpi-headline">
+          <div className="kpi-badge-row">
+            <span className="pill-tag">Trajectoire centrale ({band} · IA activée)</span>
+            <span className={`solvency-pill ${headline.is_solvent_2056 ? 'ok' : 'ko'}`}>
+              {headline.is_solvent_2056 ? 'Solvable 2056' : 'Non solvable 2056'}
+            </span>
+          </div>
+          <div className="kpi-metrics">
+            <div>
+              <small>Solde 2040 / 2056</small>
+              <strong>
+                {h2040.maastricht_balance_pct_gdp.toFixed(2)} % /{' '}
+                {h2056.maastricht_balance_pct_gdp.toFixed(2)} % PIB
+              </strong>
+            </div>
+            <div>
+              <small>Dette 2040 / 2056</small>
+              <strong>
+                {h2040.debt_pct_gdp.toFixed(1)} % / {h2056.debt_pct_gdp.toFixed(1)} % PIB
+              </strong>
+            </div>
+            <div>
+              <small>Écart PIB 2040</small>
+              <strong>
+                {headline.gdp_channels_2040_pct.total_vs_ref_pct >= 0 ? '+' : ''}
+                {headline.gdp_channels_2040_pct.total_vs_ref_pct.toFixed(2)} % (
+                {headline.gdp_channels_2040_pct.gdp_gain_md_eur.toFixed(0)} Md€)
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <div className="kpi-card kpi-floor">
+          <div className="kpi-badge-row">
+            <span className="pill-tag pill-amber">
+              Plancher obligatoire : Prudent / AI = 0 (σ = 0)
+            </span>
+            <span className={`solvency-pill ${floor.is_solvent_2056 ? 'ok' : 'ko'}`}>
+              {floor.is_solvent_2056 ? 'Solvable même à AI = 0' : 'Non solvable à AI = 0'}
+            </span>
+          </div>
+          <div className="kpi-metrics">
+            <div>
+              <small>Solde 2040 / 2056</small>
+              <strong>
+                {f2040.maastricht_balance_pct_gdp.toFixed(2)} % /{' '}
+                {f2056.maastricht_balance_pct_gdp.toFixed(2)} % PIB
+              </strong>
+            </div>
+            <div>
+              <small>Dette 2040 / 2056</small>
+              <strong>
+                {f2040.debt_pct_gdp.toFixed(1)} % / {f2056.debt_pct_gdp.toFixed(1)} % PIB
+              </strong>
+            </div>
+            <div>
+              <small>3 blocs APU 2040 (Md€)</small>
+              <strong>
+                État {f2040.central_balance_md.toFixed(0)} · ASSO {f2040.asso_balance_md.toFixed(0)} · APUL{' '}
+                {f2040.local_balance_md.toFixed(0)}
+              </strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="charts-grid">
+        <SvgTrajectoryChart
+          title="Trajectoire de dette publique APU (2026–2056)"
+          unit="% PIB"
+          seriesList={debtSeries}
+        />
+        <SvgTrajectoryChart
+          title="Solde public Maastricht (2026–2056)"
+          unit="% PIB"
+          seriesList={balanceSeries}
+          refLineY={-3.0}
+        />
+      </div>
+
+      <div className="details-grid">
+        <div className="panel-card">
+          <h3>Piliers épistémiques (2040, Md€ 2026) &amp; LVT / Loyers</h3>
+          <div className="tier-bars">
+            <div className="tier-bar-row">
+              <span>T1 · Statutaire précis (+ financement)</span>
+              <strong>{headline.tier_breakdown_2040_md.tier1_statutory_md.toFixed(1)} Md€</strong>
+            </div>
+            <div className="tier-bar-row">
+              <span>T2 · Canal macro &amp; stabilisateurs</span>
+              <strong>{headline.tier_breakdown_2040_md.tier2_macro_md.toFixed(1)} Md€</strong>
+            </div>
+            <div className="tier-bar-row">
+              <span>T3 · Économies supposées (#20–#22)</span>
+              <strong>{headline.tier_breakdown_2040_md.tier3_assumed_savings_md.toFixed(1)} Md€</strong>
+            </div>
+          </div>
+
+          <div className="subbox">
+            <h4>LVT incrémentale post-capitalisation &amp; absorption loyers</h4>
+            <p className="muted-note">
+              Rendement net : <strong>{headline.lvt_incremental.net_yield_md.toFixed(2)} Md€</strong> ·
+              Taux incrémental exact :{' '}
+              <strong>{(headline.lvt_incremental.tau_inc * 1000).toFixed(2)} ‰</strong> · ΔV/V₀ :{' '}
+              <strong>{(headline.lvt_incremental.delta_v_ratio * 100).toFixed(2)} %</strong> · Base
+              foncière post-cap :{' '}
+              <strong>{headline.lvt_incremental.post_cap_land_base_md.toFixed(0)} Md€</strong>.
+            </p>
+            <p className="muted-note">
+              Absorption loyers zone tendue (2030, couplée au levier #17 PLU/ZAN) :{' '}
+              <strong>{headline.rent_absorption_2030_tight_pct.toFixed(2)} %</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div className="panel-card">
+          <h3>Décomposition euro-pour-euro PIB 2040 &amp; Queue retraites 2057–2075</h3>
+          <div className="tier-bars">
+            {Object.entries(CHANNEL_LABELS).map(([k, label]) => (
+              <div key={k} className="tier-bar-row">
+                <span>{label}</span>
+                <strong>{(headline.gdp_channels_2040_pct[k] || 0).toFixed(3)} %</strong>
+              </div>
+            ))}
+          </div>
+
+          <div className="subbox">
+            <h4>CapiModel — Solvabilité retraites 2057–2075</h4>
+            <div className="pension-grid">
+              <div>
+                <small>Dette transition 2056</small>
+                <strong>{headline.pension_tail.debt_2056_md.toFixed(1)} Md€</strong>
+              </div>
+              <div>
+                <small>Fonds Capi K 2056</small>
+                <strong>{headline.pension_tail.capi_2056_md.toFixed(1)} Md€</strong>
+              </div>
+              <div>
+                <small>Pic dette transition</small>
+                <strong>
+                  {headline.pension_tail.peak_debt_md.toFixed(1)} Md€ (
+                  {headline.pension_tail.peak_debt_year})
+                </strong>
+              </div>
+              <div>
+                <small>Extinction dette / Ratio 2056</small>
+                <strong>
+                  {headline.pension_tail.debt_free_year ?? 'Non soldée <= 2075'} ·{' '}
+                  {headline.pension_tail.solvency_ratio_2056.toFixed(2)}×
+                </strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="panel-card">
+        <h3>Incidence ménages statutaire (`policyengine-fr`, bande centrale)</h3>
+        {microsim && microsim.available ? (
+          <>
+            <p className="muted-note">
+              Rendement statutaire agrégé sur le panel calé (année {microsim.year}) :{' '}
+              <strong>{microsim.r_stat_meur.toFixed(1)} M€</strong>. {microsim.modelled_tail_note}
+            </p>
+            <div className="table-scroll">
+              <table className="incidence-table">
+                <thead>
+                  <tr>
+                    <th>Cellule</th>
+                    <th>n non pondéré</th>
+                    <th>Garde ≥ 30</th>
+                    <th>Δ revenu disp. (€/an)</th>
+                    <th>Δ %</th>
+                    <th>Queue Pareto modélisée</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...microsim.deciles, ...microsim.pareto_tail].map((row) => (
+                    <tr key={row.id}>
+                      <td>
+                        <strong>{row.id}</strong>
+                      </td>
+                      <td>{row.unweighted_n}</td>
+                      <td>{row.passes_30_guard ? 'OK' : 'Alerte'}</td>
+                      <td className={row.eur_yr >= 0 ? 'pos' : 'neg'}>
+                        {row.eur_yr >= 0 ? '+' : ''}
+                        {row.eur_yr.toFixed(0)} €
+                      </td>
+                      <td>{row.pct_ndv !== undefined ? `${row.pct_ndv.toFixed(2)} %` : '—'}</td>
+                      <td>{row.contains_modelled_tail ? 'Oui (I5/I6/W3)' : 'Non'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : (
+          <p className="muted-note">
+            Aucune incidence micro-statutaire disponible pour ce scénario.
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}

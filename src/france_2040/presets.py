@@ -1,0 +1,98 @@
+"""Named policy packages for the France 2040 Campaign Atlas."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from france_2040.config import FinancementMode
+
+
+@dataclass(frozen=True)
+class PresetSpec:
+    id: str
+    label: str
+    tagline: str
+    levers: dict[str, float]
+    financement: dict[str, FinancementMode]
+
+
+PRESETS: tuple[PresetSpec, ...] = (
+    PresetSpec(
+        id="statu_quo",
+        label="Statu quo",
+        tagline="Prolongation des règles 2026 (RGDU, suspension Loi 2025-1403, dérive COR/CE).",
+        levers={},
+        financement={},
+    ),
+    PresetSpec(
+        id="consolidation_classique",
+        label="Consolidation classique",
+        tagline="Hausse TVA/CSG + sous-indexation pensions D-P6 et économies ONDAM/admin modérées.",
+        levers={
+            "tva_normal": 1.5,
+            "csg_activite_delta": 0.5,
+            "indexation_pensions": -1.0,
+            "dep_admin_millesfeuille": 4.0,
+            "ondam": -1.5,
+        },
+        financement={},
+    ),
+    PresetSpec(
+        id="choc_offre_etat",
+        label="Choc d'offre + Réforme de l'État",
+        tagline="Bascules cotisations/IS financées par TVA & LVT + dérégulation PLU/énergie/travail.",
+        levers={
+            "lvt_scenario": 3.0,  # S2_IFI
+            "cotis_patronales_delta": -3.0,
+            "smic_rgdu_slope": 0.75,
+            "is_impots_prod": -2.0,
+            "travail_assurance_chomage": -10.0,
+            "travail_licenciement": 0.5,
+            "logement_offre_plu": 0.75,
+            "energie_deregulation": 0.75,
+            "dep_admin_millesfeuille": 7.0,
+            "ondam": -1.5,
+        },
+        financement={
+            "cotis_patronales_delta": "lvt_incremental",
+            "smic_rgdu_slope": "tva",
+            "is_impots_prod": "depenses",
+        },
+    ),
+    PresetSpec(
+        id="paquet_complet_2040",
+        label="Paquet complet France 2040",
+        tagline="Famille (AF déplafonnées + QF) + LVT S3_IFI + travail/RGDU/IS + Chili financé + réforme État ; solvable même à AI = 0.",
+        levers={
+            "af_deplafonnement": 1.0,
+            "ir_plafond_qf": 1.5,
+            "lvt_scenario": 5.0,  # S3_IFI
+            "tva_normal": 3.0,
+            "csg_activite_delta": 1.5,
+            "cotis_patronales_delta": -3.5,
+            "smic_rgdu_slope": 1.0,
+            "is_impots_prod": -2.0,
+            "travail_licenciement": 0.75,
+            "travail_assurance_chomage": -15.0,
+            "pension_mode": 3.0,  # Chile financed single-pocket
+            "age_legal": 66.5,
+            "indexation_pensions": -2.5,
+            "hlm_cdc_transition": 20.0,  # ESA 2010 financing only
+            "logement_offre_plu": 1.0,
+            "dep_admin_millesfeuille": 15.0,
+            "ondam": -4.0,
+            "dep_regalien_education": -3.0,
+            "energie_deregulation": 1.0,
+            "immigration_selection": 0.75,
+        },
+        financement={
+            "af_deplafonnement": "depenses",
+            "ir_plafond_qf": "depenses",
+            "cotis_patronales_delta": "lvt_incremental",
+            "smic_rgdu_slope": "tva",
+            "is_impots_prod": "depenses",
+        },
+    ),
+)
+
+PRESET_BY_ID: dict[str, PresetSpec] = {p.id: p for p in PRESETS}

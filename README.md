@@ -1,0 +1,27 @@
+# France 2040 Simulator (`france-2040-sim`)
+
+Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web application projecting France's economy, public finances, pension transition, and household living standards over **2026–2056** (headline milestone **2040**) plus a **2057–2075** macro pension/debt solvency tail.
+
+## Key Design Principles
+
+1. **Three Epistemic Lever Tiers (displayed on every UI slider):**
+   - **Tier 1 (`T1 · Moteur statutaire`)**: Computed directly on the 40,000-household panel via [`policyengine-fr`](https://github.com/alles-delenda-est/policyengine-fr).
+   - **Tier 2 (`T2 · Canal macro — élasticité sourcée`)**: Driven by a cited macro/structural elasticity with `Prudent / Central / Ambitieux` uncertainty bands.
+   - **Tier 3 (`T3 · Trajectoire d'économies supposée`)**: Assumed multi-year public-spending savings path with an explicit benchmark & sensitivity band.
+2. **No Free Lunches (`financement` rule):** Every tax-cut lever explicitly pairs with a funding rule (`deficit`, `tva`, `csg`, `lvt_incremental`, or `depenses`), including post-capitalisation land-value tax shrinkage and private-tenant rent absorption (`absorption_loyers`).
+3. **Side-by-Side Epistemic Credibility:** Every headline scenario runs alongside its **`Prudent / AI = 0`** counterpart; the flagship package (`paquet_complet_2040`) is tested to remain solvent under the `AI = 0` floor.
+4. **Open 40,000-Household Panel + Pluggable Adapters:** Default `PublishedTablesAdapter` calibrates 40,000 households (`I1–I6` income ladder + `W1–W3` tiered wealth booster, Kish `deff ≈ 1.42`, `n_eff ≈ 28,000`) from open DGFiP / Insee / WID / `LVTShift` tables via quantile placement, *gpinter*-style Pareto tails, and Deville–Särndal bounded-logit raking.
+
+## Quickstart
+
+```bash
+# Run tests and regenerate the Campaign Atlas JSON export
+python -m pytest tests/ -q
+python -m france_2040.cli --out web/public/data/atlas-export.json
+
+# Build and preview the Campaign Atlas UI
+cd web
+npm install
+npm run build
+npm run dev
+```

@@ -1,0 +1,19 @@
+# CLAUDE.md — `france-2040-sim`
+
+## Architecture
+- `src/france_2040/config.py`: Canonical constants (`N_HOUSEHOLDS = 31_700_000`, `N_SAMPLE = 40_000`, `2026–2056` + `2057–2075` tail).
+- `src/france_2040/levers.py`: 25-lever catalogue with explicit `tier` (`1`, `2`, `3`), `financement` rule, and primary citations.
+- `src/france_2040/adapters/`: `CalibrationSourceAdapter` protocol and open `PublishedTablesAdapter` (with clean interface for future CASD/Quetelet microdata).
+- `src/france_2040/panel/`: Stratified 40k allocator (Bankier/Bethel), quantile-placed copula generator, Deville–Särndal raker, and 2026–2056 longitudinal transitions.
+- `src/france_2040/tax_benefit/`: Canonical bridge importing `policyengine-fr` directly (no duplicated French tax-benefit statutes).
+- `src/france_2040/macro/`:
+  - `ai_productivity.py`: Transitory saturating AI TFP ramp (`Prudent / Central / Ambitieux / AI=0`) × capture rate `Φ ∈ [0.60, 0.85]`.
+  - `lvt_housing.py`: Mode (a) equal-yield & Mode (b) incremental LVT with exact post-capitalisation base solver & `absorption_loyers` coupled to PLU/ZAN deregulation.
+  - `pensions.py`: Single-pocket `CapiModel` port + CPI-indexed transfers + ESA 2010 HLM/CDC financing classification + `2057–2075` macro solvency tail.
+  - `apu_e1_e12.py`: 3-bloc Maastricht APU E1–E12 loop (`M = 8.45y`, `β = 3 bp/pt`) & exact cause decomposition (`< 1e-6`).
+- `web/`: React 19 + Vite 7 Campaign Atlas rendering deterministic + Monte Carlo exports and displaying T1/T2/T3 badges on every lever.
+
+## Rules
+- Never merge restricted microdata (`data/restricted/`) into the repository.
+- Never double-count EPL, AI public-sector productivity, or LVT tax-swap efficiency across modules.
+- Always display side-by-side `Prudent / AI = 0` results and enforce the `≥ 30` unweighted records reporting guard.

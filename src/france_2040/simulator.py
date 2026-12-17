@@ -1,0 +1,374 @@
+"""Unified simulation orchestrator tying 40k panel, policyengine-fr, macro & E1–E12."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from france_2040.config import (
+    END_YEAR,
+    GDP_2026_MD,
+    HEADLINE_YEAR,
+    REF_INFLATION,
+    REF_REAL_GROWTH,
+    START_YEAR,
+    EpistemicBand,
+    FinancementMode,
+)
+from france_2040.levers import LEVER_BY_ID
+from france_2040.macro.ai_productivity import AiYearEffect, compute_ai_tfp_path
+from france_2040.macro.apu_e1_e12 import YearlyApuRow, project_apu_e1_e12
+from france_2040.macro.lvt_housing import (
+    LvtIncrementalState,
+    compute_incremental_lvt_state,
+    compute_rent_absorption_share,
+)
+from france_2040.macro.pensions import PensionTailSummary, project_pension_module
+from france_2040.panel.generator import SyntheticPanel, build_synthetic_panel
+from france_2040.panel.transitions import step_panel_year
+from france_2040.tax_benefit.policyengine_bridge import (
+    PolicyEngineBridgeResult,
+    compute_panel_incidence_with_policyengine,
+)
+
+
+@dataclass(frozen=True)
+class SimulationRequest:
+    levers: dict[str, float]
+    financement: dict[str, FinancementMode]
+    band: EpistemicBand = "central"
+    ai_enabled: bool = True
+    sigma_zero_floor: bool = False
+    lvt_capitalisation_rate: float = 1.0
+    run_policyengine_microsim: bool = False
+
+
+@dataclass(frozen=True)
+class SimulationResult:
+    request: SimulationRequest
+    band: EpistemicBand
+    ai_enabled: bool
+    apu_rows: list[YearlyApuRow]
+    ai_path: list[AiYearEffect]
+    pension_summary: PensionTailSummary
+    lvt_incremental: LvtIncrementalState
+    rent_absorption_2030_tight_pct: float
+    tier_breakdown_2040_md: dict[str, float]
+    gdp_channels_2040_pct: dict[str, float]
+    microsim: PolicyEngineBridgeResult | None
+    final_panel_summary: dict[str, float]
+    is_solvent_2056: bool
+
+
+def _band_multiplier(band: EpistemicBand) -> float:
+    return {"prudent": 0.65, "central": 1.0, "ambitieux": 1.35}[band]
+
+
+def _estimate_lever_impacts_2026_md(
+    levers: dict[str, float],
+    financement: dict[str, FinancementMode],
+    band: EpistemicBand,
+    *,
+    sigma_zero_floor: bool,
+    cap_rate: float,
+) -> tuple[dict[str, float], dict[str, float], dict[str, float], LvtIncrementalState]:
+    """Compute annual full-ramp static (T1), macro elasticity (T2), and assumed savings (T3) flows."""
+    bm = 0.0 if sigma_zero_floor else _band_multiplier(band)
+
+    # Full-ramp static fiscal deltas in Md EUR (+ improves primary balance, - costs revenue)
+    static_by_lever: dict[str, float] = {
+        "af_deplafonnement": -1.0 * levers.get("af_deplafonnement", 0.0),
+        "af_premier_enfant_ou_taux": -(levers.get("af_premier_enfant_ou_taux", 0.0) / 0.16) * 3.2,
+        "ir_plafond_qf": -max(0.0, levers.get("ir_plafond_qf", 1.0) - 1.0) * 1.9,
+        # Mode (a) equal-yield LVT: neutral on total national yield (small household/corporate shift)
+        "lvt_scenario": 0.0,
+        "ir_bareme_delta": levers.get("ir_bareme_delta", 0.0) * 0.95,
+        "pfu_delta": levers.get("pfu_delta", 0.0) * 0.45,
+        "tva_normal": levers.get("tva_normal", 0.0) * 5.6,
+        "cotis_patronales_delta": levers.get("cotis_patronales_delta", 0.0) * 7.8,
+        "csg_activite_delta": levers.get("csg_activite_delta", 0.0) * 11.2,
+        "travail_assurance_chomage": -levers.get("travail_assurance_chomage", 0.0) * 0.37,
+        "smic_rgdu_slope": -levers.get("smic_rgdu_slope", 0.0) * 2.4,
+        "indexation_pensions": -levers.get("indexation_pensions", 0.0) * 8.2,
+        # Disable #19 DMTO standalone when LVT mode (a) is active
+        "dmto_reduction": (
+            0.0
+            if levers.get("lvt_scenario", 0.0) >= 1.0
+            else -levers.get("dmto_reduction", 0.0) * 0.138
+        ),
+        "is_impots_prod": levers.get("is_impots_prod", 0.0) * 2.6,
+    }
+
+    # Tier 3 assumed public-spending savings paths (+ improves primary balance)
+    tier3_by_lever: dict[str, float] = {
+        "dep_admin_millesfeuille": levers.get("dep_admin_millesfeuille", 0.0) * 4.2,
+        "ondam": -levers.get("ondam", 0.0) * 6.0,
+        "dep_regalien_education": -levers.get("dep_regalien_education", 0.0) * 3.5,
+    }
+
+    # Tier 2 behavioural & macro offsets (including age_legal)
+    age_shift = levers.get("age_legal", 64.0) - 64.0
+    pension_mode = round(levers.get("pension_mode", 0.0))
+    equinoxe_net = 18.0 if pension_mode in (1, 3) else 0.0
+    age_savings = age_shift * 9.5
+
+    # Behavioural revenue leakage (E3) proportional to statutory tax shifts
+    behav_leak = (
+        -abs(static_by_lever["ir_bareme_delta"])
+        * 0.18
+        * (1.0 if static_by_lever["ir_bareme_delta"] > 0 else -0.5)
+        - max(0.0, static_by_lever["pfu_delta"]) * 0.35
+        - abs(age_savings) * 0.20 * (1.0 if age_savings > 0 else -1.0)
+    )
+    tier2_fiscal = {
+        "age_legal_et_equinoxe": age_savings + equinoxe_net,
+        "behavioural_erosion": behav_leak,
+    }
+
+    # Supply GDP channels (permanent structural level % of GDP by channel, full ramp)
+    supply_channels = {
+        "labour_wedge": bm
+        * (
+            max(0.0, -levers.get("cotis_patronales_delta", 0.0)) * 0.22
+            + levers.get("smic_rgdu_slope", 0.0) * 0.35
+            + max(0.0, -levers.get("travail_assurance_chomage", 0.0)) * 0.03
+        ),
+        "age_legal_participation": bm * max(-0.4, age_shift * 0.38),
+        "housing_plu_mobility": bm * levers.get("logement_offre_plu", 0.0) * 0.65,
+        "corporate_capital_is": bm * max(0.0, -levers.get("is_impots_prod", 0.0)) * 0.20,
+        "energy_industrial": bm * levers.get("energie_deregulation", 0.0) * 0.45,
+        "immigration_mix": bm * levers.get("immigration_selection", 0.0) * 0.30,
+    }
+
+    # Explicit financement rule for every tax cut
+    tva_fund_needed = 0.0
+    csg_fund_needed = 0.0
+    lvt_fund_needed = 0.0
+    dep_fund_requested = 0.0
+    total_dep_savings = sum(tier3_by_lever.values())
+
+    for lid, spec in LEVER_BY_ID.items():
+        if not spec.supports_financement:
+            continue
+        cost = max(0.0, -static_by_lever.get(lid, 0.0))
+        if cost <= 0.0:
+            continue
+        mode = financement.get(lid, "deficit")
+        if mode == "tva":
+            tva_fund_needed += cost
+        elif mode == "csg":
+            csg_fund_needed += cost
+        elif mode == "lvt_incremental":
+            lvt_fund_needed += cost
+        elif mode == "depenses":
+            dep_fund_requested += cost
+
+    # Funding from `depenses` cannot create phantom money above actual #20-#22 savings
+    dep_fund_covered = min(dep_fund_requested, max(0.0, total_dep_savings))
+    lvt_state = compute_incremental_lvt_state(lvt_fund_needed, cap_rate=cap_rate)
+
+    financement_flows = {
+        "tva": tva_fund_needed,
+        "csg": csg_fund_needed,
+        "lvt_incremental": lvt_state.net_yield_md,
+        # `depenses` is already inside tier3_by_lever (no double-counting); unfinanced excess stays deficit
+        "depenses_covered_check": dep_fund_covered,
+    }
+
+    return (
+        static_by_lever,
+        tier2_fiscal,
+        tier3_by_lever,
+        lvt_state,
+        supply_channels,
+        financement_flows,
+    )
+
+
+def run_simulation(
+    request: SimulationRequest,
+    *,
+    panel: SyntheticPanel | None = None,
+    reference_result: SimulationResult | None = None,
+) -> SimulationResult:
+    """Execute the unified 2026–2056 micro-macro simulation + 2057–2075 pension tail."""
+    base_panel = panel if panel is not None else build_synthetic_panel()
+    years = list(range(START_YEAR, END_YEAR + 1))
+    n_years = len(years)
+
+    (
+        static_by_lever,
+        tier2_fiscal,
+        tier3_by_lever,
+        lvt_state,
+        supply_channels,
+        fin_flows,
+    ) = _estimate_lever_impacts_2026_md(
+        request.levers,
+        request.financement,
+        request.band,
+        sigma_zero_floor=request.sigma_zero_floor,
+        cap_rate=request.lvt_capitalisation_rate,
+    )
+
+    ai_path = compute_ai_tfp_path(
+        years,
+        request.band,
+        ai_enabled=request.ai_enabled and not request.sigma_zero_floor,
+        energie_dereg=request.levers.get("energie_deregulation", 0.0),
+        are_activation_score=max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
+        rgdu_reform=request.levers.get("smic_rgdu_slope", 0.0),
+        epl_reform=request.levers.get("travail_licenciement", 0.0),
+    )
+
+    ex_ante_series: list[float] = []
+    fin_series: list[float] = []
+    behav_series: list[float] = []
+    ys_struct_series: list[float] = []
+    ai_level_series: list[float] = []
+    demand_series: list[float] = []
+
+    total_t1_full = sum(static_by_lever.values())
+    total_t3_full = sum(tier3_by_lever.values())
+    total_t2_pension_full = tier2_fiscal["age_legal_et_equinoxe"]
+    total_behav_full = tier2_fiscal["behavioural_erosion"]
+    total_fin_full = fin_flows["tva"] + fin_flows["csg"] + fin_flows["lvt_incremental"]
+    total_ys_struct = sum(supply_channels.values())
+
+    # Private-tenant rent absorption (coupled inversely to #17 PLU/ZAN deregulation)
+    plu_int = request.levers.get("logement_offre_plu", 0.0)
+    abs_tight_2030 = compute_rent_absorption_share(
+        4, is_tight_zone=True, plu_dereg_intensity=plu_int
+    )
+
+    for idx, _y in enumerate(years):
+        # Equation E2: ex-ante fiscal measures are indexed to reference nominal GDP Yb(t)
+        yb_idx = GDP_2026_MD * ((1.0 + REF_REAL_GROWTH + REF_INFLATION) ** idx)
+        gdp_scale = yb_idx / GDP_2026_MD
+
+        # 2026 is initial year (reforms act from 2027, age_legal from 2028)
+        ramp = 0.0 if idx == 0 else min(1.0, idx / 4.0)
+        ramp_t3 = 0.0 if idx == 0 else min(1.0, idx / 6.0)
+        ramp_age = 0.0 if idx <= 1 else min(1.0, (idx - 1) / 6.0)
+        ramp_sup = 0.0 if idx == 0 else min(1.0, idx / 8.0)
+
+        ex_ante_y = (
+            total_t1_full * ramp + total_t3_full * ramp_t3 + total_t2_pension_full * ramp_age
+        ) * gdp_scale
+        fin_y = total_fin_full * ramp * gdp_scale
+        behav_y = total_behav_full * ramp * gdp_scale
+
+        # Small rent-absorption land-value recapture feedback when incremental LVT is active
+        if fin_flows["lvt_incremental"] > 0.0 and idx >= 1:
+            tax_cuts_md = sum(max(0.0, -v) for v in static_by_lever.values())
+            fin_y += tax_cuts_md * abs_tight_2030 * 0.08 * ramp * gdp_scale
+
+        ex_ante_series.append(ex_ante_y)
+        fin_series.append(fin_y)
+        behav_series.append(behav_y)
+        ys_struct_series.append(total_ys_struct * ramp_sup)
+        ai_level_series.append(ai_path[idx].cumulative_level_pct)
+        prev_ex = ex_ante_series[idx - 1] + fin_series[idx - 1] if idx > 0 else 0.0
+        demand_series.append(-0.45 * ((ex_ante_y + fin_y) - prev_ex))
+
+    ref_apu = reference_result.apu_rows if reference_result is not None else None
+    apu_rows = project_apu_e1_e12(
+        ex_ante_by_year_md=ex_ante_series,
+        financement_by_year_md=fin_series,
+        behav_by_year_md=behav_series,
+        ys_structural_pct_by_year=ys_struct_series,
+        ai_level_pct_by_year=ai_level_series,
+        demand_impulse_by_year_md=demand_series,
+        reference_rows=ref_apu,
+    )
+
+    pension_mode = round(request.levers.get("pension_mode", 0.0))
+    pension_summary = project_pension_module(
+        pension_mode=pension_mode,
+        age_legal=request.levers.get("age_legal", 64.0),
+        indexation_pensions_pp=request.levers.get("indexation_pensions", 0.0),
+        hlm_cdc_annual_md=request.levers.get("hlm_cdc_transition", 0.0),
+        real_return={"prudent": 0.035, "central": 0.045, "ambitieux": 0.055}[request.band],
+        inflation=REF_INFLATION,
+    )
+
+    # Advance 40,000-household longitudinal panel from 2026 to 2056
+    cur_panel = base_panel
+    reallocation = min(
+        1.0,
+        0.4 * request.levers.get("travail_licenciement", 0.0)
+        + 0.35 * request.levers.get("smic_rgdu_slope", 0.0)
+        + 0.25 * max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
+    )
+    capi_share = 0.0 if pension_mode in (0, 1) else (0.14 if pension_mode == 2 else 0.75)
+    for idx in range(1, n_years):
+        cur_panel = step_panel_year(
+            cur_panel,
+            years[idx],
+            nominal_wage_growth=REF_INFLATION + REF_REAL_GROWTH,
+            ai_tfp_pp=ai_path[idx].realized_tfp_pp,
+            labour_reallocation_score=reallocation,
+            immigration_selection=request.levers.get("immigration_selection", 0.0),
+            target_age_legal=request.levers.get("age_legal", 64.0),
+            pension_capi_share=capi_share,
+            capi_nominal_return=0.065,
+        )
+
+    microsim = (
+        compute_panel_incidence_with_policyengine(base_panel, request.levers, year=2025)
+        if request.run_policyengine_microsim
+        else None
+    )
+
+    idx_2040 = HEADLINE_YEAR - START_YEAR
+    row_2040 = apu_rows[idx_2040]
+    row_2056 = apu_rows[-1]
+    gdp_2040_channels = {
+        **{k: round(v, 3) for k, v in supply_channels.items()},
+        "ai_tfp_level": round(ai_path[idx_2040].cumulative_level_pct, 3),
+        "cyclical_demand": round(row_2040.yd_pct, 3),
+        "total_vs_ref_pct": round(row_2040.ys_pct + row_2040.yd_pct, 3),
+        "gdp_gain_md_eur": round(row_2040.gdp_md - row_2040.yb_md, 2),
+    }
+
+    tier_2040 = {
+        "tier1_statutory_md": round(total_t1_full + total_fin_full, 2),
+        "tier2_macro_md": round(
+            total_t2_pension_full + total_behav_full + row_2040.stab_supply_md, 2
+        ),
+        "tier3_assumed_savings_md": round(total_t3_full, 2),
+    }
+
+    w_end = cur_panel.weights
+    final_panel_summary = {
+        "year": float(cur_panel.year),
+        "mean_wage_eur": round(float(np.sum(w_end * cur_panel.salaire_brut) / np.sum(w_end)), 1),
+        "mean_capi_pot_eur": round(
+            float(np.sum(w_end * cur_panel.pot_capi_eur) / np.sum(w_end)), 1
+        ),
+        "retiree_share": round(
+            float(np.sum(w_end * (cur_panel.employment_status == 4)) / np.sum(w_end)), 4
+        ),
+    }
+
+    # Solvency definition: Maastricht deficit <= 3.0% GDP by 2056 & debt-ratio trajectory bounded/declining
+    is_solvent = (row_2056.maastricht_balance_pct_gdp >= -3.0) and (
+        row_2056.debt_pct_gdp <= apu_rows[-6].debt_pct_gdp + 0.5
+    )
+
+    return SimulationResult(
+        request=request,
+        band=request.band,
+        ai_enabled=request.ai_enabled and not request.sigma_zero_floor,
+        apu_rows=apu_rows,
+        ai_path=ai_path,
+        pension_summary=pension_summary,
+        lvt_incremental=lvt_state,
+        rent_absorption_2030_tight_pct=round(100.0 * abs_tight_2030, 2),
+        tier_breakdown_2040_md=tier_2040,
+        gdp_channels_2040_pct=gdp_2040_channels,
+        microsim=microsim,
+        final_panel_summary=final_panel_summary,
+        is_solvent_2056=is_solvent,
+    )

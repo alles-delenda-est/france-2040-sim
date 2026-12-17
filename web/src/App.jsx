@@ -1,0 +1,111 @@
+import React, { useEffect, useState } from 'react'
+import LeverCatalog from './components/LeverCatalog.jsx'
+import ScenarioCharts from './components/ScenarioCharts.jsx'
+
+export default function App() {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(null)
+  const [presetId, setPresetId] = useState('paquet_complet_2040')
+  const [band, setBand] = useState('central')
+
+  useEffect(() => {
+    fetch('./data/atlas-export.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
+      .then(setData)
+      .catch((err) => setError(err.message))
+  }, [])
+
+  if (error) {
+    return (
+      <main className="app-shell">
+        <div className="panel-card error-card">
+          <h1>Erreur de chargement</h1>
+          <p>Impossible de charger atlas-export.json : {error}</p>
+        </div>
+      </main>
+    )
+  }
+
+  if (!data) {
+    return (
+      <main className="app-shell">
+        <div className="panel-card">Chargement de l&apos;Atlas France 2040…</div>
+      </main>
+    )
+  }
+
+  const scenarioList = Object.values(data.scenarios)
+  const activeScenario = data.scenarios[presetId] || scenarioList[0]
+  const statuQuo = data.scenarios.statu_quo
+
+  return (
+    <main className="app-shell">
+      <header className="hero-header">
+        <div>
+          <span className="eyebrow">Atlas de campagne France 2040 · Simulateur micro-macro unifié</span>
+          <h1>France 2040 — Architecture budgétaire, foncière, retraites &amp; IA × Travail</h1>
+          <p className="muted-note">
+            Panel stratifié de <strong>{data.panel_meta.n_sample.toLocaleString('fr-FR')}</strong>{' '}
+            ménages (DEFF Kish {data.panel_meta.kish_deff} · n_eff ≈{' '}
+            {data.panel_meta.n_eff.toLocaleString('fr-FR')}) · Moteur statutaire{' '}
+            <code>policyengine-fr</code>{' '}
+            <strong>{data.panel_meta.policyengine_fr_active ? 'actif' : 'inactif'}</strong> ·
+            Boucle APU 3 blocs E1–E12 + queue retraites CapiModel 2057–2075.
+          </p>
+        </div>
+
+        <div className="control-bar">
+          <div className="control-group">
+            <label htmlFor="preset-select">Paquet de politiques publiques</label>
+            <select
+              id="preset-select"
+              value={activeScenario.id}
+              onChange={(e) => setPresetId(e.target.value)}
+            >
+              {scenarioList.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="control-group">
+            <span>Fourchette d&apos;incertitude (élasticités + IA)</span>
+            <div className="filter-pills">
+              {[
+                { id: 'prudent', label: 'Prudent' },
+                { id: 'central', label: 'Central' },
+                { id: 'ambitieux', label: 'Ambitieux' },
+              ].map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  className={`pill-btn ${band === b.id ? 'active' : ''}`}
+                  onClick={() => setBand(b.id)}
+                >
+                  {b.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="scenario-tagline">
+        <strong>{activeScenario.label} :</strong> {activeScenario.tagline}
+      </div>
+
+      <ScenarioCharts scenario={activeScenario} statuQuo={statuQuo} band={band} />
+
+      <LeverCatalog
+        levers={data.levers}
+        scenarioLevers={activeScenario.levers}
+        scenarioFinancement={activeScenario.financement}
+      />
+    </main>
+  )
+}
