@@ -55,3 +55,13 @@ HOUSEHOLD_LAND_VALUE_MD: float = 4_221.0
 ECONOMY_LAND_VALUE_MD: float = 6_700.0
 LAND_R0_DISCOUNT_MINUS_G: float = 0.030  # r - g = 3.0%
 LAND_TAU0: float = 0.005  # baseline ~0.5% effective recurrent property tax
+
+# Pension reform yields (2026 EUR, full ramp). Single source for simulator AND pension module.
+# Équinoxe progressive pension reductions: ~20.5 Md EUR/yr (CapiModel `equinoxeSavings`,
+# critique.md). The separate 10% pension-abatement removal (~7.0 Md EUR, an IR measure)
+# is NOT included here (open question for Patrick).
+EQUINOXE_SAVINGS_MD: float = 20.5
+# Legal retirement age: savings per year of age. 9.5 kept as-is in this PR; reconciled with
+# budget_fr_sim_test (`rend.age_legal.hausse` = 4.95) in the parameter-catalogue PR.
+AGE_LEGAL_SAVINGS_MD_PER_YEAR: float = 9.5
+PENSION_INDEXATION_MD_PER_PP: float = 8.2
