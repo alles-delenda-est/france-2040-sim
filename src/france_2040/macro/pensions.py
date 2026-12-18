@@ -20,7 +20,8 @@ from france_2040.macro.reference_path import interp_table, pension_ageing_cost_p
 # ---------------------------------------------------------------------------------------------
 # Chile-mode (pension_mode 3) calibration to CapiModel `chili_finance`, consolidated basis
 # (fiscalTransferMode 'none': the State transfer is intra-APU and nets to zero), CapiModel
-# GitHub main 2b51e7d + the repayment-fund double-count fix (CapiModel PR #74), simplified-view
+# GitHub main 2b51e7d + the repayment-fund double-count fix (CapiModel PR #69, which replaced
+# #74 with identical figures; #70 moves them by <= 2 %), simplified-view
 # base. Engine result: transition debt 3,375 Md EUR in 2056, peak 15,818 Md EUR in 2087, not
 # repaid by 2096. Ratios are expressed against THIS module's diverted base.
 # Reduced form, fitted year by year to the engine's own flows (see
