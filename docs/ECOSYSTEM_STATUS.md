@@ -22,8 +22,8 @@ weekend-review (standalone audit log & process rules)
 | `weekend-review` | none | `#1` review process, `#2` routine-disabled note, `#3` LVTShift total corrected. |
 | `CapiModel` | none | `#69` single-pocket conservation (Chile mode), `#70` CPI indexing of nominal transfers, `#71` employer contributions + Sweden parity in the individual view, `#73` CI (all 18 Dec). |
 | `policyengine-fr` | none | `#60` employer-contribution factory + positive pension/ARE knots, `#61` taxe foncière / THRS calibration, `#63` 2026 RGDU and enacted social parameters, `#58` rents-fixed simplification, `#59` LVTShift yields watcher (all 18 Dec). Snapshot `main` = `20ec262`. |
-| `budget_fr_sim_test` | `#80` snapshot re-sync to `policyengine-fr@20ec262` + watcher + docs (High risk, awaiting review); `#78` draft, status merge into « estimé », to be rebuilt last | `#74` December 2026 parameter review, `#75`/`#76` LVT re-pin and exact tiers, `#77` branch-from-main docs, `#79` interpolation sign fix (all 18 Dec). |
-| `france-2040-sim` | `#8` this CI workflow + page; `#13` base issuance rate 3.5 % → 3.75 % (High risk, awaiting Patrick's decision) | Remediation stack `#1`–`#5`, Chile transition calibrated to CapiModel `#6`, financing choice `#7`, graduated VAT/CSG `#9`, sovereign-premium presets `#10`, Équinoxe flagship `#11`, VAT base broadening `#12` (all 18 Dec). |
+| `budget_fr_sim_test` | `#78` draft, status merge into « estimé », to be rebuilt last | `#74` December 2026 parameter review, `#75`/`#76` LVT re-pin and exact tiers, `#77` branch-from-main docs, `#79` interpolation sign fix, `#80` snapshot re-sync to `policyengine-fr@20ec262` + watcher + docs (all 18 Dec). |
+| `france-2040-sim` | none | Remediation stack `#1`–`#5`, Chile transition calibrated to CapiModel `#6`, financing choice `#7`, CI workflow + this page `#8`, graduated VAT/CSG `#9`, sovereign-premium presets `#10`, Équinoxe flagship `#11`, VAT base broadening `#12`, base issuance rate 3.5 % → 3.75 % `#13` (all 18 Dec). |
 
 ## `france-2040-sim`: still pre-alpha
 
@@ -38,6 +38,7 @@ The README banner stays until the headline results are re-run and checked agains
 
 ## Watchers and scheduled jobs
 
-- `budget_fr_sim_test`: daily `lvt-yields-watch.yml`; `microsim-snapshot-watch.yml` once `#80` lands.
+- `budget_fr_sim_test`: daily `lvt-yields-watch.yml` and `microsim-snapshot-watch.yml`.
 - `policyengine-fr`: daily LVTShift `yields.json` watch (`#59`).
-- The 8-hourly France 2040 cloud PR reviewer is to be switched off once `#8` and `#13` are resolved.
+- `france-2040-sim`: CI on every PR and on `main` (`#8`).
+- The 8-hourly France 2040 cloud PR reviewer was switched off on 18 Dec 2026; its tracker issues are closed.
