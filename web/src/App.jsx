@@ -118,7 +118,8 @@ export default function App() {
               <div className="filter-pills" role="group" aria-labelledby="transition-fin-label">
                 {[
                   { id: 'deficit', label: 'Emprunt (dette)' },
-                  { id: 'tva', label: 'Hausse de TVA' },
+                  { id: 'tva', label: 'Hausse du taux normal de TVA' },
+                  { id: 'tva_assiette', label: 'Fin des taux réduits de TVA' },
                   { id: 'csg', label: 'Hausse de CSG' },
                 ]
                   .filter((o) => o.id === 'deficit' || finOptions[o.id])

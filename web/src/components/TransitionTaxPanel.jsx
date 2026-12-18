@@ -35,21 +35,43 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
   const years = SHOW_YEARS.filter((y) => tax.incidence_pct_income_by_decile?.[y])
   const beyond = tax.years_beyond_validated_range ?? []
   const p = tax.params ?? {}
-  const isVat = tax.kind === 'tva'
+  const isVat = tax.kind === 'tva' || tax.kind === 'tva_assiette'
+  const isBase = tax.kind === 'tva_assiette'
+  const unit = tax.unit_label ?? 'pt'
+  const uncovered = tax.uncovered_md_by_year ?? []
+  const uncoveredYears = tax.years.filter((y, i) => (uncovered[i] ?? 0) > 0)
+  const uncoveredTotal = uncovered.reduce((a, v) => a + (v > 0 ? v : 0), 0)
   const pct = (share) => fmt(100 * share, 0)
   return (
     <section className="transition-tax" aria-labelledby="transition-tax-title">
       <h3 id="transition-tax-title">Ce que l&apos;impôt de transition demande : {tax.label}</h3>
       <p>
-        Hausse de taux nécessaire (fourchette {BAND_LABELS[bandLabel] ?? bandLabel}) :{' '}
+        {isBase
+          ? 'Alignement des taux réduits (10 %, 5,5 %, 2,1 %) sur le taux normal nécessaire'
+          : 'Hausse de taux nécessaire'}{' '}
+        (fourchette {BAND_LABELS[bandLabel] ?? bandLabel}) :{' '}
         {years.map((y, k) => (
           <span key={y}>
             {k > 0 && ' · '}
-            <strong>{fmt(pointsIn(y))} pt</strong> en {y}
+            <strong>
+              {fmt(pointsIn(y), isBase ? 0 : 1)} {unit}
+            </strong>{' '}
+            en {y}
           </span>
         ))}
-        . Un point rapporte {fmt(p.yield_md_per_pt_2025)} Md€ (euros 2025).
+        .{' '}
+        {isBase
+          ? `L'alignement complet rapporte au plus ${fmt(p.yield_md_per_pt_2025 * (tax.hard_max_pts ?? 100), 0)} Md€ (euros 2025).`
+          : `Un point rapporte ${fmt(p.yield_md_per_pt_2025)} Md€ (euros 2025).`}
       </p>
+      {uncoveredYears.length > 0 && (
+        <p className="transition-tax-warning" role="note">
+          <span aria-hidden="true">⚠️ </span>
+          Années {yearRanges(uncoveredYears)} : même l&apos;alignement complet ne suffit pas. Le
+          reste ({fmt(uncoveredTotal, 0)} Md€ courants au total) est emprunté ; les
+          prélèvements sur les fonds capitalisés le remboursent ensuite s&apos;ils le peuvent.
+        </p>
+      )}
       {beyond.length > 0 && (
         <p className="transition-tax-warning" role="note">
           <span aria-hidden="true">⚠️ </span>
@@ -90,11 +112,16 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
         </table>
       </div>
       <small className="muted-note">
-        {isVat
+        {isBase
+          ? `Fin des taux réduits : plus régressive, par euro prélevé, qu'une hausse du taux normal (alimentation, énergie et transports pèsent plus dans le budget des ménages modestes : D1 environ +47 %, D10 environ −24 % par rapport au taux normal). Les exonérations (santé, éducation, finance, loyers) ne sont pas incluses : la plupart sont imposées par la directive TVA. La revalorisation des pensions et prestations indexées reprend environ ${pct(p.indexation_clawback_share)} % du rendement à partir de la 2e année (confiance faible).`
+          : isVat
           ? `TVA : régressive (les ménages modestes consomment une plus grande part de leur revenu) et payée aussi par les retraités. Elle fait monter les prix ; la revalorisation des pensions et prestations indexées en reprend environ ${pct(p.indexation_clawback_share)} % à partir de la 2e année (estimation, confiance faible), ce qui exige un taux plus élevé et atténue l'effort des retraités et allocataires par rapport à ce tableau.`
           : "CSG (toutes assiettes : revenus d'activité, retraites et chômage, capital) : très faible pour les deux premiers déciles, croissante jusqu'au 4e, puis à peu près proportionnelle au revenu. Pas d'effet sur les prix."}{' '}
         Fuite (fraude, évitement) : {pct(p.leakage_share)} % du rendement. Coût de long terme :{' '}
-        {fmt(p.sigma_gdp_pct_per_pt, 2)} % de PIB par point, atteint progressivement en 5 ans. Sources :
+        {isBase
+          ? `${fmt(p.sigma_gdp_pct_per_pt * 10, 2)} % de PIB par tranche de 10 % d'alignement`
+          : `${fmt(p.sigma_gdp_pct_per_pt, 2)} % de PIB par point`}
+        , atteint progressivement en 5 ans. Sources :
         microsimulation policyengine-fr (incidence), budget_fr_sim_test (rendements, élasticités) —
         voir docs/TRANSITION_TAX_FINANCING.md.
       </small>

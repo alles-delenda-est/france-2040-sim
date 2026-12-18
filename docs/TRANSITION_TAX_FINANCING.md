@@ -80,3 +80,58 @@ Still needed:
 - a French estimate of the VAT vs CSG multiplier gap;
 - sourced CPI-indexed spending shares;
 - leakage that rises with the rate.
+
+## Third option: removing the reduced VAT rates (base broadening)
+
+Patrick asked on 2026-12-18 to separate this from a rise in the standard rate. It is the option
+`tva_assiette` in `macro/tax_financing.py`.
+
+**What it does.** It moves the reduced rates (10 %, 5.5 %, 2.1 %) towards 20 %. One "point" is
+1 % of the way to full alignment, and 100 means every reduced rate is at 20 %. **Exemptions
+are not included.** Health, education, finance and residential rents are mostly exempt by
+obligation under the EU VAT Directive (arts. 132 and 135), and rents are partly imputed.
+
+**Ceiling.** Full alignment yields at most **53 Md€** (2025 euros). It is a hard limit: whatever
+the tax cannot cover is **borrowed**, and spare levy capacity on the funded accounts repays that
+borrowing later.
+- Conseil des prélèvements obligatoires (Feb 2023): 47 Md€ forgone through all reduced rates,
+  of which only 17 Md€ is classed as tax expenditure. Scaled to 2025 household consumption
+  (×1.13), this gives 53 Md€ (medium confidence).
+- Cour des comptes: about 50 Md€ (an older estimate); the intermediate rate alone, about
+  12.5 Md€.
+- Cross-check: the INSEE Budget de Famille basket in policyengine-fr
+  (`insee_bdf_vat_shares.json`) gives 65 Md€ static, households only. The same basket
+  reproduces household VAT receipts: 147.6 Md€ implied, against 150 Md€ actual.
+
+| Parameter | Standard rate +1 pt | Base broadening (per 7.5 Md€ raised) | Confidence |
+|---|---|---|---|
+| Leakage | 3 % | **5 %** (restaurants and renovation are cash-intensive) | Low |
+| CPI indexation clawback (year 2+) | 20 % | 20 % (about the same CPI effect per euro; pass-through of VAT *rises* is close to full: Benzarti et al. 2020) | Low |
+| Long-run GDP effect | −0.12 % | −0.12 % (conservative: the Mirrlees Review argues a uniform rate is *more* efficient) | Low |
+| Burden, D1 (% of disposable income) | 0.41 | **0.60** (×1.47) | Medium |
+| Burden, D10 (% of disposable income) | 0.21 | **0.16** (×0.76) | Medium |
+
+**Incidence.** Per euro raised, removing the reduced rates is **more regressive** than raising
+the standard rate. Food, energy and transport, which are taxed at reduced rates, weigh more in
+the budgets of modest households. The figures come from the BDF basket by decile in
+policyengine-fr, applied to its standard-rate vector. In euros, richer households lose more,
+which is why reduced rates are called "poorly targeted". As a share of income, the poor lose
+more.
+
+**Results (Chile variant, prudent floor, AI = 0, Commission reference):**
+
+| Financing | 2040 balance / debt | 2056 balance / debt |
+|---|---|---|
+| Borrowing | −2.4 % / 130 % | −5.9 % / 117 % |
+| Standard VAT rate rise | +0.1 % / 92 % | −0.3 % / 51 % |
+| **Removing reduced rates** | **−1.2 % / 116 %** | **−3.9 % / 90 %** |
+| CSG rise | +0.3 % / 89 % | +0.0 % / 47 % |
+
+The ceiling binds in about 10 years (full alignment from 2027 and again in the 2050s). In
+those years about 1.9 tn€ in total is borrowed. Base broadening is a credible way to raise tens
+of billions, but it cannot by itself finance a transition that costs hundreds of billions a year.
+
+**Not modelled:**
+- sector-specific employment effects (restaurants, construction);
+- partial alignment by bucket, for example the intermediate rate only. The lever moves all
+  three reduced rates in proportion.
