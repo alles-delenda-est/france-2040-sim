@@ -43,7 +43,7 @@ How the anchors are built:
 | Debt at the start of 2026 | 3,460 Md€ | End-2025 debt of 115.7 % of GDP (Insee, 29 May 2026). 2025 GDP ≈ 2,990 Md€, from the 152.5 Md€ = 5.1 % deficit. |
 | 2026 interest | 79.2 Md€ | PLF 2027 |
 | Issuance rate `RATE_STAR` | 3.5 % (was 4.38 %) | Calibrated so the model reproduces 79 Md€ (2026), about 91 Md€ (2027, PLF 2027) and over 100 Md€ by 2029 (Cour des comptes, June 2026) |
-| Spread | +3 bp per point of debt above 115.7 %, capped at +400 bp | Unchanged; unsourced; to be catalogued in PR 5 |
+| Spread | +3 bp per point of debt above 115.7 %, no cap (default "centrale" preset) | Sourced presets 0 / 2 / 3 / 6 bp: see RISK_PREMIUM.md |
 | Real growth | 1.1 %/yr, constant | Close to the EC Ageing Report's potential growth for France; see the limitations |
 
 The old values (debt 3,620 Md€, issuance rate 4.38 %) made interest climb to 27 % of GDP by

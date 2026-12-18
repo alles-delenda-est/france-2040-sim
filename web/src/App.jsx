@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import LeverCatalog from './components/LeverCatalog.jsx'
 import ScenarioCharts from './components/ScenarioCharts.jsx'
 import TransitionTaxPanel from './components/TransitionTaxPanel.jsx'
+import RiskPremiumPanel from './components/RiskPremiumPanel.jsx'
 import ReferenceWarning from './components/ReferenceWarning.jsx'
 
 export default function App() {
@@ -171,6 +172,13 @@ export default function App() {
       </div>
 
       <ScenarioCharts scenario={activeScenario} statuQuo={statuQuo} band={band} />
+
+      <RiskPremiumPanel
+        sensitivity={baseScenario.risk_premium_sensitivity}
+        presets={data.risk_premium_presets}
+        defaultPreset={data.risk_premium_default}
+        debtMaxPct={data.risk_premium_empirical_debt_max_pct}
+      />
 
       <LeverCatalog
         levers={data.levers}

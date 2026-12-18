@@ -10,6 +10,12 @@ from pathlib import Path
 from france_2040.config import BANDS
 from france_2040.levers import LEVERS, TIER_LABELS
 from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
+from france_2040.macro.risk_premium import (
+    DEFAULT_RISK_PREMIUM,
+    EMPIRICAL_DEBT_RANGE_MAX,
+    RISK_PREMIUM_PRESETS,
+)
+from france_2040.macro.risk_premium import LABELS as RP_LABELS
 from france_2040.panel.allocation import build_40k_allocation
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.presets import PRESETS
@@ -37,7 +43,9 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             ref_cache[key] = run_simulation(rreq, panel=panel)
         return ref_cache[key]
 
-    def floor_request(preset, variant: str, transition_fin: str) -> SimulationRequest:
+    def floor_request(
+        preset, variant: str, transition_fin: str, premium: str = DEFAULT_RISK_PREMIUM
+    ) -> SimulationRequest:
         return SimulationRequest(
             levers=preset.levers,
             financement=preset.financement,
@@ -46,7 +54,26 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             sigma_zero_floor=True,
             reference_variant=variant,
             pension_transition_financement=transition_fin,
+            risk_premium=premium,
         )
+
+    def premium_sensitivity(preset) -> dict[str, object]:
+        """The prudent floor (default reference, borrowing) under every risk-premium preset,
+        each measured against a reference computed with the SAME premium."""
+        is_ref = preset.id == "statu_quo"
+        out: dict[str, object] = {}
+        for prem in RISK_PREMIUM_PRESETS:
+            freq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, "deficit", prem)
+            res = run_simulation(
+                freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
+            )
+            beyond = [r.year for r in res.apu_rows if r.debt_beyond_empirical_range]
+            out[prem] = {
+                **_headline(res),
+                "max_premium_bp": max(r.risk_premium_bp for r in res.apu_rows),
+                "first_year_beyond_empirical_range": beyond[0] if beyond else None,
+            }
+        return out
 
     # Reference paths shown in the warning: prudent floor, AI = 0, i.e. no assumption that
     # appears in no official source (this is also what is checked against the sources)
@@ -100,6 +127,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "levers": preset.levers,
             "financement": preset.financement,
             **main,
+            "risk_premium_sensitivity": premium_sensitivity(preset),
         }
         # A funded-pension transition can be financed by borrowing (default), a VAT rise or a
         # CSG rise. The two taxes differ in yield, leakage, CPI indexation clawback, long-run
@@ -116,8 +144,11 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "1.3.0",
+        "schema_version": "1.4.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
+        "risk_premium_default": DEFAULT_RISK_PREMIUM,
+        "risk_premium_presets": {k: RP_LABELS[k] for k in RISK_PREMIUM_PRESETS},
+        "risk_premium_empirical_debt_max_pct": 100.0 * EMPIRICAL_DEBT_RANGE_MAX,
         "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},
         "reference_paths_assumptions": "prudent band, AI = 0 (as calibrated on the sources)",
         "panel_meta": {
