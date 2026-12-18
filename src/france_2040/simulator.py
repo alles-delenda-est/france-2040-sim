@@ -39,6 +39,7 @@ from france_2040.macro.risk_premium import (
     validate_preset,
 )
 from france_2040.macro.tax_financing import (
+    TAX_KINDS,
     incidence_by_decile,
     params_for,
     project_tax_financing,
@@ -63,7 +64,7 @@ class SimulationRequest:
     lvt_capitalisation_rate: float = 1.0
     run_policyengine_microsim: bool = False
     # How the funded-pension transition cost is financed (decision 2026-12-17: debt by default)
-    pension_transition_financement: Literal["deficit", "tva", "csg"] = "deficit"
+    pension_transition_financement: Literal["deficit", "tva", "tva_assiette", "csg"] = "deficit"
     # Reference path every package is measured against (macro/reference_path.py).
     # "commission" (default, decision 2026-12-17: no unvoted savings) = EC no-policy-change;
     # "officiel" = government PLF 2027 plan, shown for comparison only.
@@ -244,9 +245,9 @@ def run_simulation(
     reference_result: SimulationResult | None = None,
 ) -> SimulationResult:
     """Execute the unified 2026–2056 micro-macro simulation + 2057–2075 pension tail."""
-    if request.pension_transition_financement not in ("deficit", "tva", "csg"):
+    if request.pension_transition_financement not in ("deficit", *TAX_KINDS):
         raise ValueError(
-            f"pension_transition_financement must be deficit/tva/csg, "
+            f"pension_transition_financement must be deficit or one of {TAX_KINDS}, "
             f"got {request.pension_transition_financement!r}"
         )
     validate_variant(request.reference_variant)
@@ -330,6 +331,8 @@ def run_simulation(
     # up over time (macro/tax_financing.py).
     tax_kind = request.pension_transition_financement
     tax_years = None
+    uncovered_debt = 0.0  # principal borrowed when a capped tax cannot cover the need
+    repaid_series: list[float] = []  # spare levy capacity used to repay it, by year
     if tax_kind != "deficit":
         net_needs = []
         for idx in range(n_years):
@@ -368,6 +371,12 @@ def run_simulation(
             # Tax-financed: no debt is issued. The levies on funded capital still apply and
             # cover the cost first; the VAT/CSG rise covers only the remaining NET cost.
             sweep_y = min(prow.levy_capacity_md, max(0.0, -transition_y))
+            # If the tax has a ceiling (base broadening), the uncovered part is borrowed; spare
+            # levy capacity repays that borrowing first (CapiModel rule: levy <= debt).
+            repay_y = min(uncovered_debt, max(0.0, prow.levy_capacity_md - sweep_y))
+            sweep_y += repay_y
+            repaid_series.append(repay_y)
+            uncovered_debt += tax_years[idx].uncovered_md - repay_y
             # Gross statutory revenue; leakage and indexation clawback are booked as erosion
             fin_y_pension = tax_years[idx].gross_md
         tax_erosion_y = (
@@ -522,11 +531,11 @@ def run_simulation(
         microsim=microsim,
         final_panel_summary=final_panel_summary,
         is_solvent_2056=is_solvent,
-        transition_tax=_transition_tax_summary(tax_kind, tax_years, years),
+        transition_tax=_transition_tax_summary(tax_kind, tax_years, years, repaid_series),
     )
 
 
-def _transition_tax_summary(kind, tax_years, years) -> dict[str, object] | None:
+def _transition_tax_summary(kind, tax_years, years, repaid) -> dict[str, object] | None:
     """What the user needs to judge a tax-financed transition: the rate, the burden by
     decile in the peak year and later, and whether the rate is beyond the validated range."""
     if tax_years is None:
@@ -542,6 +551,10 @@ def _transition_tax_summary(kind, tax_years, years) -> dict[str, object] | None:
         "gross_md_by_year": [round(t.gross_md, 2) for t in tax_years],
         "leakage_md_by_year": [round(t.leakage_md, 2) for t in tax_years],
         "clawback_md_by_year": [round(t.clawback_md, 2) for t in tax_years],
+        "uncovered_md_by_year": [round(t.uncovered_md, 2) for t in tax_years],
+        "uncovered_repaid_md_by_year": [round(r, 2) for r in repaid],
+        "hard_max_pts": p.hard_max_pts,
+        "unit_label": p.unit_label,
         "supply_gdp_pct_by_year": [round(t.supply_gdp_pct, 3) for t in tax_years],
         "incidence_pct_income_by_decile": {
             str(y): incidence_by_decile(kind, tax_years[years.index(y)].points) for y in show

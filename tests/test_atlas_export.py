@@ -22,6 +22,11 @@ def test_tax_financing_option_is_a_complete_alternative(payload):
     sc = payload["scenarios"]["paquet_complet_variante_chili"]
     opts = sc["transition_financing"]["options"]
     assert sc["transition_financing"]["default"] == "deficit"
+    assert set(opts) == {"deficit", "tva", "tva_assiette", "csg"}
+    for k in ("tva", "tva_assiette", "csg"):
+        assert set(opts[k]) == {"bands", "prudent_ai_zero_floor", "prudent_floor_by_reference"}
+    # The flagship uses Equinoxe: no transition, so no financing choice
+    assert "transition_financing" not in payload["scenarios"]["paquet_complet_2040"]
     alt = opts["tva"]
     assert set(alt) == {"bands", "prudent_ai_zero_floor", "prudent_floor_by_reference"}
     assert set(alt["bands"]) == set(sc["bands"])

@@ -1,4 +1,5 @@
-"""How a VAT rise and a CSG rise that finance the funded-pension transition differ.
+"""How the taxes that can finance the funded-pension transition differ: a rise in the standard
+VAT rate, the removal of the reduced VAT rates (base broadening), and a CSG rise.
 
 Both taxes are asked to cover the same NET cost (what the levies on funded capital leave
 uncovered). They differ in four sourced ways; see docs/TRANSITION_TAX_FINANCING.md:
@@ -22,8 +23,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-TaxKind = Literal["tva", "csg"]
-TAX_KINDS: tuple[TaxKind, ...] = ("tva", "csg")
+TaxKind = Literal["tva", "tva_assiette", "csg"]
+TAX_KINDS: tuple[TaxKind, ...] = ("tva", "tva_assiette", "csg")
 
 
 @dataclass(frozen=True)
@@ -36,6 +37,10 @@ class TaxFinancingParams:
     sigma_lag_years: float  # years for the supply effect to build up (partial adjustment)
     validated_max_pts: float  # beyond this the elasticities are extrapolated far out of sample
     incidence_pct_income_per_pt: tuple[float, ...]  # D1..D10, % of disposable income per pt
+    # Physical ceiling on "points" (None = no ceiling). Beyond it the remaining need is NOT
+    # covered by the tax and stays as borrowing (reported as `uncovered_md`).
+    hard_max_pts: float | None = None
+    unit_label: str = "pt"  # what one "point" is, for display
 
 
 TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
@@ -54,6 +59,44 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         sigma_lag_years=5.0,
         validated_max_pts=5.0,
         incidence_pct_income_per_pt=(0.41, 0.40, 0.38, 0.38, 0.38, 0.37, 0.36, 0.34, 0.32, 0.21),
+    ),
+    # VAT base broadening: move the reduced rates (10 %, 5.5 %, 2.1 %) towards 20 %. One
+    # "point" = 1 % of the way to full alignment; 100 = every reduced rate at 20 % (hard ceiling).
+    # Ceiling: CPO (Feb 2023) 47 Md forgone through all reduced rates, scaled to 2025 household
+    # consumption (x1.13) -> 53 Md (MED). Cross-check: the INSEE BDF basket in policyengine-fr
+    # (insee_bdf_vat_shares.json) gives 65 Md static, households only (upper bound).
+    # Exemptions (health, education, finance, rents) are NOT included: most are mandatory under
+    # the EU VAT Directive (arts. 132 and 135), and rents are partly imputed.
+    # Leakage 0.05 > standard rate: restaurants and renovation are cash-intensive (LOW).
+    # Clawback 0.20, as for the standard rate: the CPI effect per euro raised is about the same,
+    # and pass-through of VAT RISES is close to full (Benzarti et al. 2020) (LOW).
+    # Supply: same GDP cost per euro as the standard rate (-0.12 % per 7.5 Md); the Mirrlees
+    # Review argues a uniform rate is more efficient, so this is conservative (LOW).
+    # Incidence: BDF basket by decile, per euro raised relative to the standard rate
+    # (D1 x1.47 ... D10 x0.76), applied to the policyengine-fr standard-rate vector. Removing
+    # reduced rates is MORE regressive per euro than raising the standard rate.
+    "tva_assiette": TaxFinancingParams(
+        label="TVA : suppression des taux réduits",
+        yield_md_per_pt_2025=0.53,
+        leakage_share=0.05,
+        indexation_clawback_share=0.20,
+        sigma_gdp_pct_per_pt=-0.12 * 0.53 / 7.5,
+        sigma_lag_years=5.0,
+        validated_max_pts=100.0,
+        incidence_pct_income_per_pt=(
+            0.0425,
+            0.0385,
+            0.0338,
+            0.0312,
+            0.0288,
+            0.0262,
+            0.0238,
+            0.0213,
+            0.0189,
+            0.0112,
+        ),
+        hard_max_pts=100.0,
+        unit_label="% d'alignement",
     ),
     # CSG, all bases (activity 67 %, replacement incomes 22 %, capital 11 % of a marginal
     # point; CCSS Oct 2026). Yield: FIPECO 17 Md/pt. Leakage 0.03 (Neisser 2021), valid only
@@ -83,8 +126,9 @@ class TaxFinancingYear:
     gross_md: float  # statutory revenue raised
     leakage_md: float  # not collected
     clawback_md: float  # paid back through indexation
-    points: float  # points of rate needed
+    points: float  # points of rate applied (capped at hard_max_pts)
     supply_gdp_pct: float  # cumulative GDP level effect, %
+    uncovered_md: float = 0.0  # net need the tax cannot cover (stays as borrowing)
 
 
 def project_tax_financing(
@@ -116,6 +160,11 @@ def project_tax_financing(
         net_share = 1.0 - p.leakage_share - claw
         gross = need / net_share if need > 0.0 else 0.0
         points = gross / (p.yield_md_per_pt_2025 * scale)
+        uncovered = 0.0
+        if p.hard_max_pts is not None and points > p.hard_max_pts:
+            points = p.hard_max_pts
+            gross = points * p.yield_md_per_pt_2025 * scale
+            uncovered = need - gross * net_share
         target = p.sigma_gdp_pct_per_pt * points
         supply += (target - supply) / p.sigma_lag_years
         out.append(
@@ -125,6 +174,7 @@ def project_tax_financing(
                 clawback_md=gross * claw,
                 points=points,
                 supply_gdp_pct=supply,
+                uncovered_md=uncovered,
             )
         )
     return out

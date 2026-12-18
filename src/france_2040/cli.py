@@ -129,22 +129,24 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             **main,
             "risk_premium_sensitivity": premium_sensitivity(preset),
         }
-        # A funded-pension transition can be financed by borrowing (default), a VAT rise or a
-        # CSG rise. The two taxes differ in yield, leakage, CPI indexation clawback, long-run
-        # supply cost and incidence by decile (macro/tax_financing.py).
+        # A funded-pension transition can be financed by borrowing (default), a rise in the
+        # standard VAT rate, the removal of the reduced VAT rates (capped: the rest is borrowed)
+        # or a CSG rise. They differ in yield, leakage, CPI indexation clawback, long-run supply
+        # cost and incidence by decile (macro/tax_financing.py).
         if preset.levers.get("pension_mode", 0.0) == 3.0:
             entry["transition_financing"] = {
                 "default": "deficit",
                 "options": {
                     "deficit": None,  # the top-level results
                     "tva": run_set(preset, "tva", with_microsim=False),
+                    "tva_assiette": run_set(preset, "tva_assiette", with_microsim=False),
                     "csg": run_set(preset, "csg", with_microsim=False),
                 },
             }
         scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "1.4.0",
+        "schema_version": "1.5.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
         "risk_premium_default": DEFAULT_RISK_PREMIUM,
         "risk_premium_presets": {k: RP_LABELS[k] for k in RISK_PREMIUM_PRESETS},
