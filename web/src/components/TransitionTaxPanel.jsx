@@ -79,7 +79,9 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
                 <tr key={y}>
                   <th scope="row">{y}</th>
                   {tax.incidence_pct_income_by_decile[y].map((v, i) => (
-                    <td key={DECILES[i]}>{hidden ? 'hors domaine' : fmt(v)}</td>
+                    <td key={DECILES[i]} title={hidden ? 'Hors du domaine validé' : undefined}>
+                      {hidden ? '—' : fmt(v)}
+                    </td>
                   ))}
                 </tr>
               )
