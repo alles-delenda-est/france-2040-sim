@@ -8,6 +8,7 @@ export default function App() {
   const [error, setError] = useState(null)
   const [presetId, setPresetId] = useState('paquet_complet_2040')
   const [band, setBand] = useState('central')
+  const [transitionFin, setTransitionFin] = useState('deficit')
 
   useEffect(() => {
     fetch('./data/atlas-export.json')
@@ -39,7 +40,32 @@ export default function App() {
   }
 
   const scenarioList = Object.values(data.scenarios)
-  const activeScenario = data.scenarios[presetId] || scenarioList[0]
+  const baseScenario = data.scenarios[presetId] || scenarioList[0]
+  // Funded-pension transition: borrowing (default) or tax financing, when the package has one
+  const finOptions = baseScenario.transition_financing?.options
+  const altResults = finOptions && transitionFin !== 'deficit' ? finOptions[transitionFin] : null
+  // Household microsimulation is run for the borrowing case only; keep it on display
+  const activeScenario = altResults
+    ? {
+        ...baseScenario,
+        ...altResults,
+        bands: {
+          ...altResults.bands,
+          central: {
+            ...altResults.bands.central,
+            microsim: baseScenario.bands.central?.microsim ?? null,
+          },
+        },
+      }
+    : baseScenario
+
+  // Size of the transition tax at its start (2027), read from the exported results
+  const taxRows = finOptions?.tva?.prudent_ai_zero_floor?.apu_rows
+  const baseRows = baseScenario.prudent_ai_zero_floor?.apu_rows
+  const tax2027Pct =
+    taxRows && baseRows && taxRows[1] && baseRows[1]
+      ? (100 * (taxRows[1].financement_md - baseRows[1].financement_md)) / taxRows[1].gdp_md
+      : null
   const statuQuo = data.scenarios.statu_quo
 
   return (
@@ -76,7 +102,10 @@ export default function App() {
             <select
               id="preset-select"
               value={activeScenario.id}
-              onChange={(e) => setPresetId(e.target.value)}
+              onChange={(e) => {
+                setPresetId(e.target.value)
+                setTransitionFin('deficit')
+              }}
             >
               {scenarioList.map((sc) => (
                 <option key={sc.id} value={sc.id}>
@@ -86,9 +115,38 @@ export default function App() {
             </select>
           </div>
 
+          {finOptions && (
+            <div className="control-group">
+              <span id="transition-fin-label">Financement de la transition vers la capitalisation</span>
+              <div className="filter-pills" role="group" aria-labelledby="transition-fin-label">
+                {[
+                  { id: 'deficit', label: 'Emprunt (dette)' },
+                  { id: 'tva', label: 'Impôt (TVA ou CSG)' },
+                ].map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    className={`pill-btn ${transitionFin === o.id ? 'active' : ''}`}
+                    onClick={() => setTransitionFin(o.id)}
+                    aria-pressed={transitionFin === o.id}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              <small className="muted-note">
+                {tax2027Pct !== null
+                  ? `Impôt : environ ${tax2027Pct.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % du PIB en 2027, puis décroissant`
+                  : 'Impôt : décroissant'}{' '}
+                à mesure que les prélèvements sur les fonds de capitalisation montent en charge. TVA et CSG ont le même effet macroéconomique dans cette version.
+                L&apos;incidence par ménage affichée correspond au financement par emprunt.
+              </small>
+            </div>
+          )}
+
           <div className="control-group">
-            <span>Fourchette d&apos;incertitude (élasticités + IA)</span>
-            <div className="filter-pills">
+            <span id="band-label">Fourchette d&apos;incertitude (élasticités + IA)</span>
+            <div className="filter-pills" role="group" aria-labelledby="band-label">
               {[
                 { id: 'prudent', label: 'Prudent' },
                 { id: 'central', label: 'Central' },
@@ -99,6 +157,7 @@ export default function App() {
                   type="button"
                   className={`pill-btn ${band === b.id ? 'active' : ''}`}
                   onClick={() => setBand(b.id)}
+                  aria-pressed={band === b.id}
                 >
                   {b.label}
                 </button>
