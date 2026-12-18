@@ -45,10 +45,12 @@ SPENDING_RATIO_2026: float = 0.543
 
 REF_REAL_GROWTH: float = 0.011  # 1.1%/yr baseline real GDP growth
 REF_INFLATION: float = 0.020  # 2.0%/yr baseline CPI
-# Weighted BTF/OAT issuance rate at today's debt ratio. Calibrated so the model reproduces
-# the official interest path: 79 Md EUR (2026), ~91 Md EUR (2027, PLF 2027) and just over
-# 100 Md EUR by 2029 (Cour des comptes, June 2026). Was 4.38 %, which overstated interest.
-RATE_STAR: float = 0.035
+# Weighted issuance rate at today's debt ratio. 3.75 % (decision 2026-12-18), was 3.5 %:
+# - AFT: weighted average rate on 2026 medium/long-term OAT issuance 3.71 % (to 30 Nov 2026);
+# - reproduces PLF 2027 APU interest of ~91 Md EUR in 2027 (91.3; 3.5 % gave 89.8);
+# - the PLF assumes a 10-year OAT of 4.2 % end-2026 / 4.3 % end-2027; TEC10 4.49 % (17 Dec 2026).
+# Short bills (BTF) issue lower, but are a small share of the stock. See docs/RISK_PREMIUM.md.
+RATE_STAR: float = 0.0375
 SPREAD_DEBT_RATIO_REF: float = 1.157  # debt ratio at which RATE_STAR applies (end-2025)
 DEBT_INERTIA_M: float = 8.45  # Average debt maturity (years)
 FISCAL_MULTIPLIER: float = 0.45  # short-run multiplier on discretionary consolidation

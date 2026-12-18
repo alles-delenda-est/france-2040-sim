@@ -6,14 +6,14 @@ Patrick decided on 2026-12-18 to keep the premium **on by default**.
 ## What it does
 
 When public debt rises, investors ask a higher rate on **new** borrowing. The model adds a premium
-to the issuance rate (3.5 %, `RATE_STAR`), proportional to the points of debt/GDP above today's
+to the issuance rate (3.75 %, `RATE_STAR`), proportional to the points of debt/GDP above today's
 115.7 % (end-2025). The average rate on the whole stock follows gradually, as debt is refinanced
 (average maturity 8.45 years). The model starts 2026 at 112.5 % (3,460 / 3,075 Md€), so the premium
 in the first years is slightly negative: −9.5 bp under `centrale`, −6.4 under `faible`, −19.1 under
-`elevee`. 2027 interest is 89.8 Md€ under `centrale` (identical to the previous rule), 90.4 under
-`aucune` and 89.2 under `elevee`. All are close to the PLF 2027 figure of ~91 Md€.
+`elevee`. With the base rate at 3.75 % (since 2026-12-18), 2027 interest is 91.3 Md€ under
+`centrale`, and interest passes 100 Md€ in 2028, as in the PLF 2027. All are close to the PLF 2027 figure of ~91 Md€.
 
-`rate on new debt = 3.5 % + slope × (debt/GDP − 115.7 %)`, with a floor of −50 bp and no cap.
+`rate on new debt = 3.75 % + slope × (debt/GDP − 115.7 %)`, with a floor of −50 bp and no cap.
 
 ## Presets
 
@@ -46,6 +46,8 @@ Debt of 315.7 % (200 points above today) under `centrale` gives 3.50 + 6.00 = 9.
 would have stopped at 7.50 %.
 
 ## Results (prudent floor, AI = 0, Commission reference, borrowing), 2056
+
+> These figures were computed with the base rate at 3.5 %. Since 2026-12-18 it is 3.75 %: in 2056 the flagship is +0.70 % / 48 %, the Chile variant −6.9 % / 128 % and the status quo −25.1 % / 313 % (see RISK_PREMIUM.md, "Base rate"). The comparisons between options are unchanged in direction.
 
 | Preset | Status quo: balance / debt | Flagship (Équinoxe): balance / debt | Chile variant: balance / debt | Status quo passes 200 % of GDP |
 |---|---|---|---|---|
@@ -92,10 +94,10 @@ Reading:
   France would pay per point of *additional* debt. It does not capture credibility shocks, which can
   be larger and faster. The `elevee` preset (6 bp) is the nearest stress view. A separate shock test,
   on the model of the Commission's +1 point r − g test, would represent them better.
-- **Rate level.** The 10-year OAT was ~4.40 % on 15 December, against the model's 3.5 % issuance rate.
+- **Rate level.** The 10-year OAT was ~4.40 % on 15 December, against the model's 3.75 % issuance rate.
   The model's rate is a weighted average of short bills (BTF) and bonds (OAT), calibrated to reproduce
   the official interest bill (~91 Md€ in 2027). A 10-year yield is therefore expected to sit above it.
-  Whether 3.5 % is still right as the average issuance rate should be checked against AFT data.
+  Checked against AFT data on 2026-12-18: see "Base rate" below.
 
 Sources:
 - [OAT/Bund spread 129.6 bp, 15 Dec 2026 (ideal-investisseur)](https://www.ideal-investisseur.fr/en/markets/oat-bund-spread.html)
@@ -108,10 +110,27 @@ Sources:
 
 ## Limits and open points
 
-- **Base rate.** `RATE_STAR` = 3.5 % is calibrated so the model reproduces the official interest
-  path at today's debt ratio. The 10-year OAT was about 4.5 % in December 2026 (secondary source,
-  not verified against AFT data), and the Commission's long-run rate is 4 % nominal. Checking the
-  base against AFT issuance data may matter as much as the slope. This is not changed here.
+- **Base rate: raised from 3.5 % to 3.75 % on 2026-12-18 (Patrick's decision).**
+  - The AFT's weighted average rate on 2026 medium/long-term OAT issuance is 3.71 % (to 30 Nov),
+    and 3.21 % on all issuance including BTF (to end-September). BTF are a small share of the
+    stock.
+  - At 3.75 % the model gives 91.3 Md€ of APU interest in 2027 (PLF 2027: ~91), and passes 100 Md€
+    in 2028 as the PLF says. At 3.5 % it gave 89.8, and 99.6 in 2028.
+  - Effect on the headline (2056, floor, Commission reference):
+
+    | | 3.5 % | 3.75 % |
+    |---|---|---|
+    | Status quo | −21.9 % / 290 % | −25.1 % / 313 % |
+    | Flagship | +0.96 % / 43 % | +0.70 % / 48 % |
+    | Chile variant | −5.9 % / 117 % | −6.9 % / 128 % |
+
+  - Cost: the Commission reference now ends 0.16 pt above the Commission's 2028 deficit (5.86 %
+    against 5.7 %). Its forecast embeds its own, older rate assumptions.
+  - The PLF itself assumes a 10-year OAT of 4.2 % at end-2026 and 4.3 % at end-2027; the TEC10 was
+    4.49 % on 17 December 2026 (AFT).
+  - Sources: [AFT](https://www.aft.gouv.fr/fr);
+    [AFT monthly bulletin, Oct 2026](https://www.aft.gouv.fr/files/medias-aft/7_Publications/7.2_BM/437_Bulletin%20mensuel%20octobre%202026.pdf);
+    [Sénat, PLF 2027 note](https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Finances/2026-2027/PLF_2027/NP/NP_EFE_PLF_2027.pdf).
 - **The premium is smooth.** Real crises are jumps: in 2010–11 spreads moved apart from debt ratios
   (De Grauwe & Ji). The French spread roughly doubled in 2026 with little change in debt
   (political risk; secondary sources, medium confidence). The `elevee` preset is the stress view; it is not a crisis model.
@@ -120,4 +139,4 @@ Sources:
     shock);
   - a per-year decomposition of the "interest snowball". These are candidates for a follow-up.
 - The reference paths in the warning box are shown under the default premium only.
-- The pension module's memo debt uses a flat 3.5 %; only the public accounts carry the premium.
+- The pension module's memo debt uses the flat base rate (3.75 %); only the public accounts carry the premium.

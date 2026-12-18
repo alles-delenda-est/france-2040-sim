@@ -48,6 +48,8 @@ Timing details:
 
 ## Results (full package, prudent floor, AI = 0, Commission reference)
 
+> These figures were computed with the base rate at 3.5 %. Since 2026-12-18 it is 3.75 %: in 2056 the flagship is +0.70 % / 48 %, the Chile variant −6.9 % / 128 % and the status quo −25.1 % / 313 % (see RISK_PREMIUM.md, "Base rate"). The comparisons between options are unchanged in direction.
+
 > Since 2026-12-18 the flagship package `paquet_complet_2040` uses Équinoxe (pension_mode 1). The figures in this section are for the Chile switch, now the preset `paquet_complet_variante_chili`.
 
 Pension calibration: CapiModel with the double-count fix (see PENSION_TRANSITION_CALIBRATION.md).
@@ -120,6 +122,8 @@ which is why reduced rates are called "poorly targeted". As a share of income, t
 more.
 
 **Results (Chile variant, prudent floor, AI = 0, Commission reference):**
+
+> These figures were computed with the base rate at 3.5 %. Since 2026-12-18 it is 3.75 %: in 2056 the flagship is +0.70 % / 48 %, the Chile variant −6.9 % / 128 % and the status quo −25.1 % / 313 % (see RISK_PREMIUM.md, "Base rate"). The comparisons between options are unchanged in direction.
 
 | Financing | 2040 balance / debt | 2056 balance / debt |
 |---|---|---|
