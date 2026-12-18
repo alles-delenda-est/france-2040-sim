@@ -62,7 +62,7 @@ PRESETS: tuple[PresetSpec, ...] = (
     PresetSpec(
         id="paquet_complet_2040",
         label="Paquet complet France 2040",
-        tagline="Famille (AF déplafonnées + QF) + LVT S3_IFI + travail/RGDU/IS + Chili financé + réforme État ; solvable même à AI = 0.",
+        tagline="Famille (AF déplafonnées + QF) + LVT S3_IFI + travail/RGDU/IS + Chili financé + Équinoxe (avec suppression de l'abattement de 10 %) + réforme État.",
         levers={
             "af_deplafonnement": 1.0,
             "ir_plafond_qf": 1.5,
@@ -77,6 +77,8 @@ PRESETS: tuple[PresetSpec, ...] = (
             "pension_mode": 3.0,  # Chile financed single-pocket
             "age_legal": 66.5,
             "indexation_pensions": -2.5,
+            # Équinoxe tax side (decision 2026-12-17), official costing ~5.0 Md EUR
+            "ir_abattement_pensions": 1.0,
             "hlm_cdc_transition": 20.0,  # ESA 2010 financing only
             "logement_offre_plu": 1.0,
             "dep_admin_millesfeuille": 15.0,

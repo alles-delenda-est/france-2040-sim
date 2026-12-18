@@ -22,8 +22,8 @@ from france_2040.tax_benefit.policyengine_bridge import (
 )
 
 
-def test_25_levers_have_valid_tiers_and_hlm_is_financing_only():
-    assert len(LEVERS) == 25
+def test_26_levers_have_valid_tiers_and_hlm_is_financing_only():
+    assert len(LEVERS) == 26
     for lv in LEVERS:
         assert lv.tier in (1, 2, 3)
         assert "T" in lv.tier_badge
