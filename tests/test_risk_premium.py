@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from france_2040.config import RATE_STAR
 from france_2040.macro.apu_e1_e12 import issuance_rate
 from france_2040.macro.risk_premium import (
     DEFAULT_RISK_PREMIUM,
@@ -32,7 +33,7 @@ def test_slopes_worked_example(preset, bp_per_pt):
     # 20 points of debt above today's ratio -> 20 x slope basis points
     assert risk_premium(REF + 0.20, REF, preset) == pytest.approx(bp_per_pt * 20 / 10_000)
     # Today's ratio: no premium, so today's issuance rate is unchanged under every preset
-    assert issuance_rate(REF, preset=preset) == pytest.approx(0.035)
+    assert issuance_rate(REF, preset=preset) == pytest.approx(RATE_STAR)
 
 
 def test_no_cap_and_a_floor():
