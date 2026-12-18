@@ -19,7 +19,7 @@ The simulator's Chile mode (`pension_mode = 3`) had a transition debt that peake
 ## Target: CapiModel `chili_finance`, consolidated basis, double count fixed
 
 The engine was run on CapiModel GitHub `main` (commit `2b51e7d`) **plus the repayment-fund
-double-count fix** (CapiModel PR #74). It used the `chili_finance` reform on the simplified-view
+double-count fix** (CapiModel PR #69; #74 was closed in its favour and gives identical figures). It used the `chili_finance` reform on the simplified-view
 base, with the **State transfer switched off** (`fiscalTransferMode: 'none'`). That transfer
 moves money from the State to the pension system. Both sit inside general government (APU), so
 in consolidated Maastricht accounts it nets to zero. The simulator already treats it as a memo
@@ -147,8 +147,11 @@ There are two humps:
 - **This is a curve fit to one CapiModel configuration.** A different return, demography or
   employment target needs a refit. The simulator's `real_return` bands do not move the Chile
   debt path.
-- **The target depends on an unmerged CapiModel fix (PR #74).** If Patrick changes that fix,
-  this table must be refitted.
+- **The target depends on CapiModel fixes not yet merged.** On this configuration, PR #69 gives
+  exactly the same debt path as the closed PR #74. Adding its companion PR #70 (CPI-indexed
+  transfers) moves debt by at most 2 % to 2066: 3,343 instead of 3,375 Md€ in 2056, and peak debt
+  falls to 13.9 tn€ in 2083. That is well inside the test tolerance (12 %). Refit if CapiModel
+  changes further.
 - **Équinoxe in Chile mode:** CapiModel applies the cuts to legacy pensions, which run off.
   Here they keep growing with GDP. The cost ratio c(year) was fitted with this module's Équinoxe
   included, so the switch's *total* is right. The split between demand-relevant cuts and the
