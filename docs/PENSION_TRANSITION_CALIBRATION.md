@@ -110,6 +110,8 @@ sourced presets and sensitivity are in RISK_PREMIUM.md.
 
 ## Effect on the headline (prudent floor, AI = 0, full package)
 
+> Since 2026-12-18 the flagship package `paquet_complet_2040` uses Équinoxe (pension_mode 1). The figures in this section are for the Chile switch, now the preset `paquet_complet_variante_chili`.
+
 | Reference | Balance 2056 | Debt 2040 | Debt 2056 |
 |---|---|---|---|
 | commission, previous calibration (double count not yet fixed) | −1.60 % | — | 97 % |

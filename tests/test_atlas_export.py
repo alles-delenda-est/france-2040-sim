@@ -19,7 +19,7 @@ def test_financing_choice_only_for_funded_transition(payload):
 
 
 def test_tax_financing_option_is_a_complete_alternative(payload):
-    sc = payload["scenarios"]["paquet_complet_2040"]
+    sc = payload["scenarios"]["paquet_complet_variante_chili"]
     opts = sc["transition_financing"]["options"]
     assert sc["transition_financing"]["default"] == "deficit"
     alt = opts["tva"]
@@ -37,7 +37,7 @@ def test_tax_financing_option_is_a_complete_alternative(payload):
 def test_financing_choice_does_not_touch_references_or_status_quo(payload):
     """The reference paths have no levers, so the financing option cannot change them; the
     alternative set carries the floor under every reference path."""
-    sc = payload["scenarios"]["paquet_complet_2040"]
+    sc = payload["scenarios"]["paquet_complet_variante_chili"]
     alt = sc["transition_financing"]["options"]["tva"]
     assert sc["transition_financing"]["options"]["deficit"] is None  # = top-level results
     assert set(alt["prudent_floor_by_reference"]) == set(payload["reference_paths"])

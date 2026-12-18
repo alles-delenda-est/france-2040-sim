@@ -48,6 +48,8 @@ Timing details:
 
 ## Results (full package, prudent floor, AI = 0, Commission reference)
 
+> Since 2026-12-18 the flagship package `paquet_complet_2040` uses Équinoxe (pension_mode 1). The figures in this section are for the Chile switch, now the preset `paquet_complet_variante_chili`.
+
 Pension calibration: CapiModel with the double-count fix (see PENSION_TRANSITION_CALIBRATION.md).
 
 | Financing | Balance 2056 | Debt 2056 | Rate rise 2027 / 2030 / 2040 / 2056 |
