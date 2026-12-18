@@ -2,7 +2,7 @@
 
 ## Architecture
 - `src/france_2040/config.py`: Canonical constants (`N_HOUSEHOLDS = 31_700_000`, `N_SAMPLE = 40_000`, `2026–2056` + `2057–2075` tail).
-- `src/france_2040/levers.py`: 25-lever catalogue with explicit `tier` (`1`, `2`, `3`), `financement` rule, and primary citations.
+- `src/france_2040/levers.py`: 26-lever catalogue with explicit `tier` (`1`, `2`, `3`), `financement` rule, and primary citations.
 - `src/france_2040/adapters/`: `CalibrationSourceAdapter` protocol and open `PublishedTablesAdapter` (with clean interface for future CASD/Quetelet microdata).
 - `src/france_2040/panel/`: Stratified 40k allocator (Bankier/Bethel), quantile-placed copula generator, Deville–Särndal raker, and 2026–2056 longitudinal transitions.
 - `src/france_2040/tax_benefit/`: Canonical bridge importing `policyengine-fr` directly (no duplicated French tax-benefit statutes).

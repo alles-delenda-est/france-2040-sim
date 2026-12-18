@@ -1,0 +1,123 @@
+# Sovereign risk premium
+
+Code is in `src/france_2040/macro/risk_premium.py` and tests are in `tests/test_risk_premium.py`.
+Patrick decided on 2026-12-18 to keep the premium **on by default**.
+
+## What it does
+
+When public debt rises, investors ask a higher rate on **new** borrowing. The model adds a premium
+to the issuance rate (3.5 %, `RATE_STAR`), proportional to the points of debt/GDP above today's
+115.7 % (end-2025). The average rate on the whole stock follows gradually, as debt is refinanced
+(average maturity 8.45 years). The model starts 2026 at 112.5 % (3,460 / 3,075 Md€), so the premium
+in the first years is slightly negative: −9.5 bp under `centrale`, −6.4 under `faible`, −19.1 under
+`elevee`. 2027 interest is 89.8 Md€ under `centrale` (identical to the previous rule), 90.4 under
+`aucune` and 89.2 under `elevee`. All are close to the PLF 2027 figure of ~91 Md€.
+
+`rate on new debt = 3.5 % + slope × (debt/GDP − 115.7 %)`, with a floor of −50 bp and no cap.
+
+## Presets
+
+| Preset | Slope | Source | Confidence |
+|---|---|---|---|
+| `aucune` | 0 bp per point | The Commission's Debt Sustainability Monitor has **no** debt-dependent premium in its baseline (market forward rates converging to 4 % nominal) | High: read in the DSM |
+| `faible` | 2 bp | CBO (via Neveu & Schafer 2024); Poghosyan (2012); IMF WP/25/142: 2–3 bp | Medium |
+| **`centrale` (default)** | **3 bp** | Pamies, Carnot & Patarau (2021), the Commission's own source: "close to 3 bps". Engen-Hubbard 2.8–3.3 bp; Dallas Fed WP 2513 ~3 bp | Medium–high |
+| `elevee` | 6 bp | The Commission's one-year financial-stress test (0.06 × debt above 90 %). Pamies et al.: above ~95 % of GDP the effect is "in the high part" of the 2–7 bp range | Medium |
+
+## What changed from the previous rule
+
+| | Before | Now | Why |
+|---|---|---|---|
+| Slope | 3 bp, unsourced | 0 / 2 / **3** / 6 bp, sourced | Literature |
+| Cap | +400 bp | **none** | We found no source for a cap. The ECB's TPI is conditional: its criteria include compliance with the EU fiscal framework, including the Council's recommendations under an excessive deficit procedure, which France is under (press reports, medium confidence). It cannot be assumed to cap French spreads |
+| Floor | −150 bp | −50 bp | A large discount below today's rate is implausible while the euro-area long rate is ~4 %. The floor binds below ~99 % of GDP (`centrale`) or ~107 % (`elevee`); it never binds in the shipped scenarios (lowest premium −44 bp) |
+| Like-for-like | — | A scenario is always measured against a reference computed **with the same premium** (`reference_key`) | Otherwise the premium would be counted as a policy effect |
+| Range warning | — | Years with debt > 200 % of GDP are flagged (`debt_beyond_empirical_range`) | The slopes were estimated on far lower debt |
+
+## Worked example
+
+Debt reaches 135.7 % of GDP, which is 20 points above today:
+- `aucune`: 3.50 %;
+- `faible`: 3.50 + 0.40 = 3.90 %;
+- **`centrale`: 3.50 + 0.60 = 4.10 %**;
+- `elevee`: 3.50 + 1.20 = 4.70 %.
+
+Debt of 315.7 % (200 points above today) under `centrale` gives 3.50 + 6.00 = 9.50 %. The old cap
+would have stopped at 7.50 %.
+
+## Results (prudent floor, AI = 0, Commission reference, borrowing), 2056
+
+| Preset | Status quo: balance / debt | Flagship (Équinoxe): balance / debt | Chile variant: balance / debt | Status quo passes 200 % of GDP |
+|---|---|---|---|---|
+| `aucune` | −11.5 % / 225 % | +0.6 % / 48 % | −5.7 % / 106 % | 2051 |
+| `faible` | −17.2 % / 263 % | +0.9 % / 44 % | −5.8 % / 112 % | 2048 |
+| **`centrale`** | **−21.9 % / 290 %** | **+1.0 % / 43 %** | **−5.9 % / 117 %** | 2047 |
+| `elevee` | −55.8 % / 438 % (premium up to +16 points) | +1.0 % / 42 % | −7.7 % / 140 % | 2045 |
+
+Since 2026-12-18 the flagship package uses Équinoxe; the Chile switch is the preset
+`paquet_complet_variante_chili`. With debt falling below today's level, the flagship's premium
+turns slightly negative, so it does marginally *better* under the higher slopes.
+
+Reading:
+- **The premium mostly decides how badly the no-reform path explodes.** A package that keeps
+  debt near or below today's level is barely affected: 42–48 % for the flagship, 106–140 %
+  for the Chile variant.
+- Removing the old cap did not change either package's result. The cap only bound on the
+  status quo.
+- The Atlas shows this table for every scenario, with the debt the premium explains under the
+  default preset ("dont effet de la prime").
+
+## Market check (mid-December 2026)
+
+The rule is applied to **changes** in French debt from today's level. Today's rate is the calibrated
+base. Market levels are still a useful sanity check of the slope. All the figures below are secondary
+sources (spread trackers, ANSA, Bundesbank and Eurostat press releases), not checked against primary
+market data.
+
+| | Debt, % of GDP (2025) | Debt above Germany (63.5 %) | 10-year spread vs Bund | Implied by 3 bp/pt | Implied by 2 bp/pt |
+|---|---|---|---|---|---|
+| France | 115.6 % | 52 pts | **~130 bp** (15 Dec; peak ~174 bp on 22 Oct) | 156 bp | 104 bp |
+| Italy | ~139 % | ~75 pts | **~102 bp** (15–17 Dec) | 226 bp | 151 bp |
+
+Reading:
+- **For France alone, 3 bp per point is in the right range.** It implies 156 bp against ~130 bp observed
+  (and ~174 bp at the October peak). The 2–3 bp range brackets today's spread.
+- **Debt is not what sets spreads today.** Italy has 24 more points of debt than France but pays
+  ~30 bp less. Italy runs a primary surplus and is seen as politically stable; France has a primary
+  deficit and an election ahead. A debt-only slope cannot explain both countries at once.
+- **France's own 2026 path says the same.** The spread roughly doubled, from ~70 bp at end-2025 to
+  130–174 bp, while debt rose only ~3–4 points. Read as a debt slope, that would be 15–30 bp per
+  point; in fact it is a political and credibility premium.
+- **Consequence for the model.** The 3 bp slope is a reasonable central estimate of how much *more*
+  France would pay per point of *additional* debt. It does not capture credibility shocks, which can
+  be larger and faster. The `elevee` preset (6 bp) is the nearest stress view. A separate shock test,
+  on the model of the Commission's +1 point r − g test, would represent them better.
+- **Rate level.** The 10-year OAT was ~4.40 % on 15 December, against the model's 3.5 % issuance rate.
+  The model's rate is a weighted average of short bills (BTF) and bonds (OAT), calibrated to reproduce
+  the official interest bill (~91 Md€ in 2027). A 10-year yield is therefore expected to sit above it.
+  Whether 3.5 % is still right as the average issuance rate should be checked against AFT data.
+
+Sources:
+- [OAT/Bund spread 129.6 bp, 15 Dec 2026 (ideal-investisseur)](https://www.ideal-investisseur.fr/en/markets/oat-bund-spread.html)
+- [OAT–Bund spread series (605 Markets)](https://www.605-markets.com/predictions/29/chart/)
+- [OAT–Bund at 128 bp, 3 Dec (FinScans)](https://finscans.com/news/2026/12/03/eurusd-holds-1080-support-as-french-oat-bund-spread-hits)
+- [BTP–Bund 101.8 bp, 15 Dec (ANSA)](https://www.ansa.it/sito/notizie/topnews/2026/12/15/lo-spread-btp-bund-a-1018-punti_169c119a-455b-4359-9ede-141b9ef5efdf.html)
+- [BTP–Bund 103 bp, 17 Dec (QuiFinanza)](https://quifinanza.it/economia/finanza/spread-btp-bund-17-dicembre-2026/1028372/)
+- [German debt ratio 63.5 % in 2025 (Bundesbank)](https://www.bundesbank.de/en/press/press-releases/deutsche-staatsschulden-992720)
+- [Euro-area government debt (Eurostat)](https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-22042026-bp)
+
+## Limits and open points
+
+- **Base rate.** `RATE_STAR` = 3.5 % is calibrated so the model reproduces the official interest
+  path at today's debt ratio. The 10-year OAT was about 4.5 % in December 2026 (secondary source,
+  not verified against AFT data), and the Commission's long-run rate is 4 % nominal. Checking the
+  base against AFT issuance data may matter as much as the slope. This is not changed here.
+- **The premium is smooth.** Real crises are jumps: in 2010–11 spreads moved apart from debt ratios
+  (De Grauwe & Ji). The French spread roughly doubled in 2026 with little change in debt
+  (political risk; secondary sources, medium confidence). The `elevee` preset is the stress view; it is not a crisis model.
+- **Not yet implemented:**
+  - the Commission's two stress tests (r − g +1 point permanently; a one-year financial-stress
+    shock);
+  - a per-year decomposition of the "interest snowball". These are candidates for a follow-up.
+- The reference paths in the warning box are shown under the default premium only.
+- The pension module's memo debt uses a flat 3.5 %; only the public accounts carry the premium.

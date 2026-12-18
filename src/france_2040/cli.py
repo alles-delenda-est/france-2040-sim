@@ -9,10 +9,22 @@ from pathlib import Path
 
 from france_2040.config import BANDS
 from france_2040.levers import LEVERS, TIER_LABELS
+from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
+from france_2040.macro.risk_premium import (
+    DEFAULT_RISK_PREMIUM,
+    EMPIRICAL_DEBT_RANGE_MAX,
+    RISK_PREMIUM_PRESETS,
+)
+from france_2040.macro.risk_premium import LABELS as RP_LABELS
 from france_2040.panel.allocation import build_40k_allocation
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.presets import PRESETS
-from france_2040.simulator import SimulationRequest, run_simulation
+from france_2040.simulator import (
+    SimulationRequest,
+    reference_key,
+    reference_request_for,
+    run_simulation,
+)
 from france_2040.tax_benefit.policyengine_bridge import is_policyengine_available
 
 
@@ -20,53 +32,127 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
     panel = build_synthetic_panel()
     alloc = build_40k_allocation()
 
-    # Run reference (statu_quo) first so every preset decomposes causes cleanly vs status quo
-    ref_req = SimulationRequest(levers={}, financement={}, band="central", ai_enabled=True)
-    ref_res = run_simulation(ref_req, panel=panel)
+    # Each scenario is measured against a reference with the SAME reference path, band and
+    # AI / floor assumptions (reference_request_for), cached here.
+    ref_cache: dict[tuple[object, ...], object] = {}
+
+    def ref_for(req: SimulationRequest):
+        rreq = reference_request_for(req)
+        key = reference_key(rreq)
+        if key not in ref_cache:
+            ref_cache[key] = run_simulation(rreq, panel=panel)
+        return ref_cache[key]
+
+    def floor_request(
+        preset, variant: str, transition_fin: str, premium: str = DEFAULT_RISK_PREMIUM
+    ) -> SimulationRequest:
+        return SimulationRequest(
+            levers=preset.levers,
+            financement=preset.financement,
+            band="prudent",
+            ai_enabled=False,
+            sigma_zero_floor=True,
+            reference_variant=variant,
+            pension_transition_financement=transition_fin,
+            risk_premium=premium,
+        )
+
+    def premium_sensitivity(preset) -> dict[str, object]:
+        """The prudent floor (default reference, borrowing) under every risk-premium preset,
+        each measured against a reference computed with the SAME premium."""
+        is_ref = preset.id == "statu_quo"
+        out: dict[str, object] = {}
+        for prem in RISK_PREMIUM_PRESETS:
+            freq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, "deficit", prem)
+            res = run_simulation(
+                freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
+            )
+            beyond = [r.year for r in res.apu_rows if r.debt_beyond_empirical_range]
+            out[prem] = {
+                **_headline(res),
+                "max_premium_bp": max(r.risk_premium_bp for r in res.apu_rows),
+                "first_year_beyond_empirical_range": beyond[0] if beyond else None,
+            }
+        return out
+
+    # Reference paths shown in the warning: prudent floor, AI = 0, i.e. no assumption that
+    # appears in no official source (this is also what is checked against the sources)
+    floor_refs = {v: ref_for(floor_request(PRESETS[0], v, "deficit")) for v in REFERENCE_VARIANTS}
 
     use_pe = include_policyengine_microsim and is_policyengine_available()
     scenarios_out: dict[str, object] = {}
 
-    for preset in PRESETS:
+    def run_set(preset, transition_fin: str, with_microsim: bool) -> dict[str, object]:
+        """All bands, the prudent floor and the floor under each reference, for one choice of
+        how the funded-pension transition is financed."""
+        is_ref = preset.id == "statu_quo"
         bands_out: dict[str, object] = {}
         for band in BANDS:
-            res = run_simulation(
-                SimulationRequest(
-                    levers=preset.levers,
-                    financement=preset.financement,
-                    band=band,
-                    ai_enabled=True,
-                    run_policyengine_microsim=(use_pe and band == "central"),
-                ),
-                panel=panel,
-                reference_result=ref_res if preset.id != "statu_quo" else None,
-            )
-            bands_out[band] = _serialize_result(res)
-
-        floor_res = run_simulation(
-            SimulationRequest(
+            req = SimulationRequest(
                 levers=preset.levers,
                 financement=preset.financement,
-                band="prudent",
-                ai_enabled=False,
-                sigma_zero_floor=True,
-                run_policyengine_microsim=False,
-            ),
-            panel=panel,
-            reference_result=ref_res if preset.id != "statu_quo" else None,
+                band=band,
+                ai_enabled=True,
+                run_policyengine_microsim=(with_microsim and band == "central"),
+                pension_transition_financement=transition_fin,
+            )
+            res = run_simulation(
+                req, panel=panel, reference_result=None if is_ref else ref_for(req)
+            )
+            bands_out[band] = _serialize_result(res)
+        floor_by_reference = {}
+        for v in REFERENCE_VARIANTS:
+            freq = floor_request(preset, v, transition_fin)
+            floor_by_reference[v] = _headline(
+                run_simulation(
+                    freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
+                )
+            )
+        freq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, transition_fin)
+        floor_res = run_simulation(
+            freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
         )
-        scenarios_out[preset.id] = {
+        return {
+            "bands": bands_out,
+            "prudent_ai_zero_floor": _serialize_result(floor_res),
+            "prudent_floor_by_reference": floor_by_reference,
+        }
+
+    for preset in PRESETS:
+        main = run_set(preset, "deficit", use_pe)
+        entry: dict[str, object] = {
             "id": preset.id,
             "label": preset.label,
             "tagline": preset.tagline,
             "levers": preset.levers,
             "financement": preset.financement,
-            "bands": bands_out,
-            "prudent_ai_zero_floor": _serialize_result(floor_res),
+            **main,
+            "risk_premium_sensitivity": premium_sensitivity(preset),
         }
+        # A funded-pension transition can be financed by borrowing (default), a rise in the
+        # standard VAT rate, the removal of the reduced VAT rates (capped: the rest is borrowed)
+        # or a CSG rise. They differ in yield, leakage, CPI indexation clawback, long-run supply
+        # cost and incidence by decile (macro/tax_financing.py).
+        if preset.levers.get("pension_mode", 0.0) == 3.0:
+            entry["transition_financing"] = {
+                "default": "deficit",
+                "options": {
+                    "deficit": None,  # the top-level results
+                    "tva": run_set(preset, "tva", with_microsim=False),
+                    "tva_assiette": run_set(preset, "tva_assiette", with_microsim=False),
+                    "csg": run_set(preset, "csg", with_microsim=False),
+                },
+            }
+        scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.5.0",
+        "reference_default": DEFAULT_REFERENCE_VARIANT,
+        "risk_premium_default": DEFAULT_RISK_PREMIUM,
+        "risk_premium_presets": {k: RP_LABELS[k] for k in RISK_PREMIUM_PRESETS},
+        "risk_premium_empirical_debt_max_pct": 100.0 * EMPIRICAL_DEBT_RANGE_MAX,
+        "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},
+        "reference_paths_assumptions": "prudent band, AI = 0 (as calibrated on the sources)",
         "panel_meta": {
             "n_sample": alloc["total_records"],
             "kish_deff": round(float(alloc["kish_deff"]), 3),
@@ -83,6 +169,26 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             for lv in LEVERS
         ],
         "scenarios": scenarios_out,
+    }
+
+
+def _headline(res) -> dict[str, object]:
+    """Compact year path (balance, primary, interest, debt) for side-by-side display."""
+    keep = (2026, 2027, 2028, 2029, 2030, 2035, 2040, 2045, 2050, 2056)
+    return {
+        "is_solvent_2056": res.is_solvent_2056,
+        "years": [
+            {
+                "year": r.year,
+                "balance_pct_gdp": r.maastricht_balance_pct_gdp,
+                "primary_pct_gdp": r.primary_balance_pct_gdp,
+                "interest_pct_gdp": r.interest_pct_gdp,
+                "debt_pct_gdp": r.debt_pct_gdp,
+                "surplus_beyond_zero_debt_md": r.surplus_beyond_zero_debt_md,
+            }
+            for r in res.apu_rows
+            if r.year in keep
+        ],
     }
 
 
@@ -106,6 +212,7 @@ def _serialize_result(res) -> dict[str, object]:
         "gdp_channels_2040_pct": res.gdp_channels_2040_pct,
         "microsim": asdict(res.microsim) if res.microsim is not None else None,
         "final_panel_summary": res.final_panel_summary,
+        "transition_tax": res.transition_tax,
     }
 
 

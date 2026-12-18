@@ -1,4 +1,4 @@
-"""25-lever catalogue with explicit 3-tier epistemic classification & funding rules."""
+"""26-lever catalogue with explicit 3-tier epistemic classification & funding rules."""
 
 from __future__ import annotations
 
@@ -478,6 +478,30 @@ LEVERS: tuple[LeverSpec, ...] = (
         is_financing_only=False,
         summary="Déplace la composition des flux non-UE vers l'emploi qualifié (volume fixe Insee ; borné par UE/asile/CEDH art. 8).",
         citation="Insee projections ; Convention de Genève / Directive 2003/86",
+    ),
+    LeverSpec(
+        id="ir_abattement_pensions",
+        num=26,
+        label="Suppression de l'abattement de 10 % sur les pensions (IR)",
+        family="pensions_capitalisation",
+        tier=1,
+        secondary_tier=None,
+        unit="part supprimée 0..1",
+        min_val=0.0,
+        max_val=1.0,
+        step=0.25,
+        default=0.0,
+        supports_financement=False,
+        is_financing_only=False,
+        summary=(
+            "Volet fiscal du paquet Équinoxe : supprime tout ou partie de l'abattement de 10 % "
+            "sur les pensions à l'IR (≈ 5,0 Md€ en 2026 ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10 — incidence par ménage non encore modélisée). "
+            "Distinct des réductions progressives de pensions Équinoxe (20,5 Md€, pension_mode)."
+        ),
+        citation=(
+            "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025) ; "
+            "CapiModel A0 = 7,0 Md€"
+        ),
     ),
 )
 

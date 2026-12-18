@@ -36,6 +36,58 @@ body {
   gap: 20px;
 }
 
+.prealpha-banner {
+  padding: 14px 18px;
+  border: 2px solid #f87171;
+  border-radius: 10px;
+  background: rgba(127, 29, 29, 0.55);
+  color: #fee2e2;
+  font-size: 1rem;
+}
+
+.reference-warning {
+  padding: 16px 20px;
+  border: 2px solid #f59e0b;
+  border-radius: 10px;
+  background: rgba(120, 53, 15, 0.55);
+  color: #fef3c7;
+}
+
+.reference-warning h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  color: #fde68a;
+}
+
+.reference-warning ul {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.reference-table {
+  width: 100%;
+  margin: 10px 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.reference-table caption {
+  text-align: left;
+  padding-bottom: 4px;
+}
+
+.reference-table th,
+.reference-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid rgba(253, 230, 138, 0.3);
+  text-align: right;
+}
+
+.reference-table th[scope='row'],
+.reference-table thead th:first-child {
+  text-align: left;
+}
+
 .hero-header {
   display: flex;
   flex-wrap: wrap;
@@ -494,4 +546,51 @@ select {
 
 .error-card {
   border-color: #f43f5e;
+}
+
+.transition-tax {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.transition-tax h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.transition-tax-warning {
+  color: #f5b041;
+  font-weight: 600;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.transition-tax .reference-table th,
+.transition-tax .reference-table td {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.risk-premium {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.risk-premium h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.risk-premium .reference-table th,
+.risk-premium .reference-table td {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.risk-premium tr.is-default {
+  font-weight: 700;
 }

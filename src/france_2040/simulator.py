@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
 from france_2040.config import (
     END_YEAR,
+    FISCAL_MULTIPLIER,
     GDP_2026_MD,
     HEADLINE_YEAR,
+    PENSION_ALLOWANCE_REMOVAL_MD,
     REF_INFLATION,
     REF_REAL_GROWTH,
     START_YEAR,
@@ -25,12 +28,30 @@ from france_2040.macro.lvt_housing import (
     compute_rent_absorption_share,
 )
 from france_2040.macro.pensions import PensionTailSummary, project_pension_module
+from france_2040.macro.reference_path import (
+    DEFAULT_REFERENCE_VARIANT,
+    ReferenceVariant,
+    validate_variant,
+)
+from france_2040.macro.risk_premium import (
+    DEFAULT_RISK_PREMIUM,
+    RiskPremiumPreset,
+    validate_preset,
+)
+from france_2040.macro.tax_financing import (
+    TAX_KINDS,
+    incidence_by_decile,
+    params_for,
+    project_tax_financing,
+)
 from france_2040.panel.generator import SyntheticPanel, build_synthetic_panel
 from france_2040.panel.transitions import step_panel_year
 from france_2040.tax_benefit.policyengine_bridge import (
     PolicyEngineBridgeResult,
     compute_panel_incidence_with_policyengine,
 )
+
+AGE_EROSION_SHARE: float = 0.20  # behavioural erosion of age-lever savings (assumption)
 
 
 @dataclass(frozen=True)
@@ -42,6 +63,14 @@ class SimulationRequest:
     sigma_zero_floor: bool = False
     lvt_capitalisation_rate: float = 1.0
     run_policyengine_microsim: bool = False
+    # How the funded-pension transition cost is financed (decision 2026-12-17: debt by default)
+    pension_transition_financement: Literal["deficit", "tva", "tva_assiette", "csg"] = "deficit"
+    # Reference path every package is measured against (macro/reference_path.py).
+    # "commission" (default, decision 2026-12-17: no unvoted savings) = EC no-policy-change;
+    # "officiel" = government PLF 2027 plan, shown for comparison only.
+    reference_variant: ReferenceVariant = DEFAULT_REFERENCE_VARIANT
+    # Sovereign risk premium on new borrowing (macro/risk_premium.py); on by default
+    risk_premium: RiskPremiumPreset = DEFAULT_RISK_PREMIUM
 
 
 @dataclass(frozen=True)
@@ -59,6 +88,28 @@ class SimulationResult:
     microsim: PolicyEngineBridgeResult | None
     final_panel_summary: dict[str, float]
     is_solvent_2056: bool
+    # Tax-financed transition only: points of rate, gross tax and burden by decile
+    transition_tax: dict[str, object] | None = None
+
+
+def reference_request_for(request: SimulationRequest) -> SimulationRequest:
+    """The no-reform request a scenario must be measured against: same reference path, same
+    band and same AI / floor assumptions, so the comparison isolates the policy package."""
+    return SimulationRequest(
+        levers={},
+        financement={},
+        band=request.band,
+        ai_enabled=request.ai_enabled,
+        sigma_zero_floor=request.sigma_zero_floor,
+        reference_variant=request.reference_variant,
+        risk_premium=request.risk_premium,
+    )
+
+
+def reference_key(req: SimulationRequest) -> tuple[object, ...]:
+    # Effective AI, as the simulator applies it (the floor switches AI off)
+    effective_ai = req.ai_enabled and not req.sigma_zero_floor
+    return (req.reference_variant, req.band, effective_ai, req.sigma_zero_floor, req.risk_premium)
 
 
 def _band_multiplier(band: EpistemicBand) -> float:
@@ -90,7 +141,6 @@ def _estimate_lever_impacts_2026_md(
         "csg_activite_delta": levers.get("csg_activite_delta", 0.0) * 11.2,
         "travail_assurance_chomage": -levers.get("travail_assurance_chomage", 0.0) * 0.37,
         "smic_rgdu_slope": -levers.get("smic_rgdu_slope", 0.0) * 2.4,
-        "indexation_pensions": -levers.get("indexation_pensions", 0.0) * 8.2,
         # Disable #19 DMTO standalone when LVT mode (a) is active
         "dmto_reduction": (
             0.0
@@ -98,6 +148,10 @@ def _estimate_lever_impacts_2026_md(
             else -levers.get("dmto_reduction", 0.0) * 0.138
         ),
         "is_impots_prod": levers.get("is_impots_prod", 0.0) * 2.6,
+        # Removal of the 10 % pension allowance, clamped to [0, 1]. No behavioural leakage:
+        # pensioners' labour supply does not respond.
+        "ir_abattement_pensions": min(1.0, max(0.0, levers.get("ir_abattement_pensions", 0.0)))
+        * PENSION_ALLOWANCE_REMOVAL_MD,
     }
 
     # Tier 3 assumed public-spending savings paths (+ improves primary balance)
@@ -107,11 +161,9 @@ def _estimate_lever_impacts_2026_md(
         "dep_regalien_education": -levers.get("dep_regalien_education", 0.0) * 3.5,
     }
 
-    # Tier 2 behavioural & macro offsets (including age_legal)
+    # Tier 2 behavioural & macro offsets. Pension FLOWS (age, indexation, Équinoxe, funded
+    # transition) come from the pension module only, year by year (see run_simulation).
     age_shift = levers.get("age_legal", 64.0) - 64.0
-    pension_mode = round(levers.get("pension_mode", 0.0))
-    equinoxe_net = 18.0 if pension_mode in (1, 3) else 0.0
-    age_savings = age_shift * 9.5
 
     # Behavioural revenue leakage (E3) proportional to statutory tax shifts
     behav_leak = (
@@ -119,10 +171,10 @@ def _estimate_lever_impacts_2026_md(
         * 0.18
         * (1.0 if static_by_lever["ir_bareme_delta"] > 0 else -0.5)
         - max(0.0, static_by_lever["pfu_delta"]) * 0.35
-        - abs(age_savings) * 0.20 * (1.0 if age_savings > 0 else -1.0)
     )
+    # Behavioural erosion on the age lever (-20% of its savings) is applied year by year in
+    # run_simulation from the pension module's age component, so it follows the same ramp.
     tier2_fiscal = {
-        "age_legal_et_equinoxe": age_savings + equinoxe_net,
         "behavioural_erosion": behav_leak,
     }
 
@@ -193,6 +245,20 @@ def run_simulation(
     reference_result: SimulationResult | None = None,
 ) -> SimulationResult:
     """Execute the unified 2026–2056 micro-macro simulation + 2057–2075 pension tail."""
+    if request.pension_transition_financement not in ("deficit", *TAX_KINDS):
+        raise ValueError(
+            f"pension_transition_financement must be deficit or one of {TAX_KINDS}, "
+            f"got {request.pension_transition_financement!r}"
+        )
+    validate_variant(request.reference_variant)
+    validate_preset(request.risk_premium)
+    if reference_result is not None:
+        got, want = reference_key(reference_result.request), reference_key(request)
+        if got != want:
+            raise ValueError(
+                "reference_result does not match this request's reference path and macro "
+                f"assumptions (got {got}, need {want}); build it with reference_request_for()"
+            )
     base_panel = panel if panel is not None else build_synthetic_panel()
     years = list(range(START_YEAR, END_YEAR + 1))
     n_years = len(years)
@@ -227,11 +293,11 @@ def run_simulation(
     behav_series: list[float] = []
     ys_struct_series: list[float] = []
     ai_level_series: list[float] = []
-    demand_series: list[float] = []
+    demand_series: list[float] = []  # contractionary impulse, Md EUR
+    cons_ratio_series: list[float] = []  # discretionary consolidation, share of GDP
 
     total_t1_full = sum(static_by_lever.values())
     total_t3_full = sum(tier3_by_lever.values())
-    total_t2_pension_full = tier2_fiscal["age_legal_et_equinoxe"]
     total_behav_full = tier2_fiscal["behavioural_erosion"]
     total_fin_full = fin_flows["tva"] + fin_flows["csg"] + fin_flows["lvt_incremental"]
     total_ys_struct = sum(supply_channels.values())
@@ -242,6 +308,42 @@ def run_simulation(
         4, is_tight_zone=True, plu_dereg_intensity=plu_int
     )
 
+    pension_mode = round(request.levers.get("pension_mode", 0.0))
+    pension_summary = project_pension_module(
+        pension_mode=pension_mode,
+        age_legal=request.levers.get("age_legal", 64.0),
+        indexation_pensions_pp=request.levers.get("indexation_pensions", 0.0),
+        hlm_cdc_annual_md=request.levers.get("hlm_cdc_transition", 0.0),
+        real_return={"prudent": 0.035, "central": 0.045, "ambitieux": 0.055}[request.band],
+        inflation=REF_INFLATION,
+        real_growth=REF_REAL_GROWTH,
+    )
+
+    pension_rows = pension_summary.rows[:n_years]
+    pension_reform_series: list[float] = []
+    non_demand_series: list[float] = []  # balance effects with no demand effect (Md, nominal)
+    debt_only_series: list[float] = []  # ESA 2010 financing: reduces debt, not the deficit
+    pension_tax_series: list[float] = []  # optional VAT/CSG financing of the transition
+    tauk_series: list[float] = []  # funded-capital sweep booked as APU revenue
+
+    # Tax-financed transition: the levies on funded capital cover the cost first; the VAT or
+    # CSG rise covers the remaining NET cost. Pre-pass, because the tax's supply cost builds
+    # up over time (macro/tax_financing.py).
+    tax_kind = request.pension_transition_financement
+    tax_years = None
+    uncovered_debt = 0.0  # principal borrowed when a capped tax cannot cover the need
+    repaid_series: list[float] = []  # spare levy capacity used to repay it, by year
+    if tax_kind != "deficit":
+        net_needs = []
+        for idx in range(n_years):
+            prow = pension_rows[idx]
+            sweep = min(prow.levy_capacity_md, max(0.0, -prow.transition_cost_md))
+            net_needs.append(max(0.0, -prow.transition_cost_md - sweep))
+        scales_2025 = [
+            (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** (idx + 1) for idx in range(n_years)
+        ]
+        tax_years = project_tax_financing(tax_kind, net_needs, scales_2025)
+
     for idx, _y in enumerate(years):
         # Equation E2: ex-ante fiscal measures are indexed to reference nominal GDP Yb(t)
         yb_idx = GDP_2026_MD * ((1.0 + REF_REAL_GROWTH + REF_INFLATION) ** idx)
@@ -250,14 +352,47 @@ def run_simulation(
         # 2026 is initial year (reforms act from 2027, age_legal from 2028)
         ramp = 0.0 if idx == 0 else min(1.0, idx / 4.0)
         ramp_t3 = 0.0 if idx == 0 else min(1.0, idx / 6.0)
-        ramp_age = 0.0 if idx <= 1 else min(1.0, (idx - 1) / 6.0)
         ramp_sup = 0.0 if idx == 0 else min(1.0, idx / 8.0)
 
-        ex_ante_y = (
-            total_t1_full * ramp + total_t3_full * ramp_t3 + total_t2_pension_full * ramp_age
-        ) * gdp_scale
-        fin_y = total_fin_full * ramp * gdp_scale
-        behav_y = total_behav_full * ramp * gdp_scale
+        ex_ante_y = (total_t1_full * ramp + total_t3_full * ramp_t3) * gdp_scale + pension_rows[
+            idx
+        ].reform_effect_md
+        pension_reform_series.append(pension_rows[idx].reform_effect_md)
+
+        # Funded-pension transition: diverted contributions leave general government. Debt-
+        # financed by default; optionally financed by a VAT/CSG rise (which IS contractionary).
+        prow = pension_rows[idx]
+        transition_y = prow.transition_cost_md
+        if request.pension_transition_financement == "deficit":
+            # Levies on funded capital repay the transition DEBT (CapiModel rule)
+            sweep_y = prow.tauk_sweep_md
+            fin_y_pension = 0.0
+        else:
+            # Tax-financed: no debt is issued. The levies on funded capital still apply and
+            # cover the cost first; the VAT/CSG rise covers only the remaining NET cost.
+            sweep_y = min(prow.levy_capacity_md, max(0.0, -transition_y))
+            # If the tax has a ceiling (base broadening), the uncovered part is borrowed; spare
+            # levy capacity repays that borrowing first (CapiModel rule: levy <= debt).
+            repay_y = min(uncovered_debt, max(0.0, prow.levy_capacity_md - sweep_y))
+            sweep_y += repay_y
+            repaid_series.append(repay_y)
+            uncovered_debt += tax_years[idx].uncovered_md - repay_y
+            # Gross statutory revenue; leakage and indexation clawback are booked as erosion
+            fin_y_pension = tax_years[idx].gross_md
+        tax_erosion_y = (
+            0.0 if tax_years is None else tax_years[idx].leakage_md + tax_years[idx].clawback_md
+        )
+        tax_supply_y = 0.0 if tax_years is None else tax_years[idx].supply_gdp_pct
+        non_demand_series.append(transition_y + sweep_y)
+        pension_tax_series.append(fin_y_pension)
+        tauk_series.append(sweep_y)
+        debt_only_series.append(pension_rows[idx].hlm_financing_md)
+        fin_y = total_fin_full * ramp * gdp_scale + fin_y_pension
+        behav_y = (
+            total_behav_full * ramp * gdp_scale
+            - AGE_EROSION_SHARE * (pension_rows[idx].age_effect_md)
+            - tax_erosion_y
+        )
 
         # Small rent-absorption land-value recapture feedback when incremental LVT is active
         if fin_flows["lvt_incremental"] > 0.0 and idx >= 1:
@@ -267,10 +402,19 @@ def run_simulation(
         ex_ante_series.append(ex_ante_y)
         fin_series.append(fin_y)
         behav_series.append(behav_y)
-        ys_struct_series.append(total_ys_struct * ramp_sup)
+        ys_struct_series.append(total_ys_struct * ramp_sup + tax_supply_y)
         ai_level_series.append(ai_path[idx].cumulative_level_pct)
-        prev_ex = ex_ante_series[idx - 1] + fin_series[idx - 1] if idx > 0 else 0.0
-        demand_series.append(-0.45 * ((ex_ante_y + fin_y) - prev_ex))
+        # Contractionary impulse: multiplier x the year-on-year CHANGE in discretionary
+        # consolidation measured as a SHARE OF GDP, re-expressed in current euros (positive =
+        # deficit cut = lower demand). A policy held constant as a share of GDP gives zero
+        # impulse. The APU loop turns it into a GDP loss. Sign convention enforced by
+        # tests/test_directions.py.
+        # Demand: the NET tax (leakage is never collected; the clawback is paid back to
+        # households), with the same multiplier for VAT and CSG (no stable differential).
+        cons_ratio = (ex_ante_y + fin_y - tax_erosion_y) / yb_idx
+        prev_ratio = cons_ratio_series[idx - 1] if idx > 0 else 0.0
+        cons_ratio_series.append(cons_ratio)
+        demand_series.append(FISCAL_MULTIPLIER * (cons_ratio - prev_ratio) * yb_idx)
 
     ref_apu = reference_result.apu_rows if reference_result is not None else None
     apu_rows = project_apu_e1_e12(
@@ -279,18 +423,12 @@ def run_simulation(
         behav_by_year_md=behav_series,
         ys_structural_pct_by_year=ys_struct_series,
         ai_level_pct_by_year=ai_level_series,
-        demand_impulse_by_year_md=demand_series,
+        contractionary_impulse_by_year_md=demand_series,
+        non_demand_balance_by_year_md=non_demand_series,
+        debt_only_financing_by_year_md=debt_only_series,
         reference_rows=ref_apu,
-    )
-
-    pension_mode = round(request.levers.get("pension_mode", 0.0))
-    pension_summary = project_pension_module(
-        pension_mode=pension_mode,
-        age_legal=request.levers.get("age_legal", 64.0),
-        indexation_pensions_pp=request.levers.get("indexation_pensions", 0.0),
-        hlm_cdc_annual_md=request.levers.get("hlm_cdc_transition", 0.0),
-        real_return={"prudent": 0.035, "central": 0.045, "ambitieux": 0.055}[request.band],
-        inflation=REF_INFLATION,
+        reference_variant=request.reference_variant,
+        risk_premium_preset=request.risk_premium,
     )
 
     # Advance 40,000-household longitudinal panel from 2026 to 2056
@@ -322,6 +460,7 @@ def run_simulation(
     )
 
     idx_2040 = HEADLINE_YEAR - START_YEAR
+    gdp_scale_2040 = (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** idx_2040
     row_2040 = apu_rows[idx_2040]
     row_2056 = apu_rows[-1]
     gdp_2040_channels = {
@@ -335,7 +474,28 @@ def run_simulation(
     tier_2040 = {
         "tier1_statutory_md": round(total_t1_full + total_fin_full, 2),
         "tier2_macro_md": round(
-            total_t2_pension_full + total_behav_full + row_2040.stab_supply_md, 2
+            pension_reform_series[idx_2040] / gdp_scale_2040
+            + total_behav_full
+            - AGE_EROSION_SHARE * pension_summary.rows[idx_2040].age_effect_md / gdp_scale_2040
+            + row_2040.stab_supply_md / gdp_scale_2040,
+            2,
+        ),
+        "pension_transition_md": round(
+            (non_demand_series[idx_2040] - tauk_series[idx_2040]) / gdp_scale_2040, 2
+        ),
+        "pension_tauk_sweep_md": round(tauk_series[idx_2040] / gdp_scale_2040, 2),
+        # NET of leakage and indexation clawback, so the tiers still add up to the balance
+        "pension_transition_tax_md": round(
+            (
+                pension_tax_series[idx_2040]
+                - (
+                    0.0
+                    if tax_years is None
+                    else tax_years[idx_2040].leakage_md + tax_years[idx_2040].clawback_md
+                )
+            )
+            / gdp_scale_2040,
+            2,
         ),
         "tier3_assumed_savings_md": round(total_t3_full, 2),
     }
@@ -371,4 +531,42 @@ def run_simulation(
         microsim=microsim,
         final_panel_summary=final_panel_summary,
         is_solvent_2056=is_solvent,
+        transition_tax=_transition_tax_summary(tax_kind, tax_years, years, repaid_series),
     )
+
+
+def _transition_tax_summary(kind, tax_years, years, repaid) -> dict[str, object] | None:
+    """What the user needs to judge a tax-financed transition: the rate, the burden by
+    decile in the peak year and later, and whether the rate is beyond the validated range."""
+    if tax_years is None:
+        return None
+    p = params_for(kind)
+    points = [round(t.points, 3) for t in tax_years]
+    show = [y for y in (2027, 2030, 2040) if y in years]
+    return {
+        "kind": kind,
+        "label": p.label,
+        "years": list(years),
+        "points_by_year": points,
+        "gross_md_by_year": [round(t.gross_md, 2) for t in tax_years],
+        "leakage_md_by_year": [round(t.leakage_md, 2) for t in tax_years],
+        "clawback_md_by_year": [round(t.clawback_md, 2) for t in tax_years],
+        "uncovered_md_by_year": [round(t.uncovered_md, 2) for t in tax_years],
+        "uncovered_repaid_md_by_year": [round(r, 2) for r in repaid],
+        "hard_max_pts": p.hard_max_pts,
+        "unit_label": p.unit_label,
+        "supply_gdp_pct_by_year": [round(t.supply_gdp_pct, 3) for t in tax_years],
+        "incidence_pct_income_by_decile": {
+            str(y): incidence_by_decile(kind, tax_years[years.index(y)].points) for y in show
+        },
+        "validated_max_pts": p.validated_max_pts,
+        "params": {
+            "yield_md_per_pt_2025": p.yield_md_per_pt_2025,
+            "leakage_share": p.leakage_share,
+            "indexation_clawback_share": p.indexation_clawback_share,
+            "sigma_gdp_pct_per_pt": p.sigma_gdp_pct_per_pt,
+        },
+        "years_beyond_validated_range": [
+            y for y, pt in zip(years, points, strict=True) if pt > p.validated_max_pts
+        ],
+    }
