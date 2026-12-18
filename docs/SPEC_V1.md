@@ -19,7 +19,7 @@
 3. **Growth Credibility & Epistemic Framing:**
    - Neutral engine with advocacy presets on top (`statu_quo`, `consolidation_classique`, `choc_offre_etat`, `paquet_complet_2040`).
    - Full **3-band epistemic slider (`Prudent / Central / Ambitieux`)** decomposing 2040 & 2056 real GDP euro-for-euro by channel with primary citations.
-   - Every headline result displays its **`Prudent / AI = 0`** floor counterpart side by side; **`paquet_complet_2040` must remain solvent under `AI = 0`**.
+   - Every headline result displays its **`Prudent / AI = 0`** floor counterpart side by side; **`paquet_complet_2040` must remain solvent under `AI = 0`**. *(Superseded Dec 2026: solvency is a reported result, never asserted; since 2026-12-18 the flagship uses Équinoxe, and the Chile switch is `paquet_complet_variante_chili`.)*
 4. **Canonical `policyengine-fr` Baseline (Corrected Dec 2026 State):**
    - `policyengine-fr` `main` (plus PRs #60, #61, and the Phase 0 2026 RGDU PR) already implements full 2024–2025 statutory rules (including RSA, Prime d'activité, ASPA, APL, PFU, TVA/BDF consumption, employer `cotisations_patronales`, ARE, D-P6, annualised DMTO, and LVT S1–S3_IFI), plus **2026 RGDU** (Loi 2025-199 / Décret 2026-509), **2026 enacted URSSAF/CAF parameters**, and family/RGDU reform factories.
 

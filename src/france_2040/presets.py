@@ -62,7 +62,45 @@ PRESETS: tuple[PresetSpec, ...] = (
     PresetSpec(
         id="paquet_complet_2040",
         label="Paquet complet France 2040",
-        tagline="Famille (AF déplafonnées + QF) + LVT S3_IFI + travail/RGDU/IS + Chili financé + Équinoxe (avec suppression de l'abattement de 10 %) + réforme État.",
+        tagline="Famille (AF déplafonnées + QF) + LVT S3_IFI + travail/RGDU/IS + Équinoxe (avec suppression de l'abattement de 10 %) + réforme État.",
+        levers={
+            "af_deplafonnement": 1.0,
+            "ir_plafond_qf": 1.5,
+            "lvt_scenario": 5.0,  # S3_IFI
+            "tva_normal": 3.0,
+            "csg_activite_delta": 1.5,
+            "cotis_patronales_delta": -3.5,
+            "smic_rgdu_slope": 1.0,
+            "is_impots_prod": -2.0,
+            "travail_licenciement": 0.75,
+            "travail_assurance_chomage": -15.0,
+            # Équinoxe (decision 2026-12-18): with the CapiModel double count fixed, the Chile
+            # switch's transition debt is never repaid within the horizon (see
+            # docs/PENSION_TRANSITION_CALIBRATION.md); the Chile variant is kept below.
+            "pension_mode": 1.0,
+            "age_legal": 66.5,
+            "indexation_pensions": -2.5,
+            # Équinoxe tax side (decision 2026-12-17), official costing ~5.0 Md EUR
+            "ir_abattement_pensions": 1.0,
+            "logement_offre_plu": 1.0,
+            "dep_admin_millesfeuille": 15.0,
+            "ondam": -4.0,
+            "dep_regalien_education": -3.0,
+            "energie_deregulation": 1.0,
+            "immigration_selection": 0.75,
+        },
+        financement={
+            "af_deplafonnement": "depenses",
+            "ir_plafond_qf": "depenses",
+            "cotis_patronales_delta": "lvt_incremental",
+            "smic_rgdu_slope": "tva",
+            "is_impots_prod": "depenses",
+        },
+    ),
+    PresetSpec(
+        id="paquet_complet_variante_chili",
+        label="Paquet complet — variante bascule chilienne",
+        tagline="Pour comparaison : le paquet complet avec la bascule en capitalisation « à la chilienne » (CapiModel) au lieu d'Équinoxe seul. La dette de transition n'est pas remboursée d'ici 2056.",
         levers={
             "af_deplafonnement": 1.0,
             "ir_plafond_qf": 1.5,
