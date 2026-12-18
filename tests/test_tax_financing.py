@@ -150,7 +150,7 @@ def test_base_broadening_borrows_what_it_cannot_cover(runs):
 
 def test_uncovered_borrowing_is_repaid_from_spare_levy_capacity():
     """With a need larger than the ceiling early on and spare levy capacity later, the
-    borrowed principal is repaid: debt ends lower than if nothing were repaid."""
+    borrowed principal is partly repaid, and never more than is outstanding."""
     from france_2040.simulator import run_simulation as _run
 
     panel = build_synthetic_panel()
