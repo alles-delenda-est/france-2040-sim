@@ -137,8 +137,9 @@ export default function App() {
               </div>
               <small className="muted-note">
                 Emprunt : la dette de transition est remboursée par les prélèvements sur les fonds de
-                capitalisation. Impôt : pas de dette de transition, mais une hausse de taux qui
-                culmine au départ. L&apos;incidence policyengine-fr affichée plus bas correspond au
+                capitalisation. Hausse du taux normal ou de la CSG : pas de dette de transition, mais une
+                hausse de taux qui culmine au départ. Fin des taux réduits : rendement plafonné, le reste
+                est emprunté. L&apos;incidence policyengine-fr affichée plus bas correspond au
                 financement par emprunt.
               </small>
               <TransitionTaxPanel tax={transitionTax} bandLabel={band} />

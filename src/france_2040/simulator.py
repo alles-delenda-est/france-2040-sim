@@ -332,6 +332,7 @@ def run_simulation(
     tax_kind = request.pension_transition_financement
     tax_years = None
     uncovered_debt = 0.0  # principal borrowed when a capped tax cannot cover the need
+    repaid_series: list[float] = []  # spare levy capacity used to repay it, by year
     if tax_kind != "deficit":
         net_needs = []
         for idx in range(n_years):
@@ -374,6 +375,7 @@ def run_simulation(
             # levy capacity repays that borrowing first (CapiModel rule: levy <= debt).
             repay_y = min(uncovered_debt, max(0.0, prow.levy_capacity_md - sweep_y))
             sweep_y += repay_y
+            repaid_series.append(repay_y)
             uncovered_debt += tax_years[idx].uncovered_md - repay_y
             # Gross statutory revenue; leakage and indexation clawback are booked as erosion
             fin_y_pension = tax_years[idx].gross_md
@@ -529,11 +531,11 @@ def run_simulation(
         microsim=microsim,
         final_panel_summary=final_panel_summary,
         is_solvent_2056=is_solvent,
-        transition_tax=_transition_tax_summary(tax_kind, tax_years, years),
+        transition_tax=_transition_tax_summary(tax_kind, tax_years, years, repaid_series),
     )
 
 
-def _transition_tax_summary(kind, tax_years, years) -> dict[str, object] | None:
+def _transition_tax_summary(kind, tax_years, years, repaid) -> dict[str, object] | None:
     """What the user needs to judge a tax-financed transition: the rate, the burden by
     decile in the peak year and later, and whether the rate is beyond the validated range."""
     if tax_years is None:
@@ -550,6 +552,7 @@ def _transition_tax_summary(kind, tax_years, years) -> dict[str, object] | None:
         "leakage_md_by_year": [round(t.leakage_md, 2) for t in tax_years],
         "clawback_md_by_year": [round(t.clawback_md, 2) for t in tax_years],
         "uncovered_md_by_year": [round(t.uncovered_md, 2) for t in tax_years],
+        "uncovered_repaid_md_by_year": [round(r, 2) for r in repaid],
         "hard_max_pts": p.hard_max_pts,
         "unit_label": p.unit_label,
         "supply_gdp_pct_by_year": [round(t.supply_gdp_pct, 3) for t in tax_years],

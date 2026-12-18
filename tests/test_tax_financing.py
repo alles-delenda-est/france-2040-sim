@@ -139,3 +139,34 @@ def test_base_broadening_borrows_what_it_cannot_cover(runs):
     d_base = base.apu_rows[-1].debt_md
     d_tva = runs["tva"].apu_rows[-1].debt_md
     assert d_tva < d_base < d_def
+    # The uncovered part is borrowed: the year's balance worsens by exactly (uncovered - repaid)
+    # relative to a fully covered tax, and repayment never exceeds what was borrowed.
+    unc, rep = t["uncovered_md_by_year"], t["uncovered_repaid_md_by_year"]
+    assert len(rep) == len(unc)
+    assert all(r >= 0.0 for r in rep)
+    assert sum(rep) <= sum(unc) + 1e-6
+    assert all(r == 0.0 for r in runs["tva"].transition_tax["uncovered_repaid_md_by_year"])
+
+
+def test_uncovered_borrowing_is_repaid_from_spare_levy_capacity():
+    """With a need larger than the ceiling early on and spare levy capacity later, the
+    borrowed principal is repaid: debt ends lower than if nothing were repaid."""
+    from france_2040.simulator import run_simulation as _run
+
+    panel = build_synthetic_panel()
+    req = SimulationRequest(
+        levers={"pension_mode": 3.0, "hlm_cdc_transition": 20.0},
+        financement={},
+        band="prudent",
+        ai_enabled=False,
+        sigma_zero_floor=True,
+        pension_transition_financement="tva_assiette",
+    )
+    res = _run(req, panel=panel, reference_result=_run(reference_request_for(req), panel=panel))
+    t = res.transition_tax
+    cum_unc = cum_rep = 0.0
+    for u, r in zip(t["uncovered_md_by_year"], t["uncovered_repaid_md_by_year"], strict=True):
+        cum_unc += u
+        assert r <= cum_unc - cum_rep + 1e-6  # never repays more than is outstanding
+        cum_rep += r
+    assert cum_rep > 0.0

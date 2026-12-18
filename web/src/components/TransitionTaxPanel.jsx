@@ -47,7 +47,7 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
       <h3 id="transition-tax-title">Ce que l&apos;impôt de transition demande : {tax.label}</h3>
       <p>
         {isBase
-          ? 'Alignement des taux réduits (10 %, 5,5 %, 2,1 %) sur le taux normal nécessaire'
+          ? 'Alignement nécessaire des taux réduits (10 %, 5,5 %, 2,1 %) sur le taux normal'
           : 'Hausse de taux nécessaire'}{' '}
         (fourchette {BAND_LABELS[bandLabel] ?? bandLabel}) :{' '}
         {years.map((y, k) => (
@@ -68,8 +68,9 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
         <p className="transition-tax-warning" role="note">
           <span aria-hidden="true">⚠️ </span>
           Années {yearRanges(uncoveredYears)} : même l&apos;alignement complet ne suffit pas. Le
-          reste ({fmt(uncoveredTotal, 0)} Md€ courants au total) est emprunté ; les
-          prélèvements sur les fonds capitalisés le remboursent ensuite s&apos;ils le peuvent.
+          reste ({fmt(uncoveredTotal, 0)} Md€ courants au total) est emprunté. Les prélèvements
+          sur les fonds capitalisés, déjà absorbés par le coût de la transition, n&apos;en remboursent
+          presque rien.
         </p>
       )}
       {beyond.length > 0 && (
@@ -113,7 +114,7 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
       </div>
       <small className="muted-note">
         {isBase
-          ? `Fin des taux réduits : plus régressive, par euro prélevé, qu'une hausse du taux normal (alimentation, énergie et transports pèsent plus dans le budget des ménages modestes : D1 environ +47 %, D10 environ −24 % par rapport au taux normal). Les exonérations (santé, éducation, finance, loyers) ne sont pas incluses : la plupart sont imposées par la directive TVA. La revalorisation des pensions et prestations indexées reprend environ ${pct(p.indexation_clawback_share)} % du rendement à partir de la 2e année (confiance faible).`
+          ? `Fin des taux réduits : plus régressive, par euro prélevé, qu'une hausse du taux normal (alimentation, énergie et transports pèsent plus dans le budget des ménages modestes : D1 environ +47 %, D10 environ −24 % par rapport au taux normal). Les exonérations (santé, éducation, finance, loyers) ne sont pas incluses : ce sont pour la plupart des exonérations obligatoires selon la directive TVA. La revalorisation des pensions et prestations indexées reprend environ ${pct(p.indexation_clawback_share)} % du rendement à partir de la 2e année (confiance faible).`
           : isVat
           ? `TVA : régressive (les ménages modestes consomment une plus grande part de leur revenu) et payée aussi par les retraités. Elle fait monter les prix ; la revalorisation des pensions et prestations indexées en reprend environ ${pct(p.indexation_clawback_share)} % à partir de la 2e année (estimation, confiance faible), ce qui exige un taux plus élevé et atténue l'effort des retraités et allocataires par rapport à ce tableau.`
           : "CSG (toutes assiettes : revenus d'activité, retraites et chômage, capital) : très faible pour les deux premiers déciles, croissante jusqu'au 4e, puis à peu près proportionnelle au revenu. Pas d'effet sur les prix."}{' '}

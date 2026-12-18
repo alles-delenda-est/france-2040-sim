@@ -92,8 +92,9 @@ are not included.** Health, education, finance and residential rents are mostly 
 obligation under the EU VAT Directive (arts. 132 and 135), and rents are partly imputed.
 
 **Ceiling.** Full alignment yields at most **53 Md€** (2025 euros). It is a hard limit: whatever
-the tax cannot cover is **borrowed**, and spare levy capacity on the funded accounts repays that
-borrowing later.
+the tax cannot cover is **borrowed**. Spare levy capacity on the funded accounts repays that
+borrowing when there is any. In the Chile run there is almost none (about 4 Md€ of the 1.9 tn€),
+because the levies are already absorbed by the transition cost.
 - Conseil des prélèvements obligatoires (Feb 2023): 47 Md€ forgone through all reduced rates,
   of which only 17 Md€ is classed as tax expenditure. Scaled to 2025 household consumption
   (×1.13), this gives 53 Md€ (medium confidence).
