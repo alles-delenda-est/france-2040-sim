@@ -33,6 +33,11 @@ from france_2040.macro.reference_path import (
     ReferenceVariant,
     validate_variant,
 )
+from france_2040.macro.risk_premium import (
+    DEFAULT_RISK_PREMIUM,
+    RiskPremiumPreset,
+    validate_preset,
+)
 from france_2040.macro.tax_financing import (
     incidence_by_decile,
     params_for,
@@ -63,6 +68,8 @@ class SimulationRequest:
     # "commission" (default, decision 2026-12-17: no unvoted savings) = EC no-policy-change;
     # "officiel" = government PLF 2027 plan, shown for comparison only.
     reference_variant: ReferenceVariant = DEFAULT_REFERENCE_VARIANT
+    # Sovereign risk premium on new borrowing (macro/risk_premium.py); on by default
+    risk_premium: RiskPremiumPreset = DEFAULT_RISK_PREMIUM
 
 
 @dataclass(frozen=True)
@@ -94,13 +101,14 @@ def reference_request_for(request: SimulationRequest) -> SimulationRequest:
         ai_enabled=request.ai_enabled,
         sigma_zero_floor=request.sigma_zero_floor,
         reference_variant=request.reference_variant,
+        risk_premium=request.risk_premium,
     )
 
 
 def reference_key(req: SimulationRequest) -> tuple[object, ...]:
     # Effective AI, as the simulator applies it (the floor switches AI off)
     effective_ai = req.ai_enabled and not req.sigma_zero_floor
-    return (req.reference_variant, req.band, effective_ai, req.sigma_zero_floor)
+    return (req.reference_variant, req.band, effective_ai, req.sigma_zero_floor, req.risk_premium)
 
 
 def _band_multiplier(band: EpistemicBand) -> float:
@@ -242,6 +250,7 @@ def run_simulation(
             f"got {request.pension_transition_financement!r}"
         )
     validate_variant(request.reference_variant)
+    validate_preset(request.risk_premium)
     if reference_result is not None:
         got, want = reference_key(reference_result.request), reference_key(request)
         if got != want:
@@ -410,6 +419,7 @@ def run_simulation(
         debt_only_financing_by_year_md=debt_only_series,
         reference_rows=ref_apu,
         reference_variant=request.reference_variant,
+        risk_premium_preset=request.risk_premium,
     )
 
     # Advance 40,000-household longitudinal panel from 2026 to 2056

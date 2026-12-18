@@ -573,3 +573,24 @@ select {
 .transition-tax .reference-table td {
   border-color: rgba(255, 255, 255, 0.15);
 }
+
+.risk-premium {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.risk-premium h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.risk-premium .reference-table th,
+.risk-premium .reference-table td {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.risk-premium tr.is-default {
+  font-weight: 700;
+}

@@ -16,14 +16,19 @@ from france_2040.config import (
     RATE_STAR,
     REF_INFLATION,
     REF_REAL_GROWTH,
-    SPREAD_BETA_BP_PER_PT,
     SPREAD_DEBT_RATIO_REF,
-    SPREAD_MAX,
     START_YEAR,
 )
 from france_2040.macro.reference_path import (
     DEFAULT_REFERENCE_VARIANT,
     reference_primary_path,
+)
+from france_2040.macro.risk_premium import (
+    DEFAULT_RISK_PREMIUM,
+    EMPIRICAL_DEBT_RANGE_MAX,
+    RATE_CEILING,
+    risk_premium,
+    validate_preset,
 )
 
 
@@ -62,12 +67,19 @@ class YearlyApuRow:
     reference_primary_pct_gdp: float
     # Surplus left over once gross debt reaches zero (debt is floored at zero, not negative)
     surplus_beyond_zero_debt_md: float
+    # Risk premium on new issuance (bp) and whether debt is beyond the estimation range
+    risk_premium_bp: float = 0.0
+    debt_beyond_empirical_range: bool = False
 
 
-def issuance_rate(debt_ratio_prev: float, debt_ratio_ref: float = SPREAD_DEBT_RATIO_REF) -> float:
-    spread_raw = (SPREAD_BETA_BP_PER_PT / 100.0) * (debt_ratio_prev - debt_ratio_ref)
-    spread = min(SPREAD_MAX, max(-0.015, spread_raw))
-    return min(0.25, max(0.0, RATE_STAR + spread))
+def issuance_rate(
+    debt_ratio_prev: float,
+    debt_ratio_ref: float = SPREAD_DEBT_RATIO_REF,
+    preset: str = DEFAULT_RISK_PREMIUM,
+) -> float:
+    """Rate on new issuance: RATE_STAR plus the preset's risk premium (macro/risk_premium.py)."""
+    premium = risk_premium(debt_ratio_prev, debt_ratio_ref, preset)
+    return min(RATE_CEILING, max(0.0, RATE_STAR + premium))
 
 
 def project_apu_e1_e12(
@@ -82,6 +94,7 @@ def project_apu_e1_e12(
     debt_only_financing_by_year_md: list[float] | None = None,
     reference_rows: list[YearlyApuRow] | None = None,
     reference_variant: str = DEFAULT_REFERENCE_VARIANT,
+    risk_premium_preset: str = DEFAULT_RISK_PREMIUM,
 ) -> list[YearlyApuRow]:
     """Run consolidated 3-bloc APU E1–E12 over 2026–2056.
 
@@ -92,6 +105,7 @@ def project_apu_e1_e12(
     that reduce gross debt without changing the Maastricht balance.
     """
     n = len(ex_ante_by_year_md)
+    validate_preset(risk_premium_preset)
     ref_primary_ratios = reference_primary_path(reference_variant)
     non_demand = non_demand_balance_by_year_md or [0.0] * n
     debt_only = debt_only_financing_by_year_md or [0.0] * n
@@ -132,7 +146,7 @@ def project_apu_e1_e12(
 
         # E9-E11: debt inertia & endogenous interest rate
         debt_ratio_prev = debt / max(gdp, 1.0)
-        i_new = issuance_rate(debt_ratio_prev)
+        i_new = issuance_rate(debt_ratio_prev, preset=risk_premium_preset)
         interest = i_avg * debt
         maastricht_bal = primary - interest
         debt_next = debt + interest - primary - debt_only[idx]
@@ -195,6 +209,8 @@ def project_apu_e1_e12(
                 interest_pct_gdp=round(100.0 * interest / gdp, 3),
                 reference_primary_pct_gdp=round(100.0 * ref_primary_ratio, 3),
                 surplus_beyond_zero_debt_md=round(surplus_beyond_zero, 3),
+                risk_premium_bp=round(10_000.0 * (i_new - RATE_STAR), 1),
+                debt_beyond_empirical_range=debt / max(gdp, 1.0) > EMPIRICAL_DEBT_RANGE_MAX,
             )
         )
     return rows

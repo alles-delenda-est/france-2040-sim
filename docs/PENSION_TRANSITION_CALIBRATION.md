@@ -95,7 +95,8 @@ still rising. Without HLM proceeds it is 4,057 Md€ in 2056.
 ## The memo debt is not the cost to the public accounts
 
 The public accounts (APU) run the same flows through the simulator's debt dynamics. There, the
-issuance rate rises by 3 bp per point of debt/GDP above 115.7 %, capped at +400 bp, and that
+issuance rate rises by 3 bp per point of debt/GDP above 115.7 % (the default preset, with no cap; see
+RISK_PREMIUM.md), and that
 higher rate applies to **all** public debt, not only the transition's. Chile mode alone, against
 Équinoxe alone (prudent floor, AI = 0, HLM 20 Md€/yr, no other levers):
 
@@ -105,7 +106,7 @@ higher rate applies to **all** public debt, not only the transition's. Chile mod
 | officiel | +2.0 tn€ (+42 pts) | +7.7 tn€ (+100 pts) | 5.0 % vs 3.2 % |
 
 **The risk-premium assumption is one of the most important parameters in the model.** Its
-replacement, with sourced presets and a with/without decomposition, is a separate PR.
+sourced presets and sensitivity are in RISK_PREMIUM.md.
 
 ## Effect on the headline (prudent floor, AI = 0, full package)
 
