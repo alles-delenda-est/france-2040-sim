@@ -47,17 +47,22 @@ would have stopped at 7.50 %.
 
 ## Results (prudent floor, AI = 0, Commission reference, borrowing), 2056
 
-| Preset | Status quo: balance / debt | Full package: balance / debt | Status quo passes 200 % of GDP |
-|---|---|---|---|
-| `aucune` | −11.5 % / 225 % | −5.7 % / 106 % | 2051 |
-| `faible` | −17.2 % / 263 % | −5.8 % / 112 % | 2048 |
-| **`centrale`** | **−21.9 % / 290 %** | **−5.9 % / 117 %** | 2047 |
-| `elevee` | −55.8 % / 438 % (premium up to +16 points) | −7.7 % / 140 % | 2045 |
+| Preset | Status quo: balance / debt | Flagship (Équinoxe): balance / debt | Chile variant: balance / debt | Status quo passes 200 % of GDP |
+|---|---|---|---|---|
+| `aucune` | −11.5 % / 225 % | +0.6 % / 48 % | −5.7 % / 106 % | 2051 |
+| `faible` | −17.2 % / 263 % | +0.9 % / 44 % | −5.8 % / 112 % | 2048 |
+| **`centrale`** | **−21.9 % / 290 %** | **+1.0 % / 43 %** | **−5.9 % / 117 %** | 2047 |
+| `elevee` | −55.8 % / 438 % (premium up to +16 points) | +1.0 % / 42 % | −7.7 % / 140 % | 2045 |
+
+Since 2026-12-18 the flagship package uses Équinoxe; the Chile switch is the preset
+`paquet_complet_variante_chili`. With debt falling below today's level, the flagship's premium
+turns slightly negative, so it does marginally *better* under the higher slopes.
 
 Reading:
 - **The premium mostly decides how badly the no-reform path explodes.** A package that keeps
-  debt near today's level is barely affected: 106 % to 140 % across the presets.
-- Removing the old cap did not change the default package result. The cap only bound on the
+  debt near or below today's level is barely affected: 42–48 % for the flagship, 106–140 %
+  for the Chile variant.
+- Removing the old cap did not change either package's result. The cap only bound on the
   status quo.
 - The Atlas shows this table for every scenario, with the debt the premium explains under the
   default preset ("dont effet de la prime").
