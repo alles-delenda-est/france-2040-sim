@@ -547,3 +547,29 @@ select {
 .error-card {
   border-color: #f43f5e;
 }
+
+.transition-tax {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.transition-tax h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.transition-tax-warning {
+  color: #f5b041;
+  font-weight: 600;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.transition-tax .reference-table th,
+.transition-tax .reference-table td {
+  border-color: rgba(255, 255, 255, 0.15);
+}

@@ -79,15 +79,18 @@ def test_tax_financed_transition_lowers_debt_and_is_contractionary(panel, refere
     for idx in (1, 2):
         assert tax_fin.apu_rows[idx].yd_pct < debt_fin.apu_rows[idx].yd_pct
     # Tax-financed: the levies on funded capital cover the cost first (capped at the cost),
-    # the tax covers the rest; together they exactly offset the transition cost
-    for row, prow in zip(tax_fin.apu_rows, tax_fin.pension_summary.rows):
+    # the tax covers the rest NET of leakage (and, for VAT, indexation clawback); together
+    # they exactly offset the transition cost
+    tt = tax_fin.transition_tax
+    for i, (row, prow) in enumerate(zip(tax_fin.apu_rows, tax_fin.pension_summary.rows)):
         levy = min(prow.levy_capacity_md, max(0.0, -prow.transition_cost_md))
         assert row.non_demand_md == pytest.approx(prow.transition_cost_md + levy, abs=1e-3)
-        assert row.financement_md == pytest.approx(
-            max(0.0, -prow.transition_cost_md - levy), abs=1e-3
-        )
-        # Tax + levies exactly cover the transition cost: no net balance effect
-        assert row.financement_md + row.non_demand_md == pytest.approx(0.0, abs=1e-2)
+        net_tax = tt["gross_md_by_year"][i] - tt["leakage_md_by_year"][i]
+        net_tax -= tt["clawback_md_by_year"][i]
+        assert row.financement_md == pytest.approx(tt["gross_md_by_year"][i], abs=1e-2)
+        assert net_tax == pytest.approx(max(0.0, -prow.transition_cost_md - levy), abs=2e-2)
+        # Net tax + levies exactly cover the transition cost: no net balance effect
+        assert net_tax + row.non_demand_md == pytest.approx(0.0, abs=2e-2)
 
 
 def test_unknown_transition_financing_is_rejected(panel, reference):
@@ -160,10 +163,12 @@ def test_tax_financed_chile_has_the_same_net_balance_effect_as_equinoxe(panel, r
     only net balance effect left is the Équinoxe cuts, as in Équinoxe-only mode."""
     eq = _run(panel, reference, {"pension_mode": EQUINOXE})
     chile = _run(panel, reference, {"pension_mode": CHILE}, pension_transition_financement="tva")
-    for a, b in zip(chile.apu_rows, eq.apu_rows, strict=True):
-        net_a = a.ex_ante_md + a.financement_md + a.non_demand_md
+    tt = chile.transition_tax
+    for i, (a, b) in enumerate(zip(chile.apu_rows, eq.apu_rows, strict=True)):
+        erosion = tt["leakage_md_by_year"][i] + tt["clawback_md_by_year"][i]
+        net_a = a.ex_ante_md + a.financement_md - erosion + a.non_demand_md
         net_b = b.ex_ante_md + b.financement_md + b.non_demand_md
-        assert net_a == pytest.approx(net_b, abs=1e-2)
+        assert net_a == pytest.approx(net_b, abs=2e-2)
 
 
 def test_levies_never_exceed_outstanding_transition_debt():

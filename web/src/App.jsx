@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import LeverCatalog from './components/LeverCatalog.jsx'
 import ScenarioCharts from './components/ScenarioCharts.jsx'
+import TransitionTaxPanel from './components/TransitionTaxPanel.jsx'
 import ReferenceWarning from './components/ReferenceWarning.jsx'
 
 export default function App() {
@@ -59,13 +60,8 @@ export default function App() {
       }
     : baseScenario
 
-  // Size of the transition tax at its start (2027), read from the exported results
-  const taxRows = finOptions?.tva?.prudent_ai_zero_floor?.apu_rows
-  const baseRows = baseScenario.prudent_ai_zero_floor?.apu_rows
-  const tax2027Pct =
-    taxRows && baseRows && taxRows[1] && baseRows[1]
-      ? (100 * (taxRows[1].financement_md - baseRows[1].financement_md)) / taxRows[1].gdp_md
-      : null
+  // The transition tax (rate, burden by decile) for the selected band, when a tax is chosen
+  const transitionTax = altResults?.bands?.[band]?.transition_tax ?? null
   const statuQuo = data.scenarios.statu_quo
 
   return (
@@ -121,8 +117,11 @@ export default function App() {
               <div className="filter-pills" role="group" aria-labelledby="transition-fin-label">
                 {[
                   { id: 'deficit', label: 'Emprunt (dette)' },
-                  { id: 'tva', label: 'Impôt (TVA ou CSG)' },
-                ].map((o) => (
+                  { id: 'tva', label: 'Hausse de TVA' },
+                  { id: 'csg', label: 'Hausse de CSG' },
+                ]
+                  .filter((o) => o.id === 'deficit' || finOptions[o.id])
+                  .map((o) => (
                   <button
                     key={o.id}
                     type="button"
@@ -135,12 +134,12 @@ export default function App() {
                 ))}
               </div>
               <small className="muted-note">
-                {tax2027Pct !== null
-                  ? `Impôt : environ ${tax2027Pct.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % du PIB en 2027, puis décroissant`
-                  : 'Impôt : décroissant'}{' '}
-                à mesure que les prélèvements sur les fonds de capitalisation montent en charge. TVA et CSG ont le même effet macroéconomique dans cette version.
-                L&apos;incidence par ménage affichée correspond au financement par emprunt.
+                Emprunt : la dette de transition est remboursée par les prélèvements sur les fonds de
+                capitalisation. Impôt : pas de dette de transition, mais une hausse de taux qui
+                culmine au départ. L&apos;incidence policyengine-fr affichée plus bas correspond au
+                financement par emprunt.
               </small>
+              <TransitionTaxPanel tax={transitionTax} bandLabel={band} />
             </div>
           )}
 
