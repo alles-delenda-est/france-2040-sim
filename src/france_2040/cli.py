@@ -101,21 +101,22 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "financement": preset.financement,
             **main,
         }
-        # A funded-pension transition can be financed by borrowing (default) or by a tax rise.
-        # VAT and CSG have the same macro effect in this version (their distribution differs
-        # but is not modelled yet), so one tax option is exported.
+        # A funded-pension transition can be financed by borrowing (default), a VAT rise or a
+        # CSG rise. The two taxes differ in yield, leakage, CPI indexation clawback, long-run
+        # supply cost and incidence by decile (macro/tax_financing.py).
         if preset.levers.get("pension_mode", 0.0) == 3.0:
             entry["transition_financing"] = {
                 "default": "deficit",
                 "options": {
                     "deficit": None,  # the top-level results
                     "tva": run_set(preset, "tva", with_microsim=False),
+                    "csg": run_set(preset, "csg", with_microsim=False),
                 },
             }
         scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "1.2.0",
+        "schema_version": "1.3.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
         "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},
         "reference_paths_assumptions": "prudent band, AI = 0 (as calibrated on the sources)",
@@ -178,6 +179,7 @@ def _serialize_result(res) -> dict[str, object]:
         "gdp_channels_2040_pct": res.gdp_channels_2040_pct,
         "microsim": asdict(res.microsim) if res.microsim is not None else None,
         "final_panel_summary": res.final_panel_summary,
+        "transition_tax": res.transition_tax,
     }
 
 

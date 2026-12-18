@@ -1,0 +1,133 @@
+"""How a VAT rise and a CSG rise that finance the funded-pension transition differ.
+
+Both taxes are asked to cover the same NET cost (what the levies on funded capital leave
+uncovered). They differ in four sourced ways; see docs/TRANSITION_TAX_FINANCING.md:
+
+1. Yield per point of rate (whole economy, 2025 euros).
+2. Leakage: part of the statutory yield is never collected (fraud, avoidance).
+3. Indexation clawback (VAT only): VAT raises consumer prices; pensions and CPI-indexed
+   benefits are revalued, so part of the yield is paid back out from the second year.
+4. Long-run supply cost: each point lowers the GDP level, building up over ~5 years.
+
+The short-run demand multiplier is deliberately the SAME for both: French and euro-area
+estimates disagree on the sign of the difference (Mésange vs Coenen et al.), so the model
+does not invent one.
+
+The gross tax needed is solved so that, after leakage and clawback, the net revenue equals
+the net cost:  net = gross * (1 - leakage - clawback).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
+TaxKind = Literal["tva", "csg"]
+TAX_KINDS: tuple[TaxKind, ...] = ("tva", "csg")
+
+
+@dataclass(frozen=True)
+class TaxFinancingParams:
+    label: str
+    yield_md_per_pt_2025: float  # Md EUR per +1 pt of rate, 2025 euros
+    leakage_share: float  # share of statutory yield not collected
+    indexation_clawback_share: float  # share of yield paid back via CPI indexation (year 2+)
+    sigma_gdp_pct_per_pt: float  # long-run GDP level effect, % per +1 pt (negative = loss)
+    sigma_lag_years: float  # years for the supply effect to build up (partial adjustment)
+    validated_max_pts: float  # beyond this the elasticities are extrapolated far out of sample
+    incidence_pct_income_per_pt: tuple[float, ...]  # D1..D10, % of disposable income per pt
+
+
+TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
+    # VAT, standard 20 % rate. Yield: DG Trésor via budget_fr_sim_test params (7.5 Md/pt).
+    # Leakage: EU VAT compliance gap (EC DG TAXUD), 0.03. CPI pass-through 0.80 (Banque de
+    # France, IMF WP 15/214) gives ~+0.39 % CPI per point; the clawback of ~20 % of the yield
+    # through pension and benefit revaluation is our own estimate (LOW confidence).
+    # Supply: -0.12 % GDP per point, lag 5 years (budget_fr_sim_test sigma-fiscal.md).
+    # Incidence: policyengine-fr microsimulation, static (before the indexation offset).
+    "tva": TaxFinancingParams(
+        label="TVA (taux normal)",
+        yield_md_per_pt_2025=7.5,
+        leakage_share=0.03,
+        indexation_clawback_share=0.20,
+        sigma_gdp_pct_per_pt=-0.12,
+        sigma_lag_years=5.0,
+        validated_max_pts=5.0,
+        incidence_pct_income_per_pt=(0.41, 0.40, 0.38, 0.38, 0.38, 0.37, 0.36, 0.34, 0.32, 0.21),
+    ),
+    # CSG, all bases (activity 67 %, replacement incomes 22 %, capital 11 % of a marginal
+    # point; CCSS Oct 2026). Yield: FIPECO 17 Md/pt. Leakage 0.03 (Neisser 2021), valid only
+    # because the labour-supply response is booked separately in sigma. Supply: -0.24 % GDP
+    # per point, lag 5 years. No CPI effect. Incidence: policyengine-fr, static.
+    "csg": TaxFinancingParams(
+        label="CSG (toutes assiettes)",
+        yield_md_per_pt_2025=17.0,
+        leakage_share=0.03,
+        indexation_clawback_share=0.0,
+        sigma_gdp_pct_per_pt=-0.24,
+        sigma_lag_years=5.0,
+        validated_max_pts=4.0,
+        incidence_pct_income_per_pt=(0.08, 0.26, 0.63, 1.04, 1.13, 1.10, 1.14, 1.13, 1.09, 1.23),
+    ),
+}
+
+
+def params_for(kind: str) -> TaxFinancingParams:
+    if kind not in TAX_FINANCING:
+        raise ValueError(f"unknown transition tax {kind!r}; expected one of {TAX_KINDS}")
+    return TAX_FINANCING[kind]  # type: ignore[index]
+
+
+@dataclass(frozen=True)
+class TaxFinancingYear:
+    gross_md: float  # statutory revenue raised
+    leakage_md: float  # not collected
+    clawback_md: float  # paid back through indexation
+    points: float  # points of rate needed
+    supply_gdp_pct: float  # cumulative GDP level effect, %
+
+
+def project_tax_financing(
+    kind: str,
+    net_need_md: list[float],
+    gdp_scale_vs_2025: list[float],
+) -> list[TaxFinancingYear]:
+    """Year-by-year gross tax, rate points and supply cost for a given net need.
+
+    `net_need_md[i]` is the cost the tax must cover in year i (>= 0, nominal Md EUR);
+    `gdp_scale_vs_2025[i]` converts the 2025 yield per point to year-i euros.
+    The clawback starts in the second year the tax is in force (revaluation lag).
+    """
+    if len(net_need_md) != len(gdp_scale_vs_2025):
+        raise ValueError("net_need_md and gdp_scale_vs_2025 must have the same length")
+    p = params_for(kind)
+    out: list[TaxFinancingYear] = []
+    supply = 0.0
+    years_in_force = 0
+    for need, scale in zip(net_need_md, gdp_scale_vs_2025, strict=True):
+        if need < 0.0 or scale <= 0.0:
+            raise ValueError("need must be >= 0 and GDP scale > 0")
+        if need > 0.0:
+            years_in_force += 1
+        claw = p.indexation_clawback_share if years_in_force >= 2 else 0.0
+        net_share = 1.0 - p.leakage_share - claw
+        gross = need / net_share if need > 0.0 else 0.0
+        points = gross / (p.yield_md_per_pt_2025 * scale)
+        target = p.sigma_gdp_pct_per_pt * points
+        supply += (target - supply) / p.sigma_lag_years
+        out.append(
+            TaxFinancingYear(
+                gross_md=gross,
+                leakage_md=gross * p.leakage_share,
+                clawback_md=gross * claw,
+                points=points,
+                supply_gdp_pct=supply,
+            )
+        )
+    return out
+
+
+def incidence_by_decile(kind: str, points: float) -> list[float]:
+    """Static burden by decile, % of disposable income, for a given number of points."""
+    p = params_for(kind)
+    return [round(v * points, 3) for v in p.incidence_pct_income_per_pt]

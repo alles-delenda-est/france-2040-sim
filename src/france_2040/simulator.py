@@ -33,6 +33,11 @@ from france_2040.macro.reference_path import (
     ReferenceVariant,
     validate_variant,
 )
+from france_2040.macro.tax_financing import (
+    incidence_by_decile,
+    params_for,
+    project_tax_financing,
+)
 from france_2040.panel.generator import SyntheticPanel, build_synthetic_panel
 from france_2040.panel.transitions import step_panel_year
 from france_2040.tax_benefit.policyengine_bridge import (
@@ -75,6 +80,8 @@ class SimulationResult:
     microsim: PolicyEngineBridgeResult | None
     final_panel_summary: dict[str, float]
     is_solvent_2056: bool
+    # Tax-financed transition only: points of rate, gross tax and burden by decile
+    transition_tax: dict[str, object] | None = None
 
 
 def reference_request_for(request: SimulationRequest) -> SimulationRequest:
@@ -309,6 +316,22 @@ def run_simulation(
     pension_tax_series: list[float] = []  # optional VAT/CSG financing of the transition
     tauk_series: list[float] = []  # funded-capital sweep booked as APU revenue
 
+    # Tax-financed transition: the levies on funded capital cover the cost first; the VAT or
+    # CSG rise covers the remaining NET cost. Pre-pass, because the tax's supply cost builds
+    # up over time (macro/tax_financing.py).
+    tax_kind = request.pension_transition_financement
+    tax_years = None
+    if tax_kind != "deficit":
+        net_needs = []
+        for idx in range(n_years):
+            prow = pension_rows[idx]
+            sweep = min(prow.levy_capacity_md, max(0.0, -prow.transition_cost_md))
+            net_needs.append(max(0.0, -prow.transition_cost_md - sweep))
+        scales_2025 = [
+            (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** (idx + 1) for idx in range(n_years)
+        ]
+        tax_years = project_tax_financing(tax_kind, net_needs, scales_2025)
+
     for idx, _y in enumerate(years):
         # Equation E2: ex-ante fiscal measures are indexed to reference nominal GDP Yb(t)
         yb_idx = GDP_2026_MD * ((1.0 + REF_REAL_GROWTH + REF_INFLATION) ** idx)
@@ -336,14 +359,21 @@ def run_simulation(
             # Tax-financed: no debt is issued. The levies on funded capital still apply and
             # cover the cost first; the VAT/CSG rise covers only the remaining NET cost.
             sweep_y = min(prow.levy_capacity_md, max(0.0, -transition_y))
-            fin_y_pension = max(0.0, -transition_y - sweep_y)
+            # Gross statutory revenue; leakage and indexation clawback are booked as erosion
+            fin_y_pension = tax_years[idx].gross_md
+        tax_erosion_y = (
+            0.0 if tax_years is None else tax_years[idx].leakage_md + tax_years[idx].clawback_md
+        )
+        tax_supply_y = 0.0 if tax_years is None else tax_years[idx].supply_gdp_pct
         non_demand_series.append(transition_y + sweep_y)
         pension_tax_series.append(fin_y_pension)
         tauk_series.append(sweep_y)
         debt_only_series.append(pension_rows[idx].hlm_financing_md)
         fin_y = total_fin_full * ramp * gdp_scale + fin_y_pension
-        behav_y = total_behav_full * ramp * gdp_scale - AGE_EROSION_SHARE * (
-            pension_rows[idx].age_effect_md
+        behav_y = (
+            total_behav_full * ramp * gdp_scale
+            - AGE_EROSION_SHARE * (pension_rows[idx].age_effect_md)
+            - tax_erosion_y
         )
 
         # Small rent-absorption land-value recapture feedback when incremental LVT is active
@@ -354,14 +384,16 @@ def run_simulation(
         ex_ante_series.append(ex_ante_y)
         fin_series.append(fin_y)
         behav_series.append(behav_y)
-        ys_struct_series.append(total_ys_struct * ramp_sup)
+        ys_struct_series.append(total_ys_struct * ramp_sup + tax_supply_y)
         ai_level_series.append(ai_path[idx].cumulative_level_pct)
         # Contractionary impulse: multiplier x the year-on-year CHANGE in discretionary
         # consolidation measured as a SHARE OF GDP, re-expressed in current euros (positive =
         # deficit cut = lower demand). A policy held constant as a share of GDP gives zero
         # impulse. The APU loop turns it into a GDP loss. Sign convention enforced by
         # tests/test_directions.py.
-        cons_ratio = (ex_ante_y + fin_y) / yb_idx
+        # Demand: the NET tax (leakage is never collected; the clawback is paid back to
+        # households), with the same multiplier for VAT and CSG (no stable differential).
+        cons_ratio = (ex_ante_y + fin_y - tax_erosion_y) / yb_idx
         prev_ratio = cons_ratio_series[idx - 1] if idx > 0 else 0.0
         cons_ratio_series.append(cons_ratio)
         demand_series.append(FISCAL_MULTIPLIER * (cons_ratio - prev_ratio) * yb_idx)
@@ -468,4 +500,32 @@ def run_simulation(
         microsim=microsim,
         final_panel_summary=final_panel_summary,
         is_solvent_2056=is_solvent,
+        transition_tax=_transition_tax_summary(tax_kind, tax_years, years),
     )
+
+
+def _transition_tax_summary(kind, tax_years, years) -> dict[str, object] | None:
+    """What the user needs to judge a tax-financed transition: the rate, the burden by
+    decile in the peak year and later, and whether the rate is beyond the validated range."""
+    if tax_years is None:
+        return None
+    p = params_for(kind)
+    points = [round(t.points, 3) for t in tax_years]
+    show = [y for y in (2027, 2030, 2040) if y in years]
+    return {
+        "kind": kind,
+        "label": p.label,
+        "years": list(years),
+        "points_by_year": points,
+        "gross_md_by_year": [round(t.gross_md, 2) for t in tax_years],
+        "leakage_md_by_year": [round(t.leakage_md, 2) for t in tax_years],
+        "clawback_md_by_year": [round(t.clawback_md, 2) for t in tax_years],
+        "supply_gdp_pct_by_year": [round(t.supply_gdp_pct, 3) for t in tax_years],
+        "incidence_pct_income_by_decile": {
+            str(y): incidence_by_decile(kind, tax_years[years.index(y)].points) for y in show
+        },
+        "validated_max_pts": p.validated_max_pts,
+        "years_beyond_validated_range": [
+            y for y, pt in zip(years, points, strict=True) if pt > p.validated_max_pts
+        ],
+    }
