@@ -134,7 +134,7 @@ def test_hlm_proceeds_cut_debt_but_not_the_deficit(panel, reference):
 
 
 def test_chile_transition_reproduces_capimodel():
-    """CapiModel `chili_finance` (GitHub main + the repayment-fund double-count fix, PR #74),
+    """CapiModel `chili_finance` (GitHub main + the repayment-fund double-count fix, PR #69),
     consolidated basis (no intra-APU State transfer). At CapiModel's own borrowing rate over
     2030-2066 (4.3 %) and the preset's HLM proceeds (20 Md EUR/yr), the reduced form tracks the
     engine's transition debt within 12 %; neither repays it by 2075."""
