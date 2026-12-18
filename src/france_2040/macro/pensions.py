@@ -20,8 +20,9 @@ from france_2040.macro.reference_path import interp_table, pension_ageing_cost_p
 # ---------------------------------------------------------------------------------------------
 # Chile-mode (pension_mode 3) calibration to CapiModel `chili_finance`, consolidated basis
 # (fiscalTransferMode 'none': the State transfer is intra-APU and nets to zero), CapiModel
-# commit ebc9fc9, central return 4.5 % real, COR 'realistic' demography. Engine result:
-# transition debt peaks at 1,976 Md EUR (27 % of GDP) in 2065 and is repaid in 2073.
+# GitHub main 2b51e7d + the repayment-fund double-count fix (CapiModel PR #74), simplified-view
+# base. Engine result: transition debt 3,375 Md EUR in 2056, peak 15,818 Md EUR in 2087, not
+# repaid by 2096. Ratios are expressed against THIS module's diverted base.
 # Reduced form, fitted year by year to the engine's own flows (see
 # docs/PENSION_TRANSITION_CALIBRATION.md). A different demography, return or employment
 # assumption needs a refit.
@@ -34,35 +35,44 @@ SWEDEN_COST_FACTOR: float = 0.45  # unchanged, unsourced (see the Sweden branch 
 # redemptions, net of the PAYG run-off), as a share of diverted contributions. HLM sale
 # proceeds are EXCLUDED here (they are ESA 2010 financing, lever #16, debt only).
 CHILE_COST_RATIO_KNOTS: dict[int, float] = {
-    2027: 1.078,
-    2031: 1.027,
-    2035: 0.967,
-    2040: 0.967,
-    2044: 0.954,
-    2047: 0.93,
-    2051: 0.77,
-    2055: 0.55,
-    2059: 0.32,
-    2063: 0.35,
-    2067: 0.25,
-    2071: 0.22,
-    2075: 0.22,
+    2027: 1.120,
+    2029: 1.118,
+    2031: 1.107,
+    2033: 1.094,
+    2035: 1.086,
+    2040: 1.093,
+    2044: 1.093,
+    2047: 1.058,
+    2050: 0.986,
+    2053: 0.880,
+    2056: 0.748,
+    2059: 0.605,
+    2062: 0.469,
+    2065: 0.356,
+    2068: 0.282,
+    2071: 0.262,
+    2075: 0.214,
 }
 # Levies on funded capital that repay the transition debt (30 % lambda levy on inflows,
 # tauK 2.5 % of the fund, levy on fund growth above 1 %/yr), as a share of diverted
 # contributions. They apply only while transition debt is outstanding.
 CHILE_LEVY_RATIO_KNOTS: dict[int, float] = {
-    2027: 0.03,
-    2030: 0.78,
-    2033: 0.87,
-    2047: 0.91,
-    2051: 0.80,
-    2054: 0.68,
-    2057: 0.30,
-    2071: 0.30,
-    2072: 0.80,
-    2073: 1.0,
-    2075: 1.0,
+    2027: 0.035,
+    2028: 0.344,
+    2029: 0.680,
+    2030: 0.849,
+    2032: 0.971,
+    2040: 1.032,
+    2042: 1.014,
+    2046: 1.045,
+    2049: 1.007,
+    2052: 0.921,
+    2053: 0.313,
+    2056: 0.309,
+    2060: 0.305,
+    2065: 0.298,
+    2070: 0.291,
+    2075: 0.291,
 }
 
 

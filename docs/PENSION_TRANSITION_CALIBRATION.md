@@ -7,77 +7,93 @@ Code is in `src/france_2040/macro/pensions.py` (`CHILE_*` constants). The calibr
 
 The simulator's Chile mode (`pension_mode = 3`) had a transition debt that peaked at about
 **35 Md€ (2045)** and was repaid by 2050. The source model, CapiModel, gives a debt more than
-50 times larger. Three unsourced shortcuts caused the gap:
+100 times larger. Four unsourced shortcuts caused the gap:
 
 | Shortcut in the old port | CapiModel | Effect on the 2040 cost |
 |---|---|---|
 | Diverted share ramped from 8 % to 100 % over 35 years | 100 % of payroll contributions from 2027 | ≈ 2.2× too small |
 | Only 28 % of the diverted base counted | All of it | ≈ 3.6× too small |
-| Only 45 % booked as cost, then "repaid" linearly to 2070 | Cost is the legacy pension bill, which runs off with the cohorts | ≈ 2.2× too small; net cost wrongly zero by 2070 |
-| Levies on funded capital of 5–22 Md€/yr | 285–590 Md€/yr (70–90 % of diverted contributions) | the levies are what keep CapiModel's debt finite |
+| Only 45 % booked as cost, then "repaid" linearly to 2070 | Cost is the legacy pension bill plus recognition-bond redemptions | ≈ 2.2× too small; net cost wrongly zero by 2070 |
+| Levies on funded capital of 5–22 Md€/yr | 285–660 Md€/yr (70–100 % of diverted contributions until ~2052) | the levies are what keep CapiModel's debt in check until the 2050s |
 
-## Target: CapiModel `chili_finance`, consolidated basis
+## Target: CapiModel `chili_finance`, consolidated basis, double count fixed
 
-The engine was run at CapiModel commit `ebc9fc9`, preset `chili_finance`, with central return
-(4.5 % real), COR "realistic" demography, and the **State transfer switched off**
-(`fiscalTransferMode: 'none'`). That transfer moves money from the State to the pension
-system. Both sit inside general government (APU), so in consolidated Maastricht accounts it
-nets to zero. The simulator already treats it as a memo item.
+The engine was run on CapiModel GitHub `main` (commit `2b51e7d`) **plus the repayment-fund
+double-count fix** (CapiModel PR #74). It used the `chili_finance` reform on the simplified-view
+base, with the **State transfer switched off** (`fiscalTransferMode: 'none'`). That transfer
+moves money from the State to the pension system. Both sit inside general government (APU), so
+in consolidated Maastricht accounts it nets to zero. The simulator already treats it as a memo
+item.
 
-| CapiModel variant | Debt peak | Peak year | Repaid |
+The fix matters. Before it, CapiModel spent its earmarked resources twice:
+- the resources were CDC fund returns, HLM proceeds and Équinoxe savings;
+- they first cut borrowing in the year they arrived;
+- they were then drawn again to pay recognition-bond redemptions.
+
+| CapiModel, consolidated | Debt peak | Peak year | Repaid |
 |---|---|---|---|
-| **Consolidated (target)** | **1,976 Md€ (27 % of GDP)** | **2065** | **2073** |
-| As shipped (State transfer counted as revenue) | 1,227 Md€ | 2047 | 2059 |
-| Unfinanced Chile (no levies) | 12,318 Md€ | 2069 | never |
+| Before the fix (earlier calibration target, from a stale local copy) | 1,976 Md€ | 2065 | 2073 |
+| GitHub `main`, before the fix | 4,148 Md€ | 2072 | 2085 |
+| **GitHub `main` + fix (target)** | **15,818 Md€ (120 % of GDP)** | **2087** | **never (by 2096)** |
+
+From about 2068, CapiModel's own risk premium lifts its borrowing rate from 4.3 % to about 7 %.
+France 2040 applies its own interest rule to the public accounts, so the calibration matches
+CapiModel's **flows**, not its interest.
 
 ## The reduced form (year t, mode 3)
 
 - **Diverted contributions:** D_t = 440 Md€ × (1 + π + 0.7 %)^t × **0.81** (scope factor:
   CapiModel diverts 367 Md€ in 2027, against this module's 452 Md€ base), from 2027.
 - **Transition cost** (booked in the balance and in debt, not in demand): −c(year) × D_t.
-  c(year) is CapiModel's own financing need divided by D_t, with **HLM sale proceeds taken out**.
+  c(year) is CapiModel's own financing need before levies and interest, with **HLM sale
+  proceeds taken out**, divided by **this module's** D_t. CapiModel's base grows about 0.85 pt
+  a year faster, so the ratios are expressed against this module's base, not the engine's.
   Under ESA 2010, asset sales reduce debt but not the deficit, so they enter only through lever
   #16 (`hlm_cdc_transition`).
 - **Levies on funded capital** (APU revenue, no demand effect): min(debt outstanding,
   l(year) × D_t). l(year) is CapiModel's lambda levy + tauK + surplus levy, divided by D_t.
-- **Memo interest:** a flat 3.5 %, as in CapiModel's `r_d`. This equals the simulator's
-  issuance rate (`RATE_STAR`) only at today's debt ratio. The public accounts add a risk
-  premium as debt rises; see the next section.
+  From 2053 the levies fall to about 30 % of diverted contributions, while the cost is still
+  about 75 %: that is when the debt takes off.
+- **Memo interest:** a flat 3.5 % (`RATE_STAR`). The public accounts add a risk premium as debt
+  rises; see below.
 
 | Year | c (cost ratio) | l (levy ratio) |
 |---|---|---|
-| 2027 | 1.078 | 0.03 |
-| 2030 | ≈ 1.04 | 0.78 |
-| 2040 | 0.967 | 0.89 |
-| 2047 | 0.93 | 0.91 |
-| 2055 | 0.55 | ≈ 0.55 |
-| 2059 | 0.32 | 0.30 |
-| 2067 | 0.25 | 0.30 |
-| 2073 | ≈ 0.22 | 1.0 |
+| 2027 | 1.120 | 0.035 |
+| 2030 | ≈ 1.11 | 0.849 |
+| 2040 | 1.093 | 1.032 |
+| 2047 | 1.058 | ≈ 1.03 |
+| 2053 | 0.880 | 0.313 |
+| 2056 | 0.748 | 0.309 |
+| 2065 | 0.356 | 0.298 |
+| 2075 | 0.214 | 0.291 |
 
 ## Worked example: Patrick can check these by hand
 
-Inflation is 2.0 %, wage growth 0.7 % real and the scope factor 0.81. Values are nominal Md€.
+Inflation is 2.0 %, wage growth 0.7 % real and the scope factor 0.81. Values are nominal Md€,
+with the preset's HLM proceeds of 20 Md€/yr from 2027 to 2045.
 
-| Year | Diverted D_t | Cost = c × D_t | Levy capacity = l × D_t | Net yearly gap before interest |
+| Year | Diverted D_t | Cost = c × D_t | Levy = l × D_t (capped at debt) | Memo debt, end of year |
 |---|---|---|---|---|
-| 2027 | 440 × 1.027 × 0.81 = **366** | 1.078 × 366 = **−395** | 0.03 × 366 = **11** | −384 |
-| 2030 | 440 × 1.027⁴ × 0.81 = **397** | ≈ −412 | ≈ 309 | ≈ −103 |
-| 2040 | 440 × 1.027¹⁴ × 0.81 = **517** | 0.967 × 517 = **−500** | ≈ 461 | ≈ −39 |
+| 2027 | 440 × 1.027 × 0.81 = **366** | 1.120 × 366 = **−410** | 0.035 × 366 = **13** | 374 |
+| 2030 | 440 × 1.027⁴ × 0.81 = **397** | ≈ −441 | ≈ 337 | 918 |
+| 2040 | 440 × 1.027¹⁴ × 0.81 = **518** | 1.093 × 518 = **−566** | 1.032 × 518 = **534** | 1,254 |
+| 2050 | ≈ 676 | ≈ −666 | ≈ 661 | 1,407 |
+| 2056 | ≈ 793 | 0.748 × 793 = **−593** | 0.309 × 793 = **245** | **3,030** |
 
-These figures are a model replay, not CapiModel output. With the preset's HLM proceeds
-(20 Md€/yr from 2027 to 2045), the module gives:
+**Replay against the engine.** At CapiModel's own 2030–2066 rate (4.3 %), the module tracks the
+engine within 12 % in every checked year (test). Neither repays the debt by 2075.
 
-| | Module | CapiModel target | Gap |
-|---|---|---|---|
-| Debt peak | 1,733 Md€ | 1,976 Md€ | −12 % |
-| Peak year | 2064 | 2065 | −1 yr |
-| Repaid | 2073 | 2073 | 0 |
-| Without HLM proceeds | 3,139 Md€ peak in 2066, repaid 2075 | — | HLM is worth ≈ 1.4 tn€ once interest compounds |
+| Year | 2030 | 2040 | 2050 | 2056 | 2060 | 2066 |
+|---|---|---|---|---|---|---|
+| Module (HLM 20, rate 4.3 %) | 933 | 1,385 | 1,735 | 3,549 | 5,133 | 6,937 |
+| CapiModel (fixed) | 905 | 1,250 | 1,591 | 3,375 | 4,973 | 6,882 |
+
+At the default memo rate of 3.5 %, the memo debt is 3,030 Md€ in 2056 and 6,557 Md€ in 2075,
+still rising. Without HLM proceeds it is 4,057 Md€ in 2056.
 
 ## The memo debt is not the cost to the public accounts
 
-The 1,733 Md€ peak is a **CapiModel-basis memo**: the transition's own debt at a flat 3.5 %.
 The public accounts (APU) run the same flows through the simulator's debt dynamics. There, the
 issuance rate rises by 3 bp per point of debt/GDP above 115.7 %, capped at +400 bp, and that
 higher rate applies to **all** public debt, not only the transition's. Chile mode alone, against
@@ -85,21 +101,23 @@ higher rate applies to **all** public debt, not only the transition's. Chile mod
 
 | Reference | Extra public debt, 2040 | Extra public debt, 2056 | Average rate on all debt, 2056 (Chile vs Équinoxe) |
 |---|---|---|---|
-| commission | +2.3 tn€ (+48 pts of GDP) | **+10.4 tn€ (+135 pts)** | 7.3 % vs 6.3 % |
-| officiel | +2.1 tn€ (+44 pts) | +6.2 tn€ (+80 pts) | 5.1 % vs 3.2 % |
+| commission | +2.2 tn€ (+46 pts of GDP) | **+11.8 tn€ (+154 pts)** | 7.3 % vs 6.1 % |
+| officiel | +2.0 tn€ (+42 pts) | +7.7 tn€ (+100 pts) | 5.0 % vs 3.2 % |
 
-The net transition cost behind this is about 1.6 tn€. The rest is the interest snowball. **The
-risk-premium assumption (3 bp per point, cap +400 bp) is unsourced and is now one of the most
-important parameters in the model.** It is catalogued in the parameter-catalogue PR.
+**The risk-premium assumption is one of the most important parameters in the model.** Its
+replacement, with sourced presets and a with/without decomposition, is a separate PR.
 
 ## Effect on the headline (prudent floor, AI = 0, full package)
 
 | Reference | Balance 2056 | Debt 2040 | Debt 2056 |
 |---|---|---|---|
-| commission, before | +0.38 % | — | 49 % |
-| **commission, after** | **−2.07 %** | 134 % | **103 %** |
-| commission, without the pension switch | +0.02 % | 97 % | 61 % |
-| officiel, after | +4.54 % | 89 % | 0 % |
+| commission, previous calibration (double count not yet fixed) | −1.60 % | — | 97 % |
+| **commission, now** | **−5.93 %** | 130 % | **117 %** |
+| commission, Équinoxe instead of the Chile switch | +1.40 % | 88 % | 39 % |
+| officiel, now | +0.62 % | 85 % | 10 % |
+
+**The Chile switch decides the package's result.** With the same other measures, Équinoxe ends
+in surplus and the Chile switch ends deep in deficit.
 
 ## Tax-financed option
 
@@ -107,30 +125,35 @@ With `pension_transition_financement = "tva" | "csg"`, no transition debt is iss
 on funded capital are then treated as a standing rule: at the fitted share l(year), capped at
 the year's cost. This departs from CapiModel, where levies apply "only while debt is
 outstanding". The levies cover the cost first, and the tax covers only the **net** remainder.
-HLM proceeds do not reduce this tax, because they are financing (debt only), not revenue. Because CapiModel diverts 100 % of contributions at once, while the levies only
-build up from about 2030, the tax needed is **12.8 % of GDP in 2027**, then 9.2 % (2028),
-6.0 % (2029), 2.9 % (2030) and below 1 % from 2040. That is a feature of CapiModel's design, not
-an artefact of the port.
+HLM proceeds do not reduce this tax, because they are financing (debt only), not revenue.
+
+The tax needed, as a share of GDP:
+
+| 2027 | 2028 | 2029 | 2030 | 2035 | 2040 | 2050 | 2056 |
+|---|---|---|---|---|---|---|---|
+| 13.3 % | 9.1 % | 5.0 % | 3.0 % | 1.0 % | 0.7 % | 0.1 % | **4.5 %** |
+
+There are two humps:
+- the start, because 100 % of contributions are diverted at once while the levies build up;
+- the mid-2050s, because the levies fall to 30 %.
 
 ## Limits and open points
 
-- **This is a curve fit to one CapiModel configuration.** A different return (a 3 % fund gives
-  CapiModel 1,649 / 2064 / 2081), demography or employment target needs a refit. The
-  simulator's `real_return` bands no longer move the Chile debt path.
-- **Équinoxe in Chile mode:** CapiModel applies the cuts to legacy pensions, which run off, so
-  they fall to about 30 Md€. Here they keep growing with GDP, to about 86 Md€ by 2073. The cost
-  ratio c(year) was fitted with this module's Équinoxe included, so the switch's *total* is
-  right. The split between demand-relevant cuts and the non-demand transition cost is not.
-- **The levies are the whole story.** CapiModel's debt stays near 27 % of GDP only because the
-  State takes back 70–90 % of the diverted contributions through levies. The "funded accounts"
-  are therefore much smaller than "100 % diversion" suggests. This needs saying plainly in any
-  write-up.
-- **Possible CapiModel double count (to check in CapiModel):** the repayment fund and the PAYG
-  balance may both use the same fund-return, HLM and Équinoxe flows. If confirmed, CapiModel's
-  debt is understated.
-- Sweden mode's public-accounts flows are unchanged. Its memo peak moves from 10.5 to
-  10.3 Md€ because the memo rate is now 3.5 %. It still uses an unsourced 0.45 factor
+- **This is a curve fit to one CapiModel configuration.** A different return, demography or
+  employment target needs a refit. The simulator's `real_return` bands do not move the Chile
+  debt path.
+- **The target depends on an unmerged CapiModel fix (PR #74).** If Patrick changes that fix,
+  this table must be refitted.
+- **Équinoxe in Chile mode:** CapiModel applies the cuts to legacy pensions, which run off.
+  Here they keep growing with GDP. The cost ratio c(year) was fitted with this module's Équinoxe
+  included, so the switch's *total* is right. The split between demand-relevant cuts and the
+  non-demand transition cost is not.
+- **The levies are the whole story.** CapiModel's debt stays moderate until the 2050s only
+  because the State takes back 90–100 % of the diverted contributions through levies. The
+  "funded accounts" are therefore much smaller than "100 % diversion" suggests. This needs
+  saying plainly in any write-up.
+- **HLM proceeds differ from CapiModel's:** 20 Md€/yr indexed here, against about 29 Md€/yr
+  tapering to 10 by 2045 there. This is a lever, not a calibration error.
+- Sweden mode's public-accounts flows are unchanged. It still uses an unsourced 0.45 factor
   (parameter-catalogue PR).
-- The levy is gated on the **memo** debt, not on public debt. CapiModel's rule ends the levies
-  once its own transition debt is repaid (2073). Public debt can still be higher at that point,
-  because of the risk premium.
+- The levy is gated on the **memo** debt, not on public debt.
