@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 
 from france_2040.config import EQUINOXE_SAVINGS_MD, REF_INFLATION, REF_REAL_GROWTH
+from france_2040.macro.pensions import project_pension_module
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.simulator import SimulationRequest, run_simulation
 
@@ -73,12 +74,20 @@ def test_tax_financed_transition_lowers_debt_and_is_contractionary(panel, refere
     debt_fin = _run(panel, reference, {"pension_mode": CHILE})
     tax_fin = _run(panel, reference, {"pension_mode": CHILE}, pension_transition_financement="csg")
     assert tax_fin.apu_rows[Y2040].debt_md < debt_fin.apu_rows[Y2040].debt_md
-    assert tax_fin.apu_rows[Y2030].yd_pct < debt_fin.apu_rows[Y2030].yd_pct
-    # The tax exactly offsets the transition cost, once, every year, and with no debt to
-    # repay nothing is swept from funded capital: the net balance effect is exactly zero
+    # Contractionary when it starts (the funded levies only build up from ~2030, so the
+    # tax is largest at the outset and then eases)
+    for idx in (1, 2):
+        assert tax_fin.apu_rows[idx].yd_pct < debt_fin.apu_rows[idx].yd_pct
+    # Tax-financed: the levies on funded capital cover the cost first (capped at the cost),
+    # the tax covers the rest; together they exactly offset the transition cost
     for row, prow in zip(tax_fin.apu_rows, tax_fin.pension_summary.rows):
-        assert row.financement_md == pytest.approx(max(0.0, -prow.transition_cost_md), abs=1e-3)
-        assert row.non_demand_md == pytest.approx(prow.transition_cost_md, abs=1e-3)
+        levy = min(prow.levy_capacity_md, max(0.0, -prow.transition_cost_md))
+        assert row.non_demand_md == pytest.approx(prow.transition_cost_md + levy, abs=1e-3)
+        assert row.financement_md == pytest.approx(
+            max(0.0, -prow.transition_cost_md - levy), abs=1e-3
+        )
+        # Tax + levies exactly cover the transition cost: no net balance effect
+        assert row.financement_md + row.non_demand_md == pytest.approx(0.0, abs=1e-2)
 
 
 def test_unknown_transition_financing_is_rejected(panel, reference):
@@ -122,3 +131,57 @@ def test_hlm_proceeds_cut_debt_but_not_the_deficit(panel, reference):
     )
     gap = base.apu_rows[first].debt_md - hlm.apu_rows[first].debt_md
     assert gap == pytest.approx(hlm.pension_summary.rows[first].hlm_financing_md, abs=1e-2)
+
+
+def test_chile_transition_reproduces_capimodel():
+    """CapiModel `chili_finance` (GitHub main + the repayment-fund double-count fix, PR #69),
+    consolidated basis (no intra-APU State transfer). At CapiModel's own borrowing rate over
+    2030-2066 (4.3 %) and the preset's HLM proceeds (20 Md EUR/yr), the reduced form tracks the
+    engine's transition debt within 12 %; neither repays it by 2075."""
+    engine = {2030: 905, 2040: 1250, 2050: 1591, 2056: 3375, 2060: 4973, 2066: 6882}
+    s = project_pension_module(
+        pension_mode=3,
+        age_legal=64.0,
+        indexation_pensions_pp=0.0,
+        hlm_cdc_annual_md=20.0,
+        rate_d=0.043,
+    )
+    debt = {r.year: r.transition_debt_md for r in s.rows}
+    for year, target in engine.items():
+        assert debt[year] == pytest.approx(target, rel=0.12), year
+    assert s.debt_free_year is None
+    # 100 % of contributions diverted from 2027 (scope-adjusted to CapiModel's 367 Md base)
+    r2027 = next(r for r in s.rows if r.year == 2027)
+    assert -r2027.transition_cost_md == pytest.approx(1.12 * 0.81 * 440.0 * 1.027, rel=0.01)
+
+
+def test_tax_financed_chile_has_the_same_net_balance_effect_as_equinoxe(panel, reference):
+    """Under tax financing the switch itself is balance-neutral (tax + levies = cost), so the
+    only net balance effect left is the Équinoxe cuts, as in Équinoxe-only mode."""
+    eq = _run(panel, reference, {"pension_mode": EQUINOXE})
+    chile = _run(panel, reference, {"pension_mode": CHILE}, pension_transition_financement="tva")
+    for a, b in zip(chile.apu_rows, eq.apu_rows, strict=True):
+        net_a = a.ex_ante_md + a.financement_md + a.non_demand_md
+        net_b = b.ex_ante_md + b.financement_md + b.non_demand_md
+        assert net_a == pytest.approx(net_b, abs=1e-2)
+
+
+def test_levies_never_exceed_outstanding_transition_debt():
+    for hlm in (0.0, 20.0, 30.0):
+        s = project_pension_module(
+            pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=hlm
+        )
+        for r in s.rows:
+            assert 0.0 <= r.tauk_sweep_md <= r.levy_capacity_md + 1e-9
+            assert r.transition_debt_md >= -1e-6
+    # More HLM proceeds -> lower memo debt peak and lower debt every year (the debt is not
+    # repaid by 2075 since the CapiModel double-count fix, so clearance cannot be compared)
+    lo = project_pension_module(
+        pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=0.0
+    )
+    hi = project_pension_module(
+        pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=30.0
+    )
+    assert hi.peak_debt_md < lo.peak_debt_md
+    for a, b in zip(hi.rows, lo.rows, strict=True):
+        assert a.transition_debt_md <= b.transition_debt_md + 1e-6

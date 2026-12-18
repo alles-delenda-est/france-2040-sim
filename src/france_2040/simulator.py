@@ -326,21 +326,20 @@ def run_simulation(
 
         # Funded-pension transition: diverted contributions leave general government. Debt-
         # financed by default; optionally financed by a VAT/CSG rise (which IS contractionary).
-        transition_y = pension_rows[idx].transition_cost_md
-        non_demand_series.append(transition_y)
-        fin_y_pension = (
-            max(0.0, -transition_y) if request.pension_transition_financement != "deficit" else 0.0
-        )
+        prow = pension_rows[idx]
+        transition_y = prow.transition_cost_md
+        if request.pension_transition_financement == "deficit":
+            # Levies on funded capital repay the transition DEBT (CapiModel rule)
+            sweep_y = prow.tauk_sweep_md
+            fin_y_pension = 0.0
+        else:
+            # Tax-financed: no debt is issued. The levies on funded capital still apply and
+            # cover the cost first; the VAT/CSG rise covers only the remaining NET cost.
+            sweep_y = min(prow.levy_capacity_md, max(0.0, -transition_y))
+            fin_y_pension = max(0.0, -transition_y - sweep_y)
+        non_demand_series.append(transition_y + sweep_y)
         pension_tax_series.append(fin_y_pension)
-        # The funded-capital sweep repays transition DEBT, so it exists only if the transition
-        # is debt-financed; under tax financing no debt is issued and nothing is swept.
-        sweep_y = (
-            pension_rows[idx].tauk_sweep_md
-            if request.pension_transition_financement == "deficit"
-            else 0.0
-        )
         tauk_series.append(sweep_y)
-        non_demand_series[-1] += sweep_y
         debt_only_series.append(pension_rows[idx].hlm_financing_md)
         fin_y = total_fin_full * ramp * gdp_scale + fin_y_pension
         behav_y = total_behav_full * ramp * gdp_scale - AGE_EROSION_SHARE * (

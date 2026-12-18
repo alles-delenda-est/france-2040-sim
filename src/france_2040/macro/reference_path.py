@@ -68,7 +68,7 @@ NON_PENSION_AGEING_COST_PCT: dict[int, float] = {2025: 0.0, 2045: -0.2, 2070: 0.
 AGEING_DRIFT_START_YEAR = 2030
 
 
-def _interp(table: dict[int, float], year: int) -> float:
+def interp_table(table: dict[int, float], year: int) -> float:
     """Piecewise-linear interpolation, flat outside the table."""
     years = sorted(table)
     if year <= years[0]:
@@ -90,7 +90,7 @@ def validate_variant(variant: str) -> ReferenceVariant:
 
 def pension_ageing_cost_pct(year: int) -> float:
     """COR pension ageing cost, % GDP relative to 2025 (shared with the pension module)."""
-    return _interp(PENSION_AGEING_COST_PCT, year)
+    return interp_table(PENSION_AGEING_COST_PCT, year)
 
 
 def ageing_drift_pct(year: int) -> float:
@@ -99,7 +99,8 @@ def ageing_drift_pct(year: int) -> float:
         return 0.0
     base = AGEING_DRIFT_START_YEAR
     return (pension_ageing_cost_pct(year) - pension_ageing_cost_pct(base)) + (
-        _interp(NON_PENSION_AGEING_COST_PCT, year) - _interp(NON_PENSION_AGEING_COST_PCT, base)
+        interp_table(NON_PENSION_AGEING_COST_PCT, year)
+        - interp_table(NON_PENSION_AGEING_COST_PCT, base)
     )
 
 
