@@ -564,3 +564,12 @@ select {
   color: #f5b041;
   font-weight: 600;
 }
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.transition-tax .reference-table th,
+.transition-tax .reference-table td {
+  border-color: rgba(255, 255, 255, 0.15);
+}

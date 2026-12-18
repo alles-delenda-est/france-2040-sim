@@ -29,6 +29,9 @@ def test_worked_example_vat_and_csg():
     # Supply cost builds up over 5 years (partial adjustment): yr1 = sigma*points/5
     assert vat[0].supply_gdp_pct == pytest.approx(-0.12 * 13.746 / 5, abs=1e-3)
     assert csg[0].supply_gdp_pct == pytest.approx(-0.24 * 6.064 / 5, abs=1e-3)
+    # Year 2: the supply cost moves 1/5 of the way towards the new target
+    assert vat[1].supply_gdp_pct == pytest.approx(-0.330 + (-0.12 * 17.316 + 0.330) / 5, abs=2e-3)
+    assert csg[1].supply_gdp_pct == pytest.approx(-0.291 + (-0.24 * 6.064 + 0.291) / 5, abs=2e-3)
     # Net revenue always equals the need
     for t in vat + csg:
         assert t.gross_md - t.leakage_md - t.clawback_md == pytest.approx(100.0, abs=1e-9)
@@ -86,3 +89,11 @@ def test_vat_and_csg_now_give_different_results(runs):
         assert r.apu_rows[1].ys_pct < runs["deficit"].apu_rows[1].ys_pct
     # Very large rates are flagged as beyond the validated range
     assert 2027 in vat.transition_tax["years_beyond_validated_range"]
+
+
+def test_clawback_restarts_after_a_gap():
+    out = project_tax_financing("tva", [10.0, 10.0, 0.0, 10.0, 10.0], [1.0] * 5)
+    assert out[1].clawback_md > 0.0
+    assert out[2].gross_md == 0.0
+    assert out[3].clawback_md == 0.0  # first year back in force: no clawback yet
+    assert out[4].clawback_md > 0.0

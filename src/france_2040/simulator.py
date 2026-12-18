@@ -465,7 +465,19 @@ def run_simulation(
             (non_demand_series[idx_2040] - tauk_series[idx_2040]) / gdp_scale_2040, 2
         ),
         "pension_tauk_sweep_md": round(tauk_series[idx_2040] / gdp_scale_2040, 2),
-        "pension_transition_tax_md": round(pension_tax_series[idx_2040] / gdp_scale_2040, 2),
+        # NET of leakage and indexation clawback, so the tiers still add up to the balance
+        "pension_transition_tax_md": round(
+            (
+                pension_tax_series[idx_2040]
+                - (
+                    0.0
+                    if tax_years is None
+                    else tax_years[idx_2040].leakage_md + tax_years[idx_2040].clawback_md
+                )
+            )
+            / gdp_scale_2040,
+            2,
+        ),
         "tier3_assumed_savings_md": round(total_t3_full, 2),
     }
 
@@ -525,6 +537,12 @@ def _transition_tax_summary(kind, tax_years, years) -> dict[str, object] | None:
             str(y): incidence_by_decile(kind, tax_years[years.index(y)].points) for y in show
         },
         "validated_max_pts": p.validated_max_pts,
+        "params": {
+            "yield_md_per_pt_2025": p.yield_md_per_pt_2025,
+            "leakage_share": p.leakage_share,
+            "indexation_clawback_share": p.indexation_clawback_share,
+            "sigma_gdp_pct_per_pt": p.sigma_gdp_pct_per_pt,
+        },
         "years_beyond_validated_range": [
             y for y, pt in zip(years, points, strict=True) if pt > p.validated_max_pts
         ],

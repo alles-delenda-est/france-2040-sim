@@ -96,7 +96,10 @@ def project_tax_financing(
 
     `net_need_md[i]` is the cost the tax must cover in year i (>= 0, nominal Md EUR);
     `gdp_scale_vs_2025[i]` converts the 2025 yield per point to year-i euros.
-    The clawback starts in the second year the tax is in force (revaluation lag).
+    The clawback starts in the second consecutive year the tax is in force (revaluation lag).
+    The supply cost adjusts gradually (1/lag of the gap each year), so it peaks a year or two
+    after the rate does and fades as the rate falls. The tax is fixed in euros: the supply loss
+    reaches the public accounts through the automatic stabilisers, not by shrinking the base.
     """
     if len(net_need_md) != len(gdp_scale_vs_2025):
         raise ValueError("net_need_md and gdp_scale_vs_2025 must have the same length")
@@ -107,8 +110,8 @@ def project_tax_financing(
     for need, scale in zip(net_need_md, gdp_scale_vs_2025, strict=True):
         if need < 0.0 or scale <= 0.0:
             raise ValueError("need must be >= 0 and GDP scale > 0")
-        if need > 0.0:
-            years_in_force += 1
+        # Consecutive years in force: the indexation clawback restarts after a gap
+        years_in_force = years_in_force + 1 if need > 0.0 else 0
         claw = p.indexation_clawback_share if years_in_force >= 2 else 0.0
         net_share = 1.0 - p.leakage_share - claw
         gross = need / net_share if need > 0.0 else 0.0

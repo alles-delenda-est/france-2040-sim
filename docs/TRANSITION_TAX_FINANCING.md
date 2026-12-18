@@ -32,21 +32,37 @@ demand impulse uses the net tax. The supply effect is added to the structural GD
 | CSG points | 103.1 / 17 = 6.1 | 6.1 |
 | CSG supply effect | −0.24 × 6.1 / 5 = −0.29 % | −0.29 + (−1.46 + 0.29) / 5 = −0.52 % |
 
-Per euro raised, the long-run supply cost is similar: VAT −0.016 % of GDP per Md€, CSG −0.014 %. VAT needs about 25 %
-more gross revenue from year 2, because of the clawback. The largest difference is **who pays**: VAT is regressive and
-reaches pensioners, while CSG spares the bottom two deciles.
+Per **gross** euro raised, the long-run supply cost is similar: VAT −0.016 % of GDP per Md€, CSG −0.014 %. Per **net**
+euro VAT costs more from year 2, because the clawback means about 26 % more gross revenue (and points) for the same
+net need. The largest difference is **who pays**: VAT is regressive and reaches pensioners, while CSG spares the bottom
+two deciles.
+
+Timing details:
+- The clawback starts in the second **consecutive** year the tax is in force, and restarts after a gap.
+- The supply cost adjusts by 1/5 of the gap each year. It therefore peaks a year or two after the rate (2029 rather
+  than 2027) and fades as the rate falls.
+- The tax is fixed in euros. The GDP loss reaches the public accounts through the automatic stabilisers, not by
+  shrinking the tax base.
+- The 2040 tier breakdown reports the tax **net** of leakage and clawback, so the tiers add up to the balance. The
+  gross figure is in the Atlas tax panel.
 
 ## Results (full package, prudent floor, AI = 0, Commission reference)
 
-| Financing | Balance 2056 | Debt 2056 | Rate rise 2027 / 2030 / 2040 |
+Pension calibration: CapiModel with the double-count fix (see PENSION_TRANSITION_CALIBRATION.md).
+
+| Financing | Balance 2056 | Debt 2056 | Rate rise 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −1.6 % | 97 % | — |
-| VAT | +1.1 % | 42 % | 49.6 / 15.3 / 4.4 points |
-| CSG | +1.2 % | 38 % | 21.9 / 5.4 / 1.5 points |
+| Borrowing | −5.9 % | 117 % | — |
+| VAT | +0.2 % | 47 % | 51.4 / 15.5 / 3.5 / **23.4** points |
+| CSG | +0.5 % | 43 % | 22.7 / 5.4 / 1.2 / **8.2** points |
+
+The second rise in the mid-2050s comes from the levies on funded capital: they fall to about 30 % of diverted
+contributions from 2053, while the transition cost is still about 75 %.
 
 ## Limits, to read before quoting these numbers
 
-- **The rates in the first years are far outside any observed range.** About 50 VAT points or 22 CSG points in 2027.
+- **The rates in the first years, and again from 2053, are far outside any observed range.** About 51 VAT points or
+  23 CSG points in 2027.
   Leakage that rises with the rate, cross-border shopping and evasion at such rates are not modelled. The Atlas flags
   every year beyond the validated range. In practice a tax-financed switch would need to be phased in, or combined
   with borrowing.

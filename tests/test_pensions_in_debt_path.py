@@ -137,18 +137,25 @@ def test_hlm_proceeds_cut_debt_but_not_the_deficit(panel, reference):
 
 
 def test_chile_transition_reproduces_capimodel():
-    """CapiModel `chili_finance`, consolidated basis (no intra-APU State transfer): transition
-    debt peaks at 1,976 Md EUR in 2065 and is repaid in 2073. With the preset's HLM proceeds
-    (20 Md EUR/yr, CapiModel ~28.6) the reduced form must land within 15 % and 2 years."""
+    """CapiModel `chili_finance` (GitHub main + the repayment-fund double-count fix, PR #74),
+    consolidated basis (no intra-APU State transfer). At CapiModel's own borrowing rate over
+    2030-2066 (4.3 %) and the preset's HLM proceeds (20 Md EUR/yr), the reduced form tracks the
+    engine's transition debt within 12 %; neither repays it by 2075."""
+    engine = {2030: 905, 2040: 1250, 2050: 1591, 2056: 3375, 2060: 4973, 2066: 6882}
     s = project_pension_module(
-        pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=20.0
+        pension_mode=3,
+        age_legal=64.0,
+        indexation_pensions_pp=0.0,
+        hlm_cdc_annual_md=20.0,
+        rate_d=0.043,
     )
-    assert s.peak_debt_md == pytest.approx(1_976.0, rel=0.15)
-    assert abs(s.peak_debt_year - 2065) <= 2
-    assert s.debt_free_year is not None and abs(s.debt_free_year - 2073) <= 1
+    debt = {r.year: r.transition_debt_md for r in s.rows}
+    for year, target in engine.items():
+        assert debt[year] == pytest.approx(target, rel=0.12), year
+    assert s.debt_free_year is None
     # 100 % of contributions diverted from 2027 (scope-adjusted to CapiModel's 367 Md base)
     r2027 = next(r for r in s.rows if r.year == 2027)
-    assert -r2027.transition_cost_md == pytest.approx(1.078 * 0.81 * 440.0 * 1.027, rel=0.01)
+    assert -r2027.transition_cost_md == pytest.approx(1.12 * 0.81 * 440.0 * 1.027, rel=0.01)
 
 
 def test_tax_financed_chile_has_the_same_net_balance_effect_as_equinoxe(panel, reference):
@@ -172,7 +179,8 @@ def test_levies_never_exceed_outstanding_transition_debt():
         for r in s.rows:
             assert 0.0 <= r.tauk_sweep_md <= r.levy_capacity_md + 1e-9
             assert r.transition_debt_md >= -1e-6
-    # More HLM proceeds -> lower memo debt peak, earlier or equal clearance
+    # More HLM proceeds -> lower memo debt peak and lower debt every year (the debt is not
+    # repaid by 2075 since the CapiModel double-count fix, so clearance cannot be compared)
     lo = project_pension_module(
         pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=0.0
     )
@@ -180,4 +188,5 @@ def test_levies_never_exceed_outstanding_transition_debt():
         pension_mode=3, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=30.0
     )
     assert hi.peak_debt_md < lo.peak_debt_md
-    assert hi.debt_free_year is not None and hi.debt_free_year <= (lo.debt_free_year or 9999)
+    for a, b in zip(hi.rows, lo.rows, strict=True):
+        assert a.transition_debt_md <= b.transition_debt_md + 1e-6

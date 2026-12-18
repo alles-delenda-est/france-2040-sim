@@ -60,8 +60,8 @@ export default function App() {
       }
     : baseScenario
 
-  // The transition tax (rate, burden by decile) at the prudent floor, when a tax is chosen
-  const transitionTax = altResults?.prudent_ai_zero_floor?.transition_tax ?? null
+  // The transition tax (rate, burden by decile) for the selected band, when a tax is chosen
+  const transitionTax = altResults?.bands?.[band]?.transition_tax ?? null
   const statuQuo = data.scenarios.statu_quo
 
   return (
@@ -139,7 +139,7 @@ export default function App() {
                 culmine au départ. L&apos;incidence policyengine-fr affichée plus bas correspond au
                 financement par emprunt.
               </small>
-              <TransitionTaxPanel tax={transitionTax} />
+              <TransitionTaxPanel tax={transitionTax} bandLabel={band} />
             </div>
           )}
 
