@@ -7,9 +7,11 @@ Patrick decided on 2026-12-18 to keep the premium **on by default**.
 
 When public debt rises, investors ask a higher rate on **new** borrowing. The model adds a premium
 to the issuance rate (3.5 %, `RATE_STAR`), proportional to the points of debt/GDP above today's
-115.7 %. The average rate on the whole stock follows gradually, as debt is refinanced (average
-maturity 8.45 years). At today's debt ratio the premium is zero under every preset, so today's
-interest path, which is calibrated on the PLF 2027 and the Cour des comptes, is unchanged.
+115.7 % (end-2025). The average rate on the whole stock follows gradually, as debt is refinanced
+(average maturity 8.45 years). The model starts 2026 at 112.5 % (3,460 / 3,075 Md€), so the premium
+in the first years is slightly negative: −9.5 bp under `centrale`, −6.4 under `faible`, −19.1 under
+`elevee`. 2027 interest is 89.8 Md€ under `centrale` (identical to the previous rule), 90.4 under
+`aucune` and 89.2 under `elevee`. All are close to the PLF 2027 figure of ~91 Md€.
 
 `rate on new debt = 3.5 % + slope × (debt/GDP − 115.7 %)`, with a floor of −50 bp and no cap.
 
@@ -27,8 +29,8 @@ interest path, which is calibrated on the PLF 2027 and the Cour des comptes, is 
 | | Before | Now | Why |
 |---|---|---|---|
 | Slope | 3 bp, unsourced | 0 / 2 / **3** / 6 bp, sourced | Literature |
-| Cap | +400 bp | **none** | No source supports a cap. The ECB's TPI requires, among other things, not being under an excessive deficit procedure; France is under one (press reports, medium confidence) |
-| Floor | −150 bp | −50 bp | A large discount below today's rate is implausible while the euro-area long rate is ~4 % |
+| Cap | +400 bp | **none** | We found no source for a cap. The ECB's TPI is conditional: its criteria include compliance with the EU fiscal framework, including the Council's recommendations under an excessive deficit procedure, which France is under (press reports, medium confidence). It cannot be assumed to cap French spreads |
+| Floor | −150 bp | −50 bp | A large discount below today's rate is implausible while the euro-area long rate is ~4 %. The floor binds below ~99 % of GDP (`centrale`) or ~107 % (`elevee`); it never binds in the shipped scenarios (lowest premium −44 bp) |
 | Like-for-like | — | A scenario is always measured against a reference computed **with the same premium** (`reference_key`) | Otherwise the premium would be counted as a policy effect |
 | Range warning | — | Years with debt > 200 % of GDP are flagged (`debt_beyond_empirical_range`) | The slopes were estimated on far lower debt |
 
@@ -59,6 +61,45 @@ Reading:
   status quo.
 - The Atlas shows this table for every scenario, with the debt the premium explains under the
   default preset ("dont effet de la prime").
+
+## Market check (mid-December 2026)
+
+The rule is applied to **changes** in French debt from today's level. Today's rate is the calibrated
+base. Market levels are still a useful sanity check of the slope. All the figures below are secondary
+sources (spread trackers, ANSA, Bundesbank and Eurostat press releases), not checked against primary
+market data.
+
+| | Debt, % of GDP (2025) | Debt above Germany (63.5 %) | 10-year spread vs Bund | Implied by 3 bp/pt | Implied by 2 bp/pt |
+|---|---|---|---|---|---|
+| France | 115.6 % | 52 pts | **~130 bp** (15 Dec; peak ~174 bp on 22 Oct) | 156 bp | 104 bp |
+| Italy | ~139 % | ~75 pts | **~102 bp** (15–17 Dec) | 226 bp | 151 bp |
+
+Reading:
+- **For France alone, 3 bp per point is in the right range.** It implies 156 bp against ~130 bp observed
+  (and ~174 bp at the October peak). The 2–3 bp range brackets today's spread.
+- **Debt is not what sets spreads today.** Italy has 24 more points of debt than France but pays
+  ~30 bp less. Italy runs a primary surplus and is seen as politically stable; France has a primary
+  deficit and an election ahead. A debt-only slope cannot explain both countries at once.
+- **France's own 2026 path says the same.** The spread roughly doubled, from ~70 bp at end-2025 to
+  130–174 bp, while debt rose only ~3–4 points. Read as a debt slope, that would be 15–30 bp per
+  point; in fact it is a political and credibility premium.
+- **Consequence for the model.** The 3 bp slope is a reasonable central estimate of how much *more*
+  France would pay per point of *additional* debt. It does not capture credibility shocks, which can
+  be larger and faster. The `elevee` preset (6 bp) is the nearest stress view. A separate shock test,
+  on the model of the Commission's +1 point r − g test, would represent them better.
+- **Rate level.** The 10-year OAT was ~4.40 % on 15 December, against the model's 3.5 % issuance rate.
+  The model's rate is a weighted average of short bills (BTF) and bonds (OAT), calibrated to reproduce
+  the official interest bill (~91 Md€ in 2027). A 10-year yield is therefore expected to sit above it.
+  Whether 3.5 % is still right as the average issuance rate should be checked against AFT data.
+
+Sources:
+- [OAT/Bund spread 129.6 bp, 15 Dec 2026 (ideal-investisseur)](https://www.ideal-investisseur.fr/en/markets/oat-bund-spread.html)
+- [OAT–Bund spread series (605 Markets)](https://www.605-markets.com/predictions/29/chart/)
+- [OAT–Bund at 128 bp, 3 Dec (FinScans)](https://finscans.com/news/2026/12/03/eurusd-holds-1080-support-as-french-oat-bund-spread-hits)
+- [BTP–Bund 101.8 bp, 15 Dec (ANSA)](https://www.ansa.it/sito/notizie/topnews/2026/12/15/lo-spread-btp-bund-a-1018-punti_169c119a-455b-4359-9ede-141b9ef5efdf.html)
+- [BTP–Bund 103 bp, 17 Dec (QuiFinanza)](https://quifinanza.it/economia/finanza/spread-btp-bund-17-dicembre-2026/1028372/)
+- [German debt ratio 63.5 % in 2025 (Bundesbank)](https://www.bundesbank.de/en/press/press-releases/deutsche-staatsschulden-992720)
+- [Euro-area government debt (Eurostat)](https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-22042026-bp)
 
 ## Limits and open points
 

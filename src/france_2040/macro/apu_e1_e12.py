@@ -67,7 +67,8 @@ class YearlyApuRow:
     reference_primary_pct_gdp: float
     # Surplus left over once gross debt reaches zero (debt is floored at zero, not negative)
     surplus_beyond_zero_debt_md: float
-    # Risk premium on new issuance (bp) and whether debt is beyond the estimation range
+    # Risk premium on new issuance this year (bp, from start-of-year debt) and whether END-of-year
+    # debt is beyond the estimation range (so the flag leads the premium by one year)
     risk_premium_bp: float = 0.0
     debt_beyond_empirical_range: bool = False
 

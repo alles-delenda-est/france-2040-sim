@@ -24,14 +24,14 @@ export default function RiskPremiumPanel({ sensitivity, presets, defaultPreset, 
     <section className="risk-premium" aria-labelledby="risk-premium-title">
       <h3 id="risk-premium-title">Sensibilité à la prime de risque souveraine</h3>
       <p>
-        Quand la dette monte, les marchés exigent un taux plus élevé sur les nouveaux emprunts. La
-        prime retenue par défaut est la valeur centrale de la littérature (3 points de base par
-        point de dette au-dessus du niveau actuel).
+        Quand la dette monte, les marchés exigent un taux plus élevé sur les nouveaux emprunts. Hypothèse
+        retenue par défaut : {presets[defaultPreset] ?? defaultPreset}, au-delà du niveau de dette de fin
+        2025.
         {premiumEffect !== null && (
           <>
             {' '}
-            Pour ce scénario, la prime explique <strong>{fmt(premiumEffect, 0)} points de PIB</strong> de
-            dette en 2056.
+            Pour ce scénario financé par emprunt, la prime explique{' '}
+            <strong>{fmt(premiumEffect, 0)} points de PIB</strong> de dette en 2056.
           </>
         )}
       </p>
@@ -44,7 +44,11 @@ export default function RiskPremiumPanel({ sensitivity, presets, defaultPreset, 
               <th scope="col">Solde, % PIB</th>
               <th scope="col">Dette, % PIB</th>
               <th scope="col">Prime maximale</th>
-              <th scope="col">Dette &gt; {fmt(debtMaxPct, 0)} % du PIB dès</th>
+              <th scope="col">
+                {Number.isFinite(debtMaxPct)
+                  ? `Dette > ${fmt(debtMaxPct, 0)} % du PIB dès`
+                  : 'Hors domaine d’estimation dès'}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -69,10 +73,11 @@ export default function RiskPremiumPanel({ sensitivity, presets, defaultPreset, 
       </div>
       <small className="muted-note">
         Sources : Pamies, Carnot &amp; Patarau (2021), « proche de 3 pb » ; CBO, FMI : 2 à 3 pb ; test
-        de stress de la Commission : 6 pb. Pas de plafond : rien dans la littérature n&apos;en justifie
-        un, et le bouclier de la BCE (TPI) n&apos;est pas accessible à un pays en procédure de déficit
-        excessif. Au-delà de {fmt(debtMaxPct, 0)} % du PIB, ces pentes sont extrapolées hors de
-        l&apos;échantillon d&apos;estimation. Voir docs/RISK_PREMIUM.md.
+        de stress de la Commission : 6 pb. Pas de plafond : nous n&apos;avons trouvé aucune source qui en
+        justifie un, et le bouclier de la BCE (TPI) est conditionnel au respect du cadre budgétaire
+        européen ; on ne peut pas supposer qu&apos;il plafonnerait les taux français. Au-delà du seuil
+        indiqué, ces pentes sont extrapolées hors de l&apos;échantillon d&apos;estimation. Voir
+        docs/RISK_PREMIUM.md.
       </small>
     </section>
   )

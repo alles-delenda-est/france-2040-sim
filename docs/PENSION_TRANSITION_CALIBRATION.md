@@ -102,7 +102,7 @@ higher rate applies to **all** public debt, not only the transition's. Chile mod
 
 | Reference | Extra public debt, 2040 | Extra public debt, 2056 | Average rate on all debt, 2056 (Chile vs Équinoxe) |
 |---|---|---|---|
-| commission | +2.2 tn€ (+46 pts of GDP) | **+11.8 tn€ (+154 pts)** | 7.3 % vs 6.1 % |
+| commission | +2.2 tn€ (+46 pts of GDP) | **+13.2 tn€ (+172 pts)** | 9.0 % vs 6.1 % |
 | officiel | +2.0 tn€ (+42 pts) | +7.7 tn€ (+100 pts) | 5.0 % vs 3.2 % |
 
 **The risk-premium assumption is one of the most important parameters in the model.** Its

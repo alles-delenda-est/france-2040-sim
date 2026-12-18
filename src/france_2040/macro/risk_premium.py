@@ -15,8 +15,10 @@ Presets (see docs/RISK_PREMIUM.md for sources and confidence):
               90 %); Pamies et al. find the effect "in the high part" of the 2-7 bp range above
               ~95 % of GDP.
 
-There is no cap on the premium: nothing in the literature supports one, and the ECB's TPI is
-not available to a country under an excessive deficit procedure. Instead, years with debt above
+There is no cap on the premium. We found no source for one, and the ECB's TPI is conditional:
+among its criteria is compliance with the EU fiscal framework, including the Council's
+recommendations under an excessive deficit procedure (France is under one), so it cannot be
+assumed to cap French spreads. Instead, years with debt above
 EMPIRICAL_DEBT_RANGE_MAX of GDP are flagged as beyond the range these slopes were estimated on.
 A floor of -50 bp limits the discount when debt falls well below today's level.
 """
