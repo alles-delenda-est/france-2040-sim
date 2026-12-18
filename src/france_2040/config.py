@@ -45,6 +45,7 @@ RATE_STAR: float = 0.0438  # Weighted BTF/OAT issuance rate
 DEBT_INERTIA_M: float = 8.45  # Average debt maturity (years)
 SPREAD_BETA_BP_PER_PT: float = 3.0  # 3 bp per debt/GDP percentage point
 SPREAD_MAX: float = 0.04  # +400 bp cap
+FISCAL_MULTIPLIER: float = 0.45  # short-run multiplier on discretionary consolidation
 EPS_DEMAND: float = 0.60
 EPS_OFFRE: float = 0.436
 DEMAND_PERSISTENCE_LAMBDA: float = 0.70

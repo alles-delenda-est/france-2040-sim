@@ -8,6 +8,7 @@ import numpy as np
 
 from france_2040.config import (
     END_YEAR,
+    FISCAL_MULTIPLIER,
     GDP_2026_MD,
     HEADLINE_YEAR,
     REF_INFLATION,
@@ -227,7 +228,8 @@ def run_simulation(
     behav_series: list[float] = []
     ys_struct_series: list[float] = []
     ai_level_series: list[float] = []
-    demand_series: list[float] = []
+    demand_series: list[float] = []  # contractionary impulse, Md EUR
+    cons_ratio_series: list[float] = []  # discretionary consolidation, share of GDP
 
     total_t1_full = sum(static_by_lever.values())
     total_t3_full = sum(tier3_by_lever.values())
@@ -269,8 +271,15 @@ def run_simulation(
         behav_series.append(behav_y)
         ys_struct_series.append(total_ys_struct * ramp_sup)
         ai_level_series.append(ai_path[idx].cumulative_level_pct)
-        prev_ex = ex_ante_series[idx - 1] + fin_series[idx - 1] if idx > 0 else 0.0
-        demand_series.append(-0.45 * ((ex_ante_y + fin_y) - prev_ex))
+        # Contractionary impulse: multiplier x the year-on-year CHANGE in discretionary
+        # consolidation measured as a SHARE OF GDP, re-expressed in current euros (positive =
+        # deficit cut = lower demand). A policy held constant as a share of GDP gives zero
+        # impulse. The APU loop turns it into a GDP loss. Sign convention enforced by
+        # tests/test_directions.py.
+        cons_ratio = (ex_ante_y + fin_y) / yb_idx
+        prev_ratio = cons_ratio_series[idx - 1] if idx > 0 else 0.0
+        cons_ratio_series.append(cons_ratio)
+        demand_series.append(FISCAL_MULTIPLIER * (cons_ratio - prev_ratio) * yb_idx)
 
     ref_apu = reference_result.apu_rows if reference_result is not None else None
     apu_rows = project_apu_e1_e12(
@@ -279,7 +288,7 @@ def run_simulation(
         behav_by_year_md=behav_series,
         ys_structural_pct_by_year=ys_struct_series,
         ai_level_pct_by_year=ai_level_series,
-        demand_impulse_by_year_md=demand_series,
+        contractionary_impulse_by_year_md=demand_series,
         reference_rows=ref_apu,
     )
 

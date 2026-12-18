@@ -68,7 +68,7 @@ def project_apu_e1_e12(
     behav_by_year_md: list[float],
     ys_structural_pct_by_year: list[float],
     ai_level_pct_by_year: list[float],
-    demand_impulse_by_year_md: list[float],
+    contractionary_impulse_by_year_md: list[float],
     reference_rows: list[YearlyApuRow] | None = None,
 ) -> list[YearlyApuRow]:
     """Run consolidated 3-bloc APU E1–E12 over 2026–2056."""
@@ -83,8 +83,11 @@ def project_apu_e1_e12(
         if idx > 0:
             yb = yb * (1.0 + REF_REAL_GROWTH + REF_INFLATION)
 
-        # E4: fading demand level effect
-        s_demand = DEMAND_PERSISTENCE_LAMBDA * s_demand + demand_impulse_by_year_md[idx] / yb
+        # E4: fading demand level effect. Input convention: positive = contractionary
+        # (a deficit cut), so a positive impulse LOWERS output (yd_pct < 0).
+        s_demand = (
+            DEMAND_PERSISTENCE_LAMBDA * s_demand + contractionary_impulse_by_year_md[idx] / yb
+        )
         yd_pct = -100.0 * s_demand
 
         # E5 + E6: permanent supply + saturating AI TFP level shift

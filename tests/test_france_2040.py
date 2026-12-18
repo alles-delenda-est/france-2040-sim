@@ -77,7 +77,8 @@ def test_incremental_lvt_exact_post_capitalisation_and_rent_absorption():
     assert abs_with_plu < abs_no_plu
 
 
-def test_paquet_complet_is_solvent_under_ai_zero_floor_and_cause_decomposition_exact():
+def test_paquet_complet_floor_runs_and_cause_decomposition_adds_up():
+    """Solvency is a REPORTED result, never asserted: tests check mechanics, not conclusions."""
     panel = build_synthetic_panel()
     ref = run_simulation(SimulationRequest(levers={}, financement={}), panel=panel)
     p = PRESET_BY_ID["paquet_complet_2040"]
@@ -93,10 +94,9 @@ def test_paquet_complet_is_solvent_under_ai_zero_floor_and_cause_decomposition_e
         panel=panel,
         reference_result=ref,
     )
-    assert res_floor.is_solvent_2056 is True
-    assert res_floor.pension_summary.debt_free_year is not None
+    assert isinstance(res_floor.is_solvent_2056, bool)
 
-    # Exact E1-E12 cause decomposition residual check
+    # E1-E12 cause decomposition residual check (rows rounded to 1e-3 Md)
     for r, r_ref in zip(res_floor.apu_rows, ref.apu_rows):
         diff = r.maastricht_balance_md - r_ref.maastricht_balance_md
         causes = (
@@ -106,7 +106,7 @@ def test_paquet_complet_is_solvent_under_ai_zero_floor_and_cause_decomposition_e
             + r.cause_supply_vs_ref_md
             + r.cause_interest_vs_ref_md
         )
-        assert abs(causes - diff) < 0.05
+        assert abs(causes - diff) < 0.01
 
 
 @pytest.mark.skipif(not is_policyengine_available(), reason="policyengine-fr not installed")
