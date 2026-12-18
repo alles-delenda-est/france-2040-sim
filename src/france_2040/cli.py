@@ -9,10 +9,16 @@ from pathlib import Path
 
 from france_2040.config import BANDS
 from france_2040.levers import LEVERS, TIER_LABELS
+from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
 from france_2040.panel.allocation import build_40k_allocation
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.presets import PRESETS
-from france_2040.simulator import SimulationRequest, run_simulation
+from france_2040.simulator import (
+    SimulationRequest,
+    reference_key,
+    reference_request_for,
+    run_simulation,
+)
 from france_2040.tax_benefit.policyengine_bridge import is_policyengine_available
 
 
@@ -20,9 +26,30 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
     panel = build_synthetic_panel()
     alloc = build_40k_allocation()
 
-    # Run reference (statu_quo) first so every preset decomposes causes cleanly vs status quo
-    ref_req = SimulationRequest(levers={}, financement={}, band="central", ai_enabled=True)
-    ref_res = run_simulation(ref_req, panel=panel)
+    # Each scenario is measured against a reference with the SAME reference path, band and
+    # AI / floor assumptions (reference_request_for), cached here.
+    ref_cache: dict[tuple[object, ...], object] = {}
+
+    def ref_for(req: SimulationRequest):
+        rreq = reference_request_for(req)
+        key = reference_key(rreq)
+        if key not in ref_cache:
+            ref_cache[key] = run_simulation(rreq, panel=panel)
+        return ref_cache[key]
+
+    def floor_request(preset, variant: str) -> SimulationRequest:
+        return SimulationRequest(
+            levers=preset.levers,
+            financement=preset.financement,
+            band="prudent",
+            ai_enabled=False,
+            sigma_zero_floor=True,
+            reference_variant=variant,
+        )
+
+    # Reference paths shown in the warning: prudent floor, AI = 0, i.e. no assumption that
+    # appears in no official source (this is also what is checked against the sources)
+    floor_refs = {v: ref_for(floor_request(PRESETS[0], v)) for v in REFERENCE_VARIANTS}
 
     use_pe = include_policyengine_microsim and is_policyengine_available()
     scenarios_out: dict[str, object] = {}
@@ -30,30 +57,35 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
     for preset in PRESETS:
         bands_out: dict[str, object] = {}
         for band in BANDS:
+            req = SimulationRequest(
+                levers=preset.levers,
+                financement=preset.financement,
+                band=band,
+                ai_enabled=True,
+                run_policyengine_microsim=(use_pe and band == "central"),
+            )
             res = run_simulation(
-                SimulationRequest(
-                    levers=preset.levers,
-                    financement=preset.financement,
-                    band=band,
-                    ai_enabled=True,
-                    run_policyengine_microsim=(use_pe and band == "central"),
-                ),
+                req,
                 panel=panel,
-                reference_result=ref_res if preset.id != "statu_quo" else None,
+                reference_result=ref_for(req) if preset.id != "statu_quo" else None,
             )
             bands_out[band] = _serialize_result(res)
 
+        floor_by_reference = {}
+        for v in REFERENCE_VARIANTS:
+            freq = floor_request(preset, v)
+            floor_by_reference[v] = _headline(
+                run_simulation(
+                    freq,
+                    panel=panel,
+                    reference_result=ref_for(freq) if preset.id != "statu_quo" else None,
+                )
+            )
+        freq = floor_request(preset, DEFAULT_REFERENCE_VARIANT)
         floor_res = run_simulation(
-            SimulationRequest(
-                levers=preset.levers,
-                financement=preset.financement,
-                band="prudent",
-                ai_enabled=False,
-                sigma_zero_floor=True,
-                run_policyengine_microsim=False,
-            ),
+            freq,
             panel=panel,
-            reference_result=ref_res if preset.id != "statu_quo" else None,
+            reference_result=ref_for(freq) if preset.id != "statu_quo" else None,
         )
         scenarios_out[preset.id] = {
             "id": preset.id,
@@ -63,10 +95,14 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "financement": preset.financement,
             "bands": bands_out,
             "prudent_ai_zero_floor": _serialize_result(floor_res),
+            "prudent_floor_by_reference": floor_by_reference,
         }
 
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
+        "reference_default": DEFAULT_REFERENCE_VARIANT,
+        "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},
+        "reference_paths_assumptions": "prudent band, AI = 0 (as calibrated on the sources)",
         "panel_meta": {
             "n_sample": alloc["total_records"],
             "kish_deff": round(float(alloc["kish_deff"]), 3),
@@ -83,6 +119,26 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             for lv in LEVERS
         ],
         "scenarios": scenarios_out,
+    }
+
+
+def _headline(res) -> dict[str, object]:
+    """Compact year path (balance, primary, interest, debt) for side-by-side display."""
+    keep = (2026, 2027, 2028, 2029, 2030, 2035, 2040, 2045, 2050, 2056)
+    return {
+        "is_solvent_2056": res.is_solvent_2056,
+        "years": [
+            {
+                "year": r.year,
+                "balance_pct_gdp": r.maastricht_balance_pct_gdp,
+                "primary_pct_gdp": r.primary_balance_pct_gdp,
+                "interest_pct_gdp": r.interest_pct_gdp,
+                "debt_pct_gdp": r.debt_pct_gdp,
+                "surplus_beyond_zero_debt_md": r.surplus_beyond_zero_debt_md,
+            }
+            for r in res.apu_rows
+            if r.year in keep
+        ],
     }
 
 

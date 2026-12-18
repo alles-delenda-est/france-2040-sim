@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import LeverCatalog from './components/LeverCatalog.jsx'
 import ScenarioCharts from './components/ScenarioCharts.jsx'
+import ReferenceWarning from './components/ReferenceWarning.jsx'
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -50,6 +51,11 @@ export default function App() {
         trajectoire de dette). Ne citez ni ne publiez aucun chiffre de ce simulateur
         avant leur correction.
       </div>
+      <ReferenceWarning
+        referencePaths={data.reference_paths}
+        referenceDefault={data.reference_default}
+        scenario={activeScenario}
+      />
       <header className="hero-header">
         <div>
           <span className="eyebrow">Atlas de campagne France 2040 · Simulateur micro-macro unifié</span>

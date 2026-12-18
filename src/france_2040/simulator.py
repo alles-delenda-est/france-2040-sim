@@ -27,6 +27,11 @@ from france_2040.macro.lvt_housing import (
     compute_rent_absorption_share,
 )
 from france_2040.macro.pensions import PensionTailSummary, project_pension_module
+from france_2040.macro.reference_path import (
+    DEFAULT_REFERENCE_VARIANT,
+    ReferenceVariant,
+    validate_variant,
+)
 from france_2040.panel.generator import SyntheticPanel, build_synthetic_panel
 from france_2040.panel.transitions import step_panel_year
 from france_2040.tax_benefit.policyengine_bridge import (
@@ -48,6 +53,10 @@ class SimulationRequest:
     run_policyengine_microsim: bool = False
     # How the funded-pension transition cost is financed (decision 2026-12-17: debt by default)
     pension_transition_financement: Literal["deficit", "tva", "csg"] = "deficit"
+    # Reference path every package is measured against (macro/reference_path.py).
+    # "commission" (default, decision 2026-12-17: no unvoted savings) = EC no-policy-change;
+    # "officiel" = government PLF 2027 plan, shown for comparison only.
+    reference_variant: ReferenceVariant = DEFAULT_REFERENCE_VARIANT
 
 
 @dataclass(frozen=True)
@@ -65,6 +74,25 @@ class SimulationResult:
     microsim: PolicyEngineBridgeResult | None
     final_panel_summary: dict[str, float]
     is_solvent_2056: bool
+
+
+def reference_request_for(request: SimulationRequest) -> SimulationRequest:
+    """The no-reform request a scenario must be measured against: same reference path, same
+    band and same AI / floor assumptions, so the comparison isolates the policy package."""
+    return SimulationRequest(
+        levers={},
+        financement={},
+        band=request.band,
+        ai_enabled=request.ai_enabled,
+        sigma_zero_floor=request.sigma_zero_floor,
+        reference_variant=request.reference_variant,
+    )
+
+
+def reference_key(req: SimulationRequest) -> tuple[object, ...]:
+    # Effective AI, as the simulator applies it (the floor switches AI off)
+    effective_ai = req.ai_enabled and not req.sigma_zero_floor
+    return (req.reference_variant, req.band, effective_ai, req.sigma_zero_floor)
 
 
 def _band_multiplier(band: EpistemicBand) -> float:
@@ -201,6 +229,14 @@ def run_simulation(
             f"pension_transition_financement must be deficit/tva/csg, "
             f"got {request.pension_transition_financement!r}"
         )
+    validate_variant(request.reference_variant)
+    if reference_result is not None:
+        got, want = reference_key(reference_result.request), reference_key(request)
+        if got != want:
+            raise ValueError(
+                "reference_result does not match this request's reference path and macro "
+                f"assumptions (got {got}, need {want}); build it with reference_request_for()"
+            )
     base_panel = panel if panel is not None else build_synthetic_panel()
     years = list(range(START_YEAR, END_YEAR + 1))
     n_years = len(years)
@@ -337,6 +373,7 @@ def run_simulation(
         non_demand_balance_by_year_md=non_demand_series,
         debt_only_financing_by_year_md=debt_only_series,
         reference_rows=ref_apu,
+        reference_variant=request.reference_variant,
     )
 
     # Advance 40,000-household longitudinal panel from 2026 to 2056
