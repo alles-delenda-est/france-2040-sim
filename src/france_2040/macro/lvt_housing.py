@@ -39,19 +39,19 @@ def solve_incremental_lvt_rate_exact(
         return 0.0
     r_land = r_minus_g + tau0
     max_rent = r_land * v0_md
+    # Plausibility ceiling, for every capitalisation share: the incremental LVT may raise at most
+    # LVT_MAX_RENT_ABSORPTION_SHARE (0.92) of total land rent. Demand above it is not collected
+    # and is surfaced via shortfall_md / ceiling_hit.
+    achievable_yield = min(target_yield_md, LVT_MAX_RENT_ABSORPTION_SHARE * max_rent)
     if cap_rate >= 0.999:
-        # Solve exact equation up to economic rent exhaustion guard (0.995 * max_rent); any
-        # demand above max rent cannot be collected and is surfaced via shortfall_md / ceiling_hit.
-        max_achievable = LVT_MAX_RENT_ABSORPTION_SHARE * max_rent
-        achievable_yield = min(target_yield_md, max_achievable)
         return (achievable_yield * r_land) / (max_rent - achievable_yield)
 
     # General quadratic for arbitrary capitalisation share c in [0, 1]:
     # tau * V0 * (1 - c * tau / (r_land + tau)) = Y
     # => V0*(1-c)*tau^2 + (V0*r_land - Y)*tau - Y*r_land = 0
     a = v0_md * (1.0 - cap_rate)
-    b = v0_md * r_land - target_yield_md
-    c_term = -target_yield_md * r_land
+    b = v0_md * r_land - achievable_yield
+    c_term = -achievable_yield * r_land
     disc = max(b * b - 4.0 * a * c_term, 0.0)
     return (-b + disc**0.5) / (2.0 * a)
 
