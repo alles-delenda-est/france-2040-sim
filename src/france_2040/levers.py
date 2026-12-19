@@ -17,7 +17,7 @@ LeverFamily = Literal[
 ]
 
 TIER_LABELS: dict[LeverTier, str] = {
-    1: "T1 · Moteur statutaire (précis)",
+    1: "T1 · Chiffrage statutaire (barème / policyengine-fr)",
     2: "T2 · Canal macro (élasticité sourcée)",
     3: "T3 · Trajectoire d'économies supposée",
 }

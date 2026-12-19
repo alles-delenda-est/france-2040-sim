@@ -4,6 +4,7 @@ import ScenarioCharts from './components/ScenarioCharts.jsx'
 import TransitionTaxPanel from './components/TransitionTaxPanel.jsx'
 import RiskPremiumPanel from './components/RiskPremiumPanel.jsx'
 import ReferenceWarning from './components/ReferenceWarning.jsx'
+import ParameterCatalogue from './components/ParameterCatalogue.jsx'
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -153,17 +154,23 @@ export default function App() {
                 { id: 'prudent', label: 'Prudent' },
                 { id: 'central', label: 'Central' },
                 { id: 'ambitieux', label: 'Ambitieux' },
-              ].map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  className={`pill-btn ${band === b.id ? 'active' : ''}`}
-                  onClick={() => setBand(b.id)}
-                  aria-pressed={band === b.id}
-                >
-                  {b.label}
-                </button>
-              ))}
+              ].map((b) => {
+                const mult = data.band_multipliers?.[b.id]
+                const multText =
+                  mult !== undefined ? ` (×${mult.toFixed(2).replace('.', ',')})` : ''
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className={`pill-btn ${band === b.id ? 'active' : ''}`}
+                    onClick={() => setBand(b.id)}
+                    aria-pressed={band === b.id}
+                  >
+                    {b.label}
+                    {multText}
+                  </button>
+                )
+              })}
             </div>
           </div>
         </div>
@@ -173,7 +180,12 @@ export default function App() {
         <strong>{activeScenario.label} :</strong> {activeScenario.tagline}
       </div>
 
-      <ScenarioCharts scenario={activeScenario} statuQuo={statuQuo} band={band} />
+      <ScenarioCharts
+        scenario={activeScenario}
+        statuQuo={statuQuo}
+        band={band}
+        bandMultipliers={data.band_multipliers}
+      />
 
       <RiskPremiumPanel
         sensitivity={baseScenario.risk_premium_sensitivity}
@@ -187,6 +199,8 @@ export default function App() {
         scenarioLevers={activeScenario.levers}
         scenarioFinancement={activeScenario.financement}
       />
+
+      <ParameterCatalogue parameters={data.parameters} />
     </main>
   )
 }

@@ -35,7 +35,7 @@ export default function LeverCatalog({ levers, scenarioLevers, scenarioFinanceme
           <h2>Catalogue des 26 leviers — Classification épistémique en 3 niveaux</h2>
           <p className="muted-note">
             Chaque curseur affiche explicitement son niveau épistémique principal :{' '}
-            <strong>T1</strong> (moteur statutaire <code>policyengine-fr</code>),{' '}
+            <strong>T1</strong> (chiffrage statutaire / <code>policyengine-fr</code>),{' '}
             <strong>T2</strong> (canal macro à élasticité sourcée),{' '}
             <strong>T3</strong> (trajectoire d&apos;économies supposée).
           </p>

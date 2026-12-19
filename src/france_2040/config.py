@@ -4,6 +4,14 @@ from __future__ import annotations
 
 from typing import Literal
 
+from france_2040.parameters import (  # noqa: F401
+    AGE_LEGAL_COST_MD_PER_YEAR_DOWN,
+    AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP,
+    EQUINOXE_SAVINGS_MD,
+    PENSION_ALLOWANCE_REMOVAL_MD,
+    PENSION_INDEXATION_MD_PER_PP,
+)
+
 # Canonical French metropolitan household perimeter (aligned with policyengine-fr 2025/2026)
 N_HOUSEHOLDS: int = 31_700_000
 N_SAMPLE: int = 40_000
@@ -64,17 +72,6 @@ ECONOMY_LAND_VALUE_MD: float = 6_700.0
 LAND_R0_DISCOUNT_MINUS_G: float = 0.030  # r - g = 3.0%
 LAND_TAU0: float = 0.005  # baseline ~0.5% effective recurrent property tax
 
-# Pension reform yields (2026 EUR, full ramp). Single source for simulator AND pension module.
-# Équinoxe progressive pension reductions: ~20.5 Md EUR/yr (CapiModel `equinoxeSavings`,
-# critique.md). The separate 10% pension-abatement removal (~7.0 Md EUR, an IR measure)
-# is NOT included here (open question for Patrick).
-EQUINOXE_SAVINGS_MD: float = 20.5
-# Legal retirement age: savings per year of age. 9.5 kept as-is in this PR; reconciled with
-# budget_fr_sim_test (`rend.age_legal.hausse` = 4.95) in the parameter-catalogue PR.
-AGE_LEGAL_SAVINGS_MD_PER_YEAR: float = 9.5
-PENSION_INDEXATION_MD_PER_PP: float = 8.2
-# Removal of the 10 % income-tax allowance on pensions (abattement de 10 %, CGI art. 158-5-a),
-# 2026 EUR, full removal. Official tax-expenditure costing: 4.54 Md EUR (2024) and 4.96 Md EUR
-# (2025), annexe Voies et moyens tome II; ~5.3 Md EUR cited for 2026. CapiModel uses
-# A0 = 7.0 Md EUR, about 40 % above the official costing (open question for Patrick).
-PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0
+# Pension reform yields (2026 EUR, full ramp): imported from the single parameter catalogue
+# (`france_2040.parameters`) so simulator, pension module, and docs share identical values.
+AGE_LEGAL_SAVINGS_MD_PER_YEAR: float = AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP

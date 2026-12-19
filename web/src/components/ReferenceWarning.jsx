@@ -60,7 +60,9 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
       </p>
 
       <table className="reference-table">
-        <caption>En % du PIB · toutes les colonnes : plancher prudent, sans gain de productivité IA</caption>
+        <caption>
+          En % du PIB · toutes les colonnes : plancher prudent, sans gain IA (T3 = 50 %)
+        </caption>
         <thead>
           <tr>
             <th scope="col">Trajectoire de référence</th>

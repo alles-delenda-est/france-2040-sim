@@ -594,3 +594,47 @@ select {
 .risk-premium tr.is-default {
   font-weight: 700;
 }
+
+.kpi-stress {
+  border-color: rgba(192, 132, 252, 0.5);
+}
+
+.pill-purple {
+  color: #d8b4fe;
+}
+
+.lvt-shortfall-warning {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #f43f5e;
+  border-radius: 6px;
+  background: rgba(127, 29, 29, 0.35);
+  color: #fecdd3;
+  font-size: 12.5px;
+}
+
+.param-summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-pill.sourced {
+  background: var(--t1-bg);
+  color: #5eead4;
+  border: 1px solid var(--t1-border);
+}
+
+.status-pill.assumption {
+  background: var(--t2-bg);
+  color: #fcd34d;
+  border: 1px solid var(--t2-border);
+}

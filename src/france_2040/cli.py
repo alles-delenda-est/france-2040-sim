@@ -18,6 +18,11 @@ from france_2040.macro.risk_premium import (
 from france_2040.macro.risk_premium import LABELS as RP_LABELS
 from france_2040.panel.allocation import build_40k_allocation
 from france_2040.panel.generator import build_synthetic_panel
+from france_2040.parameters import (
+    BAND_MULTIPLIERS,
+    FLOOR_TIER3_HAIRCUT,
+    export_parameter_catalogue,
+)
 from france_2040.presets import PRESETS
 from france_2040.simulator import (
     SimulationRequest,
@@ -44,7 +49,12 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         return ref_cache[key]
 
     def floor_request(
-        preset, variant: str, transition_fin: str, premium: str = DEFAULT_RISK_PREMIUM
+        preset,
+        variant: str,
+        transition_fin: str,
+        premium: str = DEFAULT_RISK_PREMIUM,
+        *,
+        tier3_haircut: float = FLOOR_TIER3_HAIRCUT,
     ) -> SimulationRequest:
         return SimulationRequest(
             levers=preset.levers,
@@ -52,6 +62,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             band="prudent",
             ai_enabled=False,
             sigma_zero_floor=True,
+            tier3_haircut=tier3_haircut,
             reference_variant=variant,
             pension_transition_financement=transition_fin,
             risk_premium=premium,
@@ -108,13 +119,20 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
                     freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
                 )
             )
-        freq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, transition_fin)
+        freq = floor_request(
+            preset, DEFAULT_REFERENCE_VARIANT, transition_fin, tier3_haircut=FLOOR_TIER3_HAIRCUT
+        )
         floor_res = run_simulation(
             freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
+        )
+        sreq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, transition_fin, tier3_haircut=0.0)
+        stress_res = run_simulation(
+            sreq, panel=panel, reference_result=None if is_ref else ref_for(sreq)
         )
         return {
             "bands": bands_out,
             "prudent_ai_zero_floor": _serialize_result(floor_res),
+            "prudent_ai_zero_tier3_zero_stress": _serialize_result(stress_res),
             "prudent_floor_by_reference": floor_by_reference,
         }
 
@@ -146,13 +164,17 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "1.5.0",
+        "schema_version": "1.6.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
         "risk_premium_default": DEFAULT_RISK_PREMIUM,
         "risk_premium_presets": {k: RP_LABELS[k] for k in RISK_PREMIUM_PRESETS},
         "risk_premium_empirical_debt_max_pct": 100.0 * EMPIRICAL_DEBT_RANGE_MAX,
+        "band_multipliers": BAND_MULTIPLIERS,
+        "floor_tier3_haircut": FLOOR_TIER3_HAIRCUT,
         "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},
-        "reference_paths_assumptions": "prudent band, AI = 0 (as calibrated on the sources)",
+        "reference_paths_assumptions": (
+            "prudent band, AI = 0, σ = 0, Tier-3 haircut 50 % (stress view 0 %)"
+        ),
         "panel_meta": {
             "n_sample": alloc["total_records"],
             "kish_deff": round(float(alloc["kish_deff"]), 3),
@@ -161,6 +183,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "policyengine_fr_active": use_pe,
         },
         "tier_labels": {str(k): v for k, v in TIER_LABELS.items()},
+        "parameters": export_parameter_catalogue(),
         "levers": [
             {
                 **asdict(lv),

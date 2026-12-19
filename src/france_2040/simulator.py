@@ -46,12 +46,31 @@ from france_2040.macro.tax_financing import (
 )
 from france_2040.panel.generator import SyntheticPanel, build_synthetic_panel
 from france_2040.panel.transitions import step_panel_year
+from france_2040.parameters import (
+    AGE_EROSION_SHARE,
+    BAND_MULTIPLIERS,
+    COST_SMIC_RGDU_SLOPE_MD,
+    IR_BEHAVIOURAL_EROSION_SHARE,
+    PFU_BEHAVIOURAL_EROSION_SHARE,
+    TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
+    TIER3_ONDAM_MD_PER_PP,
+    TIER3_REGALIEN_ED_MD_PER_UNIT,
+    YIELD_AF_DEPLAFONNEMENT_MD,
+    YIELD_AF_PREMIER_ENFANT_REF_MD,
+    YIELD_ARE_MD_PER_PCT,
+    YIELD_COTIS_PATRONALES_MD_PER_PT,
+    YIELD_CSG_ALL_BASES_MD_PER_PT,
+    YIELD_DMTO_MD_PER_PT,
+    YIELD_IR_BAREME_MD_PER_PCT,
+    YIELD_IR_PLAFOND_QF_MD_PER_MULT,
+    YIELD_IS_IMPOTS_PROD_MD_PER_PT,
+    YIELD_PFU_MD_PER_PT,
+    YIELD_TVA_NORMAL_MD_PER_PT,
+)
 from france_2040.tax_benefit.policyengine_bridge import (
     PolicyEngineBridgeResult,
     compute_panel_incidence_with_policyengine,
 )
-
-AGE_EROSION_SHARE: float = 0.20  # behavioural erosion of age-lever savings (assumption)
 
 
 @dataclass(frozen=True)
@@ -61,6 +80,7 @@ class SimulationRequest:
     band: EpistemicBand = "central"
     ai_enabled: bool = True
     sigma_zero_floor: bool = False
+    tier3_haircut: float = 1.0  # realization share [0, 1] applied to positive Tier-3 savings
     lvt_capitalisation_rate: float = 1.0
     run_policyengine_microsim: bool = False
     # How the funded-pension transition cost is financed (decision 2026-12-17: debt by default)
@@ -113,7 +133,7 @@ def reference_key(req: SimulationRequest) -> tuple[object, ...]:
 
 
 def _band_multiplier(band: EpistemicBand) -> float:
-    return {"prudent": 0.65, "central": 1.0, "ambitieux": 1.35}[band]
+    return BAND_MULTIPLIERS[band]
 
 
 def _estimate_lever_impacts_2026_md(
@@ -123,54 +143,73 @@ def _estimate_lever_impacts_2026_md(
     *,
     sigma_zero_floor: bool,
     cap_rate: float,
-) -> tuple[dict[str, float], dict[str, float], dict[str, float], LvtIncrementalState]:
+    tier3_haircut: float = 1.0,
+) -> tuple[
+    dict[str, float],
+    dict[str, float],
+    dict[str, float],
+    LvtIncrementalState,
+    dict[str, float],
+    dict[str, float],
+]:
     """Compute annual full-ramp static (T1), macro elasticity (T2), and assumed savings (T3) flows."""
     bm = 0.0 if sigma_zero_floor else _band_multiplier(band)
 
     # Full-ramp static fiscal deltas in Md EUR (+ improves primary balance, - costs revenue)
     static_by_lever: dict[str, float] = {
-        "af_deplafonnement": -1.0 * levers.get("af_deplafonnement", 0.0),
-        "af_premier_enfant_ou_taux": -(levers.get("af_premier_enfant_ou_taux", 0.0) / 0.16) * 3.2,
-        "ir_plafond_qf": -max(0.0, levers.get("ir_plafond_qf", 1.0) - 1.0) * 1.9,
+        "af_deplafonnement": -YIELD_AF_DEPLAFONNEMENT_MD * levers.get("af_deplafonnement", 0.0),
+        "af_premier_enfant_ou_taux": -(levers.get("af_premier_enfant_ou_taux", 0.0) / 0.16)
+        * YIELD_AF_PREMIER_ENFANT_REF_MD,
+        "ir_plafond_qf": -max(0.0, levers.get("ir_plafond_qf", 1.0) - 1.0)
+        * YIELD_IR_PLAFOND_QF_MD_PER_MULT,
         # Mode (a) equal-yield LVT: neutral on total national yield (small household/corporate shift)
         "lvt_scenario": 0.0,
-        "ir_bareme_delta": levers.get("ir_bareme_delta", 0.0) * 0.95,
-        "pfu_delta": levers.get("pfu_delta", 0.0) * 0.45,
-        "tva_normal": levers.get("tva_normal", 0.0) * 5.6,
-        "cotis_patronales_delta": levers.get("cotis_patronales_delta", 0.0) * 7.8,
-        "csg_activite_delta": levers.get("csg_activite_delta", 0.0) * 11.2,
-        "travail_assurance_chomage": -levers.get("travail_assurance_chomage", 0.0) * 0.37,
-        "smic_rgdu_slope": -levers.get("smic_rgdu_slope", 0.0) * 2.4,
+        "ir_bareme_delta": levers.get("ir_bareme_delta", 0.0) * YIELD_IR_BAREME_MD_PER_PCT,
+        "pfu_delta": levers.get("pfu_delta", 0.0) * YIELD_PFU_MD_PER_PT,
+        "tva_normal": levers.get("tva_normal", 0.0) * YIELD_TVA_NORMAL_MD_PER_PT,
+        "cotis_patronales_delta": levers.get("cotis_patronales_delta", 0.0)
+        * YIELD_COTIS_PATRONALES_MD_PER_PT,
+        "csg_activite_delta": levers.get("csg_activite_delta", 0.0) * YIELD_CSG_ALL_BASES_MD_PER_PT,
+        "travail_assurance_chomage": -levers.get("travail_assurance_chomage", 0.0)
+        * YIELD_ARE_MD_PER_PCT,
+        "smic_rgdu_slope": -levers.get("smic_rgdu_slope", 0.0) * COST_SMIC_RGDU_SLOPE_MD,
         # Disable #19 DMTO standalone when LVT mode (a) is active
         "dmto_reduction": (
             0.0
             if levers.get("lvt_scenario", 0.0) >= 1.0
-            else -levers.get("dmto_reduction", 0.0) * 0.138
+            else -levers.get("dmto_reduction", 0.0) * YIELD_DMTO_MD_PER_PT
         ),
-        "is_impots_prod": levers.get("is_impots_prod", 0.0) * 2.6,
+        "is_impots_prod": levers.get("is_impots_prod", 0.0) * YIELD_IS_IMPOTS_PROD_MD_PER_PT,
         # Removal of the 10 % pension allowance, clamped to [0, 1]. No behavioural leakage:
         # pensioners' labour supply does not respond.
         "ir_abattement_pensions": min(1.0, max(0.0, levers.get("ir_abattement_pensions", 0.0)))
         * PENSION_ALLOWANCE_REMOVAL_MD,
     }
 
-    # Tier 3 assumed public-spending savings paths (+ improves primary balance)
+    # Tier 3 assumed public-spending savings paths (+ improves primary balance).
+    # Positive savings are scaled by tier3_haircut (0.5 on floor, 0.0 in stress view);
+    # spending hikes (< 0) stay 100% charged.
+    raw_tier3_by_lever: dict[str, float] = {
+        "dep_admin_millesfeuille": levers.get("dep_admin_millesfeuille", 0.0)
+        * TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
+        "ondam": -levers.get("ondam", 0.0) * TIER3_ONDAM_MD_PER_PP,
+        "dep_regalien_education": -levers.get("dep_regalien_education", 0.0)
+        * TIER3_REGALIEN_ED_MD_PER_UNIT,
+    }
+    haircut = min(1.0, max(0.0, tier3_haircut))
     tier3_by_lever: dict[str, float] = {
-        "dep_admin_millesfeuille": levers.get("dep_admin_millesfeuille", 0.0) * 4.2,
-        "ondam": -levers.get("ondam", 0.0) * 6.0,
-        "dep_regalien_education": -levers.get("dep_regalien_education", 0.0) * 3.5,
+        k: (v * haircut if v > 0.0 else v) for k, v in raw_tier3_by_lever.items()
     }
 
     # Tier 2 behavioural & macro offsets. Pension FLOWS (age, indexation, Équinoxe, funded
     # transition) come from the pension module only, year by year (see run_simulation).
     age_shift = levers.get("age_legal", 64.0) - 64.0
 
-    # Behavioural revenue leakage (E3) proportional to statutory tax shifts
+    # Behavioural revenue leakage/recovery (E3) proportional to statutory tax shifts
+    # Symmetric IR behavioural offset (budget_fr_sim_test comp.recup.ir = 0.20)
     behav_leak = (
-        -abs(static_by_lever["ir_bareme_delta"])
-        * 0.18
-        * (1.0 if static_by_lever["ir_bareme_delta"] > 0 else -0.5)
-        - max(0.0, static_by_lever["pfu_delta"]) * 0.35
+        -static_by_lever["ir_bareme_delta"] * IR_BEHAVIOURAL_EROSION_SHARE
+        - max(0.0, static_by_lever["pfu_delta"]) * PFU_BEHAVIOURAL_EROSION_SHARE
     )
     # Behavioural erosion on the age lever (-20% of its savings) is applied year by year in
     # run_simulation from the pension module's age component, so it follows the same ramp.
@@ -276,6 +315,7 @@ def run_simulation(
         request.band,
         sigma_zero_floor=request.sigma_zero_floor,
         cap_rate=request.lvt_capitalisation_rate,
+        tier3_haircut=request.tier3_haircut,
     )
 
     ai_path = compute_ai_tfp_path(
@@ -471,13 +511,16 @@ def run_simulation(
         "gdp_gain_md_eur": round(row_2040.gdp_md - row_2040.yb_md, 2),
     }
 
+    # All tier breakdown figures are deflated to real 2026 Md EUR. Use `cause_supply_vs_ref_md`
+    # (incremental supply effect vs reference) so baseline AI supply stabilisers already in the
+    # reference path are never double-counted.
     tier_2040 = {
         "tier1_statutory_md": round(total_t1_full + total_fin_full, 2),
         "tier2_macro_md": round(
             pension_reform_series[idx_2040] / gdp_scale_2040
             + total_behav_full
             - AGE_EROSION_SHARE * pension_summary.rows[idx_2040].age_effect_md / gdp_scale_2040
-            + row_2040.stab_supply_md / gdp_scale_2040,
+            + row_2040.cause_supply_vs_ref_md / gdp_scale_2040,
             2,
         ),
         "pension_transition_md": round(
@@ -498,6 +541,7 @@ def run_simulation(
             2,
         ),
         "tier3_assumed_savings_md": round(total_t3_full, 2),
+        "tier3_haircut": round(min(1.0, max(0.0, request.tier3_haircut)), 2),
     }
 
     w_end = cur_panel.weights

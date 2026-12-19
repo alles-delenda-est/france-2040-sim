@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from france_2040.config import HOUSEHOLD_LAND_VALUE_MD, LAND_R0_DISCOUNT_MINUS_G, LAND_TAU0
+from france_2040.parameters import LVT_MAX_RENT_ABSORPTION_SHARE
 
 
 @dataclass(frozen=True)
@@ -14,6 +15,10 @@ class LvtIncrementalState:
     post_cap_land_base_md: float
     net_yield_md: float
     rent_absorbed_share: float
+    requested_yield_md: float = 0.0
+    shortfall_md: float = 0.0
+    max_rent_md: float = 0.0
+    ceiling_hit: bool = False
 
 
 def solve_incremental_lvt_rate_exact(
@@ -35,8 +40,11 @@ def solve_incremental_lvt_rate_exact(
     r_land = r_minus_g + tau0
     max_rent = r_land * v0_md
     if cap_rate >= 0.999:
-        safe_yield = min(target_yield_md, 0.92 * max_rent)
-        return (safe_yield * r_land) / (max_rent - safe_yield)
+        # Solve exact equation up to economic rent exhaustion guard (0.995 * max_rent); any
+        # demand above max rent cannot be collected and is surfaced via shortfall_md / ceiling_hit.
+        max_achievable = LVT_MAX_RENT_ABSORPTION_SHARE * max_rent
+        achievable_yield = min(target_yield_md, max_achievable)
+        return (achievable_yield * r_land) / (max_rent - achievable_yield)
 
     # General quadratic for arbitrary capitalisation share c in [0, 1]:
     # tau * V0 * (1 - c * tau / (r_land + tau)) = Y
@@ -68,12 +76,20 @@ def compute_incremental_lvt_state(
     v1_md = v0_md * (1.0 + dv_ratio)
     net_yield = tau_inc * v1_md
     rent_share = (tau0 + tau_inc) / max(r_land, 1e-6)
+    requested = max(0.0, target_yield_md)
+    max_rent_md = r_land * v0_md
+    raw_shortfall = max(0.0, requested - net_yield)
+    shortfall_md = raw_shortfall if raw_shortfall > 1e-6 else 0.0
     return LvtIncrementalState(
         tau_inc=tau_inc,
         delta_v_ratio=dv_ratio,
         post_cap_land_base_md=v1_md,
         net_yield_md=net_yield,
         rent_absorbed_share=rent_share,
+        requested_yield_md=requested,
+        shortfall_md=shortfall_md,
+        max_rent_md=max_rent_md,
+        ceiling_hit=shortfall_md > 0.0,
     )
 
 
