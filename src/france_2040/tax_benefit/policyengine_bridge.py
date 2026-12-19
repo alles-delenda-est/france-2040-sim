@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import warnings
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -21,6 +21,7 @@ class PolicyEngineBridgeResult:
     deciles: list[dict[str, float | int | str | bool]]
     pareto_tail: list[dict[str, float | int | str | bool]]
     modelled_tail_note: str
+    active_reforms: list[str] = field(default_factory=list)
 
 
 def is_policyengine_available() -> bool:
@@ -48,52 +49,98 @@ def _weighted_quantile_cuts(
     return out
 
 
+def _make_pension_allowance_removal_reform(removal_fraction: float):
+    """Build a statutory Reform scaling the CGI art. 158-5-a 10% pension allowance."""
+    from policyengine_core.periods import period as make_period
+    from policyengine_core.reforms import Reform
+
+    frac = min(1.0, max(0.0, float(removal_fraction)))
+    scale = 1.0 - frac
+
+    def _modify(parameters):
+        ab = parameters.gov.dgfip.ir.abattement_pensions
+        years = range(2024, 2036)
+        base_taux = {yr: float(ab.taux(f"{yr}-01-01")) for yr in years}
+        base_plafond = {yr: float(ab.plafond(f"{yr}-01-01")) for yr in years}
+        base_plancher = {yr: float(ab.plancher(f"{yr}-01-01")) for yr in years}
+        for yr in years:
+            p_yr = make_period(f"year:{yr}")
+            ab.taux.update(period=p_yr, value=base_taux[yr] * scale)
+            ab.plafond.update(period=p_yr, value=base_plafond[yr] * scale)
+            ab.plancher.update(period=p_yr, value=base_plancher[yr] * scale)
+        return parameters
+
+    class PensionAllowanceRemovalReform(Reform):
+        name = f"Pension 10% allowance removal ({frac * 100:.0f}%)"
+
+        def apply(self):
+            self.modify_parameters(_modify)
+
+    return PensionAllowanceRemovalReform
+
+
 def _compose_reforms(lever_values: dict[str, float]):
     import policyengine_fr.reforms as pe_reforms
     from policyengine_core.reforms import Reform
 
     active: list[type[Reform]] = []
-    if lever_values.get("af_deplafonnement", 0.0) >= 0.5 and hasattr(
-        pe_reforms, "make_af_deplafonnement_reform"
-    ):
+    covered_levers: list[str] = []
+
+    if lever_values.get("af_deplafonnement", 0.0) >= 0.5:
         active.append(pe_reforms.make_af_deplafonnement_reform())
+        covered_levers.append("af_deplafonnement")
     af1 = lever_values.get("af_premier_enfant_ou_taux", 0.0)
-    if af1 > 1e-6 and hasattr(pe_reforms, "make_af_premier_enfant_reform"):
+    if af1 > 1e-6:
         active.append(pe_reforms.make_af_premier_enfant_reform(taux_premier_enfant=float(af1)))
+        covered_levers.append("af_premier_enfant_ou_taux")
     qf = lever_values.get("ir_plafond_qf", 1.0)
-    if abs(qf - 1.0) > 1e-6 and hasattr(pe_reforms, "make_ir_plafond_qf_reform"):
+    if abs(qf - 1.0) > 1e-6:
         active.append(pe_reforms.make_ir_plafond_qf_reform(multiplier=float(qf)))
+        covered_levers.append("ir_plafond_qf")
     lvt_code = round(lever_values.get("lvt_scenario", 0.0))
     lvt_map = {1: "S1", 2: "S2", 3: "S2_IFI", 4: "S3", 5: "S3_IFI"}
     if lvt_code in lvt_map:
         active.append(pe_reforms.make_lvt_shift_reform(lvt_map[lvt_code]))
+        covered_levers.append("lvt_scenario")
     ir_pct = lever_values.get("ir_bareme_delta", 0.0)
     if abs(ir_pct) > 1e-6:
         active.append(pe_reforms.make_ir_proportional_reform(1.0 + ir_pct / 100.0))
+        covered_levers.append("ir_bareme_delta")
     pfu_pp = lever_values.get("pfu_delta", 0.0)
     if abs(pfu_pp) > 1e-6:
         active.append(pe_reforms.make_pfu_delta_reform(pfu_pp / 100.0))
+        covered_levers.append("pfu_delta")
     tva_pp = lever_values.get("tva_normal", 0.0)
     if abs(tva_pp) > 1e-6:
         active.append(pe_reforms.make_tva_delta_reform(delta_normal=tva_pp / 100.0))
+        covered_levers.append("tva_normal")
     cp_pp = lever_values.get("cotis_patronales_delta", 0.0)
-    if abs(cp_pp) > 1e-6 and hasattr(pe_reforms, "make_cotisations_patronales_delta_reform"):
+    if abs(cp_pp) > 1e-6:
         active.append(pe_reforms.make_cotisations_patronales_delta_reform(cp_pp))
+        covered_levers.append("cotis_patronales_delta")
     csg_pp = lever_values.get("csg_activite_delta", 0.0)
     if abs(csg_pp) > 1e-6:
         active.append(pe_reforms.make_csg_all_bases_delta_reform(csg_pp / 100.0))
+        covered_levers.append("csg_activite_delta")
     are_pct = lever_values.get("travail_assurance_chomage", 0.0)
     if abs(are_pct) > 1e-6:
         active.append(pe_reforms.make_are_delta_reform(are_pct / 100.0))
+        covered_levers.append("travail_assurance_chomage")
     rgdu_int = lever_values.get("smic_rgdu_slope", 0.0)
-    if rgdu_int > 1e-6 and hasattr(pe_reforms, "make_rgdu_slope_reform"):
+    if rgdu_int > 1e-6:
         active.append(pe_reforms.make_rgdu_slope_reform(exposant=1.75 - 0.75 * rgdu_int))
+        covered_levers.append("smic_rgdu_slope")
     pen_pct = lever_values.get("indexation_pensions", 0.0)
     if abs(pen_pct) > 1e-6:
         active.append(pe_reforms.make_pension_indexation_reform(pen_pct / 100.0))
+        covered_levers.append("indexation_pensions")
+    ab_rem = min(1.0, max(0.0, lever_values.get("ir_abattement_pensions", 0.0)))
+    if ab_rem > 1e-6:
+        active.append(_make_pension_allowance_removal_reform(ab_rem))
+        covered_levers.append("ir_abattement_pensions")
 
     if not active:
-        return None
+        return None, []
 
     class CompositeFrance2040Reform(Reform):
         name = "France 2040 composite statutory reform"
@@ -102,7 +149,7 @@ def _compose_reforms(lever_values: dict[str, float]):
             for ref in active:
                 ref.apply(self)
 
-    return CompositeFrance2040Reform
+    return CompositeFrance2040Reform, covered_levers
 
 
 def compute_panel_incidence_with_policyengine(
@@ -131,41 +178,81 @@ def compute_panel_incidence_with_policyengine(
     from policyengine_fr import CountryTaxBenefitSystem
 
     idx = np.arange(0, panel.n_records, sample_stride, dtype=np.int64)
-    n_sub = int(idx.size)
     w_sub = panel.weights[idx] * (float(np.sum(panel.weights)) / float(np.sum(panel.weights[idx])))
     is_tail_sub = panel.is_modelled_tail[idx]
 
     y_str = str(year)
-    ind_ids = [f"p{i}" for i in range(n_sub)]
-    ff_ids = [f"f{i}" for i in range(n_sub)]
-    fam_ids = [f"fa{i}" for i in range(n_sub)]
-    men_ids = [f"m{i}" for i in range(n_sub)]
+    individus: dict[str, dict[str, dict[str, float | int]]] = {}
+    foyers: dict[str, dict[str, object]] = {}
+    familles: dict[str, dict[str, object]] = {}
+    menages: dict[str, dict[str, object]] = {}
 
-    individus = {
-        pid: {
-            "age": {y_str: round(panel.age_ref[k])},
-            "salaire_brut": {y_str: float(panel.salaire_brut[k])},
-            "pension_retraite": {y_str: float(panel.pension_retraite[k])},
-            "revenus_capital": {y_str: float(panel.revenus_capital[k])},
-        }
-        for pid, k in zip(ind_ids, idx)
-    }
-    foyers = {
-        fid: {
-            "declarants": [pid],
+    for i, k in enumerate(idx):
+        pid = f"p{i}"
+        fid = f"f{i}"
+        faid = f"fa{i}"
+        mid = f"m{i}"
+
+        couple = bool(panel.is_couple[k])
+        n_kids = max(0, int(panel.n_children[k]))
+        age_p = round(float(panel.age_ref[k]))
+        sal_tot = float(panel.salaire_brut[k])
+        pen_tot = float(panel.pension_retraite[k])
+        cap_tot = float(panel.revenus_capital[k])
+
+        if couple:
+            sid = f"s{i}"
+            individus[pid] = {
+                "age": {y_str: age_p},
+                "salaire_brut": {y_str: 0.60 * sal_tot},
+                "pension_retraite": {y_str: 0.60 * pen_tot},
+                "revenus_capital": {y_str: 0.50 * cap_tot},
+            }
+            individus[sid] = {
+                "age": {y_str: max(20, age_p - 1)},
+                "salaire_brut": {y_str: 0.40 * sal_tot},
+                "pension_retraite": {y_str: 0.40 * pen_tot},
+                "revenus_capital": {y_str: 0.50 * cap_tot},
+            }
+            adult_ids = [pid, sid]
+            conjoint_ids = [sid]
+        else:
+            individus[pid] = {
+                "age": {y_str: age_p},
+                "salaire_brut": {y_str: sal_tot},
+                "pension_retraite": {y_str: pen_tot},
+                "revenus_capital": {y_str: cap_tot},
+            }
+            adult_ids = [pid]
+            conjoint_ids = []
+
+        child_ids: list[str] = []
+        for j in range(n_kids):
+            cid = f"c{i}_{j}"
+            child_ids.append(cid)
+            individus[cid] = {
+                "age": {y_str: min(17, 5 + 4 * j)},
+                "salaire_brut": {y_str: 0.0},
+                "pension_retraite": {y_str: 0.0},
+                "revenus_capital": {y_str: 0.0},
+            }
+
+        foyers[fid] = {
+            "declarants": adult_ids,
+            "personnes_a_charge": child_ids,
             "revenus_fonciers_bruts": {y_str: float(panel.revenus_fonciers[k])},
         }
-        for fid, pid, k in zip(ff_ids, ind_ids, idx)
-    }
-    familles = {faid: {"parents": [pid], "enfants": []} for faid, pid in zip(fam_ids, ind_ids)}
-    menages = {
-        mid: {
+        familles[faid] = {
+            "parents": adult_ids,
+            "enfants": child_ids,
+        }
+        menages[mid] = {
             "personnes_de_reference": [pid],
+            "conjoints": conjoint_ids,
+            "enfants": child_ids,
             "valeur_terrain_imposable": {y_str: float(panel.valeur_terrain[k])},
             "taxe_fonciere_locale": {y_str: float(0.00716 * panel.valeur_terrain[k])},
         }
-        for mid, pid, k in zip(men_ids, ind_ids, idx)
-    }
 
     data = {
         "individus": individus,
@@ -180,7 +267,7 @@ def compute_panel_incidence_with_policyengine(
         sim_base = SimulationBuilder().build_from_entities(tbs_base, data)
         ndv_base = np.asarray(sim_base.calculate("revenu_disponible", y_str), dtype=np.float64)
 
-        reform_cls = _compose_reforms(lever_values)
+        reform_cls, active_reforms = _compose_reforms(lever_values)
         if reform_cls is None:
             ndv_ref = ndv_base
         else:
@@ -238,4 +325,5 @@ def compute_panel_incidence_with_policyengine(
         deciles=deciles,
         pareto_tail=pareto_tail,
         modelled_tail_note="Strates I5/I6/W3 = points de queue Pareto modélisés (gpinter) ; aucune fiche individuelle affichée.",
+        active_reforms=active_reforms,
     )

@@ -3459,7 +3459,7 @@
               },
               {
                 "id": "D2",
-                "unweighted_n": 657,
+                "unweighted_n": 659,
                 "passes_30_guard": true,
                 "eur_yr": 0.0,
                 "pct_ndv": 0.0,
@@ -3475,7 +3475,7 @@
               },
               {
                 "id": "D4",
-                "unweighted_n": 659,
+                "unweighted_n": 664,
                 "passes_30_guard": true,
                 "eur_yr": 0.0,
                 "pct_ndv": 0.0,
@@ -3491,7 +3491,7 @@
               },
               {
                 "id": "D6",
-                "unweighted_n": 678,
+                "unweighted_n": 681,
                 "passes_30_guard": true,
                 "eur_yr": 0.0,
                 "pct_ndv": 0.0,
@@ -3499,7 +3499,7 @@
               },
               {
                 "id": "D7",
-                "unweighted_n": 698,
+                "unweighted_n": 700,
                 "passes_30_guard": true,
                 "eur_yr": 0.0,
                 "pct_ndv": 0.0,
@@ -3507,7 +3507,7 @@
               },
               {
                 "id": "D8",
-                "unweighted_n": 718,
+                "unweighted_n": 716,
                 "passes_30_guard": true,
                 "eur_yr": 0.0,
                 "pct_ndv": 0.0,
@@ -3515,7 +3515,7 @@
               },
               {
                 "id": "D9",
-                "unweighted_n": 866,
+                "unweighted_n": 868,
                 "passes_30_guard": true,
                 "eur_yr": 0.0,
                 "pct_ndv": 0.0,
@@ -3523,7 +3523,7 @@
               },
               {
                 "id": "D10",
-                "unweighted_n": 3740,
+                "unweighted_n": 3728,
                 "passes_30_guard": true,
                 "eur_yr": 0.0,
                 "pct_ndv": 0.0,
@@ -3533,7 +3533,7 @@
             "pareto_tail": [
               {
                 "id": "Top 1%",
-                "unweighted_n": 1722,
+                "unweighted_n": 1727,
                 "passes_30_guard": true,
                 "eur_yr": 0.0,
                 "contains_modelled_tail": true
@@ -3546,7 +3546,8 @@
                 "contains_modelled_tail": true
               }
             ],
-            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e."
+            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e.",
+            "active_reforms": []
           },
           "final_panel_summary": {
             "year": 2056.0,
@@ -9947,106 +9948,111 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": 9909.698236056782,
+            "r_stat_meur": 10726.59544021056,
             "deciles": [
               {
                 "id": "D1",
                 "unweighted_n": 655,
                 "passes_30_guard": true,
-                "eur_yr": -63.1,
-                "pct_ndv": -0.517,
+                "eur_yr": -62.7,
+                "pct_ndv": -0.433,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D2",
-                "unweighted_n": 657,
+                "unweighted_n": 659,
                 "passes_30_guard": true,
-                "eur_yr": -113.3,
-                "pct_ndv": -0.577,
+                "eur_yr": -124.7,
+                "pct_ndv": -0.583,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D3",
                 "unweighted_n": 660,
                 "passes_30_guard": true,
-                "eur_yr": -162.1,
-                "pct_ndv": -0.705,
+                "eur_yr": -167.8,
+                "pct_ndv": -0.662,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D4",
-                "unweighted_n": 659,
+                "unweighted_n": 664,
                 "passes_30_guard": true,
-                "eur_yr": -203.9,
-                "pct_ndv": -0.768,
+                "eur_yr": -205.0,
+                "pct_ndv": -0.703,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D5",
                 "unweighted_n": 669,
                 "passes_30_guard": true,
-                "eur_yr": -232.1,
-                "pct_ndv": -0.771,
+                "eur_yr": -236.8,
+                "pct_ndv": -0.717,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D6",
-                "unweighted_n": 678,
+                "unweighted_n": 681,
                 "passes_30_guard": true,
-                "eur_yr": -253.5,
-                "pct_ndv": -0.748,
+                "eur_yr": -287.0,
+                "pct_ndv": -0.773,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D7",
-                "unweighted_n": 698,
+                "unweighted_n": 700,
                 "passes_30_guard": true,
-                "eur_yr": -292.7,
-                "pct_ndv": -0.771,
+                "eur_yr": -334.1,
+                "pct_ndv": -0.799,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D8",
-                "unweighted_n": 718,
+                "unweighted_n": 716,
                 "passes_30_guard": true,
-                "eur_yr": -348.7,
-                "pct_ndv": -0.803,
+                "eur_yr": -398.3,
+                "pct_ndv": -0.825,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D9",
-                "unweighted_n": 866,
+                "unweighted_n": 868,
                 "passes_30_guard": true,
-                "eur_yr": -453.3,
-                "pct_ndv": -0.871,
+                "eur_yr": -510.0,
+                "pct_ndv": -0.877,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D10",
-                "unweighted_n": 3740,
+                "unweighted_n": 3728,
                 "passes_30_guard": true,
-                "eur_yr": -1003.0,
-                "pct_ndv": -0.895,
+                "eur_yr": -1057.2,
+                "pct_ndv": -0.859,
                 "contains_modelled_tail": true
               }
             ],
             "pareto_tail": [
               {
                 "id": "Top 1%",
-                "unweighted_n": 1722,
+                "unweighted_n": 1727,
                 "passes_30_guard": true,
-                "eur_yr": -3178.8,
+                "eur_yr": -3283.8,
                 "contains_modelled_tail": true
               },
               {
                 "id": "Top 0.1%",
                 "unweighted_n": 624,
                 "passes_30_guard": true,
-                "eur_yr": -11035.7,
+                "eur_yr": -11035.1,
                 "contains_modelled_tail": true
               }
             ],
-            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e."
+            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e.",
+            "active_reforms": [
+              "tva_normal",
+              "csg_activite_delta",
+              "indexation_pensions"
+            ]
           },
           "final_panel_summary": {
             "year": 2056.0,
@@ -16456,106 +16462,112 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": -31652.70747321207,
+            "r_stat_meur": -31652.70784248057,
             "deciles": [
               {
                 "id": "D1",
                 "unweighted_n": 655,
                 "passes_30_guard": true,
-                "eur_yr": 242.5,
-                "pct_ndv": 1.985,
+                "eur_yr": 279.2,
+                "pct_ndv": 1.927,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D2",
-                "unweighted_n": 657,
+                "unweighted_n": 659,
                 "passes_30_guard": true,
-                "eur_yr": 252.3,
-                "pct_ndv": 1.284,
+                "eur_yr": 349.5,
+                "pct_ndv": 1.635,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D3",
                 "unweighted_n": 660,
                 "passes_30_guard": true,
-                "eur_yr": 448.0,
-                "pct_ndv": 1.949,
+                "eur_yr": 439.3,
+                "pct_ndv": 1.734,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D4",
-                "unweighted_n": 659,
+                "unweighted_n": 664,
                 "passes_30_guard": true,
-                "eur_yr": 495.8,
-                "pct_ndv": 1.866,
+                "eur_yr": 520.7,
+                "pct_ndv": 1.785,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D5",
                 "unweighted_n": 669,
                 "passes_30_guard": true,
-                "eur_yr": 578.0,
-                "pct_ndv": 1.921,
+                "eur_yr": 572.4,
+                "pct_ndv": 1.734,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D6",
-                "unweighted_n": 678,
+                "unweighted_n": 681,
                 "passes_30_guard": true,
-                "eur_yr": 762.1,
-                "pct_ndv": 2.25,
+                "eur_yr": 752.2,
+                "pct_ndv": 2.025,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D7",
-                "unweighted_n": 698,
+                "unweighted_n": 700,
                 "passes_30_guard": true,
-                "eur_yr": 975.5,
-                "pct_ndv": 2.569,
+                "eur_yr": 912.1,
+                "pct_ndv": 2.18,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D8",
-                "unweighted_n": 718,
+                "unweighted_n": 716,
                 "passes_30_guard": true,
-                "eur_yr": 1189.1,
-                "pct_ndv": 2.739,
+                "eur_yr": 1201.7,
+                "pct_ndv": 2.49,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D9",
-                "unweighted_n": 866,
+                "unweighted_n": 868,
                 "passes_30_guard": true,
-                "eur_yr": 1385.2,
-                "pct_ndv": 2.662,
+                "eur_yr": 1358.8,
+                "pct_ndv": 2.336,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D10",
-                "unweighted_n": 3740,
+                "unweighted_n": 3728,
                 "passes_30_guard": true,
-                "eur_yr": 3655.7,
-                "pct_ndv": 3.262,
+                "eur_yr": 3598.6,
+                "pct_ndv": 2.922,
                 "contains_modelled_tail": true
               }
             ],
             "pareto_tail": [
               {
                 "id": "Top 1%",
-                "unweighted_n": 1722,
+                "unweighted_n": 1727,
                 "passes_30_guard": true,
-                "eur_yr": 11357.1,
+                "eur_yr": 11364.6,
                 "contains_modelled_tail": true
               },
               {
                 "id": "Top 0.1%",
                 "unweighted_n": 624,
                 "passes_30_guard": true,
-                "eur_yr": 32302.6,
+                "eur_yr": 32302.5,
                 "contains_modelled_tail": true
               }
             ],
-            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e."
+            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e.",
+            "active_reforms": [
+              "lvt_scenario",
+              "cotis_patronales_delta",
+              "travail_assurance_chomage",
+              "smic_rgdu_slope"
+            ]
           },
           "final_panel_summary": {
             "year": 2056.0,
@@ -22977,106 +22989,118 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": -55644.04557612945,
+            "r_stat_meur": -43631.747514048206,
             "deciles": [
               {
                 "id": "D1",
                 "unweighted_n": 655,
                 "passes_30_guard": true,
-                "eur_yr": 232.2,
-                "pct_ndv": 1.901,
+                "eur_yr": 251.2,
+                "pct_ndv": 1.734,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D2",
-                "unweighted_n": 657,
+                "unweighted_n": 659,
                 "passes_30_guard": true,
-                "eur_yr": 257.9,
-                "pct_ndv": 1.312,
+                "eur_yr": 306.0,
+                "pct_ndv": 1.431,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D3",
                 "unweighted_n": 660,
                 "passes_30_guard": true,
-                "eur_yr": 511.1,
-                "pct_ndv": 2.224,
+                "eur_yr": 317.9,
+                "pct_ndv": 1.255,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D4",
-                "unweighted_n": 659,
+                "unweighted_n": 664,
                 "passes_30_guard": true,
-                "eur_yr": 542.6,
-                "pct_ndv": 2.042,
+                "eur_yr": 447.1,
+                "pct_ndv": 1.532,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D5",
                 "unweighted_n": 669,
                 "passes_30_guard": true,
-                "eur_yr": 669.8,
-                "pct_ndv": 2.226,
+                "eur_yr": 552.3,
+                "pct_ndv": 1.673,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D6",
-                "unweighted_n": 678,
+                "unweighted_n": 681,
                 "passes_30_guard": true,
-                "eur_yr": 939.3,
-                "pct_ndv": 2.773,
+                "eur_yr": 562.4,
+                "pct_ndv": 1.514,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D7",
-                "unweighted_n": 698,
+                "unweighted_n": 700,
                 "passes_30_guard": true,
-                "eur_yr": 1331.6,
-                "pct_ndv": 3.507,
+                "eur_yr": 800.9,
+                "pct_ndv": 1.914,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D8",
-                "unweighted_n": 718,
+                "unweighted_n": 716,
                 "passes_30_guard": true,
-                "eur_yr": 1693.7,
-                "pct_ndv": 3.902,
+                "eur_yr": 1175.8,
+                "pct_ndv": 2.436,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D9",
-                "unweighted_n": 866,
+                "unweighted_n": 868,
                 "passes_30_guard": true,
-                "eur_yr": 2064.2,
-                "pct_ndv": 3.967,
+                "eur_yr": 1294.0,
+                "pct_ndv": 2.225,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D10",
-                "unweighted_n": 3740,
+                "unweighted_n": 3728,
                 "passes_30_guard": true,
-                "eur_yr": 9309.5,
-                "pct_ndv": 8.307,
+                "eur_yr": 8055.9,
+                "pct_ndv": 6.542,
                 "contains_modelled_tail": true
               }
             ],
             "pareto_tail": [
               {
                 "id": "Top 1%",
-                "unweighted_n": 1722,
+                "unweighted_n": 1727,
                 "passes_30_guard": true,
-                "eur_yr": 40535.6,
+                "eur_yr": 38669.7,
                 "contains_modelled_tail": true
               },
               {
                 "id": "Top 0.1%",
                 "unweighted_n": 624,
                 "passes_30_guard": true,
-                "eur_yr": 147588.9,
+                "eur_yr": 146684.6,
                 "contains_modelled_tail": true
               }
             ],
-            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e."
+            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e.",
+            "active_reforms": [
+              "af_deplafonnement",
+              "ir_plafond_qf",
+              "lvt_scenario",
+              "tva_normal",
+              "cotis_patronales_delta",
+              "csg_activite_delta",
+              "travail_assurance_chomage",
+              "smic_rgdu_slope",
+              "indexation_pensions",
+              "ir_abattement_pensions"
+            ]
           },
           "final_panel_summary": {
             "year": 2056.0,
@@ -29499,106 +29523,118 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": -55644.04557612945,
+            "r_stat_meur": -43631.747514048206,
             "deciles": [
               {
                 "id": "D1",
                 "unweighted_n": 655,
                 "passes_30_guard": true,
-                "eur_yr": 232.2,
-                "pct_ndv": 1.901,
+                "eur_yr": 251.2,
+                "pct_ndv": 1.734,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D2",
-                "unweighted_n": 657,
+                "unweighted_n": 659,
                 "passes_30_guard": true,
-                "eur_yr": 257.9,
-                "pct_ndv": 1.312,
+                "eur_yr": 306.0,
+                "pct_ndv": 1.431,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D3",
                 "unweighted_n": 660,
                 "passes_30_guard": true,
-                "eur_yr": 511.1,
-                "pct_ndv": 2.224,
+                "eur_yr": 317.9,
+                "pct_ndv": 1.255,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D4",
-                "unweighted_n": 659,
+                "unweighted_n": 664,
                 "passes_30_guard": true,
-                "eur_yr": 542.6,
-                "pct_ndv": 2.042,
+                "eur_yr": 447.1,
+                "pct_ndv": 1.532,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D5",
                 "unweighted_n": 669,
                 "passes_30_guard": true,
-                "eur_yr": 669.8,
-                "pct_ndv": 2.226,
+                "eur_yr": 552.3,
+                "pct_ndv": 1.673,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D6",
-                "unweighted_n": 678,
+                "unweighted_n": 681,
                 "passes_30_guard": true,
-                "eur_yr": 939.3,
-                "pct_ndv": 2.773,
+                "eur_yr": 562.4,
+                "pct_ndv": 1.514,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D7",
-                "unweighted_n": 698,
+                "unweighted_n": 700,
                 "passes_30_guard": true,
-                "eur_yr": 1331.6,
-                "pct_ndv": 3.507,
+                "eur_yr": 800.9,
+                "pct_ndv": 1.914,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D8",
-                "unweighted_n": 718,
+                "unweighted_n": 716,
                 "passes_30_guard": true,
-                "eur_yr": 1693.7,
-                "pct_ndv": 3.902,
+                "eur_yr": 1175.8,
+                "pct_ndv": 2.436,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D9",
-                "unweighted_n": 866,
+                "unweighted_n": 868,
                 "passes_30_guard": true,
-                "eur_yr": 2064.2,
-                "pct_ndv": 3.967,
+                "eur_yr": 1294.0,
+                "pct_ndv": 2.225,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D10",
-                "unweighted_n": 3740,
+                "unweighted_n": 3728,
                 "passes_30_guard": true,
-                "eur_yr": 9309.5,
-                "pct_ndv": 8.307,
+                "eur_yr": 8055.9,
+                "pct_ndv": 6.542,
                 "contains_modelled_tail": true
               }
             ],
             "pareto_tail": [
               {
                 "id": "Top 1%",
-                "unweighted_n": 1722,
+                "unweighted_n": 1727,
                 "passes_30_guard": true,
-                "eur_yr": 40535.6,
+                "eur_yr": 38669.7,
                 "contains_modelled_tail": true
               },
               {
                 "id": "Top 0.1%",
                 "unweighted_n": 624,
                 "passes_30_guard": true,
-                "eur_yr": 147588.9,
+                "eur_yr": 146684.6,
                 "contains_modelled_tail": true
               }
             ],
-            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e."
+            "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e.",
+            "active_reforms": [
+              "af_deplafonnement",
+              "ir_plafond_qf",
+              "lvt_scenario",
+              "tva_normal",
+              "cotis_patronales_delta",
+              "csg_activite_delta",
+              "travail_assurance_chomage",
+              "smic_rgdu_slope",
+              "indexation_pensions",
+              "ir_abattement_pensions"
+            ]
           },
           "final_panel_summary": {
             "year": 2056.0,
