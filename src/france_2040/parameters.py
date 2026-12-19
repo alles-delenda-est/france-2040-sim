@@ -1,0 +1,427 @@
+"""Single reconciled parameter catalogue for France 2040.
+
+Every static fiscal yield, pension sensitivity, Tier-3 assumption, behavioural erosion share,
+and uncertainty band multiplier used across the orchestrator, pension module, and web export
+is defined here once with its epistemic status ("sourced" vs "assumption"), plausible bounds,
+and provenance aligned with ``budget_fr_sim_test`` (``src/engine/params.js``) and ``CapiModel``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import Literal
+
+EpistemicStatus = Literal["sourced", "assumption"]
+
+
+@dataclass(frozen=True)
+class ParameterEntry:
+    id: str
+    category: str
+    label: str
+    value: float
+    unit: str
+    epistemic_status: EpistemicStatus
+    bounds: tuple[float, float] | None
+    source: str
+    notes: str
+
+
+# ---------------------------------------------------------------------------------------------
+# 1. Static Tier-1 fiscal yields (2026 EUR Md/yr at full ramp, per +1 unit of lever)
+# Reconciled with budget_fr_sim_test/src/engine/params.js & DGFiP / PLF 2026 / DSS
+# ---------------------------------------------------------------------------------------------
+YIELD_AF_DEPLAFONNEMENT_MD: float = 1.0
+YIELD_AF_PREMIER_ENFANT_REF_MD: float = 3.2  # cost at +0.16 BMAF
+YIELD_IR_PLAFOND_QF_MD_PER_MULT: float = 1.9  # cost per +1.0 multiplier above 1.0
+YIELD_IR_BAREME_MD_PER_PCT: float = 1.0  # reconciled from 0.95 -> budget_fr_sim_test rend.ir
+YIELD_PFU_MD_PER_PT: float = 0.45
+YIELD_TVA_NORMAL_MD_PER_PT: float = 7.5  # reconciled from 5.6 -> budget_fr_sim_test & tax_financing
+YIELD_COTIS_PATRONALES_MD_PER_PT: float = (
+    7.4  # reconciled from 7.8 -> budget_fr_sim_test rend.cotis
+)
+YIELD_CSG_ALL_BASES_MD_PER_PT: float = 17.0  # reconciled from 11.2 -> budget_fr_sim_test rend.csg
+YIELD_ARE_MD_PER_PCT: float = 0.37
+COST_SMIC_RGDU_SLOPE_MD: float = 2.4
+YIELD_DMTO_MD_PER_PT: float = 0.138
+YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = 2.6  # matches budget_fr_sim_test rend.is
+PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et moyens costing
+
+# ---------------------------------------------------------------------------------------------
+# 2. Pension & age parameters (2026 EUR Md/yr)
+# ---------------------------------------------------------------------------------------------
+EQUINOXE_SAVINGS_MD: float = 20.5  # CapiModel equinoxeSavings (assumption)
+AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP: float = 4.95  # reconciled from 9.5 -> rend.age_legal.hausse
+AGE_LEGAL_COST_MD_PER_YEAR_DOWN: float = 3.90  # budget_fr_sim_test rend.age_legal.baisse
+PENSION_INDEXATION_MD_PER_PP: float = 4.35  # reconciled from 8.2 (1 pp uniform on ~435 Md base)
+SWEDEN_COST_FACTOR: float = 0.45  # unsourced reduced-form Sweden PPM transition factor
+
+# ---------------------------------------------------------------------------------------------
+# 3. Tier-3 assumed spending paths & mandatory floor haircut
+# ---------------------------------------------------------------------------------------------
+TIER3_ADMIN_SAVINGS_MD_PER_UNIT: float = 4.2
+TIER3_ONDAM_MD_PER_PP: float = 6.0
+TIER3_REGALIEN_ED_MD_PER_UNIT: float = 3.5
+FLOOR_TIER3_HAIRCUT: float = 0.5  # Prudent / AI = 0 floor realizes 50% of positive Tier-3 savings
+
+# ---------------------------------------------------------------------------------------------
+# 4. Behavioural offsets, uncertainty bands & land ceiling guard
+# ---------------------------------------------------------------------------------------------
+IR_BEHAVIOURAL_EROSION_SHARE: float = 0.20  # symmetric -> budget_fr_sim_test comp.recup.ir
+PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
+AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
+
+BAND_MULTIPLIERS: dict[str, float] = {
+    "prudent": 0.65,
+    "central": 1.0,
+    "ambitieux": 1.35,
+}
+
+# Read by macro/risk_premium.py (central slope and estimation range): single source.
+RISK_PREMIUM_DEFAULT_SLOPE_BP: float = 3.0
+EMPIRICAL_DEBT_RANGE_MAX_PCT: float = 200.0
+# Highest share of total land rent the incremental LVT may target. 0.92 (the previous silent
+# clamp, now reported as a shortfall): at 0.92 the incremental rate is already ~40 % of land
+# value a year; at 0.995 the closed form would allow ~700 % a year (review finding, 2026-12-19).
+LVT_MAX_RENT_ABSORPTION_SHARE: float = 0.92
+
+
+PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
+    ParameterEntry(
+        id="tva_normal_yield",
+        category="static_yield",
+        label="Rendement TVA taux normal",
+        value=YIELD_TVA_NORMAL_MD_PER_PT,
+        unit="Md€/pt",
+        epistemic_status="sourced",
+        bounds=(6.8, 8.2),
+        source="DG Trésor / Cour des comptes ; budget_fr_sim_test rend.tva_normal",
+        notes="Réconcilié depuis 5,6 Md€/pt vers 7,5 Md€/pt (cohérent avec tax_financing.py).",
+    ),
+    ParameterEntry(
+        id="cotis_patronales_yield",
+        category="static_yield",
+        label="Rendement cotisations patronales (toutes assiettes)",
+        value=YIELD_COTIS_PATRONALES_MD_PER_PT,
+        unit="Md€/pt",
+        epistemic_status="sourced",
+        bounds=(6.8, 8.0),
+        source="URSSAF / PLFSS 2026 ; budget_fr_sim_test rend.cotis",
+        notes="Réconcilié depuis 7,8 Md€/pt vers 7,4 Md€/pt.",
+    ),
+    ParameterEntry(
+        id="csg_all_bases_yield",
+        category="static_yield",
+        label="Rendement CSG toutes assiettes",
+        value=YIELD_CSG_ALL_BASES_MD_PER_PT,
+        unit="Md€/pt",
+        epistemic_status="sourced",
+        bounds=(15.5, 18.5),
+        source="LFSS 2026 / DSS ; budget_fr_sim_test rend.csg",
+        notes="Réconcilié depuis 11,2 Md€/pt (activité seule) vers 17,0 Md€/pt (toutes bases).",
+    ),
+    ParameterEntry(
+        id="ir_bareme_yield",
+        category="static_yield",
+        label="Rendement variation proportionnelle du barème IR",
+        value=YIELD_IR_BAREME_MD_PER_PCT,
+        unit="Md€/%",
+        epistemic_status="sourced",
+        bounds=(0.90, 1.08),
+        source="DGFiP PLF 2026 ; budget_fr_sim_test rend.ir",
+        notes="Réconcilié depuis 0,95 Md€/% vers 1,0 Md€/% sur base ~100 Md€.",
+    ),
+    ParameterEntry(
+        id="is_impots_prod_yield",
+        category="static_yield",
+        label="Rendement IS / impôts de production",
+        value=YIELD_IS_IMPOTS_PROD_MD_PER_PT,
+        unit="Md€/pt",
+        epistemic_status="sourced",
+        bounds=(2.3, 2.9),
+        source="DGFiP / budget_fr_sim_test rend.is (sourcé calcul)",
+        notes="Aligné sur l'assiette IS effective.",
+    ),
+    ParameterEntry(
+        id="pfu_yield",
+        category="static_yield",
+        label="Rendement PFU / fiscalité du capital",
+        value=YIELD_PFU_MD_PER_PT,
+        unit="Md€/pt",
+        epistemic_status="sourced",
+        bounds=(0.35, 0.55),
+        source="DGFiP / PLF assiette RCM",
+        notes="Base brute avant érosion comportementale (0,35 sur hausse).",
+    ),
+    ParameterEntry(
+        id="af_deplafonnement_cost",
+        category="static_yield",
+        label="Coût statutaire déplafonnement des AF",
+        value=YIELD_AF_DEPLAFONNEMENT_MD,
+        unit="Md€",
+        epistemic_status="sourced",
+        bounds=(0.8, 1.3),
+        source="CNAF / Cour des comptes ; policyengine-fr make_af_deplafonnement_reform",
+        notes="Coût de suppression du plafond de ressources sur les allocations familiales.",
+    ),
+    ParameterEntry(
+        id="af_premier_enfant_cost",
+        category="static_yield",
+        label="Coût statutaire AF dès le 1er enfant (+0,16 BMAF)",
+        value=YIELD_AF_PREMIER_ENFANT_REF_MD,
+        unit="Md€",
+        epistemic_status="sourced",
+        bounds=(2.8, 3.8),
+        source="CNAF / PLFSS ; policyengine-fr make_af_premier_enfant_reform",
+        notes="Référence calibrée pour taux_premier_enfant = 0,16 BMAF.",
+    ),
+    ParameterEntry(
+        id="ir_plafond_qf_cost",
+        category="static_yield",
+        label="Coût relèvement du plafond QF (+1x)",
+        value=YIELD_IR_PLAFOND_QF_MD_PER_MULT,
+        unit="Md€/mult",
+        epistemic_status="sourced",
+        bounds=(1.6, 2.3),
+        source="DGFiP PLF Tome II ; policyengine-fr make_ir_plafond_qf_reform",
+        notes="Coût par incrément de 1,0× du plafond par demi-part.",
+    ),
+    ParameterEntry(
+        id="ir_abattement_pensions_yield",
+        category="static_yield",
+        label="Suppression de l'abattement de 10 % sur les pensions",
+        value=PENSION_ALLOWANCE_REMOVAL_MD,
+        unit="Md€",
+        epistemic_status="sourced",
+        bounds=(4.5, 7.0),
+        source="DGFiP Voies et moyens Tome II (~4,96 Md€ 2025, ~5,3 Md€ 2026)",
+        notes="CapiModel retient A0 = 7,0 Md€ ; France 2040 retient l'évaluation officielle ~5,0 Md€.",
+    ),
+    ParameterEntry(
+        id="are_yield",
+        category="static_yield",
+        label="Sensibilité financière ARE (% générosité)",
+        value=YIELD_ARE_MD_PER_PCT,
+        unit="Md€/%",
+        epistemic_status="sourced",
+        bounds=(0.30, 0.42),
+        source="Unédic 2026 (masse ARE ~37 Md€)",
+        notes="Effet statique brut hors retour à l'emploi T2.",
+    ),
+    ParameterEntry(
+        id="smic_rgdu_slope_cost",
+        category="static_yield",
+        label="Coût statique refonte pente RGDU",
+        value=COST_SMIC_RGDU_SLOPE_MD,
+        unit="Md€",
+        epistemic_status="assumption",
+        bounds=(1.8, 3.2),
+        source="Loi 2025-199 / Décret 2026-509 ; Bozio-Wasmer (2024)",
+        notes="Calibration micro-statique de l'aplatissement vers 3 SMIC.",
+    ),
+    ParameterEntry(
+        id="age_legal_hausse_yield",
+        category="pensions",
+        label="Économie retraite par année d'âge légale (+)",
+        value=AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP,
+        unit="Md€/an",
+        epistemic_status="sourced",
+        bounds=(4.2, 5.8),
+        source="COR 2026 / DG Trésor ; budget_fr_sim_test rend.age_legal.hausse",
+        notes="Réconcilié depuis 9,5 Md€/an (qui correspondait à 2 ans) vers 4,95 Md€/an.",
+    ),
+    ParameterEntry(
+        id="age_legal_baisse_cost",
+        category="pensions",
+        label="Coût retraite par année d'âge légale (-)",
+        value=AGE_LEGAL_COST_MD_PER_YEAR_DOWN,
+        unit="Md€/an",
+        epistemic_status="sourced",
+        bounds=(3.2, 4.6),
+        source="COR 2026 ; budget_fr_sim_test rend.age_legal.baisse",
+        notes="Asymétrie documentée en cas d'abaissement sous 64 ans.",
+    ),
+    ParameterEntry(
+        id="pension_indexation_yield",
+        category="pensions",
+        label="Sous/sur-indexation uniforme des pensions",
+        value=PENSION_INDEXATION_MD_PER_PP,
+        unit="Md€/pp",
+        epistemic_status="sourced",
+        bounds=(3.8, 4.8),
+        source="COR / DREES 2026 (1 pp sur ~435 Md€ de pensions totales)",
+        notes="Réconcilié depuis 8,2 Md€/pp (cumul 2 ans) vers l'effet 1 pp plein régime.",
+    ),
+    ParameterEntry(
+        id="equinoxe_savings",
+        category="pensions",
+        label="Économies progressives Équinoxe",
+        value=EQUINOXE_SAVINGS_MD,
+        unit="Md€",
+        epistemic_status="assumption",
+        bounds=(14.0, 24.0),
+        source="CapiModel equinoxeSavings (critique.md)",
+        notes="Hypothèse paramétrique sur la réduction progressive des hautes pensions.",
+    ),
+    ParameterEntry(
+        id="sweden_transition_cost_factor",
+        category="pensions",
+        label="Facteur de coût de transition Suède NDC+PPM",
+        value=SWEDEN_COST_FACTOR,
+        unit="part cotis. détournées",
+        epistemic_status="assumption",
+        bounds=(0.25, 0.70),
+        source="macro/pensions.py (paramètre réduit non sourcé CapiModel)",
+        notes="Signalé comme hypothèse en attente d'un calage détaillé sur la branche Suède.",
+    ),
+    ParameterEntry(
+        id="ir_behavioural_erosion",
+        category="behavioural",
+        label="Érosion comportementale symétrique sur l'IR",
+        value=IR_BEHAVIOURAL_EROSION_SHARE,
+        unit="part du flux",
+        epistemic_status="sourced",
+        bounds=(0.10, 0.30),
+        source="Saez et al. / budget_fr_sim_test comp.recup.ir",
+        notes="Symétrisé à 0,20 sur hausses et baisses (remplace 0,18 / -0,09 asymétrique).",
+    ),
+    ParameterEntry(
+        id="pfu_behavioural_erosion",
+        category="behavioural",
+        label="Érosion comportementale à la hausse sur le PFU",
+        value=PFU_BEHAVIOURAL_EROSION_SHARE,
+        unit="part du flux",
+        epistemic_status="sourced",
+        bounds=(0.20, 0.50),
+        source="DG Trésor / Bach et al. (2019) évaluation PFU",
+        notes="Érosion appliquée aux hausses du PFU.",
+    ),
+    ParameterEntry(
+        id="age_erosion_share",
+        category="behavioural",
+        label="Déport chômage/invalidité sur le recul d'âge",
+        value=AGE_EROSION_SHARE,
+        unit="part des économies",
+        epistemic_status="sourced",
+        bounds=(0.15, 0.25),
+        source="COR / DARES ; budget_fr_sim_test comp.offset.age_legal",
+        notes="Ampute de 20 % les économies brutes de recul de l'âge légal.",
+    ),
+    ParameterEntry(
+        id="tier3_admin_savings_unit",
+        category="tier3",
+        label="Économie administrative T3 par unité (#20)",
+        value=TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
+        unit="Md€/unité",
+        epistemic_status="assumption",
+        bounds=(2.0, 5.0),
+        source="Hypothèse normative (absence de modèle micro-administratif)",
+        notes="Plafonnée à 50 % sur le plancher prudent et annulée dans le stress test T3 = 0 %.",
+    ),
+    ParameterEntry(
+        id="tier3_ondam_pp",
+        category="tier3",
+        label="Sensibilité ONDAM T3 (#21)",
+        value=TIER3_ONDAM_MD_PER_PP,
+        unit="Md€/pp",
+        epistemic_status="assumption",
+        bounds=(4.5, 7.0),
+        source="PLFSS masse ONDAM (~265 Md€) + hypothèse de réalisation normative",
+        notes="Réduction à 50 % sur le plancher prudent, 0 % en stress test.",
+    ),
+    ParameterEntry(
+        id="tier3_regalien_ed_unit",
+        category="tier3",
+        label="Réallocation régalien / éducation T3 (#22)",
+        value=TIER3_REGALIEN_ED_MD_PER_UNIT,
+        unit="Md€/unité",
+        epistemic_status="assumption",
+        bounds=(1.5, 4.5),
+        source="Hypothèse normative de redéploiement budgétaire",
+        notes="Les économies positives subissent l'abattement de 50 % au plancher.",
+    ),
+    ParameterEntry(
+        id="floor_tier3_haircut",
+        category="epistemic_bands",
+        label="Taux de réalisation T3 au plancher prudent",
+        value=FLOOR_TIER3_HAIRCUT,
+        unit="part réalisée",
+        epistemic_status="assumption",
+        bounds=(0.0, 1.0),
+        source="Revue France 2040 (item 6 : abattement plancher + stress 0 %)",
+        notes="50 % au plancher obligatoire ; 0 % dans la vue de stress dédiée.",
+    ),
+    ParameterEntry(
+        id="band_multiplier_prudent",
+        category="epistemic_bands",
+        label="Multiplicateur d'élasticités — bande Prudente",
+        value=BAND_MULTIPLIERS["prudent"],
+        unit="× élasticité centrale",
+        epistemic_status="assumption",
+        bounds=(0.50, 0.75),
+        source="Convention de fourchette France 2040 (σ = 0 sur le plancher)",
+        notes="Affiché dans l'UI à côté de chaque sélecteur de bande.",
+    ),
+    ParameterEntry(
+        id="band_multiplier_central",
+        category="epistemic_bands",
+        label="Multiplicateur d'élasticités — bande Centrale",
+        value=BAND_MULTIPLIERS["central"],
+        unit="× élasticité centrale",
+        epistemic_status="assumption",
+        bounds=(1.0, 1.0),
+        source="Convention de fourchette France 2040",
+        notes="Référence médiane des élasticités sourcées.",
+    ),
+    ParameterEntry(
+        id="band_multiplier_ambitieux",
+        category="epistemic_bands",
+        label="Multiplicateur d'élasticités — bande Ambitieuse",
+        value=BAND_MULTIPLIERS["ambitieux"],
+        unit="× élasticité centrale",
+        epistemic_status="assumption",
+        bounds=(1.25, 1.50),
+        source="Convention de fourchette France 2040",
+        notes="Borne haute des élasticités macroéconomiques.",
+    ),
+    ParameterEntry(
+        id="risk_premium_slope_central",
+        category="sovereign_risk",
+        label="Pente par défaut de prime de risque souveraine",
+        value=RISK_PREMIUM_DEFAULT_SLOPE_BP,
+        unit="pb / pt dette",
+        epistemic_status="sourced",
+        bounds=(0.0, 6.0),
+        source="Pamies, Carnot & Patarau (2021) ; Engen-Hubbard ; CE stress test (6 pb)",
+        notes="Borne empirique signalée au-delà de 200 % du PIB ; pas de plafond TPI automatique.",
+    ),
+    ParameterEntry(
+        id="empirical_debt_range_max",
+        category="sovereign_risk",
+        label="Seuil de domaine empirique dette / PIB",
+        value=EMPIRICAL_DEBT_RANGE_MAX_PCT,
+        unit="% PIB",
+        epistemic_status="sourced",
+        bounds=(180.0, 220.0),
+        source="macro/risk_premium.py (EMPIRICAL_DEBT_RANGE_MAX = 2,0)",
+        notes="Drapeau d'alerte au-dessus de 200 % du PIB (extrapolation hors échantillon).",
+    ),
+    ParameterEntry(
+        id="lvt_max_rent_absorption_guard",
+        category="land_tax",
+        label="Garde numérique d'absorption maximale de rente foncière",
+        value=LVT_MAX_RENT_ABSORPTION_SHARE,
+        unit="part de r_land × V0",
+        epistemic_status="assumption",
+        bounds=(0.99, 0.999),
+        source="macro/lvt_housing.py (remplace le plafond silencieux à 0,92)",
+        notes="Garde anti-singularité uniquement ; tout déficit de financement est rapporté explicitement.",
+    ),
+)
+
+PARAMETER_BY_ID: dict[str, ParameterEntry] = {p.id: p for p in PARAMETER_CATALOGUE}
+
+
+def export_parameter_catalogue() -> list[dict[str, object]]:
+    """Serialize the full parameter catalogue for atlas-export.json."""
+    return [asdict(entry) for entry in PARAMETER_CATALOGUE]

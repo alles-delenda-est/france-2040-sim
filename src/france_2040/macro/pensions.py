@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from france_2040.config import (
+    AGE_LEGAL_COST_MD_PER_YEAR_DOWN,
     AGE_LEGAL_SAVINGS_MD_PER_YEAR,
     END_YEAR,
     EQUINOXE_SAVINGS_MD,
@@ -16,6 +17,7 @@ from france_2040.config import (
     TAIL_END_YEAR,
 )
 from france_2040.macro.reference_path import interp_table, pension_ageing_cost_pct
+from france_2040.parameters import SWEDEN_COST_FACTOR
 
 # ---------------------------------------------------------------------------------------------
 # Chile-mode (pension_mode 3) calibration to CapiModel `chili_finance`, consolidated basis
@@ -31,7 +33,6 @@ from france_2040.macro.reference_path import interp_table, pension_ageing_cost_p
 # 100 % of payroll pension contributions are diverted to funded accounts from 2027; the
 # engine's base is 367 Md EUR in 2027 vs this module's 452 Md EUR, hence the scope factor.
 CHILE_SCOPE: float = 0.81
-SWEDEN_COST_FACTOR: float = 0.45  # unchanged, unsourced (see the Sweden branch below)
 # Gross financing need of the switch (legacy PAYG pensions still paid + recognition-bond
 # redemptions, net of the PAYG run-off), as a share of diverted contributions. HLM sale
 # proceeds are EXCLUDED here (they are ESA 2010 financing, lever #16, debt only).
@@ -160,11 +161,10 @@ def project_pension_module(
 
         # Loi 2025-1403: 2026–2027 suspension, full age_legal ramp from 2028
         age_shift = max(age_legal - 64.0, -2.0)
-        age_savings_md = (
-            (age_shift * AGE_LEGAL_SAVINGS_MD_PER_YEAR * min(max(t - 1, 0) / 6.0, 1.0))
-            if t >= 2
-            else 0.0
+        age_rate = (
+            AGE_LEGAL_SAVINGS_MD_PER_YEAR if age_shift >= 0 else AGE_LEGAL_COST_MD_PER_YEAR_DOWN
         )
+        age_savings_md = (age_shift * age_rate * min(max(t - 1, 0) / 6.0, 1.0)) if t >= 2 else 0.0
         index_savings_md = (
             -indexation_pensions_pp * PENSION_INDEXATION_MD_PER_PP * min(t / 4.0, 1.0)
         )
@@ -193,8 +193,8 @@ def project_pension_module(
             transition_cost_md = -interp_table(CHILE_COST_RATIO_KNOTS, y) * diverted_contrib_md
             levy_capacity_md = interp_table(CHILE_LEVY_RATIO_KNOTS, y) * diverted_contrib_md
         else:
-            # Sweden (4 % PPM pillar): unchanged by this calibration. The 0.45 factor is
-            # unsourced (open question for Patrick, parameter-catalogue PR)
+            # Sweden (4 % PPM pillar): SWEDEN_COST_FACTOR is explicitly tagged as `assumption`
+            # in `france_2040.parameters` pending a detailed CapiModel calibration fit.
             transition_cost_md = -diverted_contrib_md * SWEDEN_COST_FACTOR
             levy_capacity_md = 0.0
         payg_net_flow = demo_drift_md * i_factor + reform_effect_md + transition_cost_md

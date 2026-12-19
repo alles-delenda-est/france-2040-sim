@@ -23,12 +23,18 @@ def test_tax_financing_option_is_a_complete_alternative(payload):
     opts = sc["transition_financing"]["options"]
     assert sc["transition_financing"]["default"] == "deficit"
     assert set(opts) == {"deficit", "tva", "tva_assiette", "csg"}
+    expected_set_keys = {
+        "bands",
+        "prudent_ai_zero_floor",
+        "prudent_ai_zero_tier3_zero_stress",
+        "prudent_floor_by_reference",
+    }
     for k in ("tva", "tva_assiette", "csg"):
-        assert set(opts[k]) == {"bands", "prudent_ai_zero_floor", "prudent_floor_by_reference"}
+        assert set(opts[k]) == expected_set_keys
     # The flagship uses Equinoxe: no transition, so no financing choice
     assert "transition_financing" not in payload["scenarios"]["paquet_complet_2040"]
     alt = opts["tva"]
-    assert set(alt) == {"bands", "prudent_ai_zero_floor", "prudent_floor_by_reference"}
+    assert set(alt) == expected_set_keys
     assert set(alt["bands"]) == set(sc["bands"])
     # Tax financing issues no transition debt: lower debt, and the tax shows up as financing
     debt_fin = sc["prudent_ai_zero_floor"]["apu_rows"][-1]["debt_md"]

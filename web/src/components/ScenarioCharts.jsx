@@ -122,30 +122,45 @@ export default function ScenarioCharts({
   scenario,
   statuQuo,
   band,
+  bandMultipliers,
 }) {
   const headline = scenario.bands[band]
   const floor = scenario.prudent_ai_zero_floor
+  const stress = scenario.prudent_ai_zero_tier3_zero_stress || null
   const sqHeadline = statuQuo.bands[band]
   const sqFloor = statuQuo.prudent_ai_zero_floor
+  const bandMult = bandMultipliers?.[band]
 
   const getYearRow = (res, yr) => res.apu_rows.find((r) => r.year === yr) || res.apu_rows[0]
   const h2040 = getYearRow(headline, 2040)
   const h2056 = getYearRow(headline, 2056)
   const f2040 = getYearRow(floor, 2040)
   const f2056 = getYearRow(floor, 2056)
+  const s2040 = stress ? getYearRow(stress, 2040) : null
+  const s2056 = stress ? getYearRow(stress, 2056) : null
 
   const debtSeries = [
     {
-      label: `Scénario (${band}, IA active)`,
+      label: `Scénario (${band}${bandMult !== undefined ? ` ×${bandMult}` : ''}, IA active)`,
       color: '#2dd4bf',
       points: headline.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
     },
     {
-      label: 'Plancher Prudent / AI = 0 (σ = 0)',
+      label: 'Plancher Prudent / AI = 0 (σ = 0, T3 = 50 %)',
       color: '#f59e0b',
       dash: '6 4',
       points: floor.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
     },
+    ...(stress
+      ? [
+          {
+            label: 'Stress T3 = 0 % (Prudent / AI = 0, σ = 0)',
+            color: '#c084fc',
+            dash: '4 3',
+            points: stress.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
+          },
+        ]
+      : []),
     {
       label: `Statu quo (${band}, IA active)`,
       color: '#94a3b8',
@@ -164,16 +179,26 @@ export default function ScenarioCharts({
 
   const balanceSeries = [
     {
-      label: `Scénario (${band}, IA active)`,
+      label: `Scénario (${band}${bandMult !== undefined ? ` ×${bandMult}` : ''}, IA active)`,
       color: '#2dd4bf',
       points: headline.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
     },
     {
-      label: 'Plancher Prudent / AI = 0 (σ = 0)',
+      label: 'Plancher Prudent / AI = 0 (σ = 0, T3 = 50 %)',
       color: '#f59e0b',
       dash: '6 4',
       points: floor.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
     },
+    ...(stress
+      ? [
+          {
+            label: 'Stress T3 = 0 % (Prudent / AI = 0, σ = 0)',
+            color: '#c084fc',
+            dash: '4 3',
+            points: stress.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
+          },
+        ]
+      : []),
     {
       label: `Statu quo (${band}, IA active)`,
       color: '#94a3b8',
@@ -194,12 +219,20 @@ export default function ScenarioCharts({
 
   return (
     <div className="scenario-dashboard">
+      <small className="muted-note">
+        « Dette stabilisée » : déficit public ≤ 3 % du PIB en 2056 et dette de 2056 pas plus élevée
+        que celle de 2051 (+0,5 point). C&apos;est un critère de stabilisation en fin d&apos;horizon, pas
+        une preuve de soutenabilité à long terme.
+      </small>
       <div className="comparison-banner">
         <div className="kpi-card kpi-headline">
           <div className="kpi-badge-row">
-            <span className="pill-tag">Trajectoire centrale ({band} · IA activée)</span>
-            <span className={`solvency-pill ${headline.is_solvent_2056 ? 'ok' : 'ko'}`}>
-              {headline.is_solvent_2056 ? 'Solvable 2056' : 'Non solvable 2056'}
+            <span className="pill-tag">
+              Trajectoire centrale ({band}
+              {bandMult !== undefined ? ` ×${bandMult}` : ''} · IA activée)
+            </span>
+            <span className={`solvency-pill ${headline.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
+              {headline.is_solvent_2056 ? 'Dette stabilisée en 2056' : 'Dette non stabilisée en 2056'}
             </span>
           </div>
           <div className="kpi-metrics">
@@ -230,10 +263,10 @@ export default function ScenarioCharts({
         <div className="kpi-card kpi-floor">
           <div className="kpi-badge-row">
             <span className="pill-tag pill-amber">
-              Plancher obligatoire : Prudent / AI = 0 (σ = 0)
+              Plancher obligatoire : Prudent / AI = 0 (σ = 0, T3 = 50 %)
             </span>
-            <span className={`solvency-pill ${floor.is_solvent_2056 ? 'ok' : 'ko'}`}>
-              {floor.is_solvent_2056 ? 'Solvable même à AI = 0' : 'Non solvable à AI = 0'}
+            <span className={`solvency-pill ${floor.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
+              {floor.is_solvent_2056 ? 'Dette stabilisée même à AI = 0' : 'Dette non stabilisée à AI = 0'}
             </span>
           </div>
           <div className="kpi-metrics">
@@ -259,6 +292,40 @@ export default function ScenarioCharts({
             </div>
           </div>
         </div>
+
+        {stress && s2040 && s2056 && (
+          <div className="kpi-card kpi-stress">
+            <div className="kpi-badge-row">
+              <span className="pill-tag pill-purple">
+                Stress test T3 = 0 % (Prudent / AI = 0, σ = 0)
+              </span>
+              <span className={`solvency-pill ${stress.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
+                {stress.is_solvent_2056 ? 'Dette stabilisée sans T3' : 'Dette non stabilisée sans T3'}
+              </span>
+            </div>
+            <div className="kpi-metrics">
+              <div>
+                <small>Solde 2040 / 2056</small>
+                <strong>
+                  {s2040.maastricht_balance_pct_gdp.toFixed(2)} % /{' '}
+                  {s2056.maastricht_balance_pct_gdp.toFixed(2)} % PIB
+                </strong>
+              </div>
+              <div>
+                <small>Dette 2040 / 2056</small>
+                <strong>
+                  {s2040.debt_pct_gdp.toFixed(1)} % / {s2056.debt_pct_gdp.toFixed(1)} % PIB
+                </strong>
+              </div>
+              <div>
+                <small>T3 comptées (Md€ 2026)</small>
+                <strong>
+                  {stress.tier_breakdown_2040_md.tier3_assumed_savings_md.toFixed(1)} Md€
+                </strong>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="charts-grid">
@@ -280,15 +347,18 @@ export default function ScenarioCharts({
           <h3>Piliers épistémiques (2040, Md€ 2026) &amp; LVT / Loyers</h3>
           <div className="tier-bars">
             <div className="tier-bar-row">
-              <span>T1 · Statutaire précis (+ financement)</span>
+              <span>T1 · Chiffrage statutaire (+ financement)</span>
               <strong>{headline.tier_breakdown_2040_md.tier1_statutory_md.toFixed(1)} Md€</strong>
             </div>
             <div className="tier-bar-row">
-              <span>T2 · Canal macro &amp; stabilisateurs</span>
+              <span>T2 · Canal macro &amp; stabilisateurs (net vs réf.)</span>
               <strong>{headline.tier_breakdown_2040_md.tier2_macro_md.toFixed(1)} Md€</strong>
             </div>
             <div className="tier-bar-row">
-              <span>T3 · Économies supposées (#20–#22)</span>
+              <span>
+                T3 · Économies supposées (#20–#22) · Plancher :{' '}
+                {floor.tier_breakdown_2040_md.tier3_assumed_savings_md.toFixed(1)} Md€ (T3 = 50 %)
+              </span>
               <strong>{headline.tier_breakdown_2040_md.tier3_assumed_savings_md.toFixed(1)} Md€</strong>
             </div>
           </div>
@@ -303,6 +373,17 @@ export default function ScenarioCharts({
               foncière post-cap :{' '}
               <strong>{headline.lvt_incremental.post_cap_land_base_md.toFixed(0)} Md€</strong>.
             </p>
+            {headline.lvt_incremental.ceiling_hit && (
+              <p className="lvt-shortfall-warning" role="alert">
+                <strong>Plafond de rente foncière atteint :</strong> rendement demandé{' '}
+                {headline.lvt_incremental.requested_yield_md.toFixed(2)} Md€, rendement maximal
+                collectable {headline.lvt_incremental.net_yield_md.toFixed(2)} Md€ —{' '}
+                <strong>
+                  déficit non couvert de {headline.lvt_incremental.shortfall_md.toFixed(2)} Md€
+                </strong>{' '}
+                maintenu en déficit public.
+              </p>
+            )}
             <p className="muted-note">
               Absorption loyers zone tendue (2030, couplée au levier #17 PLU/ZAN) :{' '}
               <strong>{headline.rent_absorption_2030_tight_pct.toFixed(2)} %</strong>.

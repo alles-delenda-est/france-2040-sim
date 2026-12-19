@@ -3,9 +3,10 @@ import React from 'react'
 const TIER_META = {
   1: {
     short: 'T1',
-    label: 'T1 · Moteur statutaire (précis)',
+    label: 'T1 · Chiffrage statutaire (barème)',
     cls: 'tier-badge tier-1',
-    title: 'Calculé directement au niveau ménage par policyengine-fr.',
+    title:
+      'Chiffrage statutaire direct (barème DGFiP/DSS ou moteur policyengine-fr), hors élasticités macroéconomiques.',
   },
   2: {
     short: 'T2',
