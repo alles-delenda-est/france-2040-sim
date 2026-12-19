@@ -13,7 +13,7 @@ from france_2040.macro.pensions import project_pension_module
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.parameters import PARAMETER_BY_ID, PARAMETER_CATALOGUE
 from france_2040.presets import PRESET_BY_ID
-from france_2040.simulator import SimulationRequest, run_simulation
+from france_2040.simulator import SimulationRequest, reference_request_for, run_simulation
 
 Y2040 = 2040 - 2026
 
@@ -152,20 +152,29 @@ def test_tier3_haircut_scales_savings_and_keeps_spending_hikes(panel, reference)
 
 
 def test_tier2_macro_md_does_not_double_count_reference_ai(panel):
-    sq = run_simulation(
-        SimulationRequest(levers={}, financement={}, band="central", ai_enabled=True),
-        panel=panel,
-    )
-    assert sq.tier_breakdown_2040_md["tier2_macro_md"] == pytest.approx(0.0, abs=1e-6)
+    # The reference carries a non-zero AI supply stabiliser; a no-reform run measured against
+    # it must report ZERO tier-2 macro effect (the old code counted stab_supply_md here).
+    req = SimulationRequest(levers={}, financement={}, band="central", ai_enabled=True)
+    ref = run_simulation(reference_request_for(req), panel=panel)
+    res = run_simulation(req, panel=panel, reference_result=ref)
+    ref_2040 = next(r for r in ref.apu_rows if r.year == 2040)
+    assert abs(ref_2040.stab_supply_md) > 1.0  # the reference has its own AI supply effect
+    assert res.tier_breakdown_2040_md["tier2_macro_md"] == pytest.approx(0.0, abs=1e-6)
 
 
-def test_lvt_removes_silent_92pct_clamp_and_reports_shortfall():
+def test_lvt_ceiling_is_reported_not_silent():
     max_rent = (LAND_R0_DISCOUNT_MINUS_G + LAND_TAU0) * HOUSEHOLD_LAND_VALUE_MD
-    # 95% of max rent was previously silently truncated to 92%; must now be collected in full
-    feasible = compute_incremental_lvt_state(0.95 * max_rent, cap_rate=1.0)
+    # Up to 92 % of total land rent: collected in full
+    feasible = compute_incremental_lvt_state(0.90 * max_rent, cap_rate=1.0)
     assert feasible.ceiling_hit is False
     assert feasible.shortfall_md == 0.0
-    assert feasible.net_yield_md == pytest.approx(0.95 * max_rent, rel=1e-4)
+    assert feasible.net_yield_md == pytest.approx(0.90 * max_rent, rel=1e-4)
+    # 95 %: capped at 92 % and the gap is REPORTED (it used to be silently truncated)
+    capped = compute_incremental_lvt_state(0.95 * max_rent, cap_rate=1.0)
+    assert capped.ceiling_hit is True
+    assert capped.net_yield_md == pytest.approx(0.92 * max_rent, rel=1e-4)
+    assert capped.shortfall_md == pytest.approx(0.03 * max_rent, rel=1e-3)
+    assert capped.tau_inc < 0.5  # no implausible tax rate on land value
 
     # Above total land rent: must hit ceiling explicitly and report exact shortfall
     exceeding = compute_incremental_lvt_state(1.25 * max_rent, cap_rate=1.0)

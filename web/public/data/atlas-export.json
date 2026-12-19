@@ -620,7 +620,7 @@
       "id": "lvt_max_rent_absorption_guard",
       "category": "land_tax",
       "label": "Garde num\u00e9rique d'absorption maximale de rente fonci\u00e8re",
-      "value": 0.995,
+      "value": 0.92,
       "unit": "part de r_land \u00d7 V0",
       "epistemic_status": "assumption",
       "bounds": [
