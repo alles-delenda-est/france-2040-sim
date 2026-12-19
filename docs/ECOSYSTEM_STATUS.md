@@ -25,16 +25,31 @@ weekend-review (standalone audit log & process rules)
 | `budget_fr_sim_test` | `#78` draft (`chore/statut-estimation`, rebased onto `main` and verified) | `#74` December 2026 parameter review, `#75`/`#76` LVT re-pin and exact tiers, `#77` branch-from-main docs, `#79` interpolation sign fix, `#80` snapshot re-sync to `policyengine-fr@20ec262` + watcher + docs (all 18 Dec). |
 | `france-2040-sim` | `#15` (`feat/parameter-catalogue-and-floor-haircut`, items 1–4) + stacked multi-child `policyengine_bridge` PR (item 5) | Remediation stack `#1`–`#5`, Chile transition calibrated to CapiModel `#6`, financing choice `#7`, CI workflow + this page `#8`, graduated VAT/CSG `#9`, sovereign-premium presets `#10`, Équinoxe flagship `#11`, VAT base broadening `#12`, base issuance rate 3.5 % → 3.75 % `#13` (all 18 Dec). |
 
-## `france-2040-sim`: still pre-alpha pending final review
+## `france-2040-sim`: pre-alpha banners removed (2026-12-19)
 
-The README and UI pre-alpha banners remain in place until Patrick reviews and merges `#15` + the stacked multi-child microsimulation PR (satisfying the condition set in [`REVIEW_2026-12-17.md`](REVIEW_2026-12-17.md)):
+All the fixes required by [`REVIEW_2026-12-17.md`](REVIEW_2026-12-17.md) are merged (`#1`–`#16`), so
+the README and UI pre-alpha banners have been removed. The warning about over-optimistic official
+projections stays.
 
-1. **Done in `#15` — Single parameter catalogue** (`src/france_2040/parameters.py`): yields reconciled with `budget_fr_sim_test` (`tva_normal` 7.5 Md€/pt, `age_legal` +4.95 / −3.90 Md€/yr, `cotis` 7.4 Md€/pt, `csg` 17.0 Md€/pt, `ir` 1.0 Md€/%, `is` 2.6 Md€/pt, `indexation_pensions` 4.35 Md€/pp, symmetric `ir_behavioural_erosion` 0.20, explicit `sourced` vs `assumption` tags).
-2. **Done in `#15` — Tier-3 haircut at the floor (50 %) + 0 % stress view**, band multipliers (`0.65 / 1.0 / 1.35`) displayed in UI, and `tier2_macro_md` switched to `cause_supply_vs_ref_md` so baseline AI stabilisers are never double-counted.
-3. **Done in `#15` — Honest tier labels** (`T1 · Chiffrage statutaire (barème / policyengine-fr)`) and `docs/PENSION_TRANSITION_CALIBRATION.md` synced to merged `CapiModel #69/#70`.
-4. **Done in `#15` — `lvt_housing.py`**: removed the silent `0.92 * max_rent` clamp and added explicit `requested_yield_md`, `shortfall_md`, `max_rent_md`, and `ceiling_hit` reporting.
-5. **Done in stacked bridge PR — Household bridge**: `policyengine_bridge.py` constructs couples (`is_couple`, 60/40 wage & pension split) and dependent children (`n_children`), wires `#26` `ir_abattement_pensions`, uses `policyengine-fr #63` factories natively, and regenerates `web/public/data/atlas-export.json`.
-6. **Final gate (for Patrick)**: verify regenerated headline, floor (`AI=0, T3=50 %`), stress (`T3=0 %`), and microsimulation numbers, merge PRs, and remove the pre-alpha banners.
+- `#15`: single parameter catalogue reconciled with `budget_fr_sim_test`, Tier-3 haircut at the floor
+  (50 %) with a 0 % stress view, honest tier labels, LVT ceiling reported. Review fixes:
+  - the LVT ceiling is back at 92 % of land rent, now reported as a shortfall (at 99.5 % the rate
+    could reach ~700 % of land value a year);
+  - the risk-premium slope is read from the catalogue;
+  - « Dette stabilisée » replaces « Solvable », with the criterion shown.
+- `#16`: couples and children in the `policyengine-fr` bridge, and the `#26` pension allowance. Review
+  fix: the composite reform kept only the last parameter change. The flagship microsimulation went
+  from −43.6 bn (taxe foncière abolished without the LVT that replaces it) to +35.2 bn.
+
+Headline, flagship (`paquet_complet_2040`), Commission reference, 2056:
+- central: +4.75 % / 0 %;
+- floor (AI = 0, σ = 0, T3 = 50 %): −2.58 % / 97.8 % (debt stabilised);
+- stress (T3 = 0 %): −7.65 % / 157.8 %.
+
+Open:
+- CI does not install `policyengine-fr`, so the bridge tests run only locally.
+- The top decile's small loss (−0.28 % of income, against −2.7 to −3.8 % for D1–D9) comes from the
+  LVT S3_IFI scenario's IFI abolition. To be checked before quoting decile results.
 
 ## Watchers and scheduled jobs
 
