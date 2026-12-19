@@ -175,6 +175,10 @@ def test_lvt_ceiling_is_reported_not_silent():
     assert capped.net_yield_md == pytest.approx(0.92 * max_rent, rel=1e-4)
     assert capped.shortfall_md == pytest.approx(0.03 * max_rent, rel=1e-3)
     assert capped.tau_inc < 0.5  # no implausible tax rate on land value
+    # The ceiling also binds with partial capitalisation
+    partial = compute_incremental_lvt_state(1.25 * max_rent, cap_rate=0.5)
+    assert partial.ceiling_hit is True
+    assert partial.net_yield_md == pytest.approx(0.92 * max_rent, rel=1e-4)
 
     # Above total land rent: must hit ceiling explicitly and report exact shortfall
     exceeding = compute_incremental_lvt_state(1.25 * max_rent, cap_rate=1.0)
