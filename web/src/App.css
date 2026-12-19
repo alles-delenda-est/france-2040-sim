@@ -36,14 +36,6 @@ body {
   gap: 20px;
 }
 
-.prealpha-banner {
-  padding: 14px 18px;
-  border: 2px solid #f87171;
-  border-radius: 10px;
-  background: rgba(127, 29, 29, 0.55);
-  color: #fee2e2;
-  font-size: 1rem;
-}
 
 .reference-warning {
   padding: 16px 20px;

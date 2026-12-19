@@ -1,8 +1,5 @@
 # France 2040 Simulator (`france-2040-sim`)
 
-> [!CAUTION]
-> **Pre-alpha: results are not valid.** A review of the first version (2026-12-17) found defects that decide the headline results, including a wrong-signed demand effect and a pension transition missing from the debt path. Do not quote, publish or present any figure from this simulator until the fixes listed in [`docs/REVIEW_2026-12-17.md`](docs/REVIEW_2026-12-17.md) are merged.
-
 > [!WARNING]
 > **Official French fiscal plans have been too optimistic for years, so the default reference path is the European Commission's no-policy-change forecast, not the government's plan.**
 > - The 2023–27 programming law targeted deficits of 4.4 % (2024) and 3.7 % (2025); the outcomes were 5.8 % and 5.1 %.
