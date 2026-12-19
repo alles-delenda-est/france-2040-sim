@@ -27,11 +27,18 @@ from __future__ import annotations
 
 from typing import Literal
 
+from france_2040.parameters import EMPIRICAL_DEBT_RANGE_MAX_PCT, RISK_PREMIUM_DEFAULT_SLOPE_BP
+
 RiskPremiumPreset = Literal["aucune", "faible", "centrale", "elevee"]
 RISK_PREMIUM_PRESETS: tuple[RiskPremiumPreset, ...] = ("aucune", "faible", "centrale", "elevee")
 DEFAULT_RISK_PREMIUM: RiskPremiumPreset = "centrale"
 
-SLOPE_BP_PER_PT: dict[str, float] = {"aucune": 0.0, "faible": 2.0, "centrale": 3.0, "elevee": 6.0}
+SLOPE_BP_PER_PT: dict[str, float] = {
+    "aucune": 0.0,
+    "faible": 2.0,
+    "centrale": RISK_PREMIUM_DEFAULT_SLOPE_BP,  # catalogue entry risk_premium_slope_central
+    "elevee": 6.0,
+}
 LABELS: dict[str, str] = {
     "aucune": "Aucune prime (convention Commission, scénario de base)",
     "faible": "Faible : 2 pb par point de dette",
@@ -39,7 +46,8 @@ LABELS: dict[str, str] = {
     "elevee": "Élevée : 6 pb par point de dette (test de stress Commission)",
 }
 PREMIUM_FLOOR: float = -0.005  # -50 bp
-EMPIRICAL_DEBT_RANGE_MAX: float = 2.0  # 200 % of GDP: beyond any advanced-economy estimate sample
+# 200 % of GDP: beyond any advanced-economy estimate sample (catalogue: empirical_debt_range_max)
+EMPIRICAL_DEBT_RANGE_MAX: float = EMPIRICAL_DEBT_RANGE_MAX_PCT / 100.0
 RATE_CEILING: float = 0.25  # numerical guard only; never reached on the presets above
 
 

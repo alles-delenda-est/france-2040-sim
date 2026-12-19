@@ -77,9 +77,13 @@ BAND_MULTIPLIERS: dict[str, float] = {
     "ambitieux": 1.35,
 }
 
+# Read by macro/risk_premium.py (central slope and estimation range): single source.
 RISK_PREMIUM_DEFAULT_SLOPE_BP: float = 3.0
 EMPIRICAL_DEBT_RANGE_MAX_PCT: float = 200.0
-LVT_MAX_RENT_ABSORPTION_SHARE: float = 0.995
+# Highest share of total land rent the incremental LVT may target. 0.92 (the previous silent
+# clamp, now reported as a shortfall): at 0.92 the incremental rate is already ~40 % of land
+# value a year; at 0.995 the closed form would allow ~700 % a year (review finding, 2026-12-19).
+LVT_MAX_RENT_ABSORPTION_SHARE: float = 0.92
 
 
 PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (

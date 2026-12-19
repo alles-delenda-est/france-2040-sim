@@ -219,6 +219,11 @@ export default function ScenarioCharts({
 
   return (
     <div className="scenario-dashboard">
+      <small className="muted-note">
+        « Dette stabilisée » : déficit public ≤ 3 % du PIB en 2056 et dette de 2056 pas plus élevée
+        que celle de 2051 (+0,5 point). C&apos;est un critère de stabilisation en fin d&apos;horizon, pas
+        une preuve de soutenabilité à long terme.
+      </small>
       <div className="comparison-banner">
         <div className="kpi-card kpi-headline">
           <div className="kpi-badge-row">
@@ -226,8 +231,8 @@ export default function ScenarioCharts({
               Trajectoire centrale ({band}
               {bandMult !== undefined ? ` ×${bandMult}` : ''} · IA activée)
             </span>
-            <span className={`solvency-pill ${headline.is_solvent_2056 ? 'ok' : 'ko'}`}>
-              {headline.is_solvent_2056 ? 'Solvable 2056' : 'Non solvable 2056'}
+            <span className={`solvency-pill ${headline.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
+              {headline.is_solvent_2056 ? 'Dette stabilisée en 2056' : 'Dette non stabilisée en 2056'}
             </span>
           </div>
           <div className="kpi-metrics">
@@ -260,8 +265,8 @@ export default function ScenarioCharts({
             <span className="pill-tag pill-amber">
               Plancher obligatoire : Prudent / AI = 0 (σ = 0, T3 = 50 %)
             </span>
-            <span className={`solvency-pill ${floor.is_solvent_2056 ? 'ok' : 'ko'}`}>
-              {floor.is_solvent_2056 ? 'Solvable même à AI = 0' : 'Non solvable à AI = 0'}
+            <span className={`solvency-pill ${floor.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
+              {floor.is_solvent_2056 ? 'Dette stabilisée même à AI = 0' : 'Dette non stabilisée à AI = 0'}
             </span>
           </div>
           <div className="kpi-metrics">
@@ -294,8 +299,8 @@ export default function ScenarioCharts({
               <span className="pill-tag pill-purple">
                 Stress test T3 = 0 % (Prudent / AI = 0, σ = 0)
               </span>
-              <span className={`solvency-pill ${stress.is_solvent_2056 ? 'ok' : 'ko'}`}>
-                {stress.is_solvent_2056 ? 'Solvable sans T3' : 'Non solvable sans T3'}
+              <span className={`solvency-pill ${stress.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
+                {stress.is_solvent_2056 ? 'Dette stabilisée sans T3' : 'Dette non stabilisée sans T3'}
               </span>
             </div>
             <div className="kpi-metrics">
