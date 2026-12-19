@@ -146,8 +146,28 @@ def _compose_reforms(lever_values: dict[str, float]):
         name = "France 2040 composite statutory reform"
 
         def apply(self):
-            for ref in active:
-                ref.apply(self)
+            # policyengine-core's Reform.modify_parameters deep-copies the BASELINE parameters on
+            # every call, so when several sub-reforms each call it, only the LAST parameter
+            # change survives (variable replacements/neutralisations all survive). Without this,
+            # the LVT reform's neutralised taxe fonciere kept applying while its new LVT rate,
+            # the CSG rise and every other rate change were silently dropped (review finding,
+            # 2026-12-19: composite -43.6 bn vs +36.3 bn for the same levers run one by one).
+            # Collect every modifier and apply them in sequence, in a single call.
+            modifiers = []
+            self.modify_parameters = modifiers.append  # instance attribute shadows the method
+            try:
+                for ref in active:
+                    ref.apply(self)
+            finally:
+                del self.modify_parameters
+            if modifiers:
+
+                def _chained(parameters):
+                    for fn in modifiers:
+                        parameters = fn(parameters)
+                    return parameters
+
+                Reform.modify_parameters(self, _chained)
 
     return CompositeFrance2040Reform, covered_levers
 

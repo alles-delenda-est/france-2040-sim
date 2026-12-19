@@ -16462,86 +16462,86 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": -31652.70784248057,
+            "r_stat_meur": 19851.401669547795,
             "deciles": [
               {
                 "id": "D1",
                 "unweighted_n": 655,
                 "passes_30_guard": true,
-                "eur_yr": 279.2,
-                "pct_ndv": 1.927,
+                "eur_yr": -175.1,
+                "pct_ndv": -1.209,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D2",
                 "unweighted_n": 659,
                 "passes_30_guard": true,
-                "eur_yr": 349.5,
-                "pct_ndv": 1.635,
+                "eur_yr": -219.2,
+                "pct_ndv": -1.025,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D3",
                 "unweighted_n": 660,
                 "passes_30_guard": true,
-                "eur_yr": 439.3,
-                "pct_ndv": 1.734,
+                "eur_yr": -275.5,
+                "pct_ndv": -1.087,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D4",
                 "unweighted_n": 664,
                 "passes_30_guard": true,
-                "eur_yr": 520.7,
-                "pct_ndv": 1.785,
+                "eur_yr": -326.6,
+                "pct_ndv": -1.119,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D5",
                 "unweighted_n": 669,
                 "passes_30_guard": true,
-                "eur_yr": 572.4,
-                "pct_ndv": 1.734,
+                "eur_yr": -359.0,
+                "pct_ndv": -1.087,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D6",
                 "unweighted_n": 681,
                 "passes_30_guard": true,
-                "eur_yr": 752.2,
-                "pct_ndv": 2.025,
+                "eur_yr": -471.7,
+                "pct_ndv": -1.27,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D7",
                 "unweighted_n": 700,
                 "passes_30_guard": true,
-                "eur_yr": 912.1,
-                "pct_ndv": 2.18,
+                "eur_yr": -572.1,
+                "pct_ndv": -1.367,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D8",
                 "unweighted_n": 716,
                 "passes_30_guard": true,
-                "eur_yr": 1201.7,
-                "pct_ndv": 2.49,
+                "eur_yr": -753.7,
+                "pct_ndv": -1.562,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D9",
                 "unweighted_n": 868,
                 "passes_30_guard": true,
-                "eur_yr": 1358.8,
-                "pct_ndv": 2.336,
+                "eur_yr": -852.2,
+                "pct_ndv": -1.465,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D10",
                 "unweighted_n": 3728,
                 "passes_30_guard": true,
-                "eur_yr": 3598.6,
-                "pct_ndv": 2.922,
+                "eur_yr": -2256.9,
+                "pct_ndv": -1.833,
                 "contains_modelled_tail": true
               }
             ],
@@ -16550,14 +16550,14 @@
                 "id": "Top 1%",
                 "unweighted_n": 1727,
                 "passes_30_guard": true,
-                "eur_yr": 11364.6,
+                "eur_yr": -7127.5,
                 "contains_modelled_tail": true
               },
               {
                 "id": "Top 0.1%",
                 "unweighted_n": 624,
                 "passes_30_guard": true,
-                "eur_yr": 32302.5,
+                "eur_yr": -20258.9,
                 "contains_modelled_tail": true
               }
             ],
@@ -22989,86 +22989,86 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": -43631.747514048206,
+            "r_stat_meur": 35171.675531284694,
             "deciles": [
               {
                 "id": "D1",
                 "unweighted_n": 655,
                 "passes_30_guard": true,
-                "eur_yr": 251.2,
-                "pct_ndv": 1.734,
+                "eur_yr": -390.3,
+                "pct_ndv": -2.694,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D2",
                 "unweighted_n": 659,
                 "passes_30_guard": true,
-                "eur_yr": 306.0,
-                "pct_ndv": 1.431,
+                "eur_yr": -617.1,
+                "pct_ndv": -2.886,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D3",
                 "unweighted_n": 660,
                 "passes_30_guard": true,
-                "eur_yr": 317.9,
-                "pct_ndv": 1.255,
+                "eur_yr": -851.3,
+                "pct_ndv": -3.36,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D4",
                 "unweighted_n": 664,
                 "passes_30_guard": true,
-                "eur_yr": 447.1,
-                "pct_ndv": 1.532,
+                "eur_yr": -948.2,
+                "pct_ndv": -3.25,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D5",
                 "unweighted_n": 669,
                 "passes_30_guard": true,
-                "eur_yr": 552.3,
-                "pct_ndv": 1.673,
+                "eur_yr": -1020.5,
+                "pct_ndv": -3.091,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D6",
                 "unweighted_n": 681,
                 "passes_30_guard": true,
-                "eur_yr": 562.4,
-                "pct_ndv": 1.514,
+                "eur_yr": -1405.5,
+                "pct_ndv": -3.784,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D7",
                 "unweighted_n": 700,
                 "passes_30_guard": true,
-                "eur_yr": 800.9,
-                "pct_ndv": 1.914,
+                "eur_yr": -1558.0,
+                "pct_ndv": -3.723,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D8",
                 "unweighted_n": 716,
                 "passes_30_guard": true,
-                "eur_yr": 1175.8,
-                "pct_ndv": 2.436,
+                "eur_yr": -1814.4,
+                "pct_ndv": -3.759,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D9",
                 "unweighted_n": 868,
                 "passes_30_guard": true,
-                "eur_yr": 1294.0,
-                "pct_ndv": 2.225,
+                "eur_yr": -2137.8,
+                "pct_ndv": -3.675,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D10",
                 "unweighted_n": 3728,
                 "passes_30_guard": true,
-                "eur_yr": 8055.9,
-                "pct_ndv": 6.542,
+                "eur_yr": -351.3,
+                "pct_ndv": -0.285,
                 "contains_modelled_tail": true
               }
             ],
@@ -23077,14 +23077,14 @@
                 "id": "Top 1%",
                 "unweighted_n": 1727,
                 "passes_30_guard": true,
-                "eur_yr": 38669.7,
+                "eur_yr": 12008.9,
                 "contains_modelled_tail": true
               },
               {
                 "id": "Top 0.1%",
                 "unweighted_n": 624,
                 "passes_30_guard": true,
-                "eur_yr": 146684.6,
+                "eur_yr": 65902.9,
                 "contains_modelled_tail": true
               }
             ],
@@ -29523,86 +29523,86 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": -43631.747514048206,
+            "r_stat_meur": 35171.675531284694,
             "deciles": [
               {
                 "id": "D1",
                 "unweighted_n": 655,
                 "passes_30_guard": true,
-                "eur_yr": 251.2,
-                "pct_ndv": 1.734,
+                "eur_yr": -390.3,
+                "pct_ndv": -2.694,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D2",
                 "unweighted_n": 659,
                 "passes_30_guard": true,
-                "eur_yr": 306.0,
-                "pct_ndv": 1.431,
+                "eur_yr": -617.1,
+                "pct_ndv": -2.886,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D3",
                 "unweighted_n": 660,
                 "passes_30_guard": true,
-                "eur_yr": 317.9,
-                "pct_ndv": 1.255,
+                "eur_yr": -851.3,
+                "pct_ndv": -3.36,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D4",
                 "unweighted_n": 664,
                 "passes_30_guard": true,
-                "eur_yr": 447.1,
-                "pct_ndv": 1.532,
+                "eur_yr": -948.2,
+                "pct_ndv": -3.25,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D5",
                 "unweighted_n": 669,
                 "passes_30_guard": true,
-                "eur_yr": 552.3,
-                "pct_ndv": 1.673,
+                "eur_yr": -1020.5,
+                "pct_ndv": -3.091,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D6",
                 "unweighted_n": 681,
                 "passes_30_guard": true,
-                "eur_yr": 562.4,
-                "pct_ndv": 1.514,
+                "eur_yr": -1405.5,
+                "pct_ndv": -3.784,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D7",
                 "unweighted_n": 700,
                 "passes_30_guard": true,
-                "eur_yr": 800.9,
-                "pct_ndv": 1.914,
+                "eur_yr": -1558.0,
+                "pct_ndv": -3.723,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D8",
                 "unweighted_n": 716,
                 "passes_30_guard": true,
-                "eur_yr": 1175.8,
-                "pct_ndv": 2.436,
+                "eur_yr": -1814.4,
+                "pct_ndv": -3.759,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D9",
                 "unweighted_n": 868,
                 "passes_30_guard": true,
-                "eur_yr": 1294.0,
-                "pct_ndv": 2.225,
+                "eur_yr": -2137.8,
+                "pct_ndv": -3.675,
                 "contains_modelled_tail": false
               },
               {
                 "id": "D10",
                 "unweighted_n": 3728,
                 "passes_30_guard": true,
-                "eur_yr": 8055.9,
-                "pct_ndv": 6.542,
+                "eur_yr": -351.3,
+                "pct_ndv": -0.285,
                 "contains_modelled_tail": true
               }
             ],
@@ -29611,14 +29611,14 @@
                 "id": "Top 1%",
                 "unweighted_n": 1727,
                 "passes_30_guard": true,
-                "eur_yr": 38669.7,
+                "eur_yr": 12008.9,
                 "contains_modelled_tail": true
               },
               {
                 "id": "Top 0.1%",
                 "unweighted_n": 624,
                 "passes_30_guard": true,
-                "eur_yr": 146684.6,
+                "eur_yr": 65902.9,
                 "contains_modelled_tail": true
               }
             ],

@@ -66,3 +66,17 @@ def test_rgdu_and_employer_contrib_factories_run_natively(panel):
     )
     assert out.available is True
     assert set(out.active_reforms) == {"cotis_patronales_delta", "smic_rgdu_slope"}
+
+
+def test_composite_keeps_every_parameter_change(panel):
+    """Regression (2026-12-19): policyengine-core's modify_parameters restarts from the baseline
+    on each call, so a composite used to keep only the LAST sub-reform's parameter changes.
+    With CSG + LVT S3_IFI the CSG rise (+22.9 bn alone) vanished and the LVT reform neutralised
+    taxe fonciere without collecting the new LVT. The composite must now be close to the sum."""
+    csg = compute_panel_incidence_with_policyengine(panel, {"csg_activite_delta": 1.5}, year=2025)
+    lvt = compute_panel_incidence_with_policyengine(panel, {"lvt_scenario": 5.0}, year=2025)
+    both = compute_panel_incidence_with_policyengine(
+        panel, {"csg_activite_delta": 1.5, "lvt_scenario": 5.0}, year=2025
+    )
+    assert csg.r_stat_meur > 10_000.0
+    assert both.r_stat_meur == pytest.approx(csg.r_stat_meur + lvt.r_stat_meur, rel=0.05)
