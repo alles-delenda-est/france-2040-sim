@@ -21,7 +21,7 @@ microsim = [
 ]
 dev = [
   "pytest>=8.0",
-  "ruff>=0.8",
+  "ruff==0.17.4",  # same version as CI (.github/workflows/ci.yml)
 ]
 
 [project.scripts]
