@@ -23,7 +23,11 @@ Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web appli
 ## Quickstart
 
 ```bash
-# Run tests and regenerate the Campaign Atlas JSON export
+# Install (the `microsim` extra is the policyengine-fr household engine, pinned in pyproject.toml;
+# without it the export refuses to run, because the Atlas decile table would be missing)
+pip install -e ".[microsim,dev]"
+
+# Run tests and regenerate the Campaign Atlas JSON export (must print "policyengine-fr: actif")
 python -m pytest tests/ -q
 python -m france_2040.cli --out web/public/data/atlas-export.json
 

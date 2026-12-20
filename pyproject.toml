@@ -14,8 +14,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Household microsimulation (the Atlas decile table). Pinned to an exact commit: CI installs
+# this same pin, and the export refuses to run without it. Bump deliberately, then re-export.
 microsim = [
-  "policyengine-fr",
+  "policyengine-fr @ git+https://github.com/alles-delenda-est/policyengine-fr@20ec2623afe27ce1deb4d3fbf322eb18ffd071d9",
 ]
 dev = [
   "pytest>=8.0",

@@ -250,13 +250,28 @@ def main() -> None:
     parser.add_argument(
         "--skip-microsim",
         action="store_true",
-        help="Skip policyengine-fr household pass (fast macro-only export).",
+        help=(
+            "Deliberately export WITHOUT the policyengine-fr household pass (macro only). "
+            "The Atlas then shows policyengine-fr as 'inactif' and no decile table."
+        ),
     )
     args = parser.parse_args()
+    if not args.skip_microsim and not is_policyengine_available():
+        # A silent macro-only export would drop the published household table while every
+        # check still passed. Refuse unless the user asks for it explicitly.
+        parser.exit(
+            2,
+            "error: policyengine-fr is not installed, so the household (decile) table would be "
+            "missing from the Atlas.\n"
+            '  Install it:  pip install -e ".[microsim]"\n'
+            "  Or export macro-only on purpose:  --skip-microsim\n",
+        )
     payload = build_atlas_payload(include_policyengine_microsim=not args.skip_microsim)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    active = payload["panel_meta"]["policyengine_fr_active"]
     print(f"Wrote {args.out} ({args.out.stat().st_size:,} bytes)")
+    print(f"policyengine-fr: {'actif' if active else 'INACTIF (no household table)'}")
 
 
 if __name__ == "__main__":
