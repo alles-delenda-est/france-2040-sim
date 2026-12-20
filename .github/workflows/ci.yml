@@ -41,3 +41,23 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  # Household microsimulation (policyengine-fr). Separate job: it takes a few minutes and pulls
+  # policyengine-core. Pinned to an exact commit so a change in policyengine-fr cannot silently
+  # alter or break these checks; bump the SHA deliberately (and rerun the export) to upgrade.
+  microsim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POLICYENGINE_FR_REF: 20ec2623afe27ce1deb4d3fbf322eb18ffd071d9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e . pytest "policyengine-fr @ git+https://github.com/alles-delenda-est/policyengine-fr@${POLICYENGINE_FR_REF}"
+      # Fail loudly if the install did not take: otherwise the bridge tests would just be skipped
+      - run: python -c "import policyengine_fr, policyengine_core; print('policyengine-fr OK')"
+      - run: pytest -q -rs tests/test_policyengine_bridge.py
