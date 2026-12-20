@@ -36,6 +36,10 @@ body {
   gap: 20px;
 }
 
+.app-shell > * {
+  min-width: 0;
+}
+
 
 .reference-warning {
   padding: 16px 20px;
@@ -43,6 +47,7 @@ body {
   border-radius: 10px;
   background: rgba(120, 53, 15, 0.55);
   color: #fef3c7;
+  min-width: 0;
 }
 
 .reference-warning h2 {
@@ -187,9 +192,13 @@ select {
   gap: 18px;
 }
 
+.scenario-dashboard > * {
+  min-width: 0;
+}
+
 .comparison-banner {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -201,6 +210,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .kpi-headline {
@@ -267,7 +277,7 @@ select {
 .charts-grid,
 .details-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -277,6 +287,7 @@ select {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 18px;
+  min-width: 0;
 }
 
 .chart-header {
@@ -372,7 +383,7 @@ select {
 
 .lever-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -510,7 +521,9 @@ select {
 
 .table-scroll {
   overflow-x: auto;
+  max-width: 100%;
   margin-top: 10px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .incidence-table {
@@ -545,6 +558,7 @@ select {
   padding: 0.75rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
+  min-width: 0;
 }
 
 .transition-tax h3 {
@@ -557,10 +571,6 @@ select {
   font-weight: 600;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
 .transition-tax .reference-table th,
 .transition-tax .reference-table td {
   border-color: rgba(255, 255, 255, 0.15);
@@ -571,6 +581,7 @@ select {
   padding: 0.75rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
+  min-width: 0;
 }
 
 .risk-premium h3 {
@@ -629,4 +640,21 @@ select {
   background: var(--t2-bg);
   color: #fcd34d;
   border: 1px solid var(--t2-border);
+}
+
+@media (max-width: 520px) {
+  .app-shell {
+    padding: 14px 12px 48px;
+  }
+
+  .reference-warning,
+  .hero-header,
+  .chart-box,
+  .panel-card {
+    padding: 14px;
+  }
+
+  select {
+    max-width: 100%;
+  }
 }
