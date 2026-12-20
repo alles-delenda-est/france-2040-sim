@@ -13,6 +13,13 @@
   - `apu_e1_e12.py`: 3-bloc Maastricht APU E1–E12 loop (`M = 8.45y`, `β = 3 bp/pt`) & exact cause decomposition (`< 1e-6`).
 - `web/`: React 19 + Vite 7 Campaign Atlas rendering deterministic + Monte Carlo exports and displaying T1/T2/T3 badges on every lever.
 
+## Setup and checks
+- Install: `pip install -e ".[microsim,dev]"` (policyengine-fr is pinned in `pyproject.toml`).
+- Checks: `ruff format --check src tests`, `ruff check src tests`, `pytest -q`, `cd web && npm run build`.
+- Export: `python -m france_2040.cli --out web/public/data/atlas-export.json`. It must print
+  `policyengine-fr: actif`; it refuses to run without policyengine-fr unless `--skip-microsim`
+  is passed on purpose (the Atlas would then lose its household decile table).
+
 ## Rules
 - Never merge restricted microdata (`data/restricted/`) into the repository.
 - Never double-count EPL, AI public-sector productivity, or LVT tax-swap efficiency across modules.

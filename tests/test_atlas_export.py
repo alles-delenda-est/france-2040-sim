@@ -59,3 +59,18 @@ def test_financing_choice_does_not_touch_references_or_status_quo(payload):
     for r in sq["prudent_ai_zero_floor"]["apu_rows"]:
         if r["year"] in ref:
             assert r["debt_pct_gdp"] == ref[r["year"]]["debt_pct_gdp"]
+
+
+def test_export_refuses_to_silently_drop_the_household_table(monkeypatch, tmp_path):
+    """Without policyengine-fr the export must stop, not quietly write a macro-only file."""
+    import sys
+
+    from france_2040 import cli
+
+    monkeypatch.setattr(cli, "is_policyengine_available", lambda: False)
+    out = tmp_path / "atlas.json"
+    monkeypatch.setattr(sys, "argv", ["france_2040.cli", "--out", str(out)])
+    with pytest.raises(SystemExit) as exc:
+        cli.main()
+    assert exc.value.code == 2
+    assert not out.exists()
