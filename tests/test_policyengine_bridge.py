@@ -106,7 +106,7 @@ def test_household_table_components_match_budget_totals(panel):
         vat_points=1.0,
         lvt_incremental_rate=0.005,
         wage_pass_through=0.5,
-        employer_cut_cost_md={"cotis_patronales_delta": 7.4},
+        employer_saving_budget_md={"cotis_patronales_delta": 7.4},
     )
     assert res.r_tva_meur == pytest.approx(VAT_HOUSEHOLD_SHARE * YIELD_TVA_NORMAL_MD_PER_PT * 1e3)
     land_meur = float(np.sum(panel.weights * panel.valeur_terrain)) / 1e6
@@ -124,3 +124,23 @@ def test_household_table_components_match_budget_totals(panel):
     # Jobseekers sit at the bottom: D1 loses from the ARE cut, beyond VAT and land tax
     assert res.deciles[0]["eur_yr_direct"] < 0.0
     assert res.ranking == "niveau_de_vie"
+
+
+def test_employer_contribution_increase_lowers_long_run_wages(panel):
+    """A contribution rise is a negative saving: the long-run view lowers wages by the budget
+    figure, and the incremental land tax is scaled to its budget total (review 2026-12-21)."""
+    from france_2040.parameters import NET_WAGE_SHARE_OF_GROSS
+
+    res = compute_panel_incidence_with_policyengine(
+        panel,
+        {"cotis_patronales_delta": 1.0},
+        year=2025,
+        lvt_incremental_rate=0.005,
+        lvt_incremental_total_md=20.0,
+        wage_pass_through=0.5,
+        employer_saving_budget_md={"cotis_patronales_delta": -7.4},
+    )
+    assert res.employer_saving_engine_md["cotis_patronales_delta"] < 0.0
+    assert res.r_wage_pass_through_meur == pytest.approx(-0.5 * NET_WAGE_SHARE_OF_GROSS * 7.4e3)
+    assert res.r_lvt_incremental_meur == pytest.approx(20.0e3)
+    assert all(row["eur_yr_salaires_lt"] <= 0.0 for row in res.deciles)

@@ -211,6 +211,8 @@ def test_household_table_inputs_are_validated_and_catalogued():
         {"vat_points": float("nan")},
         {"lvt_incremental_rate": -0.01},
         {"wage_pass_through": 1.5},
+        {"employer_saving_budget_md": {"cotis_patronales_delta": float("inf")}},
+        {"lvt_incremental_total_md": -1.0},
     ):
         with pytest.raises(ValueError):
             compute_panel_incidence_with_policyengine(None, {}, **kwargs)
