@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from .generator import SyntheticPanel
+from france_2040.config import START_YEAR
+
+from .generator import MAX_HOUSEHOLD_PENSION_EUR, SyntheticPanel
 
 
 def effective_retirement_age_for_birth_year(
@@ -90,14 +92,18 @@ def step_panel_year(
             0.0,
             np.where(replaced, 28_000.0 + 35_000.0 * panel.income_rank_u, sal_next),
         ),
-        pension_retraite=np.where(
-            replaced,
-            0.0,
+        # Capped at the household ceiling, indexed at 2 %/yr like pensions (review 2026-12-21).
+        pension_retraite=np.minimum(
             np.where(
-                newly_retired,
-                np.maximum(panel.pension_retraite, 0.55 * np.maximum(sal_next, 22_000.0)),
-                panel.pension_retraite * 1.02,
+                replaced,
+                0.0,
+                np.where(
+                    newly_retired,
+                    np.maximum(panel.pension_retraite, 0.55 * np.maximum(sal_next, 22_000.0)),
+                    panel.pension_retraite * 1.02,
+                ),
             ),
+            MAX_HOUSEHOLD_PENSION_EUR * 1.02 ** max(year - START_YEAR, 0),
         ),
         revenus_capital=panel.revenus_capital * (1.0 + nominal_wage_growth),
         revenus_fonciers=panel.revenus_fonciers * 1.02,

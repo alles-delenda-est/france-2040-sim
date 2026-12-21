@@ -128,10 +128,15 @@ class SyntheticPanel:
     validation_report: dict[str, object]
 
 
-# Rule-based ceiling on a household's gross pensions: a lifelong earner at the 8-PASS
-# Agirc-Arrco ceiling for 43 years gets ~180 kEUR a year of complementary pension plus the
-# ~23.5 kEUR basic-scheme maximum (50 % of the 2025 PASS). Own calculation from 2025 scheme
-# parameters; real top pensions are far lower, this only removes impossible values.
+# Ceiling on a household's gross pensions, in 2026 EUR: one person's rule-based maximum (a
+# lifelong earner at the 8-PASS Agirc-Arrco ceiling for 43 years gets ~180 kEUR a year of
+# complementary pension plus the ~23.5 kEUR basic-scheme maximum; own calculation from 2025
+# scheme parameters). It is a stopgap clamp, not a calibration: the generator gives a retired
+# household its whole earned income as pension, so the ceiling binds on many top records and
+# its level shapes the top tail. A per-adult ceiling (400 kEUR for a couple) was tried in
+# review (2026-12-21) and doubled the top-0.1 % average pension (80 -> 152 kEUR), away from
+# reality (3 retirees in 4 had under 2,067 EUR a month gross in 2016, DREES). To do:
+# calibrate top pensions to the DREES EIR 2020 distribution.
 MAX_HOUSEHOLD_PENSION_EUR: float = 200_000.0
 
 
@@ -296,8 +301,9 @@ def build_synthetic_panel(
 
     # Split income across wages, pensions, capital & rental income
     cap_share = np.clip(0.02 + 0.28 * (u_wea**2), 0.0, 0.55)
-    rent_share = np.clip(0.01 + 0.12 * np.maximum(u_wea - 0.55, 0.0) / 0.45, 0.0, 0.25)
-    earned_share = np.maximum(1.0 - cap_share - rent_share, 0.20)
+    # Rental income is calibrated separately, on wealth (below), so it is not carved out of
+    # earned income any more (review 2026-12-21).
+    earned_share = np.maximum(1.0 - cap_share, 0.20)
 
     salaire_brut = np.where(~is_retired & ~is_inactive, income_eur * earned_share, 0.0)
     pension_retraite = np.where(is_retired, income_eur * earned_share, 0.0)
@@ -313,34 +319,26 @@ def build_synthetic_panel(
     # capital -- and the other pensions are rescaled so the national total is unchanged.
     pension_excess = np.zeros(n_tot, dtype=np.float64)
     pen_target = tables.macro_targets_2026["pensions_brutes_meur"] * 1e6
-    for _ in range(20):
-        over = np.maximum(pension_retraite - MAX_HOUSEHOLD_PENSION_EUR, 0.0)
+    pen_cap = MAX_HOUSEHOLD_PENSION_EUR
+    for _ in range(50):
+        over = np.maximum(pension_retraite - pen_cap, 0.0)
         if float(np.sum(w_design * over)) < 1e-6 * pen_target:
             break
         pension_retraite = pension_retraite - over
         pension_excess += over
-        free = (pension_retraite > 0.0) & (pension_retraite < MAX_HOUSEHOLD_PENSION_EUR)
+        free = (pension_retraite > 0.0) & (pension_retraite < pen_cap)
+        free_mass = float(np.sum(w_design[free] * pension_retraite[free]))
+        if free_mass <= 0.0:
+            raise RuntimeError("pension cap leaves no pension to carry the national total")
         missing = pen_target - float(np.sum(w_design * pension_retraite))
         pension_retraite = np.where(
-            free,
-            pension_retraite
-            * (1.0 + missing / float(np.sum(w_design[free] * pension_retraite[free]))),
-            pension_retraite,
+            free, pension_retraite * (1.0 + missing / free_mass), pension_retraite
         )
+    else:
+        raise RuntimeError("pension cap did not converge")
     revenus_capital = (
         np.maximum(income_eur * cap_share, 0.03 * np.maximum(wealth_eur - 120_000.0, 0.0) * 0.25)
         + pension_excess
-    )
-    # Rental income follows wealth, convexly (rent = a * wealth**beta), calibrated to two DGFiP
-    # facts: the declared total, and the average of the ~186,000 IFI households (taken as the
-    # wealthiest 186,000). Before, it was a share of income for every household: 79.5 Md EUR,
-    # with 205 kEUR a year on average for the top 0.1 % by income.
-    revenus_fonciers = _calibrate_rental_income(
-        wealth_eur,
-        w_design,
-        total_eur=tables.macro_targets_2026["revenus_fonciers_meur"] * 1e6,
-        top_mean_eur=tables.macro_targets_2026["revenus_fonciers_moyen_foyers_ifi_eur"],
-        top_share=tables.macro_targets_2026["foyers_ifi"] / tables.n_households,
     )
 
     # Tenure & spatial land stratum
@@ -371,6 +369,18 @@ def build_synthetic_panel(
         valeur_terrain=raw_land,
         targets=tables.macro_targets_2026,
         stratum_code=np.array(strata_codes),
+    )
+    # Rental income follows wealth, convexly (rent = a * wealth**beta), calibrated on the final
+    # (raked) weights to two DGFiP facts: the declared total, and the average of the ~186,000
+    # IFI households (taken as the wealthiest 186,000 households). Before, it was a share of
+    # income for every household: 79.5 Md EUR, with 205 kEUR a year on average for the top
+    # 0.1 % by income. Every household gets some (no landlord/non-landlord split).
+    revenus_fonciers = _calibrate_rental_income(
+        wealth_eur,
+        raked_w,
+        total_eur=tables.macro_targets_2026["revenus_fonciers_meur"] * 1e6,
+        top_mean_eur=tables.macro_targets_2026["revenus_fonciers_moyen_foyers_ifi_eur"],
+        top_share=tables.macro_targets_2026["foyers_ifi"] / tables.n_households,
     )
 
     return SyntheticPanel(
