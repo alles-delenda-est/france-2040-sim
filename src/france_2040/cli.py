@@ -164,7 +164,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "1.7.0",
+        "schema_version": "1.8.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
         "risk_premium_default": DEFAULT_RISK_PREMIUM,
         "risk_premium_presets": {k: RP_LABELS[k] for k in RISK_PREMIUM_PRESETS},

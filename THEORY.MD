@@ -31,6 +31,13 @@ and the funded-pension transition was 35–100 times too small.
   the interest snowball. A tax pays as you go, but the rates needed (~51 VAT points or ~23 CSG points
   in 2027, and again from 2053) are far beyond any observed range. VAT and CSG now differ in yield,
   leakage, CPI clawback, supply cost and incidence by decile.
+- **The household table is only as good as the panel's top tail and its tax inputs.**
+  policyengine-fr computes each household's direct taxes and benefits; VAT, the incremental land
+  tax and the employer-cut wage view are added outside it and reconciled to the budget's totals
+  (policyengine-fr gives who pays, the budget gives how much). A revenue-neutral swap such as the land
+  tax (S3_IFI) only looks neutral if *every* tax it abolishes is in the panel. A missing tax (here
+  DMTO, THRS and IFI, ~19 bn) or an inflated base (rents 79.5 vs ~30 bn) turns the swap into a large
+  phantom gain or loss, concentrated at the top.
 - **Reduced forms are curve fits.** The pension module replays CapiModel's own flows (cost and levy
   ratios by year). It is only as good as the CapiModel configuration it was fitted to, and must be
   refitted whenever CapiModel changes.
@@ -63,8 +70,24 @@ and the funded-pension transition was 35–100 times too small.
 - 2026-12-18: the +400 bp premium cap had no source. The premium matters far more for the status quo
   than for a package.
 
+- 2026-12-21: the Atlas table's "top 0.1 % gains" from the flagship was a panel artefact. The panel
+  gave retired households their whole income as pension (598 k€ a year on average for the top 0.1 %)
+  and every household rents as a share of income (79.5 bn). With a 200 k€ pension ceiling and rents
+  calibrated to DGFiP (30 bn), the package costs every group a broadly similar 6–8 % of income.
+- 2026-12-21: the two errors had cancelled out. With realistic rents, the land-tax swap alone moved
+  from +0.9 to +18.7 bn on households, exactly the DMTO, THRS and IFI the panel lacked. With those
+  taxes added (calibrated to their published totals; IFI to the 2.2 bn DGFiP yield), it nets −0.7 bn.
+- 2026-12-21: policyengine-fr's minimum-wage relief (RGDU) slope reform costs ~20.8 bn on the panel,
+  against 2.4 bn in the budget. The table scales it to the budget figure for now.
+
 ## Open questions
 
+- Household table:
+  - top pensions are clamped, not calibrated (DREES EIR 2020 distribution to use);
+  - the panel's IFI matches the yield with too few, too rich payers (wealth tail too heavy);
+  - the 30 bn of rents is probably net, passed as gross;
+  - capital income (~266 bn) has no target;
+  - the RGDU cost gap (20.8 vs 2.4 bn) is an economic-parameter decision for Patrick.
 - Should the flagship package keep the Chile switch, given it now decides the result? Or should
   Équinoxe, Sweden or a slower switch be the default? This is Patrick's call. The same question
   applies to CapiModel's intro ladder.

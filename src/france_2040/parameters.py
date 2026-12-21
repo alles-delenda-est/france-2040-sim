@@ -92,6 +92,15 @@ LVT_MAX_RENT_ABSORPTION_SHARE: float = 0.92
 # de TVA" (Sept. 2025), 2022 data.
 VAT_HOUSEHOLD_SHARE: float = 0.651
 EMPLOYER_SSC_WAGE_PASS_THROUGH: float = 0.5
+# Property wealth for IFI, derived from each household's land value and rental income with
+# policyengine-fr's own population ratios (population/archetypes.py): land = 0.55 x main
+# residence + 0.58 x other property; rents = 3.6 % x other property. Declared (taxable) value =
+# IFI_DECLARED_SHARE_OF_MARKET x market value, calibrated so the panel's IFI yield matches DGFiP
+# 2024 (2.2 Md EUR). It stands for debts, exempt business property and under-declaration.
+IFI_LAND_SHARE_MAIN_RESIDENCE: float = 0.55
+IFI_LAND_SHARE_OTHER_PROPERTY: float = 0.58
+IFI_RENTAL_GROSS_YIELD: float = 0.036
+IFI_DECLARED_SHARE_OF_MARKET: float = 0.345
 NET_WAGE_SHARE_OF_GROSS: float = 0.78
 
 
@@ -444,6 +453,26 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "Le tableau ménages répartit 65,1 % du rendement budgétaire de la TVA (7,5 Md€/pt) "
             "entre déciles selon la table d'incidence ; le reste pèse sur les APU, les "
             "entreprises et les non-résidents."
+        ),
+    ),
+    ParameterEntry(
+        id="ifi_declared_share_of_market",
+        category="household_incidence",
+        label="Valeur déclarée à l'IFI en part de la valeur de marché du patrimoine immobilier",
+        value=IFI_DECLARED_SHARE_OF_MARKET,
+        unit="part",
+        epistemic_status="assumption",
+        bounds=(0.30, 0.62),
+        source=(
+            "Calée sur le rendement IFI 2024 (DGFiP : 2,2 Md€, 186 000 foyers, 467 Md€ "
+            "d'assiette). Patrimoine dérivé du sol et des loyers avec les ratios de "
+            "policyengine-fr (population/archetypes.py)."
+        ),
+        notes=(
+            "Représente dettes, biens professionnels exonérés et sous-déclaration. Le panel "
+            "reproduit le rendement mais compte trop peu de redevables (~77 000) trop riches "
+            "(impôt moyen ~28 600 € contre 10 900 €) : sa queue de patrimoine est trop épaisse. "
+            "0,62 reproduirait le nombre de redevables, 0,48 l'assiette."
         ),
     ),
     ParameterEntry(

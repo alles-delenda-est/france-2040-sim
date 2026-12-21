@@ -7,11 +7,16 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from france_2040.adapters import PublishedTablesAdapter
 from france_2040.config import MIN_CELL_RECORDS
 from france_2040.macro.tax_financing import params_for
 from france_2040.panel.generator import SyntheticPanel
 from france_2040.parameters import (
     EMPLOYER_SSC_WAGE_PASS_THROUGH,
+    IFI_DECLARED_SHARE_OF_MARKET,
+    IFI_LAND_SHARE_MAIN_RESIDENCE,
+    IFI_LAND_SHARE_OTHER_PROPERTY,
+    IFI_RENTAL_GROSS_YIELD,
     NET_WAGE_SHARE_OF_GROSS,
     VAT_HOUSEHOLD_SHARE,
     YIELD_TVA_NORMAL_MD_PER_PT,
@@ -42,6 +47,10 @@ class PolicyEngineBridgeResult:
     employer_scale_to_budget: dict[str, float] = field(default_factory=dict)
     ranking: str = "niveau_de_vie"
     coverage_note: str = ""
+    # Property taxes the LVT swaps replace, as policyengine-fr computes them on the panel
+    # (M EUR): under current law, and under the composite reform.
+    property_taxes_base_meur: dict[str, float] = field(default_factory=dict)
+    property_taxes_reform_meur: dict[str, float] = field(default_factory=dict)
 
 
 # OECD-modified equivalence scale (Insee): 1 for the first adult, 0.5 per other person aged 14+,
@@ -52,6 +61,61 @@ _UC_CHILD_UNDER_14 = 0.3
 # Panel employment_status codes (see panel/generator.py).
 _STATUS_PRIVATE_EMPLOYEE = 0
 _STATUS_UNEMPLOYED = 3
+# Panel tenure codes for owners (0 = outright, 1 = mortgage; see panel/generator.py).
+_OWNER_TENURES = (0, 1)
+
+
+def _property_market_values(panel: SyntheticPanel) -> tuple[np.ndarray, np.ndarray]:
+    """Market value of each household's main residence and other property, in EUR.
+
+    Derived from land value and rental income with policyengine-fr's population ratios
+    (land = 0.55 x main residence + 0.58 x other property; rents = 3.6 % x other property).
+    """
+    other = np.maximum(panel.revenus_fonciers, 0.0) / IFI_RENTAL_GROSS_YIELD
+    is_owner = np.isin(panel.tenure, _OWNER_TENURES)
+    land_rp = np.maximum(panel.valeur_terrain - IFI_LAND_SHARE_OTHER_PROPERTY * other, 0.0)
+    rp = np.where(is_owner, land_rp / IFI_LAND_SHARE_MAIN_RESIDENCE, 0.0)
+    return rp, other
+
+
+def _property_tax_inputs(panel: SyntheticPanel) -> dict[str, np.ndarray]:
+    """Per-household property inputs for policyengine-fr, so the taxes an LVT swap replaces
+    are all present: IFI (declared values), transfer duties (DMTO, annualised) and the
+    second-home tax (THRS). The two duties are allocated by market value to the published
+    household totals: policyengine-fr would compute DMTO on the IFI inputs, which are
+    declared values (~1/3 of market), so they are passed directly.
+    """
+    rp, other = _property_market_values(panel)
+    targets = PublishedTablesAdapter().load_tables().macro_targets_2026
+    w = panel.weights
+    market = rp + other
+    dmto = targets["dmto_meur"] * 1e6 * market / max(float(np.sum(w * market)), 1.0)
+    thrs = targets["thrs_meur"] * 1e6 * other / max(float(np.sum(w * other)), 1.0)
+    return {
+        "ifi_rp": IFI_DECLARED_SHARE_OF_MARKET * rp,
+        "ifi_other": IFI_DECLARED_SHARE_OF_MARKET * other,
+        "dmto": dmto,
+        "thrs": thrs,
+    }
+
+
+# Property taxes reported per run: policyengine-fr variable -> label. IFI is per foyer fiscal
+# (one per panel household here), the others per menage.
+_PROPERTY_TAX_VARIABLES = {
+    "ifi": "ifi",
+    "droits_mutation_annualises": "dmto",
+    "taxe_habitation_residence_secondaire": "thrs",
+}
+
+
+def _property_taxes_meur(sim, y_str: str, w_sub: np.ndarray) -> dict[str, float]:
+    """Weighted panel totals of the property taxes an LVT swap replaces, in M EUR."""
+    return {
+        label: round(float(np.sum(w_sub * np.asarray(sim.calculate(var, y_str)))) / 1e6, 1)
+        for var, label in _PROPERTY_TAX_VARIABLES.items()
+    }
+
+
 # Levers that cut employer contributions (the long-run view passes part of them to wages).
 _EMPLOYER_LEVERS = ("cotis_patronales_delta", "smic_rgdu_slope")
 
@@ -282,6 +346,7 @@ def compute_panel_incidence_with_policyengine(
     is_tail_sub = panel.is_modelled_tail[idx]
 
     y_str = str(year)
+    prop = _property_tax_inputs(panel)
     n_sub = idx.size
     uc = np.zeros(n_sub, dtype=np.float64)
     n_persons = np.zeros(n_sub, dtype=np.float64)
@@ -359,6 +424,9 @@ def compute_panel_incidence_with_policyengine(
             "declarants": adult_ids,
             "personnes_a_charge": child_ids,
             "revenus_fonciers_bruts": {y_str: float(panel.revenus_fonciers[k])},
+            # Property wealth, so IFI is computed (and its abolition in S2_IFI/S3_IFI counts).
+            "patrimoine_immobilier_residence_principale": {y_str: float(prop["ifi_rp"][k])},
+            "patrimoine_immobilier_autre": {y_str: float(prop["ifi_other"][k])},
         }
         familles[faid] = {
             "parents": adult_ids,
@@ -370,6 +438,9 @@ def compute_panel_incidence_with_policyengine(
             "enfants": child_ids,
             "valeur_terrain_imposable": {y_str: float(panel.valeur_terrain[k])},
             "taxe_fonciere_locale": {y_str: float(0.00716 * panel.valeur_terrain[k])},
+            # Taxes the LVT swaps replace (neutralised by S1-S3_IFI), at their published totals.
+            "droits_mutation_annualises": {y_str: float(prop["dmto"][k])},
+            "taxe_habitation_residence_secondaire": {y_str: float(prop["thrs"][k])},
         }
 
     # Employer savings are measured one year later: the minimum-wage relief (RGDU) reform
@@ -400,13 +471,17 @@ def compute_panel_incidence_with_policyengine(
         sim_base = SimulationBuilder().build_from_entities(tbs_base, data)
         ndv_base = np.asarray(sim_base.calculate("revenu_disponible", y_str), dtype=np.float64)
 
+        prop_base_meur = _property_taxes_meur(sim_base, y_str, w_sub)
+
         reform_cls, active_reforms = _compose_reforms(lever_values)
         if reform_cls is None:
             ndv_ref = ndv_base
+            prop_ref_meur = dict(prop_base_meur)
         else:
             tbs_ref = reform_cls(CountryTaxBenefitSystem(strict_years=False))
             sim_ref = SimulationBuilder().build_from_entities(tbs_ref, data)
             ndv_ref = np.asarray(sim_ref.calculate("revenu_disponible", y_str), dtype=np.float64)
+            prop_ref_meur = _property_taxes_meur(sim_ref, y_str, w_sub)
 
         # Employer savings, lever by lever, for the long-run wage view. policyengine-fr gives
         # who saves (per worker, net of the minimum-wage relief, under next year's law, where
@@ -537,4 +612,6 @@ def compute_panel_incidence_with_policyengine(
         employer_scale_to_budget=employer_scale,
         ranking="niveau_de_vie",
         coverage_note=COVERAGE_NOTE,
+        property_taxes_base_meur=prop_base_meur,
+        property_taxes_reform_meur=prop_ref_meur,
     )
