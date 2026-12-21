@@ -517,10 +517,12 @@ def run_simulation(
             year=2025,
             vat_points=vat_points,
             lvt_incremental_rate=lvt_inc_rate,
-            employer_cut_cost_md={
-                lid: max(0.0, -static_by_lever.get(lid, 0.0))
+            # Employers' saving in the budget: minus the lever's static yield (a cut costs).
+            employer_saving_budget_md={
+                lid: -static_by_lever.get(lid, 0.0)
                 for lid in ("cotis_patronales_delta", "smic_rgdu_slope")
             },
+            lvt_incremental_total_md=lvt_state.net_yield_md if lvt_inc_rate > 0.0 else None,
         )
 
     idx_2040 = HEADLINE_YEAR - START_YEAR

@@ -121,15 +121,17 @@ const CHANNEL_LABELS = {
 // Household table formatting (older exports lack the component fields: show a dash).
 function fmtEur(v) {
   if (v === undefined || v === null || Number.isNaN(v)) return '—'
-  return `${v >= 0 ? '+' : ''}${v.toFixed(0)} €`
+  const r = Math.round(v)
+  return `${r > 0 ? '+' : ''}${r === 0 ? 0 : r} €`
 }
 function fmtPct(v) {
   if (v === undefined || v === null || Number.isNaN(v)) return '—'
   return `${v.toFixed(2)} %`
 }
-function fmtMd(meur) {
+function fmtMd(meur, signed = false) {
   if (meur === undefined || meur === null || Number.isNaN(meur)) return '—'
-  return `${(meur / 1000).toFixed(1)} Md€`
+  const md = meur / 1000
+  return `${signed && md > 0 ? '+' : ''}${md.toFixed(1)} Md€`
 }
 function fmtPts(v) {
   if (v === undefined || v === null || Number.isNaN(v)) return '—'
@@ -477,7 +479,7 @@ export default function ScenarioCharts({
                 <>
                   {' '}
                   · long terme : salaires nets{' '}
-                  <strong>+{fmtMd(microsim.r_wage_pass_through_meur)}</strong> (transmission{' '}
+                  <strong>{fmtMd(microsim.r_wage_pass_through_meur, true)}</strong> (transmission{' '}
                   {Math.round(100 * microsim.wage_pass_through)} % des baisses de cotisations
                   employeurs, hypothèse)
                 </>

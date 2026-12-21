@@ -56,7 +56,7 @@ _STATUS_UNEMPLOYED = 3
 _EMPLOYER_LEVERS = ("cotis_patronales_delta", "smic_rgdu_slope")
 
 COVERAGE_NOTE = (
-    "Effet statique la première année, par ménage. Inclus : impôts directs, cotisations et "
+    "Effet statique annuel par ménage, réformes pleinement en place (législation 2025). Inclus : impôts directs, cotisations et "
     "prestations calculés par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de "
     "financement : 65,1 % du rendement budgétaire, part payée par les ménages selon la DG "
     "Trésor, répartie par la table d'incidence par décile de niveau de vie) et la taxe sur la valeur "
@@ -227,7 +227,8 @@ def compute_panel_incidence_with_policyengine(
     vat_points: float = 0.0,
     lvt_incremental_rate: float = 0.0,
     wage_pass_through: float = EMPLOYER_SSC_WAGE_PASS_THROUGH,
-    employer_cut_cost_md: dict[str, float] | None = None,
+    employer_saving_budget_md: dict[str, float] | None = None,
+    lvt_incremental_total_md: float | None = None,
 ) -> PolicyEngineBridgeResult:
     """Run statutory baseline vs composite reform on the calibrated panel via policyengine-fr.
 
@@ -241,8 +242,9 @@ def compute_panel_incidence_with_policyengine(
     ``wage_pass_through`` is the share of any employer-contribution cut (measured per worker by
     policyengine-fr, minimum-wage relief included) passed on to gross wages in the long run; its
     net value is reported separately and never enters the statutory total.
-    ``employer_cut_cost_md`` (lever id -> budget cost, Md EUR) sets each lever's total saving;
-    policyengine-fr gives its distribution.
+    ``employer_saving_budget_md`` (lever id -> employers' saving in the budget, Md EUR; negative
+    for a contribution increase) sets each lever's total; policyengine-fr gives its distribution.
+    ``lvt_incremental_total_md``, when given, sets the incremental land tax's total likewise.
     Households are ranked by niveau de vie (disposable income per consumption unit) with
     person-weighted cut-offs, as Insee does.
     """
@@ -252,6 +254,13 @@ def compute_panel_incidence_with_policyengine(
         raise ValueError(f"lvt_incremental_rate must be >= 0, got {lvt_incremental_rate}")
     if not 0.0 <= wage_pass_through <= 1.0:
         raise ValueError(f"wage_pass_through must be in [0, 1], got {wage_pass_through}")
+    for lid, md in (employer_saving_budget_md or {}).items():
+        if not np.isfinite(md):
+            raise ValueError(f"employer_saving_budget_md[{lid!r}] must be finite, got {md}")
+    if lvt_incremental_total_md is not None and not (
+        np.isfinite(lvt_incremental_total_md) and lvt_incremental_total_md >= 0.0
+    ):
+        raise ValueError(f"lvt_incremental_total_md must be >= 0, got {lvt_incremental_total_md}")
     if not is_policyengine_available():
         return PolicyEngineBridgeResult(
             available=False,
@@ -295,7 +304,7 @@ def compute_panel_incidence_with_policyengine(
         cap_tot = float(panel.revenus_capital[k])
         # Jobseekers: the panel records their replacement income as earned income. Pass the
         # reference person's share to policyengine-fr as unemployment benefit (ARE) so ARE
-        # levers and the lower CSG rate on benefits apply; a spouse's share stays a wage.
+        # levers and the levies on benefits apply; a spouse's share stays a wage.
         unemployed = int(panel.employment_status[k]) == _STATUS_UNEMPLOYED
         ref_share = 0.60 if couple else 1.0
         are_ref = ref_share * sal_tot if unemployed else 0.0
@@ -429,8 +438,13 @@ def compute_panel_incidence_with_policyengine(
                 )
                 del sim_one
                 engine_md = float(np.sum(w_sub * saving)) / 1e9
-                target_md = (employer_cut_cost_md or {}).get(lid)
-                scale = target_md / engine_md if target_md is not None and engine_md > 0 else 1.0
+                target_md = (employer_saving_budget_md or {}).get(lid)
+                if target_md is None:
+                    scale = 1.0  # no budget figure: keep the engine's own total
+                elif abs(engine_md) > 1e-6 and target_md * engine_md > 0.0:
+                    scale = target_md / engine_md  # same direction: budget total, engine split
+                else:
+                    scale = 0.0  # budget sees no saving, or the two disagree on its sign
                 employer_engine_md[lid] = round(engine_md, 2)
                 employer_scale[lid] = round(scale, 4)
                 employer_saving += scale * saving
@@ -458,6 +472,9 @@ def compute_panel_incidence_with_policyengine(
     delta_vat = -vat_scale * vat_points * vat_raw_per_pt
     # Incremental land-value tax, statutory incidence on land owners.
     delta_lvt = -lvt_incremental_rate * panel.valeur_terrain[idx]
+    raw_lvt_md = -float(np.sum(w_sub * delta_lvt)) / 1e9
+    if lvt_incremental_total_md is not None and raw_lvt_md > 0.0:
+        delta_lvt *= lvt_incremental_total_md / raw_lvt_md  # budget total, land-value split
     delta_total = delta_direct + delta_vat + delta_lvt
     # Long-run view only: the passed-on share of employer savings, as net pay (before IR).
     # Only private employees count above: policyengine-fr applies private-sector employer rates
