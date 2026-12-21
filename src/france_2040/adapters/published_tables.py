@@ -42,6 +42,13 @@ class PublishedTablesAdapter:
                 "salaires_declares_meur": 1_045_000.0,
                 "pensions_brutes_meur": 435_000.0,
                 "sol_menages_meur": 4_221_000.0,
+                # Rental income declared on income-tax returns (revenus 2023), DGFiP statistics
+                # as reported by Moneyvox (Apr. 2024): ~30 Md EUR. IFI households declare
+                # 23,200 EUR of rental income on average, other households 500 EUR (DGFiP,
+                # IFI 2024, via Moneyvox). Secondary sources: to verify against DGFiP tables.
+                "revenus_fonciers_meur": 30_000.0,
+                "revenus_fonciers_moyen_foyers_ifi_eur": 23_200.0,
+                "foyers_ifi": 186_000.0,
                 "ir_net_meur": 95_000.0,
                 "taxe_fonciere_meur": 31_129.0,
                 "thrs_meur": 3_017.0,
