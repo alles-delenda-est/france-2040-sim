@@ -118,6 +118,24 @@ const CHANNEL_LABELS = {
   cyclical_demand: 'Effet demande conjoncturel résiduel',
 }
 
+// Household table formatting (older exports lack the component fields: show a dash).
+function fmtEur(v) {
+  if (v === undefined || v === null || Number.isNaN(v)) return '—'
+  return `${v >= 0 ? '+' : ''}${v.toFixed(0)} €`
+}
+function fmtPct(v) {
+  if (v === undefined || v === null || Number.isNaN(v)) return '—'
+  return `${v.toFixed(2)} %`
+}
+function fmtMd(meur) {
+  if (meur === undefined || meur === null || Number.isNaN(meur)) return '—'
+  return `${(meur / 1000).toFixed(1)} Md€`
+}
+function fmtPts(v) {
+  if (v === undefined || v === null || Number.isNaN(v)) return '—'
+  return `${v >= 0 ? '+' : ''}${v.toFixed(2)} pt`
+}
+
 export default function ScenarioCharts({
   scenario,
   statuQuo,
@@ -433,12 +451,38 @@ export default function ScenarioCharts({
       </div>
 
       <div className="panel-card">
-        <h3>Incidence ménages statutaire (`policyengine-fr`, bande centrale)</h3>
+        <h3>Incidence ménages par décile de niveau de vie (bande centrale)</h3>
         {microsim && microsim.available ? (
           <>
             <p className="muted-note">
-              Rendement statutaire agrégé sur le panel calé (année {microsim.year}) :{' '}
-              <strong>{microsim.r_stat_meur.toFixed(1)} M€</strong>. {microsim.modelled_tail_note}
+              {microsim.coverage_note || microsim.modelled_tail_note}
+            </p>
+            <p className="muted-note">
+              Montants agrégés sur le panel (année {microsim.year}) : impôts directs et
+              prestations <strong>{fmtMd(microsim.r_stat_meur)}</strong>
+              {microsim.r_tva_meur !== undefined && (
+                <>
+                  {' '}
+                  · TVA ({fmtPts(microsim.vat_points)}) <strong>{fmtMd(microsim.r_tva_meur)}</strong>
+                </>
+              )}
+              {microsim.r_lvt_incremental_meur !== undefined && (
+                <>
+                  {' '}
+                  · taxe sur la valeur du sol incrémentale{' '}
+                  <strong>{fmtMd(microsim.r_lvt_incremental_meur)}</strong>
+                </>
+              )}
+              {microsim.r_wage_pass_through_meur !== undefined && (
+                <>
+                  {' '}
+                  · long terme : salaires nets{' '}
+                  <strong>+{fmtMd(microsim.r_wage_pass_through_meur)}</strong> (transmission{' '}
+                  {Math.round(100 * microsim.wage_pass_through)} % des baisses de cotisations
+                  employeurs, hypothèse)
+                </>
+              )}
+              . {microsim.modelled_tail_note}
             </p>
             <div className="table-scroll">
               <table className="incidence-table">
@@ -447,8 +491,15 @@ export default function ScenarioCharts({
                     <th>Cellule</th>
                     <th>n non pondéré</th>
                     <th>Garde ≥ 30</th>
-                    <th>Δ revenu disp. (€/an)</th>
+                    <th>Δ revenu disp. (€/an/ménage)</th>
                     <th>Δ %</th>
+                    <th>dont impôts directs et prestations</th>
+                    <th>dont TVA</th>
+                    <th>dont taxe sol incr.</th>
+                    <th title="Part estimée des baisses de cotisations employeurs transmise aux salaires nets (hypothèse, hors vue statutaire)">
+                      + salaires (long terme, est.)
+                    </th>
+                    <th>Δ % long terme</th>
                     <th>Queue Pareto modélisée</th>
                   </tr>
                 </thead>
@@ -460,11 +511,13 @@ export default function ScenarioCharts({
                       </td>
                       <td>{row.unweighted_n}</td>
                       <td>{row.passes_30_guard ? 'OK' : 'Alerte'}</td>
-                      <td className={row.eur_yr >= 0 ? 'pos' : 'neg'}>
-                        {row.eur_yr >= 0 ? '+' : ''}
-                        {row.eur_yr.toFixed(0)} €
-                      </td>
-                      <td>{row.pct_ndv !== undefined ? `${row.pct_ndv.toFixed(2)} %` : '—'}</td>
+                      <td className={row.eur_yr >= 0 ? 'pos' : 'neg'}>{fmtEur(row.eur_yr)}</td>
+                      <td>{fmtPct(row.pct_ndv)}</td>
+                      <td>{fmtEur(row.eur_yr_direct)}</td>
+                      <td>{fmtEur(row.eur_yr_tva)}</td>
+                      <td>{fmtEur(row.eur_yr_tvs_incr)}</td>
+                      <td>{fmtEur(row.eur_yr_salaires_lt)}</td>
+                      <td>{fmtPct(row.pct_ndv_long_terme)}</td>
                       <td>{row.contains_modelled_tail ? 'Oui (I5/I6/W3)' : 'Non'}</td>
                     </tr>
                   ))}

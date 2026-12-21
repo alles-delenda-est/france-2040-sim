@@ -80,3 +80,47 @@ def test_composite_keeps_every_parameter_change(panel):
     )
     assert csg.r_stat_meur > 10_000.0
     assert both.r_stat_meur == pytest.approx(csg.r_stat_meur + lvt.r_stat_meur, rel=0.05)
+
+
+def test_household_table_components_match_budget_totals(panel):
+    """VAT, incremental land tax and the long-run wage view add up to their budget totals.
+
+    One engine run checks every component, to keep CI time down (review 2026-12-21):
+    - VAT: households pay VAT_HOUSEHOLD_SHARE (65.1 %) of 7.5 bn per point;
+    - incremental land tax: rate x household land value;
+    - wages: pass-through x net share x the budget cost of the employer cut;
+    - unemployment benefit: a 15 % cut now raises revenue (jobseekers receive ARE).
+    """
+    import numpy as np
+
+    from france_2040.parameters import (
+        NET_WAGE_SHARE_OF_GROSS,
+        VAT_HOUSEHOLD_SHARE,
+        YIELD_TVA_NORMAL_MD_PER_PT,
+    )
+
+    res = compute_panel_incidence_with_policyengine(
+        panel,
+        {"cotis_patronales_delta": -1.0, "travail_assurance_chomage": -15.0},
+        year=2025,
+        vat_points=1.0,
+        lvt_incremental_rate=0.005,
+        wage_pass_through=0.5,
+        employer_cut_cost_md={"cotis_patronales_delta": 7.4},
+    )
+    assert res.r_tva_meur == pytest.approx(VAT_HOUSEHOLD_SHARE * YIELD_TVA_NORMAL_MD_PER_PT * 1e3)
+    land_meur = float(np.sum(panel.weights * panel.valeur_terrain)) / 1e6
+    assert res.r_lvt_incremental_meur == pytest.approx(0.005 * land_meur, rel=0.05)
+    assert res.r_wage_pass_through_meur == pytest.approx(0.5 * NET_WAGE_SHARE_OF_GROSS * 7.4e3)
+    # Engine finds 6-8 bn per point for private employees; the budget cost sets the total
+    assert 5.0 < res.employer_saving_engine_md["cotis_patronales_delta"] < 9.0
+    assert res.r_stat_meur > 1_000.0  # the ARE cut saves money; the employer cut is not in it
+    for row in [*res.deciles, *res.pareto_tail]:
+        parts = row["eur_yr_direct"] + row["eur_yr_tva"] + row["eur_yr_tvs_incr"]
+        assert row["eur_yr"] == pytest.approx(parts, abs=0.2)
+        long_run = row["eur_yr"] + row["eur_yr_salaires_lt"]
+        assert row["eur_yr_long_terme"] == pytest.approx(long_run, abs=0.2)
+        assert row["eur_yr_tva"] < 0.0
+    # Jobseekers sit at the bottom: D1 loses from the ARE cut, beyond VAT and land tax
+    assert res.deciles[0]["eur_yr_direct"] < 0.0
+    assert res.ranking == "niveau_de_vie"
