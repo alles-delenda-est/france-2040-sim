@@ -139,7 +139,10 @@ def _property_taxes_meur(sim, y_str: str, w_sub: np.ndarray) -> dict[str, float]
 
 
 # Levers that cut employer contributions (the long-run view passes part of them to wages).
-_EMPLOYER_LEVERS = ("cotis_patronales_delta", "smic_rgdu_slope")
+# The RGDU redesign (smic_rgdu_slope) is left out: it mostly moves relief between pay levels
+# (SMIC pay cannot fall when its relief is cut), and policyengine-fr, lacking hours worked,
+# gives part-timers the full rate, so it cannot place the change by household.
+_EMPLOYER_LEVERS = ("cotis_patronales_delta",)
 
 COVERAGE_NOTE = (
     "Effet statique annuel par ménage, réformes pleinement en place (législation 2025). Inclus : impôts directs, cotisations et "
@@ -150,8 +153,8 @@ COVERAGE_NOTE = (
     "propriétaires du sol). Non inclus : cotisations et allègements employeurs (incidence sur "
     "l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et "
     "d'emploi, et taxe de transition retraites (panneau séparé). La vue « long terme » ajoute "
-    "la part estimée des baisses de cotisations employeurs (dont allègements au SMIC) "
-    "transmise aux salaires nets (hypothèse, voir le catalogue des paramètres). Déciles de niveau de vie (revenu disponible par unité de "
+    "la part estimée des baisses de cotisations employeurs (hors refonte RGDU, qui déplace "
+    "surtout les allègements entre niveaux de salaire) transmise aux salaires nets (hypothèse, voir le catalogue des paramètres). Déciles de niveau de vie (revenu disponible par unité de "
     "consommation, seuils calculés sur les personnes). L'IFI du panel reproduit le rendement "
     "(2,2 Md€) avec trop peu de redevables trop riches : l'effet de sa suppression est "
     "surestimé en haut de la distribution."

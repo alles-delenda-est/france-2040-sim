@@ -82,9 +82,8 @@ def test_design_moves_linearly_from_2026_law_to_target():
 def test_design_rejects_intensities_outside_zero_one(bad):
     with pytest.raises(ValueError):
         rgdu_design(bad)
-    if bad != 0.0:
-        with pytest.raises(ValueError):
-            rgdu_static_cost_md(bad)
+    with pytest.raises(ValueError):
+        rgdu_static_cost_md(bad)
 
 
 def test_static_cost_schedule_and_catalogue_value():

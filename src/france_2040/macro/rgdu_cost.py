@@ -22,6 +22,12 @@ The share of jobs paid exactly at the SMIC drives the result most (the SMIC rate
 15 % of full-time equivalents at the SMIC instead of the ~5 % the Insee deciles imply, the cost
 at full intensity falls from 2.1 to 1.0 Md EUR (Dares counts ~12 % of employees at the SMIC,
 but on base hourly pay, whereas the relief uses total pay including bonuses).
+Two smaller approximations: every job gets the rate of firms under 50 employees (0.3981); with
+the 50-and-over rate (0.4021) the full-intensity cost is 2.3 instead of 2.1 Md EUR. And the
+Insee deciles are net pay, the relief uses gross: above the social-security ceiling (~2.1 SMIC)
+gross multiples run 1-2 % above net ones, a second-order effect near the exit.
+The results are cached: a sensitivity run that patches T_MAX_2026 or the RGDU_* inputs must call
+rgdu_static_cost_md.cache_clear() and _eqtp_pay_grid.cache_clear().
 
 Inputs are in france_2040.parameters (RGDU_*); worked examples in tests/test_rgdu_cost.py.
 """
@@ -100,8 +106,9 @@ def _eqtp_pay_grid(n: int = 20_000) -> np.ndarray:
     s_lo, s_hi = np.log(d5 / d1) / z90, np.log(d9 / d5) / z90
     nd = NormalDist()
     z = np.array([nd.inv_cdf((k + 0.5) / n) for k in range(n)])
-    pay = d5 * np.exp(np.where(z < 0.0, s_lo, s_hi) * z)
-    return np.maximum(pay, 1.0)
+    pay = np.maximum(d5 * np.exp(np.where(z < 0.0, s_lo, s_hi) * z), 1.0)
+    pay.setflags(write=False)  # shared through the cache: callers must not modify it
+    return pay
 
 
 def relief_per_eqtp_smic(design: RgduDesign) -> float:
