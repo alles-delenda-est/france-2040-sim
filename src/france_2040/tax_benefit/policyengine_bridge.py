@@ -9,6 +9,7 @@ import numpy as np
 
 from france_2040.adapters import PublishedTablesAdapter
 from france_2040.config import MIN_CELL_RECORDS
+from france_2040.macro.rgdu_cost import rgdu_design
 from france_2040.macro.tax_financing import params_for
 from france_2040.panel.generator import SyntheticPanel
 from france_2040.parameters import (
@@ -261,7 +262,15 @@ def _compose_reforms(lever_values: dict[str, float]):
         covered_levers.append("travail_assurance_chomage")
     rgdu_int = lever_values.get("smic_rgdu_slope", 0.0)
     if rgdu_int > 1e-6:
-        active.append(pe_reforms.make_rgdu_slope_reform(exposant=1.75 - 0.75 * rgdu_int))
+        d = rgdu_design(rgdu_int)  # 2026 law -> linear relief ending at 2.5 SMIC
+        active.append(
+            pe_reforms.make_rgdu_slope_reform(
+                seuil_sortie_smic=d.seuil_sortie_smic,
+                t_min=d.t_min,
+                exposant=d.exposant,
+                delta_t_max=d.delta_t_max,
+            )
+        )
         covered_levers.append("smic_rgdu_slope")
     pen_pct = lever_values.get("indexation_pensions", 0.0)
     if abs(pen_pct) > 1e-6:

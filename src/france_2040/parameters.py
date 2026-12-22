@@ -42,7 +42,20 @@ YIELD_COTIS_PATRONALES_MD_PER_PT: float = (
 )
 YIELD_CSG_ALL_BASES_MD_PER_PT: float = 17.0  # reconciled from 11.2 -> budget_fr_sim_test rend.csg
 YIELD_ARE_MD_PER_PCT: float = 0.37
-COST_SMIC_RGDU_SLOPE_MD: float = 2.4
+# RGDU redesign (lever smic_rgdu_slope): the static cost is computed by
+# france_2040.macro.rgdu_cost from the sourced inputs below (decision 2026-12-22: linear relief
+# ending at 2.5 SMIC, rate at the SMIC -4.05 pts, no floor). COST_SMIC_RGDU_SLOPE_MD is the
+# full-intensity result, shown in the catalogue; a test keeps it equal to the computation.
+COST_SMIC_RGDU_SLOPE_MD: float = 2.14
+# Insee, Base Tous salaries 2023, private sector, net monthly pay in full-time equivalent
+# (Insee Premiere, https://www.insee.fr/fr/statistiques/8270416). Pay here includes bonuses and
+# overtime, the concept on which the relief is computed (annual gross remuneration).
+RGDU_EQTP_NET_D1_2023_EUR: float = 1_512.0
+RGDU_EQTP_NET_D5_2023_EUR: float = 2_183.0
+RGDU_EQTP_NET_D9_2023_EUR: float = 4_302.0
+RGDU_SMIC_NET_MONTHLY_2023_EUR: float = 1_383.08  # SMIC net from 1 May 2023
+# General relief envelope, 2026 law: 75.4 Md EUR in 2024 (vie-publique 295634), 76.8 for 2025.
+RGDU_RELIEF_ENVELOPE_MD: float = 75.0
 YIELD_DMTO_MD_PER_PT: float = 0.138
 YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = 2.6  # matches budget_fr_sim_test rend.is
 PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et moyens costing
@@ -236,9 +249,30 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=COST_SMIC_RGDU_SLOPE_MD,
         unit="Md€",
         epistemic_status="assumption",
-        bounds=(1.8, 3.2),
-        source="Loi 2025-199 / Décret 2026-509 ; Bozio-Wasmer (2024)",
-        notes="Calibration micro-statique de l'aplatissement vers 3 SMIC.",
+        bounds=(1.0, 3.2),
+        source=(
+            "Calcul interne (macro/rgdu_cost.py) : formule légale (CSS L241-13) sur la "
+            "distribution Insee 2023 des salaires EQTP du privé, calée sur l'enveloppe "
+            "officielle (~75 Md€) ; Bozio-Wasmer (2024) pour le taux au SMIC"
+        ),
+        notes=(
+            "Coût à intensité 1 de la RGDU linéaire jusqu'à 2,5 SMIC (taux au SMIC -4,05 pts, "
+            "sans plancher). Barème par intensité : 0,25 -> -0,4 ; 0,5 -> -0,2 ; 0,75 -> +0,6 ; "
+            "1 -> +2,1 Md€. Fourchette : bas = 15 % des EQTP au SMIC exact (Dares, salaire de "
+            "base), haut = D1 Insee +4,5 %. Remplace les 2,4 Md€ antérieurs, non documentés "
+            "(la réforme précédente, exposant 1,0 jusqu'à 3 SMIC, aurait coûté ~32 Md€)."
+        ),
+    ),
+    ParameterEntry(
+        id="rgdu_relief_envelope",
+        category="static_yield",
+        label="Enveloppe des allègements généraux (droit 2026)",
+        value=RGDU_RELIEF_ENVELOPE_MD,
+        unit="Md€",
+        epistemic_status="sourced",
+        bounds=(73.0, 77.0),
+        source="Groupe d'experts allègements, via vie-publique 295634 (75,4 Md€ en 2024) ; PLFSS",
+        notes="Sert à caler le coût de la refonte RGDU sur le montant observé.",
     ),
     ParameterEntry(
         id="age_legal_hausse_yield",

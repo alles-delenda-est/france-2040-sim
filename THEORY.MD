@@ -77,8 +77,12 @@ and the funded-pension transition was 35–100 times too small.
 - 2026-12-21: the two errors had cancelled out. With realistic rents, the land-tax swap alone moved
   from +0.9 to +18.7 bn on households, exactly the DMTO, THRS and IFI the panel lacked. With those
   taxes added (calibrated to their published totals; IFI to the 2.2 bn DGFiP yield), it nets −0.7 bn.
-- 2026-12-21: policyengine-fr's minimum-wage relief (RGDU) slope reform costs ~20.8 bn on the panel,
-  against 2.4 bn in the budget. The table scales it to the budget figure for now.
+- 2026-12-22: the minimum-wage relief (RGDU) lever as first defined (exponent 1.0 to 3 SMIC) cost
+  ~32 bn, not the 2.4 bn assumed; the engine's 20.8 bn was also wrong, because without hours
+  worked it gives part-timers the full rate (151 bn of relief on the panel vs ~75 bn official).
+  Lesson: costings that depend on hourly pay must use a full-time-equivalent distribution.
+  Patrick chose a linear relief to 2.5 SMIC (SMIC rate −4.05 pts, no floor): the trap falls
+  from 0.54 to 0.24 per euro for ~2.1 bn, costed on Insee's EQTP distribution.
 
 ## Open questions
 
@@ -87,7 +91,8 @@ and the funded-pension transition was 35–100 times too small.
   - the panel's IFI matches the yield with too few, too rich payers (wealth tail too heavy);
   - the 30 bn of rents is probably net, passed as gross;
   - capital income (~266 bn) has no target;
-  - the RGDU cost gap (20.8 vs 2.4 bn) is an economic-parameter decision for Patrick.
+  - the RGDU lever's supply-side effects (0.35 % of GDP, reallocation) were set for the old
+    design and need recalibrating to Bozio-Wasmer; its household wage effect is set to zero.
 - Should the flagship package keep the Chile switch, given it now decides the result? Or should
   Équinoxe, Sweden or a slower switch be the default? This is Patrick's call. The same question
   applies to CapiModel's intro ladder.

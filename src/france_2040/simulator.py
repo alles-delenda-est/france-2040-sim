@@ -33,6 +33,7 @@ from france_2040.macro.reference_path import (
     ReferenceVariant,
     validate_variant,
 )
+from france_2040.macro.rgdu_cost import rgdu_static_cost_md
 from france_2040.macro.risk_premium import (
     DEFAULT_RISK_PREMIUM,
     RiskPremiumPreset,
@@ -49,7 +50,6 @@ from france_2040.panel.transitions import step_panel_year
 from france_2040.parameters import (
     AGE_EROSION_SHARE,
     BAND_MULTIPLIERS,
-    COST_SMIC_RGDU_SLOPE_MD,
     IR_BEHAVIOURAL_EROSION_SHARE,
     PFU_BEHAVIOURAL_EROSION_SHARE,
     TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
@@ -172,7 +172,8 @@ def _estimate_lever_impacts_2026_md(
         "csg_activite_delta": levers.get("csg_activite_delta", 0.0) * YIELD_CSG_ALL_BASES_MD_PER_PT,
         "travail_assurance_chomage": -levers.get("travail_assurance_chomage", 0.0)
         * YIELD_ARE_MD_PER_PCT,
-        "smic_rgdu_slope": -levers.get("smic_rgdu_slope", 0.0) * COST_SMIC_RGDU_SLOPE_MD,
+        # Not linear in intensity: computed on the Insee EQTP wage distribution (macro/rgdu_cost).
+        "smic_rgdu_slope": -rgdu_static_cost_md(levers.get("smic_rgdu_slope", 0.0)),
         # Disable #19 DMTO standalone when LVT mode (a) is active
         "dmto_reduction": (
             0.0
@@ -518,9 +519,14 @@ def run_simulation(
             vat_points=vat_points,
             lvt_incremental_rate=lvt_inc_rate,
             # Employers' saving in the budget: minus the lever's static yield (a cut costs).
+            # The RGDU redesign gets 0, so no long-run wage effect in the household table: it
+            # mostly moves relief between pay levels (SMIC pay cannot fall when its relief is
+            # cut), and policyengine-fr, lacking hours worked, cannot place it (on the panel it
+            # even has the opposite sign to the budget). Its cost reaches households through
+            # its financing.
             employer_saving_budget_md={
-                lid: -static_by_lever.get(lid, 0.0)
-                for lid in ("cotis_patronales_delta", "smic_rgdu_slope")
+                "cotis_patronales_delta": -static_by_lever.get("cotis_patronales_delta", 0.0),
+                "smic_rgdu_slope": 0.0,
             },
             lvt_incremental_total_md=lvt_state.net_yield_md if lvt_inc_rate > 0.0 else None,
         )

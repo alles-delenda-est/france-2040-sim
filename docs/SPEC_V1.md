@@ -46,7 +46,7 @@ Every slider displays a visible tier badge; Tier 1 levers that also induce a mac
 | | 9 | `csg_activite_delta` | **T1** (+T2) | Shift activity or all-bases CSG |
 | | 10 | `travail_licenciement` | **T2** | EPL / CDI predictability reform (low-confidence channel; modest weight in $\Phi$, not main driver) |
 | | 11 | `travail_assurance_chomage` | **T1** (+T2) | ARE replacement/duration/degressivity (2026 baseline: 57%, 18/22.5/27m, 30% deg. > €92.57/day, RC cap) |
-| | 12 | `smic_rgdu_slope` | **T1** (+T2) | Reshape **2026 RGDU** slope (`P = 1.75`, `Tmin = 2%`, exit `3 SMIC`, frozen SMIC ref `1,823.03 €`; old 1.6 SMIC cliff retired) |
+| | 12 | `smic_rgdu_slope` | **T1** (+T2) | Move the **2026 RGDU** (`P = 1.75`, `Tmin = 2%`, exit `3 SMIC`, frozen SMIC ref `1,823.03 €`) towards a linear relief to `2.5 SMIC` (`P = 1`, `Tmin = 0`, SMIC rate −4.05 pts); static cost from `macro/rgdu_cost.py` (~2.1 Md€ at intensity 1) |
 | **D. Pensions & Capitalisation** | 13 | `pension_mode` | **T2** | PAYG / Équinoxe / Sweden NDC+PPM / Chile funded (`CapiModel` single-pocket + CPI-indexed transfers + 2057–2075 tail) |
 | | 14 | `age_legal` | **T2** | Legal retirement age (`62–67` or indexed); baseline includes **Loi 2025-1403 suspension** (1 Sept 2026 → 1 Jan 2028; 1964 cohort 62y9m/170q; 64 from 1969 cohort) |
 | | 15 | `indexation_pensions` / `dp6` | **T1** (+T2 offset) | Uniform or targeted above-threshold (`24 k€`) pension indexation |

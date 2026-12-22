@@ -251,7 +251,12 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Aplatit l'exposant RGDU (P = 1,75 -> 1,0, sortie 3 SMIC, Tmin 2 %) pour désamorcer la trappe à bas salaires.",
+        summary=(
+            "RGDU linéaire jusqu'à 2,5 SMIC contre la smicardisation : exposant 1,75 -> 1,0, "
+            "sortie 3 -> 2,5 SMIC, plancher 2 % -> 0 (pas d'effet de seuil), taux au SMIC "
+            "-4,05 pts (scénario central Bozio-Wasmer). Perte d'allègement par euro de hausse "
+            "près du SMIC : 0,54 -> 0,24. Coût statique ~2,1 Md€/an à intensité 1."
+        ),
         citation="Loi 2025-199 / Décret 2026-509 ; Bozio-Wasmer (2024) ; make_rgdu_slope_reform",
     ),
     # D. Pensions & Capitalisation (4)
