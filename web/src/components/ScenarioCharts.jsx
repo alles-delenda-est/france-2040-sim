@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 
 function SvgTrajectoryChart({ title, unit, seriesList, refLineY = null }) {
   const width = 560
@@ -144,7 +144,20 @@ export default function ScenarioCharts({
   band,
   bandMultipliers,
 }) {
+  // Reader's choice of wage pass-through for the long-run view (null = the central value).
+  const [passThrough, setPassThrough] = useState(null)
   const headline = scenario.bands[band]
+  const ms = scenario.bands.central?.microsim
+  const ptCentral = ms?.wage_pass_through ?? 0.5
+  const ptOptions = ms?.wage_pass_through_options || []
+  const hasFullWage = typeof ms?.r_wage_full_meur === 'number'
+  const pt = hasFullWage && passThrough !== null ? passThrough : ptCentral
+  const ptLabel = `${Math.round(100 * pt)} %`
+  const wageOf = (row) =>
+    hasFullWage ? pt * row.eur_yr_salaires_plein : row.eur_yr_salaires_lt
+  const pctLongRunOf = (row) =>
+    hasFullWage ? row.pct_ndv + pt * row.pct_salaires_plein : row.pct_ndv_long_terme
+  const wageTotalMeur = hasFullWage ? pt * ms.r_wage_full_meur : ms?.r_wage_pass_through_meur
   const floor = scenario.prudent_ai_zero_floor
   const stress = scenario.prudent_ai_zero_tier3_zero_stress || null
   const sqHeadline = statuQuo.bands[band]
@@ -479,13 +492,36 @@ export default function ScenarioCharts({
                 <>
                   {' '}
                   · long terme : salaires nets{' '}
-                  <strong>{fmtMd(microsim.r_wage_pass_through_meur, true)}</strong> (transmission{' '}
-                  {Math.round(100 * microsim.wage_pass_through)} % des baisses de cotisations
-                  employeurs, hypothèse)
+                  <strong>{fmtMd(wageTotalMeur, true)}</strong> (transmission {ptLabel} des baisses de
+                  cotisations employeurs, hypothèse)
                 </>
               )}
               . {microsim.modelled_tail_note}
             </p>
+            {hasFullWage && ms.r_wage_full_meur !== 0 && ptOptions.length > 0 && (
+              <div
+                className="filter-pills"
+                role="group"
+                aria-label="Transmission aux salaires (vue long terme)"
+                aria-describedby="pass-through-note"
+              >
+                <small className="muted-note" id="pass-through-note">
+                  Vue long terme : part des baisses de cotisations employeurs transmise aux salaires
+                  (hypothèse ; la vue statutaire correspond à 0 %)
+                </small>
+                {ptOptions.map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    className={`pill-btn ${pt === o ? 'active' : ''}`}
+                    onClick={() => setPassThrough(o)}
+                    aria-pressed={pt === o}
+                  >
+                    {Math.round(100 * o)} %{o === ptCentral ? ' (central)' : ''}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="table-scroll">
               <table className="incidence-table">
                 <thead>
@@ -499,9 +535,9 @@ export default function ScenarioCharts({
                     <th>dont TVA</th>
                     <th>dont taxe sol incr.</th>
                     <th title="Part estimée des baisses de cotisations employeurs transmise aux salaires nets (hypothèse, hors vue statutaire)">
-                      + salaires (long terme, est.)
+                      + salaires (long terme, {ptLabel})
                     </th>
-                    <th>Δ % long terme</th>
+                    <th>Δ % long terme ({ptLabel})</th>
                     <th>Queue Pareto modélisée</th>
                   </tr>
                 </thead>
@@ -518,8 +554,8 @@ export default function ScenarioCharts({
                       <td>{fmtEur(row.eur_yr_direct)}</td>
                       <td>{fmtEur(row.eur_yr_tva)}</td>
                       <td>{fmtEur(row.eur_yr_tvs_incr)}</td>
-                      <td>{fmtEur(row.eur_yr_salaires_lt)}</td>
-                      <td>{fmtPct(row.pct_ndv_long_terme)}</td>
+                      <td>{fmtEur(wageOf(row))}</td>
+                      <td>{fmtPct(pctLongRunOf(row))}</td>
                       <td>{row.contains_modelled_tail ? 'Oui (I5/I6/W3)' : 'Non'}</td>
                     </tr>
                   ))}

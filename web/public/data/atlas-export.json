@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.8.0",
+  "schema_version": "1.9.0",
   "reference_default": "commission",
   "risk_premium_default": "centrale",
   "risk_premium_presets": {
@@ -670,7 +670,7 @@
         1.0
       ],
       "source": "Saez, Schoefer & Seim (AER 2019, Su\u00e8de) et Benzarti & Harju (JEEA 2021, Finlande) : ~0 ; Bozio, Breda & Grenet (France) : transmission pour les cotisations li\u00e9es \u00e0 des droits ; Landais, Piketty & Saez (2011) : 100 % \u00e0 long terme par convention.",
-      "notes": "Valeur centrale 0,5 (milieu de la fourchette). Utilis\u00e9e uniquement pour la vue \u00ab long terme \u00bb du tableau m\u00e9nages ; la vue statutaire reste \u00e0 0."
+      "notes": "Valeur centrale 0,5 (milieu de la fourchette) ; options 0,25 et 0,75 s\u00e9lectionnables dans l'Atlas. Utilis\u00e9e uniquement pour la vue \u00ab long terme \u00bb du tableau m\u00e9nages ; la vue statutaire reste \u00e0 0."
     },
     {
       "id": "net_wage_share_of_gross",
@@ -3517,6 +3517,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": true
               },
               {
@@ -3531,6 +3533,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -3545,6 +3549,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -3559,6 +3565,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -3573,6 +3581,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -3587,6 +3597,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -3601,6 +3613,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -3615,6 +3629,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -3629,6 +3645,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -3643,6 +3661,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": true
               }
             ],
@@ -3659,6 +3679,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": true
               },
               {
@@ -3673,6 +3695,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": 0.0,
                 "pct_ndv_long_terme": 0.0,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": true
               }
             ],
@@ -3685,6 +3709,12 @@
             "r_lvt_incremental_meur": -0.0,
             "wage_pass_through": 0.5,
             "r_wage_pass_through_meur": 0.0,
+            "wage_pass_through_options": [
+              0.25,
+              0.5,
+              0.75
+            ],
+            "r_wage_full_meur": 0.0,
             "employer_saving_engine_md": {},
             "employer_scale_to_budget": {},
             "ranking": "niveau_de_vie",
@@ -10113,6 +10143,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -157.5,
                 "pct_ndv_long_terme": -1.043,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": true
               },
               {
@@ -10127,6 +10159,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -283.2,
                 "pct_ndv_long_terme": -1.172,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -10141,6 +10175,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -326.6,
                 "pct_ndv_long_terme": -1.185,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -10155,6 +10191,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -351.7,
                 "pct_ndv_long_terme": -1.237,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -10169,6 +10207,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -375.1,
                 "pct_ndv_long_terme": -1.295,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -10183,6 +10223,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -461.3,
                 "pct_ndv_long_terme": -1.417,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -10197,6 +10239,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -564.2,
                 "pct_ndv_long_terme": -1.469,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -10211,6 +10255,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -654.6,
                 "pct_ndv_long_terme": -1.486,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -10225,6 +10271,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -840.3,
                 "pct_ndv_long_terme": -1.512,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": false
               },
               {
@@ -10239,6 +10287,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -1499.0,
                 "pct_ndv_long_terme": -1.251,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": true
               }
             ],
@@ -10255,6 +10305,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -4230.6,
                 "pct_ndv_long_terme": -1.17,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": true
               },
               {
@@ -10269,6 +10321,8 @@
                 "eur_yr_salaires_lt": 0.0,
                 "eur_yr_long_terme": -13376.8,
                 "pct_ndv_long_terme": -1.125,
+                "eur_yr_salaires_plein": 0.0,
+                "pct_salaires_plein": 0.0,
                 "contains_modelled_tail": true
               }
             ],
@@ -10285,6 +10339,12 @@
             "r_lvt_incremental_meur": -0.0,
             "wage_pass_through": 0.5,
             "r_wage_pass_through_meur": 0.0,
+            "wage_pass_through_options": [
+              0.25,
+              0.5,
+              0.75
+            ],
+            "r_wage_full_meur": 0.0,
             "employer_saving_engine_md": {},
             "employer_scale_to_budget": {},
             "ranking": "niveau_de_vie",
@@ -16722,6 +16782,8 @@
                 "eur_yr_salaires_lt": 37.3,
                 "eur_yr_long_terme": -346.8,
                 "pct_ndv_long_terme": -2.297,
+                "eur_yr_salaires_plein": 74.6,
+                "pct_salaires_plein": 0.4943,
                 "contains_modelled_tail": true
               },
               {
@@ -16736,6 +16798,8 @@
                 "eur_yr_salaires_lt": 125.5,
                 "eur_yr_long_terme": -397.8,
                 "pct_ndv_long_terme": -1.646,
+                "eur_yr_salaires_plein": 251.1,
+                "pct_salaires_plein": 1.0384,
                 "contains_modelled_tail": false
               },
               {
@@ -16750,6 +16814,8 @@
                 "eur_yr_salaires_lt": 174.6,
                 "eur_yr_long_terme": -437.8,
                 "pct_ndv_long_terme": -1.588,
+                "eur_yr_salaires_plein": 349.2,
+                "pct_salaires_plein": 1.2663,
                 "contains_modelled_tail": false
               },
               {
@@ -16764,6 +16830,8 @@
                 "eur_yr_salaires_lt": 192.9,
                 "eur_yr_long_terme": -266.0,
                 "pct_ndv_long_terme": -0.936,
+                "eur_yr_salaires_plein": 385.9,
+                "pct_salaires_plein": 1.3569,
                 "contains_modelled_tail": false
               },
               {
@@ -16778,6 +16846,8 @@
                 "eur_yr_salaires_lt": 233.9,
                 "eur_yr_long_terme": -267.0,
                 "pct_ndv_long_terme": -0.922,
+                "eur_yr_salaires_plein": 467.8,
+                "pct_salaires_plein": 1.6152,
                 "contains_modelled_tail": false
               },
               {
@@ -16792,6 +16862,8 @@
                 "eur_yr_salaires_lt": 284.1,
                 "eur_yr_long_terme": -309.7,
                 "pct_ndv_long_terme": -0.951,
+                "eur_yr_salaires_plein": 568.2,
+                "pct_salaires_plein": 1.7457,
                 "contains_modelled_tail": false
               },
               {
@@ -16806,6 +16878,8 @@
                 "eur_yr_salaires_lt": 264.0,
                 "eur_yr_long_terme": -468.7,
                 "pct_ndv_long_terme": -1.221,
+                "eur_yr_salaires_plein": 528.0,
+                "pct_salaires_plein": 1.3753,
                 "contains_modelled_tail": false
               },
               {
@@ -16820,6 +16894,8 @@
                 "eur_yr_salaires_lt": 310.2,
                 "eur_yr_long_terme": -627.9,
                 "pct_ndv_long_terme": -1.426,
+                "eur_yr_salaires_plein": 620.4,
+                "pct_salaires_plein": 1.4085,
                 "contains_modelled_tail": false
               },
               {
@@ -16834,6 +16910,8 @@
                 "eur_yr_salaires_lt": 403.4,
                 "eur_yr_long_terme": -751.6,
                 "pct_ndv_long_terme": -1.353,
+                "eur_yr_salaires_plein": 806.7,
+                "pct_salaires_plein": 1.4518,
                 "contains_modelled_tail": false
               },
               {
@@ -16848,6 +16926,8 @@
                 "eur_yr_salaires_lt": 818.3,
                 "eur_yr_long_terme": -1236.4,
                 "pct_ndv_long_terme": -1.031,
+                "eur_yr_salaires_plein": 1636.5,
+                "pct_salaires_plein": 1.3653,
                 "contains_modelled_tail": true
               }
             ],
@@ -16864,6 +16944,8 @@
                 "eur_yr_salaires_lt": 2468.9,
                 "eur_yr_long_terme": -1071.3,
                 "pct_ndv_long_terme": -0.296,
+                "eur_yr_salaires_plein": 4937.8,
+                "pct_salaires_plein": 1.3656,
                 "contains_modelled_tail": true
               },
               {
@@ -16878,6 +16960,8 @@
                 "eur_yr_salaires_lt": 8015.7,
                 "eur_yr_long_terme": 2300.7,
                 "pct_ndv_long_terme": 0.193,
+                "eur_yr_salaires_plein": 16031.4,
+                "pct_salaires_plein": 1.348,
                 "contains_modelled_tail": true
               }
             ],
@@ -16895,6 +16979,12 @@
             "r_lvt_incremental_meur": 22200.0,
             "wage_pass_through": 0.5,
             "r_wage_pass_through_meur": 9360.000000000004,
+            "wage_pass_through_options": [
+              0.25,
+              0.5,
+              0.75
+            ],
+            "r_wage_full_meur": 18720.000000000007,
             "employer_saving_engine_md": {
               "cotis_patronales_delta": 18.59,
               "smic_rgdu_slope": 13.71
@@ -23350,6 +23440,8 @@
                 "eur_yr_salaires_lt": 38.8,
                 "eur_yr_long_terme": -841.3,
                 "pct_ndv_long_terme": -5.572,
+                "eur_yr_salaires_plein": 77.6,
+                "pct_salaires_plein": 0.5141,
                 "contains_modelled_tail": true
               },
               {
@@ -23364,6 +23456,8 @@
                 "eur_yr_salaires_lt": 130.0,
                 "eur_yr_long_terme": -1253.0,
                 "pct_ndv_long_terme": -5.183,
+                "eur_yr_salaires_plein": 260.0,
+                "pct_salaires_plein": 1.0753,
                 "contains_modelled_tail": false
               },
               {
@@ -23378,6 +23472,8 @@
                 "eur_yr_salaires_lt": 188.8,
                 "eur_yr_long_terme": -1446.1,
                 "pct_ndv_long_terme": -5.244,
+                "eur_yr_salaires_plein": 377.7,
+                "pct_salaires_plein": 1.3696,
                 "contains_modelled_tail": false
               },
               {
@@ -23392,6 +23488,8 @@
                 "eur_yr_salaires_lt": 214.1,
                 "eur_yr_long_terme": -1225.9,
                 "pct_ndv_long_terme": -4.311,
+                "eur_yr_salaires_plein": 428.3,
+                "pct_salaires_plein": 1.5061,
                 "contains_modelled_tail": false
               },
               {
@@ -23406,6 +23504,8 @@
                 "eur_yr_salaires_lt": 270.2,
                 "eur_yr_long_terme": -1286.9,
                 "pct_ndv_long_terme": -4.444,
+                "eur_yr_salaires_plein": 540.5,
+                "pct_salaires_plein": 1.8661,
                 "contains_modelled_tail": false
               },
               {
@@ -23420,6 +23520,8 @@
                 "eur_yr_salaires_lt": 334.1,
                 "eur_yr_long_terme": -1581.9,
                 "pct_ndv_long_terme": -4.86,
+                "eur_yr_salaires_plein": 668.2,
+                "pct_salaires_plein": 2.0527,
                 "contains_modelled_tail": false
               },
               {
@@ -23434,6 +23536,8 @@
                 "eur_yr_salaires_lt": 312.6,
                 "eur_yr_long_terme": -2207.5,
                 "pct_ndv_long_terme": -5.75,
+                "eur_yr_salaires_plein": 625.2,
+                "pct_salaires_plein": 1.6285,
                 "contains_modelled_tail": false
               },
               {
@@ -23448,6 +23552,8 @@
                 "eur_yr_salaires_lt": 370.6,
                 "eur_yr_long_terme": -2584.8,
                 "pct_ndv_long_terme": -5.869,
+                "eur_yr_salaires_plein": 741.2,
+                "pct_salaires_plein": 1.6827,
                 "contains_modelled_tail": false
               },
               {
@@ -23462,6 +23568,8 @@
                 "eur_yr_salaires_lt": 492.4,
                 "eur_yr_long_terme": -3227.7,
                 "pct_ndv_long_terme": -5.809,
+                "eur_yr_salaires_plein": 984.9,
+                "pct_salaires_plein": 1.7724,
                 "contains_modelled_tail": false
               },
               {
@@ -23476,6 +23584,8 @@
                 "eur_yr_salaires_lt": 992.5,
                 "eur_yr_long_terme": -5405.5,
                 "pct_ndv_long_terme": -4.51,
+                "eur_yr_salaires_plein": 1985.0,
+                "pct_salaires_plein": 1.6561,
                 "contains_modelled_tail": true
               }
             ],
@@ -23492,6 +23602,8 @@
                 "eur_yr_salaires_lt": 2972.8,
                 "eur_yr_long_terme": -12114.9,
                 "pct_ndv_long_terme": -3.351,
+                "eur_yr_salaires_plein": 5945.6,
+                "pct_salaires_plein": 1.6443,
                 "contains_modelled_tail": true
               },
               {
@@ -23506,6 +23618,8 @@
                 "eur_yr_salaires_lt": 9651.7,
                 "eur_yr_long_terme": -32014.6,
                 "pct_ndv_long_terme": -2.692,
+                "eur_yr_salaires_plein": 19303.5,
+                "pct_salaires_plein": 1.6231,
                 "contains_modelled_tail": true
               }
             ],
@@ -23529,6 +23643,12 @@
             "r_lvt_incremental_meur": 25900.0,
             "wage_pass_through": 0.5,
             "r_wage_pass_through_meur": 11037.000000000002,
+            "wage_pass_through_options": [
+              0.25,
+              0.5,
+              0.75
+            ],
+            "r_wage_full_meur": 22074.000000000004,
             "employer_saving_engine_md": {
               "cotis_patronales_delta": 21.01,
               "smic_rgdu_slope": 19.73
@@ -29985,6 +30105,8 @@
                 "eur_yr_salaires_lt": 38.8,
                 "eur_yr_long_terme": -841.3,
                 "pct_ndv_long_terme": -5.572,
+                "eur_yr_salaires_plein": 77.6,
+                "pct_salaires_plein": 0.5141,
                 "contains_modelled_tail": true
               },
               {
@@ -29999,6 +30121,8 @@
                 "eur_yr_salaires_lt": 130.0,
                 "eur_yr_long_terme": -1253.0,
                 "pct_ndv_long_terme": -5.183,
+                "eur_yr_salaires_plein": 260.0,
+                "pct_salaires_plein": 1.0753,
                 "contains_modelled_tail": false
               },
               {
@@ -30013,6 +30137,8 @@
                 "eur_yr_salaires_lt": 188.8,
                 "eur_yr_long_terme": -1446.1,
                 "pct_ndv_long_terme": -5.244,
+                "eur_yr_salaires_plein": 377.7,
+                "pct_salaires_plein": 1.3696,
                 "contains_modelled_tail": false
               },
               {
@@ -30027,6 +30153,8 @@
                 "eur_yr_salaires_lt": 214.1,
                 "eur_yr_long_terme": -1225.9,
                 "pct_ndv_long_terme": -4.311,
+                "eur_yr_salaires_plein": 428.3,
+                "pct_salaires_plein": 1.5061,
                 "contains_modelled_tail": false
               },
               {
@@ -30041,6 +30169,8 @@
                 "eur_yr_salaires_lt": 270.2,
                 "eur_yr_long_terme": -1286.9,
                 "pct_ndv_long_terme": -4.444,
+                "eur_yr_salaires_plein": 540.5,
+                "pct_salaires_plein": 1.8661,
                 "contains_modelled_tail": false
               },
               {
@@ -30055,6 +30185,8 @@
                 "eur_yr_salaires_lt": 334.1,
                 "eur_yr_long_terme": -1581.9,
                 "pct_ndv_long_terme": -4.86,
+                "eur_yr_salaires_plein": 668.2,
+                "pct_salaires_plein": 2.0527,
                 "contains_modelled_tail": false
               },
               {
@@ -30069,6 +30201,8 @@
                 "eur_yr_salaires_lt": 312.6,
                 "eur_yr_long_terme": -2207.5,
                 "pct_ndv_long_terme": -5.75,
+                "eur_yr_salaires_plein": 625.2,
+                "pct_salaires_plein": 1.6285,
                 "contains_modelled_tail": false
               },
               {
@@ -30083,6 +30217,8 @@
                 "eur_yr_salaires_lt": 370.6,
                 "eur_yr_long_terme": -2584.8,
                 "pct_ndv_long_terme": -5.869,
+                "eur_yr_salaires_plein": 741.2,
+                "pct_salaires_plein": 1.6827,
                 "contains_modelled_tail": false
               },
               {
@@ -30097,6 +30233,8 @@
                 "eur_yr_salaires_lt": 492.4,
                 "eur_yr_long_terme": -3227.7,
                 "pct_ndv_long_terme": -5.809,
+                "eur_yr_salaires_plein": 984.9,
+                "pct_salaires_plein": 1.7724,
                 "contains_modelled_tail": false
               },
               {
@@ -30111,6 +30249,8 @@
                 "eur_yr_salaires_lt": 992.5,
                 "eur_yr_long_terme": -5405.5,
                 "pct_ndv_long_terme": -4.51,
+                "eur_yr_salaires_plein": 1985.0,
+                "pct_salaires_plein": 1.6561,
                 "contains_modelled_tail": true
               }
             ],
@@ -30127,6 +30267,8 @@
                 "eur_yr_salaires_lt": 2972.8,
                 "eur_yr_long_terme": -12114.9,
                 "pct_ndv_long_terme": -3.351,
+                "eur_yr_salaires_plein": 5945.6,
+                "pct_salaires_plein": 1.6443,
                 "contains_modelled_tail": true
               },
               {
@@ -30141,6 +30283,8 @@
                 "eur_yr_salaires_lt": 9651.7,
                 "eur_yr_long_terme": -32014.6,
                 "pct_ndv_long_terme": -2.692,
+                "eur_yr_salaires_plein": 19303.5,
+                "pct_salaires_plein": 1.6231,
                 "contains_modelled_tail": true
               }
             ],
@@ -30164,6 +30308,12 @@
             "r_lvt_incremental_meur": 25900.0,
             "wage_pass_through": 0.5,
             "r_wage_pass_through_meur": 11037.000000000002,
+            "wage_pass_through_options": [
+              0.25,
+              0.5,
+              0.75
+            ],
+            "r_wage_full_meur": 22074.000000000004,
             "employer_saving_engine_md": {
               "cotis_patronales_delta": 21.01,
               "smic_rgdu_slope": 19.73

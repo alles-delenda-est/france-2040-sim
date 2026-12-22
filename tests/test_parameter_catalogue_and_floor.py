@@ -219,3 +219,17 @@ def test_household_table_inputs_are_validated_and_catalogued():
     assert PARAMETER_BY_ID["vat_household_share"].value == pytest.approx(0.651)
     assert PARAMETER_BY_ID["employer_ssc_wage_pass_through"].epistemic_status == "assumption"
     assert PARAMETER_BY_ID["net_wage_share_of_gross"].value == pytest.approx(0.78)
+
+
+def test_wage_pass_through_options_bracket_the_central_value():
+    """The Atlas offers 25 / 50 / 75 % around the central 50 % (decision 2026-12-21)."""
+    from france_2040.parameters import (
+        EMPLOYER_SSC_WAGE_PASS_THROUGH,
+        EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS,
+        PARAMETER_BY_ID,
+    )
+
+    opts = EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS
+    assert list(opts) == sorted(opts) and EMPLOYER_SSC_WAGE_PASS_THROUGH in opts
+    lo, hi = PARAMETER_BY_ID["employer_ssc_wage_pass_through"].bounds
+    assert all(lo <= o <= hi for o in opts)

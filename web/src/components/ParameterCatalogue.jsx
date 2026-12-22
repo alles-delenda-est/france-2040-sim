@@ -8,6 +8,7 @@ const CATEGORY_LABELS = {
   epistemic_bands: 'Fourchettes & abattement plancher',
   sovereign_risk: 'Prime de risque souveraine',
   land_tax: 'Foncier & rente (LVT)',
+  household_incidence: 'Incidence ménages',
 }
 
 const fmtVal = (v) =>
