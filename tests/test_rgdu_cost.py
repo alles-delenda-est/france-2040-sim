@@ -144,16 +144,20 @@ def test_supply_effect_is_the_bozio_wasmer_calibration():
     from france_2040.simulator import _band_multiplier
 
     assert RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY == 0.10
-    bm = _band_multiplier("central")
-    for intensity in (0.5, 1.0):
-        *_, supply, _fin = _estimate_lever_impacts_2026_md(
-            {"smic_rgdu_slope": intensity},
-            {},
-            "central",
-            sigma_zero_floor=False,
-            cap_rate=1.0,
-        )
-        assert supply["labour_wedge"] == pytest.approx(bm * 0.10 * intensity)
+    for band in ("central", "prudent"):
+        bm = _band_multiplier(band)
+        for intensity in (0.5, 1.0):
+            *_, supply, _fin = _estimate_lever_impacts_2026_md(
+                {"smic_rgdu_slope": intensity},
+                {},
+                band,
+                sigma_zero_floor=False,
+                cap_rate=1.0,
+            )
+            assert supply["labour_wedge"] == pytest.approx(bm * 0.10 * intensity)
+            others = {k: v for k, v in supply.items() if k != "labour_wedge"}
+            assert all(v == pytest.approx(0.0) for v in others.values()), others
+    assert _band_multiplier("prudent") != 1.0  # the band multiplier is really exercised
 
 
 def test_rgdu_lever_no_longer_moves_ai_capture_or_panel_reallocation():
