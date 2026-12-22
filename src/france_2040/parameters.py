@@ -56,6 +56,12 @@ RGDU_EQTP_NET_D9_2023_EUR: float = 4_302.0
 RGDU_SMIC_NET_MONTHLY_2023_EUR: float = 1_383.08  # SMIC net from 1 May 2023
 # General relief envelope, 2026 law: 75.4 Md EUR in 2024 (vie-publique 295634), 76.8 for 2025.
 RGDU_RELIEF_ENVELOPE_MD: float = 75.0
+# Lasting GDP level gain of the RGDU redesign at full intensity (% of GDP), decision 2026-12-22.
+# Bozio-Wasmer (2024) central scenario, close to this design: "+9 460" FTE ("une neutralite en
+# emploi", ~+0.03 % of GDP) plus 2.7-5.5 Md EUR of extra wage bill from productivity, of
+# "ampleur incertaine" (at most ~0.1-0.2 % of GDP). 0.10 credits the first fully, the second in
+# part. Replaces 0.35 (+ reallocation and AI-capture inputs) set for the previous ~32 bn design.
+RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY: float = 0.10
 YIELD_DMTO_MD_PER_PT: float = 0.138
 YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = 2.6  # matches budget_fr_sim_test rend.is
 PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et moyens costing
@@ -273,6 +279,27 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         bounds=(73.0, 77.0),
         source="Groupe d'experts allègements, via vie-publique 295634 (75,4 Md€ en 2024) ; PLFSS",
         notes="Sert à caler le coût de la refonte RGDU sur le montant observé.",
+    ),
+    ParameterEntry(
+        id="rgdu_supply_gdp_effect",
+        category="behavioural",
+        label="Effet d'offre durable de la refonte RGDU (intensité 1)",
+        value=RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY,
+        unit="% du PIB",
+        epistemic_status="assumption",
+        bounds=(0.03, 0.20),
+        source=(
+            "Bozio-Wasmer (2024), scénario central (−4,05 pts au SMIC, sortie ~2,5 SMIC) : "
+            "« +9 460 » ETP, « une neutralité en emploi » ; masse salariale +2,7 à 5,5 Md€ "
+            "« grâce aux augmentations de productivité », d'« ampleur incertaine »"
+        ),
+        notes=(
+            "Bas : effet emploi seul (~0,03 %). Haut : gains de productivité entièrement crédités "
+            "(~0,2 %). Proportionnel à l'intensité (approximation : aux intensités basses, la "
+            "baisse au SMIC précède les gains au milieu de l'échelle). Le levier n'alimente plus "
+            "la réallocation du panel ni la captation des gains de l'IA (sans fondement "
+            "empirique). Remplace 0,35 % fixé pour la refonte précédente (~32 Md€)."
+        ),
     ),
     ParameterEntry(
         id="age_legal_hausse_yield",

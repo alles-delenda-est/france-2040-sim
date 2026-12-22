@@ -40,7 +40,9 @@ def compute_capture_rate_phi(
     """Compute French capture rate Φ ∈ [0.62, 0.85] without double-counting EPL.
 
     Driven primarily by product/energy/datacenter deregulation (#24) and labour
-    mobility/activation (#11, #12), with modest weight on EPL (#10, per Cette-Lopez-Mairesse).
+    mobility/activation (#11), with modest weight on EPL (#10, per Cette-Lopez-Mairesse).
+    The simulator passes ``rgdu_reform=0``: since 2026-12-22 the RGDU redesign (#12) has no
+    AI-capture effect (no empirical basis); the argument is kept for sensitivity runs.
     """
     dereg = min(max(energie_dereg, 0.0), 1.0)
     mobility = min(max(0.5 * are_activation_score + 0.5 * rgdu_reform, 0.0), 1.0)

@@ -91,8 +91,8 @@ and the funded-pension transition was 35–100 times too small.
   - the panel's IFI matches the yield with too few, too rich payers (wealth tail too heavy);
   - the 30 bn of rents is probably net, passed as gross;
   - capital income (~266 bn) has no target;
-  - the RGDU lever's supply-side effects (0.35 % of GDP, reallocation) were set for the old
-    design and need recalibrating to Bozio-Wasmer; its household wage effect is set to zero.
+  - the RGDU lever's supply effect is now 0.10 % of GDP (Bozio-Wasmer: ~10k FTE plus uncertain
+    wage gains); its main benefit, better pay progression, is not modelled.
 - Should the flagship package keep the Chile switch, given it now decides the result? Or should
   Équinoxe, Sweden or a slower switch be the default? This is Patrick's call. The same question
   applies to CapiModel's intro ladder.

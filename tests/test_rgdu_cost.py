@@ -135,3 +135,39 @@ def test_budget_uses_the_cost_schedule():
         cap_rate=1.0,
     )
     assert static_half["smic_rgdu_slope"] == pytest.approx(-rgdu_static_cost_md(0.5))
+
+
+def test_supply_effect_is_the_bozio_wasmer_calibration():
+    """Decision 2026-12-22: +0.10 % of GDP at full intensity (Bozio-Wasmer: ~+9,460 FTE plus
+    uncertain wage gains), proportional to intensity, scaled by the band multiplier."""
+    from france_2040.parameters import RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY
+    from france_2040.simulator import _band_multiplier
+
+    assert RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY == 0.10
+    bm = _band_multiplier("central")
+    for intensity in (0.5, 1.0):
+        *_, supply, _fin = _estimate_lever_impacts_2026_md(
+            {"smic_rgdu_slope": intensity},
+            {},
+            "central",
+            sigma_zero_floor=False,
+            cap_rate=1.0,
+        )
+        assert supply["labour_wedge"] == pytest.approx(bm * 0.10 * intensity)
+
+
+def test_rgdu_lever_no_longer_moves_ai_capture_or_panel_reallocation():
+    from france_2040.panel.generator import build_synthetic_panel
+    from france_2040.simulator import SimulationRequest, run_simulation
+
+    panel = build_synthetic_panel()
+    runs = [
+        run_simulation(
+            SimulationRequest(levers=lev, financement={}, band="central", ai_enabled=True),
+            panel=panel,
+        )
+        for lev in ({}, {"smic_rgdu_slope": 1.0})
+    ]
+    ai = [[r.ai_tfp_level_pct for r in res.apu_rows] for res in runs]
+    assert ai[0] == ai[1]
+    assert runs[0].final_panel_summary == runs[1].final_panel_summary

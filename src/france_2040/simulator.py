@@ -52,6 +52,7 @@ from france_2040.parameters import (
     BAND_MULTIPLIERS,
     IR_BEHAVIOURAL_EROSION_SHARE,
     PFU_BEHAVIOURAL_EROSION_SHARE,
+    RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY,
     TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
     TIER3_ONDAM_MD_PER_PP,
     TIER3_REGALIEN_ED_MD_PER_UNIT,
@@ -223,7 +224,7 @@ def _estimate_lever_impacts_2026_md(
         "labour_wedge": bm
         * (
             max(0.0, -levers.get("cotis_patronales_delta", 0.0)) * 0.22
-            + levers.get("smic_rgdu_slope", 0.0) * 0.35
+            + levers.get("smic_rgdu_slope", 0.0) * RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY
             + max(0.0, -levers.get("travail_assurance_chomage", 0.0)) * 0.03
         ),
         "age_legal_participation": bm * max(-0.4, age_shift * 0.38),
@@ -325,7 +326,9 @@ def run_simulation(
         ai_enabled=request.ai_enabled and not request.sigma_zero_floor,
         energie_dereg=request.levers.get("energie_deregulation", 0.0),
         are_activation_score=max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
-        rgdu_reform=request.levers.get("smic_rgdu_slope", 0.0),
+        # The RGDU redesign no longer feeds the AI-capture rate (no empirical basis; its
+        # supply effect is RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY in the labour wedge only).
+        rgdu_reform=0.0,
         epl_reform=request.levers.get("travail_licenciement", 0.0),
     )
 
@@ -474,10 +477,10 @@ def run_simulation(
 
     # Advance 40,000-household longitudinal panel from 2026 to 2056
     cur_panel = base_panel
+    # The RGDU redesign (smic_rgdu_slope) no longer adds to reallocation (decision 2026-12-22).
     reallocation = min(
         1.0,
         0.4 * request.levers.get("travail_licenciement", 0.0)
-        + 0.35 * request.levers.get("smic_rgdu_slope", 0.0)
         + 0.25 * max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
     )
     capi_share = 0.0 if pension_mode in (0, 1) else (0.14 if pension_mode == 2 else 0.75)
