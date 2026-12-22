@@ -163,3 +163,7 @@ def test_property_taxes_replaced_by_lvt_are_on_the_panel(panel):
     # IFI: declared share calibrated to the DGFiP 2024 yield (2.2 bn).
     assert base["ifi"] == pytest.approx(2_200.0, rel=0.15)
     assert ref == {"ifi": 0.0, "dmto": 0.0, "thrs": 0.0}
+    # S3 (no "_IFI") abolishes the duties but keeps IFI.
+    res_s3 = compute_panel_incidence_with_policyengine(panel, {"lvt_scenario": 4.0}, year=2025)
+    assert res_s3.property_taxes_reform_meur["ifi"] == pytest.approx(base["ifi"])
+    assert res_s3.property_taxes_reform_meur["dmto"] == 0.0

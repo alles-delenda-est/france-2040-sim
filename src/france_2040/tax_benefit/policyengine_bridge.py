@@ -63,6 +63,8 @@ _STATUS_PRIVATE_EMPLOYEE = 0
 _STATUS_UNEMPLOYED = 3
 # Panel tenure codes for owners (0 = outright, 1 = mortgage; see panel/generator.py).
 _OWNER_TENURES = (0, 1)
+# THRS only on other property above this value (policyengine-fr population/archetypes.py).
+_THRS_MIN_OTHER_PROPERTY_EUR = 50_000.0
 
 
 def _property_market_values(panel: SyntheticPanel) -> tuple[np.ndarray, np.ndarray]:
@@ -70,9 +72,14 @@ def _property_market_values(panel: SyntheticPanel) -> tuple[np.ndarray, np.ndarr
 
     Derived from land value and rental income with policyengine-fr's population ratios
     (land = 0.55 x main residence + 0.58 x other property; rents = 3.6 % x other property).
+    Owners only: the panel holds land only for owners, so the property taxes an LVT swap
+    abolishes fall on the same households as the land tax that replaces them. (Every panel
+    household has some rent; non-owners hold 1.9 of the 30 bn, none near the IFI threshold.)
     """
-    other = np.maximum(panel.revenus_fonciers, 0.0) / IFI_RENTAL_GROSS_YIELD
     is_owner = np.isin(panel.tenure, _OWNER_TENURES)
+    other = np.where(
+        is_owner, np.maximum(panel.revenus_fonciers, 0.0) / IFI_RENTAL_GROSS_YIELD, 0.0
+    )
     land_rp = np.maximum(panel.valeur_terrain - IFI_LAND_SHARE_OTHER_PROPERTY * other, 0.0)
     rp = np.where(is_owner, land_rp / IFI_LAND_SHARE_MAIN_RESIDENCE, 0.0)
     return rp, other
@@ -81,16 +88,25 @@ def _property_market_values(panel: SyntheticPanel) -> tuple[np.ndarray, np.ndarr
 def _property_tax_inputs(panel: SyntheticPanel) -> dict[str, np.ndarray]:
     """Per-household property inputs for policyengine-fr, so the taxes an LVT swap replaces
     are all present: IFI (declared values), transfer duties (DMTO, annualised) and the
-    second-home tax (THRS). The two duties are allocated by market value to the published
-    household totals: policyengine-fr would compute DMTO on the IFI inputs, which are
-    declared values (~1/3 of market), so they are passed directly.
+    second-home tax (THRS). The two are allocated to the published household totals:
+    policyengine-fr would compute DMTO on the IFI inputs, which are declared values (~1/3 of
+    market), so they are passed directly. DMTO is spread by market value: an expected annual
+    burden (~0.18 % of value, i.e. ~5.8 % duty x 3.1 % turnover), not the cash paid by movers.
+    THRS falls on other property above 50 kEUR, as in policyengine-fr's archetypes.
     """
     rp, other = _property_market_values(panel)
     targets = PublishedTablesAdapter().load_tables().macro_targets_2026
+    for key in ("dmto_meur", "thrs_meur"):
+        if not targets.get(key, 0.0) > 0.0:
+            raise ValueError(f"published target {key!r} missing or not positive")
     w = panel.weights
     market = rp + other
-    dmto = targets["dmto_meur"] * 1e6 * market / max(float(np.sum(w * market)), 1.0)
-    thrs = targets["thrs_meur"] * 1e6 * other / max(float(np.sum(w * other)), 1.0)
+    second_homes = np.where(other > _THRS_MIN_OTHER_PROPERTY_EUR, other, 0.0)
+    bases = (float(np.sum(w * market)), float(np.sum(w * second_homes)))
+    if min(bases) <= 0.0:
+        raise ValueError("panel has no property to carry DMTO or THRS")
+    dmto = targets["dmto_meur"] * 1e6 * market / bases[0]
+    thrs = targets["thrs_meur"] * 1e6 * second_homes / bases[1]
     return {
         "ifi_rp": IFI_DECLARED_SHARE_OF_MARKET * rp,
         "ifi_other": IFI_DECLARED_SHARE_OF_MARKET * other,
@@ -130,7 +146,9 @@ COVERAGE_NOTE = (
     "d'emploi, et taxe de transition retraites (panneau séparé). La vue « long terme » ajoute "
     "la part estimée des baisses de cotisations employeurs (dont allègements au SMIC) "
     "transmise aux salaires nets (hypothèse, voir le catalogue des paramètres). Déciles de niveau de vie (revenu disponible par unité de "
-    "consommation, seuils calculés sur les personnes)."
+    "consommation, seuils calculés sur les personnes). L'IFI du panel reproduit le rendement "
+    "(2,2 Md€) avec trop peu de redevables trop riches : l'effet de sa suppression est "
+    "surestimé en haut de la distribution."
 )
 
 
