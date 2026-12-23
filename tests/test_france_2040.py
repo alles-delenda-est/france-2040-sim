@@ -117,3 +117,78 @@ def test_policyengine_fr_live_bridge_runs_on_panel():
     assert out.available is True
     assert len(out.deciles) == 10
     assert np.isfinite(out.r_stat_meur)
+
+
+def test_panel_top_tail_pensions_and_rents_are_calibrated():
+    """Pensions are capped at the rule-based maximum without changing the national total, and
+    rental income matches DGFiP's declared total and the IFI-household average (review
+    2026-12-21: before, the top 0.1 % averaged 598 kEUR of pensions and 205 kEUR of rents)."""
+    import numpy as np
+
+    from france_2040.adapters import PublishedTablesAdapter
+    from france_2040.panel.generator import MAX_HOUSEHOLD_PENSION_EUR, build_synthetic_panel
+
+    targets = PublishedTablesAdapter().load_tables().macro_targets_2026
+    p = build_synthetic_panel()
+    w = p.weights
+    assert p.pension_retraite.max() <= MAX_HOUSEHOLD_PENSION_EUR
+    assert np.all(p.revenus_fonciers[~np.isin(p.tenure, (0, 1))] == 0.0)
+    for arr in (p.pension_retraite, p.revenus_capital, p.revenus_fonciers, p.salaire_brut):
+        assert np.all(np.isfinite(arr)) and np.all(arr >= 0.0)
+    assert np.sum(w * p.pension_retraite) / 1e6 == pytest.approx(
+        targets["pensions_brutes_meur"], rel=1e-3
+    )
+    assert np.sum(w * p.revenus_fonciers) / 1e6 == pytest.approx(
+        targets["revenus_fonciers_meur"], rel=0.02
+    )
+    order = np.argsort(-p.patrimoine_net)
+    top = order[np.cumsum(w[order]) / w.sum() <= targets["foyers_ifi"] / w.sum()]
+    top_mean = np.sum(w[top] * p.revenus_fonciers[top]) / np.sum(w[top])
+    assert top_mean == pytest.approx(targets["revenus_fonciers_moyen_foyers_ifi_eur"], rel=0.05)
+    # The motivating claims: the top 0.1 % by gross income no longer has impossible pensions
+    # or rents (before: 598 kEUR and 205 kEUR a year on average)
+    gross = p.salaire_brut + p.pension_retraite + p.revenus_capital + p.revenus_fonciers
+    o = np.argsort(gross)
+    top01 = o[np.cumsum(w[o]) / w.sum() > 0.999]
+    assert np.sum(w[top01] * p.pension_retraite[top01]) / np.sum(w[top01]) < 150_000.0
+    assert np.sum(w[top01] * p.revenus_fonciers[top01]) / np.sum(w[top01]) < 60_000.0
+
+
+def test_rental_income_calibration_rejects_bad_targets():
+    import numpy as np
+
+    from france_2040.panel.generator import _calibrate_rental_income
+
+    wealth = np.array([1e4, 1e5, 1e6, 1e7])
+    weights = np.ones(4)
+    with pytest.raises(ValueError):
+        _calibrate_rental_income(wealth, weights, total_eur=0.0, top_mean_eur=1.0, top_share=0.25)
+    with pytest.raises(ValueError):  # the top quarter cannot hold more than the total
+        _calibrate_rental_income(
+            wealth, weights, total_eur=100.0, top_mean_eur=500.0, top_share=0.25
+        )
+    with pytest.raises(ValueError, match="positive wealth"):
+        _calibrate_rental_income(
+            np.zeros(4), weights, total_eur=100.0, top_mean_eur=10.0, top_share=0.25
+        )
+
+
+def test_pension_cap_holds_in_projection_years():
+    """Households retiring in projection years stay under the (indexed) pension ceiling."""
+    from france_2040.panel.generator import MAX_HOUSEHOLD_PENSION_EUR, build_synthetic_panel
+    from france_2040.panel.transitions import step_panel_year
+
+    p = build_synthetic_panel()
+    for k, year in enumerate(range(2027, 2037)):
+        p = step_panel_year(
+            p,
+            year,
+            nominal_wage_growth=0.03,
+            ai_tfp_pp=0.0,
+            labour_reallocation_score=0.0,
+            immigration_selection=0.0,
+            target_age_legal=64.0,
+            pension_capi_share=0.0,
+            capi_nominal_return=0.065,
+        )
+        assert p.pension_retraite.max() <= MAX_HOUSEHOLD_PENSION_EUR * 1.02 ** (k + 1) * 1.000001
