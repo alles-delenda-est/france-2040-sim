@@ -32,11 +32,13 @@ every cut is multiplied by 0.63: **2,640 €** before tax.
 | Full package, Md€ a year | Équinoxe | Legal age |
 |---|---|---|
 | Gross total, from the budget | 20.5 | 9.9 |
-| Lost by households after tax and benefits | 12.3 | 6.8 |
-| Share returned as lower tax or higher benefits | **40 %** | 31 % |
+| Lost by households after tax and benefits | 12.7 | 7.0 |
+| Share returned as lower tax or higher benefits | **38 %** | 30 % |
 
-**This checks a budget assumption.** The public accounts assume that 38 % of the Équinoxe cuts comes back as lower tax
-(`high_pension_tax_return_share`). policyengine-fr finds 40 % on the panel, by a separate route.
+**The 38 % does not confirm the budget's 38 %** (`high_pension_tax_return_share`). Both use the same tax schedule, and the
+panel has too many high pensions, which are taxed more. It is an upper estimate. Under today's tax law, without the rest of
+the package, the panel gives 37.5 %. IPP Note 129, on administrative pension records, gives less: about 32 % for pensioners
+above 3,000 € a month (figure recorded in the 23 December decision notes of `budget_fr_sim_test`).
 
 ## Limits
 
@@ -44,8 +46,20 @@ every cut is multiplied by 0.63: **2,640 €** before tax.
   which the table leaves out. Most people concerned would work or receive another benefit.
 - **Read averages, not individual cases.** In reality some people lose the whole pension of those years and others lose
   nothing. The table spreads the loss, about 12 % of the pensions paid at those ages.
-- **The panel has too many high pensions.** Pensions above 4,000 € a month total 119 Md€ in the panel, against about 49 Md€ in
-  CapiModel's table. Applied as they stand, the rates would save 32.6 Md€ instead of 20.5, hence the factor 0.63. It keeps the
-  total right, but spreads the loss over too many people and makes each individual cut too small.
+- **The panel has too many high pensions.** Pensions above 4,000 € a month total 119 Md€ in the panel. CapiModel implies 49 Md€
+  in its review note (`critique.md`: 9.8 Md€ saved at 20 %) and 60 to 67 Md€ in its code (`DREES_DECILES`, for 15.4 to 17.2 million
+  retirees). Applied as they stand, the rates would save 32.6 Md€ instead of 20.5, hence the factor 0.63. It keeps the total
+  right, but spreads the loss over too many people and makes each individual cut too small.
+- **Whether the ninth or the top tenth loses most is uncertain.** It depends on how much of the Équinoxe cut falls on pensions
+  above 4,000 €, and CapiModel's two sources disagree. The table lies between them:
+
+| Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
+|---|---|---|---|
+| 48 % (CapiModel, `critique.md`) | −9.0 % | −8.0 % | −5.8 % |
+| **73 % (this table)** | **−8.2 %** | **−8.5 %** | **−6.4 %** |
+| 79 % (CapiModel, code) | −8.0 % | −8.5 % | −6.6 % |
+
 - Couples: 60 % of the household's pension goes to the reference person and 40 % to the spouse, as elsewhere in the table.
+- A legal age below 64 can be simulated, but the gain goes to people of 62 and 63 who already draw a pension, not to new
+  retirees. No published package uses it.
 - Not included: the automatic cuts of the Swedish mode, and the Chile switch (taxes that may finance it are shown apart).

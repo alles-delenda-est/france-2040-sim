@@ -361,7 +361,7 @@ def _panel_pension_losses(
     panel: SyntheticPanel, idx: np.ndarray, w_sub: np.ndarray, **totals: float
 ) -> PensionLosses:
     """Budget pension savings split between reference persons (row 0) and spouses (row 1)."""
-    age_ref = np.round(np.asarray(panel.age_ref[idx], dtype=np.float64))
+    age_ref = np.asarray(panel.age_ref[idx], dtype=np.float64)
     return pension_losses(
         _pensions_by_person(panel, idx),
         np.stack([age_ref, np.maximum(20.0, age_ref - 1.0)]),
@@ -644,11 +644,15 @@ def compute_panel_incidence_with_policyengine(
         )
 
         def _income_with_lower_pensions(loss: np.ndarray) -> np.ndarray:
+            # The indexation reform scales the pensions given here, so the loss is scaled back:
+            # otherwise a 2.5 % under-indexation would also shrink the budget's total by 2.5 %.
+            index_factor = 1.0 + lever_values.get("indexation_pensions", 0.0) / 100.0
+            lower = pensions - loss / index_factor
             for i in range(n_sub):
                 for row, prefix in enumerate(("p", "s")):
                     person = individus.get(f"{prefix}{i}")
-                    if person is not None and loss[row, i] != 0.0:
-                        person["pension_retraite"][y_str] = float(pensions[row, i] - loss[row, i])
+                    if person is not None:
+                        person["pension_retraite"][y_str] = float(lower[row, i])
             system = CountryTaxBenefitSystem(strict_years=False)
             sim = SimulationBuilder().build_from_entities(
                 system if reform_cls is None else reform_cls(system), data

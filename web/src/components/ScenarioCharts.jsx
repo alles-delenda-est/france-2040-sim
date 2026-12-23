@@ -515,8 +515,9 @@ export default function ScenarioCharts({
               {microsim.r_equinoxe_meur !== undefined && (
                 <>
                   {' '}
-                  · pensions Équinoxe <strong>{fmtMd(microsim.r_equinoxe_meur)}</strong> · âge légal{' '}
-                  <strong>{fmtMd(microsim.r_legal_age_meur)}</strong> (après impôts et prestations)
+                  · pensions en moins, après impôts et prestations : Équinoxe{' '}
+                  <strong>{fmtMd(microsim.r_equinoxe_meur)}</strong>, âge légal{' '}
+                  <strong>{fmtMd(microsim.r_legal_age_meur)}</strong>
                 </>
               )}
               {microsim.r_wage_pass_through_meur !== undefined && (

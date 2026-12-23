@@ -531,7 +531,10 @@ def run_simulation(
         # Household table: the levers, plus the taxes that finance tax cuts (VAT, CSG and
         # incremental land-value tax), which households pay too.
         microsim_levers = dict(request.levers)
-        age_shift = request.levers.get("age_legal", REFERENCE_LEGAL_AGE) - REFERENCE_LEGAL_AGE
+        # Same floor of two years below current law as macro/pensions.py
+        age_shift = max(
+            request.levers.get("age_legal", REFERENCE_LEGAL_AGE) - REFERENCE_LEGAL_AGE, -2.0
+        )
         csg_fin_pts = fin_flows["csg"] / params_for("csg").yield_md_per_pt_2025
         if csg_fin_pts > 1e-9:
             microsim_levers["csg_activite_delta"] = (

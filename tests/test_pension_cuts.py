@@ -116,7 +116,7 @@ def test_simulator_passes_the_budget_totals(
 @pytest.mark.skipif(not is_policyengine_available(), reason="policyengine-fr not installed")
 def test_household_table_carries_the_pension_cuts():
     """The gross totals are the budget's; households lose less, because their taxes fall too."""
-    levers = {"csg_activite_delta": 1.0}
+    levers = {"csg_activite_delta": 1.0, "indexation_pensions": -2.5}
     kw = {"year": 2025, "sample_stride": 20}
     panel = build_synthetic_panel()
     before = compute_panel_incidence_with_policyengine(panel, levers, **kw)
@@ -149,5 +149,42 @@ def test_household_table_carries_the_pension_cuts():
     equinoxe = [d["eur_yr_equinoxe"] for d in after.deciles]
     assert min(equinoxe) == equinoxe[-1]
     assert sum(equinoxe[:5]) > 0.05 * sum(equinoxe)
-    # Tax returned: same order as the budget's 38 % for high pensions
-    assert 0.15 < after.equinoxe_tax_return_share < 0.50
+    # Tax returned: a third or more of high pensions, less on the pensions of ages 64 to 66
+    assert 0.33 < after.equinoxe_tax_return_share < 0.42
+    assert 0.20 < after.legal_age_tax_return_share < 0.36
+
+
+@pytest.mark.skipif(not is_policyengine_available(), reason="policyengine-fr not installed")
+def test_under_indexation_does_not_shrink_the_pension_cuts(monkeypatch):
+    """The pensions the engine sees fall by the budget's total, also when indexation is cut."""
+    from policyengine_core.simulations import Simulation
+
+    totals = []
+    calculate = Simulation.calculate
+
+    def spy(self, name, period, *a, **kw):
+        if name == "revenu_disponible":
+            # The indexation reform leaves the input as it is and adds an "effective" pension
+            known = self.tax_benefit_system.variables
+            paid = "pension_retraite_effective"
+            paid = paid if paid in known else "pension_retraite"
+            pension = self.populations["menage"].sum(calculate(self, paid, period))
+            totals.append(float(np.sum(menage_weights * pension)) / 1e9)
+        return calculate(self, name, period, *a, **kw)
+
+    panel = build_synthetic_panel()
+    idx = np.arange(0, panel.n_records, 20)
+    menage_weights = panel.weights[idx] * (panel.weights.sum() / panel.weights[idx].sum())
+    monkeypatch.setattr(Simulation, "calculate", spy)
+    compute_panel_incidence_with_policyengine(
+        panel,
+        {"indexation_pensions": -2.5},
+        year=2025,
+        sample_stride=20,
+        equinoxe_total_md=20.5,
+        legal_age=66.5,
+        legal_age_total_md=9.9,
+    )
+    _, reformed, equinoxe, legal_age = totals
+    assert reformed - equinoxe == pytest.approx(20.5, rel=2e-3)
+    assert equinoxe - legal_age == pytest.approx(9.9, rel=2e-3)

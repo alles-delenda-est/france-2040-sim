@@ -20,8 +20,8 @@ Items carried over from `weekend-review/france-2040/review_notes_round2.md` §I 
     - no growth effect for the land tax, the pension allowance, the flat tax on capital income or spending cuts.
     Also uncatalogued: the output responses of the balance (0.436 / 0.60), the demand multiplier (0.45) and its persistence (0.70), growth (1.1 %), the rent-recapture factor (0.08) and the land constants.
 11. **Benefit savings net of the tax they lose (fixed 2026-12-23):** pension indexation (return 20 %), Équinoxe (38 %), unemployment insurance and Swedish automatic cuts (20 %). Effect at that step: 2040 debt of the flagship 63.7 % of GDP instead of 60.4 %. Remaining:
-    - the 38 % is an average; policyengine-fr finds 40 % on the household panel, with the rest of the package in force ([HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md));
-    - the household panel holds too many pensions above 4,000 € a month (119 Md€ against about 49 in CapiModel's table);
+    - the 38 % is probably high: policyengine-fr also gives 38 % on the household panel, but that is an upper estimate; IPP Note 129 gives about 32 % above 3,000 € a month ([HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md));
+    - the household panel holds too many pensions above 4,000 € a month (119 Md€ against 49 to 67 in CapiModel), so the split of the Équinoxe cuts between the top two tenths is uncertain;
     - **unemployment insurance:** policyengine-fr measures a return of about 35 %, not 20 % (about 0.8 Md€ a year in the flagship);
     - **legal age:** pensions not paid also lose tax (about 2.5 Md€ a year in the flagship at 20 %). Not deducted: budget_fr_sim_test calibrated the total effect, growth included, on the COR (+0.35 % of GDP per year of age, COR +0.3 to +0.6). In the very pessimistic case, which has no growth gain, the taxes on the extra wages are left out too;
     - demand uses the legal-age saving before its 20 % spill-over to other benefits, and the tier breakdown omits the small land-value recapture (0.11 Md€): both older than this change;
