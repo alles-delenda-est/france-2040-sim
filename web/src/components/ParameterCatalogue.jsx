@@ -7,6 +7,7 @@ const CATEGORY_LABELS = {
   tier3: 'Économies supposées (T3)',
   epistemic_bands: 'Fourchettes & abattement plancher',
   sovereign_risk: 'Prime de risque souveraine',
+  ai_capture: "Captation des gains de l'IA",
   land_tax: 'Foncier & rente (LVT)',
   household_incidence: 'Incidence ménages',
 }

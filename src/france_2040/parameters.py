@@ -98,6 +98,16 @@ BAND_MULTIPLIERS: dict[str, float] = {
 
 # Read by macro/risk_premium.py (central slope and estimation range): single source.
 RISK_PREMIUM_DEFAULT_SLOPE_BP: float = 3.0
+# Share of the frontier AI productivity gain that France captures (macro/ai_productivity.py):
+# starting value, cap, and weight of each reform lever in the lift between the two. No source
+# identifies the weights: evidence and limits in docs/AI_CAPTURE.md.
+AI_CAPTURE_STATUS_QUO: float = 0.62
+AI_CAPTURE_CEILING: float = 0.85
+AI_CAPTURE_WEIGHT_DEREG: float = 0.50
+AI_CAPTURE_WEIGHT_ARE: float = 0.175
+AI_CAPTURE_WEIGHT_EPL: float = 0.15
+# RGDU redesign: excluded by the simulator since 2026-12-22, kept for sensitivity runs only.
+AI_CAPTURE_WEIGHT_RGDU_EXCLUDED: float = 0.175
 EMPIRICAL_DEBT_RANGE_MAX_PCT: float = 200.0
 # Highest share of total land rent the incremental LVT may target. 0.92 (the previous silent
 # clamp, now reported as a shortfall): at 0.92 the incremental rate is already ~40 % of land
@@ -488,6 +498,95 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         bounds=(180.0, 220.0),
         source="macro/risk_premium.py (EMPIRICAL_DEBT_RANGE_MAX = 2,0)",
         notes="Drapeau d'alerte au-dessus de 200 % du PIB (extrapolation hors échantillon).",
+    ),
+    ParameterEntry(
+        id="ai_capture_status_quo",
+        category="ai_capture",
+        label="Captation des gains de l'IA sans réforme (Φ)",
+        value=AI_CAPTURE_STATUS_QUO,
+        unit="part du gain frontière",
+        epistemic_status="assumption",
+        bounds=(0.50, 0.83),
+        source=(
+            "Aucune source ne donne ce chiffre. Repère : OCDE (Filippucci et al. 2025), adoption "
+            "de l'IA en 2034 de 15–50 % en France, Italie, Japon contre 30–60 % aux États-Unis, "
+            "Canada, Royaume-Uni, Allemagne"
+        ),
+        notes=(
+            "Bornes : rapport des bas (15/30) et des hauts (50/60) de fourchette. S'applique aussi "
+            "au statu quo. Pèse surtout sur l'écart avec le statu quo : sur ces bornes, l'écart de "
+            "dette 2056 entre le choc d'offre et le statu quo varie de 17 points de PIB, contre 7,5 "
+            "entre les options « sans effet » et « poids relevés » (bande centrale)."
+        ),
+    ),
+    ParameterEntry(
+        id="ai_capture_ceiling",
+        category="ai_capture",
+        label="Plafond de captation des gains de l'IA (Φ)",
+        value=AI_CAPTURE_CEILING,
+        unit="part du gain frontière",
+        epistemic_status="assumption",
+        bounds=(0.83, 0.95),
+        source=(
+            "Ordre de grandeur : FMI WP/25/67, la réglementation réduirait les gains de l'IA en "
+            "Europe de « well over 30 percent » (scénarios illustratifs)"
+        ),
+        notes=(
+            "Un plafond, pas une cible : avec les poids centraux, les leviers atteignent au plus "
+            "0,81. Le FMI ne donne pas le chiffre de 0,85 ; bornes conventionnelles, au-dessus de "
+            "celles de la valeur sans réforme."
+        ),
+    ),
+    ParameterEntry(
+        id="ai_capture_weight_dereg",
+        category="ai_capture",
+        label="Poids de l'énergie & des permis (#24) dans la captation de l'IA",
+        value=AI_CAPTURE_WEIGHT_DEREG,
+        unit="part de la hausse de Φ",
+        epistemic_status="assumption",
+        bounds=(0.0, 0.65),
+        source=(
+            "Cette, Lopez & Mairesse (NBER WP 19488) : la réglementation des marchés en amont "
+            "freine R&D et TIC. FMI WP/25/67 teste d'autres règles (AI Act, données, professions)"
+        ),
+        notes=(
+            "Appui partiel : aucune étude trouvée ne relie prix de l'énergie ou permis à l'adoption "
+            "de l'IA par les entreprises."
+        ),
+    ),
+    ParameterEntry(
+        id="ai_capture_weight_are",
+        category="ai_capture",
+        label="Poids de l'assurance chômage (#11) dans la captation de l'IA",
+        value=AI_CAPTURE_WEIGHT_ARE,
+        unit="part de la hausse de Φ",
+        epistemic_status="assumption",
+        bounds=(0.0, 0.25),
+        source=(
+            "Aucun appui direct. IPP, rapport 55 (2025), réforme de 2021 : plus de jours "
+            "travaillés, pas d'effet détecté sur contrats, salaires ou transitions"
+        ),
+        notes=(
+            "Le poids le moins étayé. Canton (Commission européenne, 2026) recommande souplesse et "
+            "sécurité des travailleurs ensemble, ce qui ne plaide pas pour une baisse de l'ARE."
+        ),
+    ),
+    ParameterEntry(
+        id="ai_capture_weight_epl",
+        category="ai_capture",
+        label="Poids de la protection de l'emploi (#10) dans la captation de l'IA",
+        value=AI_CAPTURE_WEIGHT_EPL,
+        unit="part de la hausse de Φ",
+        epistemic_status="assumption",
+        bounds=(0.0, 0.50),
+        source=(
+            "Canton (Commission européenne, 2026) : un point d'indice OCDE de moins (≈ écart "
+            "France–Danemark) va avec 9 à 10 points d'adoption de l'IA en plus ; association, pas causalité"
+        ),
+        notes=(
+            "Le levier le mieux étayé des trois, avec le poids le plus faible. Voir aussi Cette, "
+            "Lopez & Mairesse (NBER WP 22603) sur TIC et R&D."
+        ),
     ),
     ParameterEntry(
         id="lvt_max_rent_absorption_guard",

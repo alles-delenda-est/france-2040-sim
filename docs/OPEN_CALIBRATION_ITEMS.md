@@ -9,3 +9,4 @@ Items carried over from `weekend-review/france-2040/review_notes_round2.md` §I 
 5. **France-specific LVT capitalisation rate:** Expand empirical evidence beyond Palmon & Smith (1998) for the `60%–100%` capitalisation sensitivity band.
 6. **ARE 2026 decree citations:** Reconcile exact statutory instrument numbers for the 2026 Unédic convention / *rupture conventionnelle* cap.
 7. **Insee national-accounts classification of OPH:** Confirm ESA 2010 general-government perimeter status for OPH social-housing asset sales (#16).
+9. **AI capture rate (2026-12-23):** no source identifies the starting value, the cap or the lever weights (`docs/AI_CAPTURE.md`). Open: move the unemployment-insurance weight (0.175) to employment protection, which has the better evidence; catalogue the frontier AI path (0.10 / 0.30 / 0.65 points a year).
