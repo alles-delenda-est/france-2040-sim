@@ -18,7 +18,7 @@ LeverFamily = Literal[
 
 TIER_LABELS: dict[LeverTier, str] = {
     1: "T1 · Chiffrage statutaire (barème / policyengine-fr)",
-    2: "T2 · Canal macro (élasticité sourcée)",
+    2: "T2 · Canal macro (effet estimé)",
     3: "T3 · Trajectoire d'économies supposée",
 }
 
@@ -71,7 +71,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         label="Extension AF dès le 1er enfant (% BMAF)",
         family="family_demography",
         tier=1,
-        secondary_tier=2,
+        secondary_tier=None,
         unit="% BMAF 1er enfant",
         min_val=0.0,
         max_val=0.32,
@@ -79,7 +79,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Étend les AF au 1er enfant (coût ~2,8–3,6 Md€/an à 16 % BMAF) ; canal natalité optionnel (0 en Prudent).",
+        summary="Étend les AF au 1er enfant (coût ~2,8–3,6 Md€/an à 16 % BMAF). Aucun effet sur la natalité n'est modélisé.",
         citation="DSS / LexImpact ; Laroque & Salanié (2014) ; policyengine_fr make_af_premier_enfant_reform",
     ),
     LeverSpec(
@@ -131,7 +131,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale proportionnellement les taux marginaux de l'IR (+ ETI & émigration fiscale T2).",
+        summary="Décale proportionnellement les taux marginaux de l'IR. Perte forfaitaire de 20 % pour les changements de comportement.",
         citation="DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
     ),
     LeverSpec(
@@ -148,7 +148,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026) avec élasticité épargne/émigration T2.",
+        summary="Décale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026). En cas de hausse, perte forfaitaire de 35 % pour les changements de comportement.",
         citation="CGI art. 200 A ; LFSS 2026 art. 12 ; policyengine_fr make_pfu_delta_reform",
     ),
     LeverSpec(
@@ -157,7 +157,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         label="Variation du taux normal de TVA (20 %)",
         family="tax_land_capital",
         tier=1,
-        secondary_tier=2,
+        secondary_tier=None,
         unit="points de %",
         min_val=-3.0,
         max_val=5.0,
@@ -165,7 +165,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale le taux normal de TVA (20 %), incidence ménages pondérée sur BDF Insee.",
+        summary="Décale le taux normal de TVA (20 %), incidence ménages pondérée sur BDF Insee. Effet de long terme sur la croissance non compté.",
         citation="Insee BDF ; policyengine_fr make_tva_delta_reform",
     ),
     # C. Labour Wedge & Labour Market (5)
@@ -192,7 +192,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         label="CSG activité / toutes bases",
         family="labour_wedge_market",
         tier=1,
-        secondary_tier=2,
+        secondary_tier=None,
         unit="points de %",
         min_val=-3.0,
         max_val=4.0,
@@ -200,7 +200,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale la CSG sur salaires ou toutes bases (avec marge extensive e_L ≈ 0,25).",
+        summary="Décale la CSG sur toutes les assiettes. Effet de long terme sur l'offre de travail non compté.",
         citation="policyengine_fr make_csg_all_bases_delta_reform",
     ),
     LeverSpec(
@@ -297,10 +297,10 @@ LEVERS: tuple[LeverSpec, ...] = (
     LeverSpec(
         id="indexation_pensions",
         num=15,
-        label="Indexation des pensions (uniforme ou ciblée D-P6)",
+        label="Indexation des pensions (uniforme)",
         family="pensions_capitalisation",
         tier=1,
-        secondary_tier=2,
+        secondary_tier=None,
         unit="points de %",
         min_val=-3.0,
         max_val=2.0,
@@ -308,8 +308,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Sous/sur-indexation des retraites (propagée RFR, CSG/CRDS/CASA, IR) avec décalage prestations 20 %.",
-        citation="IPP Note n° 129 ; policyengine_fr make_pension_indexation_reform & D-P6",
+        summary="Sous/sur-indexation uniforme des retraites. Rendement brut : le retour d'environ 20 % (IR, CSG, aides) n'est pas déduit.",
+        citation="IPP Note n° 129 ; policyengine_fr make_pension_indexation_reform",
     ),
     LeverSpec(
         id="hlm_cdc_transition",
@@ -360,7 +360,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Lève l'encadrement prolongé jusqu'au 24 nov. 2028 (Loi 2026-1072 ; 9 territoires / 68 communes, effet macro faible).",
+        summary="Lève l'encadrement prolongé jusqu'au 24 nov. 2028 (Loi 2026-1072 ; 9 territoires / 68 communes). Aucun effet chiffré dans le modèle.",
         citation="Loi n° 2026-1072 ; review_notes_round2.md §B",
     ),
     LeverSpec(
@@ -369,7 +369,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         label="Baisse / suppression autonome des DMTO",
         family="housing_mobility",
         tier=1,
-        secondary_tier=2,
+        secondary_tier=None,
         unit="% baisse DMTO",
         min_val=0.0,
         max_val=100.0,
@@ -421,7 +421,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         label="Réallocation COFOG Éducation / Défense / Sécurité",
         family="public_spending_growth",
         tier=3,
-        secondary_tier=2,
+        secondary_tier=None,
         unit="% variation nette",
         min_val=-5.0,
         max_val=5.0,
@@ -429,7 +429,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Réallocation ciblée de dépenses primaires avec canal capital humain sur l'éducation.",
+        summary="Réallocation ciblée de dépenses primaires. L'effet de l'éducation sur la productivité n'est pas modélisé.",
         citation="Eurostat COFOG 2024 ; budget_fr_sim_test",
     ),
     LeverSpec(
@@ -500,7 +500,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         is_financing_only=False,
         summary=(
             "Volet fiscal du paquet Équinoxe : supprime tout ou partie de l'abattement de 10 % "
-            "sur les pensions à l'IR (≈ 5,0 Md€ en 2026 ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10 — incidence par ménage non encore modélisée). "
+            "sur les pensions à l'IR (≈ 5,0 Md€ en 2026 ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10). "
             "Distinct des réductions progressives de pensions Équinoxe (20,5 Md€, pension_mode)."
         ),
         citation=(

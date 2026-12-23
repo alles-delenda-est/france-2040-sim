@@ -36,7 +36,7 @@ export default function LeverCatalog({ levers, scenarioLevers, scenarioFinanceme
           <p className="muted-note">
             Chaque curseur affiche explicitement son niveau épistémique principal :{' '}
             <strong>T1</strong> (chiffrage statutaire / <code>policyengine-fr</code>),{' '}
-            <strong>T2</strong> (canal macro à élasticité sourcée),{' '}
+            <strong>T2</strong> (canal macro, effet estimé),{' '}
             <strong>T3</strong> (trajectoire d&apos;économies supposée).
           </p>
         </div>

@@ -1,4 +1,5 @@
 import React from 'react'
+import DocLink from './DocLink.jsx'
 
 const LABELS = {
   officiel: 'Officielle (PLF 2027, plan du gouvernement)',
@@ -101,8 +102,8 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
         Commission), ces trajectoires sont des extrapolations du modèle, pas des projections
         publiées. Par honnêteté : depuis la création du HCFP (2013), les prévisions à
         un an sont à peu près sans biais, et le déficit 2025 a été inférieur de 0,3 point à la
-        prévision ; l&apos;optimisme se concentre dans les objectifs pluriannuels. Sources :
-        docs/REFERENCE_PATH.md.
+        prévision ; l&apos;optimisme se concentre dans les objectifs pluriannuels. Sources :{' '}
+        <DocLink file="REFERENCE_PATH.md" />.
       </p>
     </section>
   )

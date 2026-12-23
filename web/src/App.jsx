@@ -5,6 +5,7 @@ import TransitionTaxPanel from './components/TransitionTaxPanel.jsx'
 import RiskPremiumPanel from './components/RiskPremiumPanel.jsx'
 import AiCapturePanel from './components/AiCapturePanel.jsx'
 import ReferenceWarning from './components/ReferenceWarning.jsx'
+import MethodSummary from './components/MethodSummary.jsx'
 import ParameterCatalogue from './components/ParameterCatalogue.jsx'
 
 export default function App() {
@@ -85,6 +86,9 @@ export default function App() {
             <code>policyengine-fr</code>{' '}
             <strong>{data.panel_meta.policyengine_fr_active ? 'actif' : 'inactif'}</strong> ·
             Boucle APU 3 blocs E1–E12 + queue retraites CapiModel 2057–2075.
+          </p>
+          <p>
+            <a href="#methode">Méthode et principaux choix</a>
           </p>
         </div>
 
@@ -194,6 +198,8 @@ export default function App() {
         labels={data.ai_capture_labels}
         defaultOption={data.ai_capture_default}
       />
+
+      <MethodSummary parameters={data.parameters} flagship={data.scenarios.paquet_complet_2040} />
 
       <LeverCatalog
         levers={data.levers}

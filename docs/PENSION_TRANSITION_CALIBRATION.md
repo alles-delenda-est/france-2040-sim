@@ -54,7 +54,7 @@ CapiModel's **flows**, not its interest.
   l(year) × D_t). l(year) is CapiModel's lambda levy + tauK + surplus levy, divided by D_t.
   From 2053 the levies fall to about 30 % of diverted contributions, while the cost is still
   about 75 %: that is when the debt takes off.
-- **Memo interest:** a flat 3.5 % (`RATE_STAR`). The public accounts add a risk premium as debt
+- **Memo interest:** a flat 3.75 % (`RATE_STAR`). The public accounts add a risk premium as debt
   rises; see below.
 
 | Year | c (cost ratio) | l (levy ratio) |
@@ -76,10 +76,10 @@ with the preset's HLM proceeds of 20 Md€/yr from 2027 to 2045.
 | Year | Diverted D_t | Cost = c × D_t | Levy = l × D_t (capped at debt) | Memo debt, end of year |
 |---|---|---|---|---|
 | 2027 | 440 × 1.027 × 0.81 = **366** | 1.120 × 366 = **−410** | 0.035 × 366 = **13** | 374 |
-| 2030 | 440 × 1.027⁴ × 0.81 = **397** | ≈ −441 | ≈ 337 | 918 |
-| 2040 | 440 × 1.027¹⁴ × 0.81 = **518** | 1.093 × 518 = **−566** | 1.032 × 518 = **534** | 1,254 |
-| 2050 | ≈ 676 | ≈ −666 | ≈ 661 | 1,407 |
-| 2056 | ≈ 793 | 0.748 × 793 = **−593** | 0.309 × 793 = **245** | **3,030** |
+| 2030 | 440 × 1.027⁴ × 0.81 = **397** | ≈ −441 | ≈ 337 | 922 |
+| 2040 | 440 × 1.027¹⁴ × 0.81 = **518** | 1.093 × 518 = **−566** | 1.032 × 518 = **534** | 1,294 |
+| 2050 | ≈ 676 | ≈ −666 | ≈ 661 | 1,504 |
+| 2056 | ≈ 793 | 0.748 × 793 = **−593** | 0.309 × 793 = **245** | **3,180** |
 
 **Replay against the engine.** At CapiModel's own 2030–2066 rate (4.3 %), the module tracks the
 engine within 12 % in every checked year (test). Neither repays the debt by 2075.
@@ -89,8 +89,8 @@ engine within 12 % in every checked year (test). Neither repays the debt by 2075
 | Module (HLM 20, rate 4.3 %) | 933 | 1,385 | 1,735 | 3,549 | 5,133 | 6,937 |
 | CapiModel (fixed) | 905 | 1,250 | 1,591 | 3,375 | 4,973 | 6,882 |
 
-At the default memo rate of 3.5 %, the memo debt is 3,030 Md€ in 2056 and 6,557 Md€ in 2075,
-still rising. Without HLM proceeds it is 4,057 Md€ in 2056.
+At the default memo rate of 3.75 %, the memo debt is 3,180 Md€ in 2056 and 7,201 Md€ in 2075,
+still rising. Without HLM proceeds it is 4,258 Md€ in 2056.
 
 ## The memo debt is not the cost to the public accounts
 
@@ -102,27 +102,31 @@ higher rate applies to **all** public debt, not only the transition's. Chile mod
 
 | Reference | Extra public debt, 2040 | Extra public debt, 2056 | Average rate on all debt, 2056 (Chile vs Équinoxe) |
 |---|---|---|---|
-| commission | +2.2 tn€ (+46 pts of GDP) | **+13.2 tn€ (+172 pts)** | 9.0 % vs 6.1 % |
-| officiel | +2.0 tn€ (+42 pts) | +7.7 tn€ (+100 pts) | 5.0 % vs 3.2 % |
+| commission | +2.2 tn€ (+48 pts of GDP) | **+14.9 tn€ (+194 pts)** | 10.7 % vs 6.9 % |
+| officiel | +2.1 tn€ (+44 pts) | +8.4 tn€ (+109 pts) | 5.8 % vs 3.6 % |
 
 **The risk-premium assumption is one of the most important parameters in the model.** Its
 sourced presets and sensitivity are in RISK_PREMIUM.md.
 
 ## Effect on the headline (prudent floor, AI = 0, full package)
 
-> These figures were computed with the base rate at 3.5 %. Since 2026-12-18 it is 3.75 %: in 2056 the flagship is +0.70 % / 48 %, the Chile variant −6.9 % / 128 % and the status quo −25.1 % / 313 % (see RISK_PREMIUM.md, "Base rate"). The comparisons between options are unchanged in direction.
+*Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
 
-> Since 2026-12-18 the flagship package `paquet_complet_2040` uses Équinoxe (pension_mode 1). The figures in this section are for the Chile switch, now the preset `paquet_complet_variante_chili`.
+Balance / debt, % of GDP. Both rows include the Équinoxe savings; the Chile row adds the switch and 20 Md€
+a year of HLM sales. Transition financed by borrowing.
 
-| Reference | Balance 2056 | Debt 2040 | Debt 2056 |
+<!-- table:pension-headline -->
+| Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission, previous calibration (double count not yet fixed) | −1.60 % | — | 97 % |
-| **commission, now** | **−5.93 %** | 130 % | **117 %** |
-| commission, Équinoxe instead of the Chile switch | +1.40 % | 88 % | 39 % |
-| officiel, now | +0.62 % | 85 % | 10 % |
+| commission | Équinoxe (flagship) | −2.2 % / 110.1 % | −2.6 % / 97.8 % |
+| commission | Chile switch (variant) | −5.7 % / 153.9 % | −13.8 % / 201.9 % |
+| officiel | Équinoxe (flagship) | +2.4 % / 67.6 % | +3.5 % / 1.3 % |
+| officiel | Chile switch (variant) | −0.1 % / 107.3 % | −3.0 % / 67.5 % |
+<!-- /table:pension-headline -->
 
-**The Chile switch decides the package's result.** With the same other measures, Équinoxe ends
-in surplus and the Chile switch ends deep in deficit.
+**The Chile switch decides the package's result.** Against the Commission reference, the package stabilises
+debt with Équinoxe alone and does not once the Chile switch is added. This is why the flagship uses Équinoxe since
+2026-12-18.
 
 ## Tax-financed option
 
@@ -136,7 +140,7 @@ The tax needed, as a share of GDP:
 
 | 2027 | 2028 | 2029 | 2030 | 2035 | 2040 | 2050 | 2056 |
 |---|---|---|---|---|---|---|---|
-| 13.3 % | 9.1 % | 5.0 % | 3.0 % | 1.0 % | 0.7 % | 0.1 % | **4.5 %** |
+| 13.5 % | 9.3 % | 5.1 % | 3.1 % | 1.0 % | 0.7 % | 0.1 % | **4.6 %** |
 
 There are two humps:
 - the start, because 100 % of contributions are diverted at once while the levies build up;

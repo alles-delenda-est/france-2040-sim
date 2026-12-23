@@ -1,6 +1,6 @@
 # France 2040 Ecosystem Status
 
-> Current state of the 6 linked repositories, **as of 2026-12-19**. Update this page when a PR in the table below lands or a new one opens; it records where things stand, not a merge plan.
+> Current state of the 6 linked repositories, **as of 2026-12-23**. Update this page when a PR in the table below lands or a new one opens; it records where things stand, not a merge plan.
 > Rule: land changes **upstream** (`LVTShift`, `CapiModel`, `policyengine-fr`) before re-exporting or refitting **downstream** (`budget_fr_sim_test`, `france-2040-sim`).
 > Patrick reviews and merges every PR against `main`.
 
@@ -18,38 +18,32 @@ weekend-review (standalone audit log & process rules)
 
 | Repo | Open PRs | Recently landed (Dec 2026) |
 |---|---|---|
-| `LVTShift` | none | `#91` France 2040 integration note (17 Dec). |
+| `LVTShift` | `#92` (site claims left stale by the ten new territories) | `#91` France 2040 integration note (17 Dec). |
 | `weekend-review` | none | `#1` review process, `#2` routine-disabled note, `#3` LVTShift total corrected. |
-| `CapiModel` | `#75` (`fix/deploy-workflow-secret-check`, fixes workflow secret condition evaluation) | `#69` single-pocket conservation (Chile mode), `#70` CPI indexing of nominal transfers, `#71` employer contributions + Sweden parity in the individual view, `#73` CI (all 18 Dec). |
-| `policyengine-fr` | none | `#60` employer-contribution factory + positive pension/ARE knots, `#61` taxe foncière / THRS calibration, `#63` 2026 RGDU and enacted social parameters, `#58` rents-fixed simplification, `#59` LVTShift yields watcher (all 18 Dec). Snapshot `main` = `20ec262`. |
-| `budget_fr_sim_test` | `#78` draft (`chore/statut-estimation`, rebased onto `main` and verified) | `#74` December 2026 parameter review, `#75`/`#76` LVT re-pin and exact tiers, `#77` branch-from-main docs, `#79` interpolation sign fix, `#80` snapshot re-sync to `policyengine-fr@20ec262` + watcher + docs (all 18 Dec). |
-| `france-2040-sim` | `#15` (`feat/parameter-catalogue-and-floor-haircut`, items 1–4) + stacked multi-child `policyengine_bridge` PR (item 5) | Remediation stack `#1`–`#5`, Chile transition calibrated to CapiModel `#6`, financing choice `#7`, CI workflow + this page `#8`, graduated VAT/CSG `#9`, sovereign-premium presets `#10`, Équinoxe flagship `#11`, VAT base broadening `#12`, base issuance rate 3.5 % → 3.75 % `#13` (all 18 Dec). |
+| `CapiModel` | none | `#69` single-pocket conservation (Chile mode), `#70` CPI indexing of nominal transfers, `#71` employer contributions + Sweden parity, `#73` CI (18 Dec); `#75` deploy workflow, `#76` mobile layout (20 Dec). |
+| `policyengine-fr` | none | `#58`–`#61`, `#63` (18 Dec); `#64` favicon, `#65`/`#66` policyengine-core 3.49.31 and new fixtures (21 Dec). This repo still pins `20ec262` (18 Dec): bump on purpose, then rebuild the export. |
+| `budget_fr_sim_test` | none | `#74`–`#80` (18–19 Dec); `#82` two kinds of estimate, `#84` unemployment by channel, `#85` lower income-tax growth effect (23 Dec). |
+| `france-2040-sim` | `#26` draft (panel top tail calibrated to DGFiP), `#28` (AI capture: weight moved to employment protection), documentation refresh | See below. |
 
-## `france-2040-sim`: pre-alpha banners removed (2026-12-19)
+## `france-2040-sim`: what landed
 
-All the fixes required by [`REVIEW_2026-12-17.md`](REVIEW_2026-12-17.md) are merged (`#1`–`#16`), so
-the README and UI pre-alpha banners have been removed. The warning about over-optimistic official
-projections stays.
+| PRs | Date | Content |
+|---|---|---|
+| `#1`–`#5` | 18 Dec | Fixes from the external review: demand sign, pensions in the debt path, reference path, pension tax allowance |
+| `#6`, `#7`, `#9`, `#11`, `#12` | 18 Dec | Chile transition calibrated to CapiModel; borrowing, VAT or CSG financing; Équinoxe flagship; reduced-rate removal |
+| `#10`, `#13` | 18 Dec | Risk premium without cap; base rate 3.75 % |
+| `#8`, `#14`, `#17`–`#20` | 18–20 Dec | CI (including the policyengine-fr tests), pre-alpha banners removed, export refuses to drop the household table, mobile layout |
+| `#15`, `#16` | 19 Dec | Parameter catalogue, 50 % haircut on assumed savings at the floor, land-tax ceiling reported; couples and children in the household engine |
+| `#21`–`#24` | 23 Dec | Complete household table, realistic top tail, IFI / transfer duties / second-home tax, wage pass-through options |
+| `#25`, `#27` | 23 Dec | Linear minimum-wage relief (about 2.1 bn); AI-capture options |
 
-- `#15`: single parameter catalogue reconciled with `budget_fr_sim_test`, Tier-3 haircut at the floor
-  (50 %) with a 0 % stress view, honest tier labels, LVT ceiling reported. Review fixes:
-  - the LVT ceiling is back at 92 % of land rent, now reported as a shortfall (at 99.5 % the rate
-    could reach ~700 % of land value a year);
-  - the risk-premium slope is read from the catalogue;
-  - « Dette stabilisée » replaces « Solvable », with the criterion shown.
-- `#16`: couples and children in the `policyengine-fr` bridge, and the `#26` pension allowance. Review
-  fix: the composite reform kept only the last parameter change. The flagship microsimulation went
-  from −43.6 bn (taxe foncière abolished without the LVT that replaces it) to +35.2 bn.
+Current results are in [`METHODOLOGIE.md`](METHODOLOGIE.md), section 2. They are generated from the export and
+are not repeated here.
 
-Headline, flagship (`paquet_complet_2040`), Commission reference, 2056:
-- central: +4.75 % / 0 %;
-- floor (AI = 0, σ = 0, T3 = 50 %): −2.58 % / 97.8 % (debt stabilised);
-- stress (T3 = 0 %): −7.65 % / 157.8 %.
-
-Open:
-- CI does not install `policyengine-fr`, so the bridge tests run only locally.
-- The top decile's small loss (−0.28 % of income, against −2.7 to −3.8 % for D1–D9) comes from the
-  LVT S3_IFI scenario's IFI abolition. To be checked before quoting decile results.
+Next:
+- `#26` needs `main` merged in and its export rebuilt before review.
+- The growth coefficients need a source (item 10 of
+  [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md)), in a separate PR.
 
 ## Watchers and scheduled jobs
 

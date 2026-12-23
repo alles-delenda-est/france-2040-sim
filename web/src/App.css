@@ -41,6 +41,49 @@ body {
 }
 
 
+a {
+  color: var(--accent);
+}
+
+.reference-warning a {
+  color: inherit;
+}
+
+.method-summary {
+  scroll-margin-top: 12px;
+}
+
+.method-summary p {
+  margin: 0 0 12px;
+}
+
+.method-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 8px 28px;
+}
+
+.method-summary ul {
+  margin: 0 0 14px;
+  padding-left: 20px;
+}
+
+.method-summary li {
+  margin-bottom: 8px;
+}
+
+.method-summary .decision-list {
+  margin-top: 14px;
+}
+
+.decision-list li {
+  margin-bottom: 14px;
+}
+
+.method-summary .decision-list p {
+  margin: 2px 0 0;
+}
+
 .reference-warning {
   padding: 16px 20px;
   border: 2px solid #f59e0b;

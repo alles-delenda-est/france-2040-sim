@@ -10,9 +10,10 @@ const TIER_META = {
   },
   2: {
     short: 'T2',
-    label: 'T2 · Canal macro (élasticité sourcée)',
+    label: 'T2 · Canal macro (effet estimé)',
     cls: 'tier-badge tier-2',
-    title: 'Canal macroéconomique ou comportemental avec élasticité sourcée et fourchette Prudent / Central / Ambitieux.',
+    title:
+      'Effet sur la croissance ou l’emploi. Des études sont citées pour chaque levier, mais la valeur est fixée par le modèle (fourchette Prudent / Central / Ambitieux).',
   },
   3: {
     short: 'T3',

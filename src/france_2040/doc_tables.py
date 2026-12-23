@@ -1,0 +1,198 @@
+"""Tables in the documentation that are generated, so that they cannot go out of date.
+
+Results come from the published export (``web/public/data/atlas-export.json``) and decisions from
+``web/src/decisions.json``, which the Atlas also displays. In a document, a generated table sits
+between ``<!-- table:NAME -->`` and ``<!-- /table:NAME -->``. After changing the model:
+
+    python -m france_2040.cli --out web/public/data/atlas-export.json
+    python -m france_2040.doc_tables
+
+``tests/test_docs_current.py`` fails when a document no longer matches.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+DOCS: dict[str, tuple[str, ...]] = {
+    "METHODOLOGIE.md": ("resultats", "menages", "croissance", "decisions", "hypotheses"),
+    "RISK_PREMIUM.md": ("risk-premium",),
+    "TRANSITION_TAX_FINANCING.md": ("transition",),
+    "PENSION_TRANSITION_CALIBRATION.md": ("pension-headline",),
+}
+_BLOCK = re.compile(r"(<!-- table:([\w-]+) -->\n)(.*?)(<!-- /table:\2 -->)", re.DOTALL)
+
+FLAGSHIP, CHILE = "paquet_complet_2040", "paquet_complet_variante_chili"
+
+
+def _num(v: float, digits: int = 1, *, sign: bool = False, fr: bool = False) -> str:
+    v = round(float(v), digits)
+    text = f"{abs(v):,.{digits}f}"
+    if fr:
+        text = text.replace(",", "\u202f").replace(".", ",")
+    return ("−" if v < 0 else "+" if sign and v > 0 else "") + text
+
+
+def _row(cells: list[str]) -> str:
+    return "| " + " | ".join(c.replace("|", "/") for c in cells) + " |"
+
+
+def _table(header: list[str], rows: list[list[str]]) -> str:
+    return "\n".join([_row(header), "|" + "---|" * len(header), *map(_row, rows)]) + "\n"
+
+
+def _at(rows: list[dict[str, Any]], year: int) -> dict[str, Any]:
+    return next(r for r in rows if r["year"] == year)
+
+
+def _pair(rows: list[dict[str, Any]], year: int, *, fr: bool = False) -> str:
+    r = _at(rows, year)
+    balance = r.get("maastricht_balance_pct_gdp", r.get("balance_pct_gdp"))
+    return f"{_num(balance, sign=True, fr=fr)} % / {_num(r['debt_pct_gdp'], fr=fr)} %"
+
+
+def _resultats(export: dict[str, Any]) -> str:
+    rows = []
+    for s in export["scenarios"].values():
+        central, floor = s["bands"]["central"], s["prudent_ai_zero_floor"]
+        stress = s["prudent_ai_zero_tier3_zero_stress"]
+        rows.append(
+            [s["label"], _pair(central["apu_rows"], 2040, fr=True)]
+            + [_pair(v["apu_rows"], 2056, fr=True) for v in (central, floor, stress)]
+            + [" / ".join("oui" if v["is_solvent_2056"] else "non" for v in (central, floor))]
+        )
+    return _table(
+        ["Paquet", "Central, 2040", "Central, 2056", "Plancher prudent, 2056"]
+        + ["Test sans économies, 2056", "Dette stabilisée (central / plancher)"],
+        rows,
+    )
+
+
+def _croissance(export: dict[str, Any]) -> str:
+    rows = []
+    for s in export["scenarios"].values():
+        ch = s["bands"]["central"]["gdp_channels_2040_pct"]
+        ai = ch["ai_tfp_level"]
+        skip = ("ai_tfp_level", "cyclical_demand", "total_vs_ref_pct", "gdp_gain_md_eur")
+        supply = sum(v for k, v in ch.items() if k not in skip)
+        rows.append([s["label"], _num(supply, 2, fr=True), _num(ai, 2, fr=True)])
+    return _table(["Paquet", "Réformes, % du PIB", "Gains de l'IA, % du PIB"], rows)
+
+
+def _menages(export: dict[str, Any]) -> str:
+    m = export["scenarios"][FLAGSHIP]["bands"]["central"]["microsim"]
+    rows = [
+        [re.sub(r"Top ([\d.]+)%", r"\1 % les plus aisés", c["id"]).replace(".", ",")]
+        + [_num(c[k], sign=True, fr=True) + " %" for k in ("pct_ndv", "pct_ndv_long_terme")]
+        for c in m["deciles"] + m["pareto_tail"]
+    ]
+    return _table(["Groupe", "Effet direct", "Long terme, salaires compris"], rows)
+
+
+def _hypotheses(export: dict[str, Any]) -> str:
+    rows = []
+    for p in export["parameters"]:
+        if p["epistemic_status"] != "assumption":
+            continue
+        lo_hi = [_num(b, 3, fr=True).rstrip("0").rstrip(",") for b in p["bounds"] or ()]
+        value = _num(p["value"], 3, fr=True).rstrip("0").rstrip(",")
+        rows.append([p["label"], f"{value} {p['unit']}", " à ".join(lo_hi) or "—"])
+    return _table(["Hypothèse", "Valeur", "Bornes plausibles"], rows)
+
+
+def _decisions(decisions: list[dict[str, Any]]) -> str:
+    rows = [
+        [d["date"], f"**{d['sujet']}**", d["choix"], d["raison"]]
+        + ["ce document" if d["doc"] == "METHODOLOGIE.md" else f"[{d['doc'][:-3]}]({d['doc']})"]
+        for d in decisions
+    ]
+    return _table(["Date", "Sujet", "Choix", "Pourquoi", "Détail"], rows)
+
+
+def _risk_premium(export: dict[str, Any]) -> str:
+    rows = []
+    for preset in export["risk_premium_presets"]:
+        name = f"`{preset}`"
+        cells = [f"**{name} (default)**" if preset == export["risk_premium_default"] else name]
+        for sid in ("statu_quo", FLAGSHIP, CHILE):
+            v = export["scenarios"][sid]["risk_premium_sensitivity"][preset]
+            cells.append(f"{_pair(v['years'], 2056)} (max {_num(v['max_premium_bp'], 0)} bp)")
+        sq = export["scenarios"]["statu_quo"]["risk_premium_sensitivity"][preset]
+        rows.append([*cells, str(sq["first_year_beyond_empirical_range"] or "never")])
+    return _table(
+        ["Preset", "Status quo", "Flagship (Équinoxe)", "Chile variant"]
+        + ["Status quo passes 200 % of GDP"],
+        rows,
+    )
+
+
+def _transition(export: dict[str, Any]) -> str:
+    sc = export["scenarios"][CHILE]
+    names = {
+        "tva": "Standard VAT rate rise",
+        "tva_assiette": "Removing reduced VAT rates",
+        "csg": "CSG rise",
+    }
+    base = sc["prudent_ai_zero_floor"]["apu_rows"]
+    rows = [["Borrowing", _pair(base, 2040), _pair(base, 2056), "—"]]
+    for kind, name in names.items():
+        v = sc["transition_financing"]["options"][kind]["prudent_ai_zero_floor"]
+        tax = v["transition_tax"]
+        pts = [_num(tax["points_by_year"][tax["years"].index(y)]) for y in (2027, 2030, 2040, 2056)]
+        unit = "% aligned" if kind == "tva_assiette" else "points"
+        apu = v["apu_rows"]
+        rows.append([name, _pair(apu, 2040), _pair(apu, 2056), " / ".join(pts) + f" {unit}"])
+    return _table(["Financing", "2040", "2056", "Tax in 2027 / 2030 / 2040 / 2056"], rows)
+
+
+def _pension_headline(export: dict[str, Any]) -> str:
+    rows = []
+    for ref in ("commission", "officiel"):
+        for sid, name in ((FLAGSHIP, "Équinoxe (flagship)"), (CHILE, "Chile switch (variant)")):
+            y = export["scenarios"][sid]["prudent_floor_by_reference"][ref]["years"]
+            rows.append([ref, name, _pair(y, 2040), _pair(y, 2056)])
+    return _table(["Reference", "Pension reform", "2040", "2056"], rows)
+
+
+def render_tables(root: Path = ROOT) -> dict[str, str]:
+    export = json.loads((root / "web/public/data/atlas-export.json").read_text("utf-8"))
+    decisions = json.loads((root / "web/src/decisions.json").read_text("utf-8"))
+    return {
+        "resultats": _resultats(export),
+        "croissance": _croissance(export),
+        "menages": _menages(export),
+        "hypotheses": _hypotheses(export),
+        "decisions": _decisions(decisions),
+        "risk-premium": _risk_premium(export),
+        "transition": _transition(export),
+        "pension-headline": _pension_headline(export),
+    }
+
+
+def update_text(name: str, text: str, tables: dict[str, str]) -> str:
+    """Fill the generated blocks of document ``name``; a missing or misspelt marker is an error."""
+    found = tuple(m[2] for m in _BLOCK.finditer(text))
+    if found != DOCS[name]:
+        raise ValueError(f"docs/{name}: expected table markers {DOCS[name]}, found {found}")
+    return _BLOCK.sub(lambda m: m[1] + tables[m[2]] + m[4], text)
+
+
+def main() -> int:
+    tables = render_tables()
+    for name in DOCS:
+        path = ROOT / "docs" / name
+        old = path.read_text("utf-8")
+        new = update_text(name, old, tables)
+        if new != old:
+            path.write_text(new, "utf-8")
+        print(f"{name}: {'updated' if new != old else 'already current'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

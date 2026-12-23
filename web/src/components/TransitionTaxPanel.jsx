@@ -2,6 +2,8 @@
 // Reads `transition_tax` from the exported run for the selected band. Every number shown comes
 // from the export (including the parameters), so the text cannot drift from the model.
 
+import DocLink from './DocLink.jsx'
+
 const DECILES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10']
 const SHOW_YEARS = ['2027', '2030', '2040']
 const BAND_LABELS = { prudent: 'prudente', central: 'centrale', ambitieux: 'ambitieuse' }
@@ -124,7 +126,7 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
           : `${fmt(p.sigma_gdp_pct_per_pt, 2)} % de PIB par point`}
         , atteint progressivement en 5 ans. Sources :
         microsimulation policyengine-fr (incidence), budget_fr_sim_test (rendements, élasticités) —
-        voir docs/TRANSITION_TAX_FINANCING.md.
+        voir <DocLink file="TRANSITION_TAX_FINANCING.md" />.
       </small>
     </section>
   )

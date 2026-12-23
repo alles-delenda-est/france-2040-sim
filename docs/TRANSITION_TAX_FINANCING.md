@@ -46,19 +46,25 @@ Timing details:
 - The 2040 tier breakdown reports the tax **net** of leakage and clawback, so the tiers add up to the balance. The
   gross figure is in the Atlas tax panel.
 
-## Results (full package, prudent floor, AI = 0, Commission reference)
-
-> These figures were computed with the base rate at 3.5 %. Since 2026-12-18 it is 3.75 %: in 2056 the flagship is +0.70 % / 48 %, the Chile variant −6.9 % / 128 % and the status quo −25.1 % / 313 % (see RISK_PREMIUM.md, "Base rate"). The comparisons between options are unchanged in direction.
-
-> Since 2026-12-18 the flagship package `paquet_complet_2040` uses Équinoxe (pension_mode 1). The figures in this section are for the Chile switch, now the preset `paquet_complet_variante_chili`.
+## Results (Chile variant, prudent floor, AI = 0, Commission reference)
 
 Pension calibration: CapiModel with the double-count fix (see PENSION_TRANSITION_CALIBRATION.md).
 
-| Financing | Balance 2056 | Debt 2056 | Rate rise 2027 / 2030 / 2040 / 2056 |
+*Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
+
+Balance / debt, % of GDP.
+
+<!-- table:transition -->
+| Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −5.9 % | 117 % | — |
-| VAT | +0.2 % | 47 % | 51.4 / 15.5 / 3.5 / **23.4** points |
-| CSG | +0.5 % | 43 % | 22.7 / 5.4 / 1.2 / **8.2** points |
+| Borrowing | −5.7 % / 153.9 % | −13.8 % / 201.9 % | — |
+| Standard VAT rate rise | −2.8 % / 113.9 % | −4.1 % / 109.3 % | 51.4 / 15.5 / 3.5 / 23.4 points |
+| Removing reduced VAT rates | −4.4 % / 139.9 % | −9.9 % / 164.6 % | 100.0 / 100.0 / 50.2 / 100.0 % aligned |
+| CSG rise | −2.5 % / 110.8 % | −3.6 % / 103.2 % | 22.7 / 5.4 / 1.2 / 8.2 points |
+<!-- /table:transition -->
+
+"% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
+this floor.
 
 The second rise in the mid-2050s comes from the levies on funded capital: they fall to about 30 % of diverted
 contributions from 2053, while the transition cost is still about 75 %.
@@ -74,8 +80,6 @@ contributions from 2053, while the transition cost is still about 75 %.
 - The decile burdens are static: no behaviour, and for VAT no indexation offset. They overstate what pensioners and
   benefit recipients pay under VAT.
 - The household microsimulation shown elsewhere in the Atlas is for the borrowing case.
-- The existing tax-cut financing levers still use the older yields (VAT 5.6, CSG 11.2 Md€ per point). These are
-  aligned in the parameter-catalogue PR.
 
 Still needed:
 - VAT incidence by worker, retiree and capital owner;
@@ -121,16 +125,8 @@ policyengine-fr, applied to its standard-rate vector. In euros, richer household
 which is why reduced rates are called "poorly targeted". As a share of income, the poor lose
 more.
 
-**Results (Chile variant, prudent floor, AI = 0, Commission reference):**
-
-> These figures were computed with the base rate at 3.5 %. Since 2026-12-18 it is 3.75 %: in 2056 the flagship is +0.70 % / 48 %, the Chile variant −6.9 % / 128 % and the status quo −25.1 % / 313 % (see RISK_PREMIUM.md, "Base rate"). The comparisons between options are unchanged in direction.
-
-| Financing | 2040 balance / debt | 2056 balance / debt |
-|---|---|---|
-| Borrowing | −2.4 % / 130 % | −5.9 % / 117 % |
-| Standard VAT rate rise | +0.1 % / 92 % | −0.3 % / 51 % |
-| **Removing reduced rates** | **−1.2 % / 116 %** | **−3.9 % / 90 %** |
-| CSG rise | +0.3 % / 89 % | +0.0 % / 47 % |
+**Results:** see the table in "Results" above. Removing the reduced rates reduces debt less than the
+two rate rises, because its yield is capped.
 
 The ceiling binds in about 10 years (full alignment from 2027 and again in the 2050s). In
 those years about 1.9 tn€ in total is borrowed. Base broadening is a credible way to raise tens

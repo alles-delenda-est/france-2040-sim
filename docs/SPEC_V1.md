@@ -1,6 +1,21 @@
 # France 2040 Simulator (`france-2040-sim`) — Consolidated Specification v1.0
 
-**Status:** Locked architecture & policy specification (post Round 1, Round 2, `weekend-review/worktree-france-2040-round2-review`, and `LVTShift/docs/france-2040-integration`).  
+> **Original specification, kept for the record.** The model has moved on since 17 December 2026. Where the
+> two differ, [METHODOLOGIE.md](METHODOLOGIE.md) and the code are right. Main differences:
+>
+> | Specification | Model today |
+> |---|---|
+> | Tier 1 computed on the household panel by `policyengine-fr` | Published yields per unit; the panel only shows who pays |
+> | Four packages | Five: the Chile switch is a separate variant (`paquet_complet_variante_chili`) |
+> | 25 levers | 26: `ir_abattement_pensions` removes the 10 % tax allowance on pensions |
+> | Yearly raking and a longitudinal panel | Raked once; the household table is a one-year picture |
+> | Three-block public accounts | Fixed 78/14/8 split of one balance |
+> | Growth decomposed "with primary citations" | Studies cited per lever, but the coefficients are not derived from them (open item 10) |
+> | Optional fertility channel (#2) | Not implemented |
+> | Targeted pension indexation (`dp6`, #15) | Not implemented: all pensions are indexed alike |
+> | Flagship "must remain solvent" at the floor | Reported, never imposed |
+
+**Status on 17 December 2026:** Locked architecture & policy specification (post Round 1, Round 2, `weekend-review/worktree-france-2040-round2-review`, and `LVTShift/docs/france-2040-integration`).  
 **Date:** 2026-12-17  
 **Target Public Repo:** `alles-delenda-est/france-2040-sim`
 

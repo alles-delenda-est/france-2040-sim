@@ -42,7 +42,7 @@ How the anchors are built:
 |---|---|---|
 | Debt at the start of 2026 | 3,460 Md€ | End-2025 debt of 115.7 % of GDP (Insee, 29 May 2026). 2025 GDP ≈ 2,990 Md€, from the 152.5 Md€ = 5.1 % deficit. |
 | 2026 interest | 79.2 Md€ | PLF 2027 |
-| Issuance rate `RATE_STAR` | 3.5 % (was 4.38 %) | Calibrated so the model reproduces 79 Md€ (2026), about 91 Md€ (2027, PLF 2027) and over 100 Md€ by 2029 (Cour des comptes, June 2026) |
+| Issuance rate `RATE_STAR` | 3.75 % (4.38 % at first, then 3.5 % until 2026-12-18) | AFT average on 2026 medium/long-term issuance: 3.71 %. Reproduces 79 Md€ (2026), about 91 Md€ (2027, PLF 2027) and over 100 Md€ by 2028. See RISK_PREMIUM.md, "Base rate" |
 | Spread | +3 bp per point of debt above 115.7 %, no cap (default "centrale" preset) | Sourced presets 0 / 2 / 3 / 6 bp: see RISK_PREMIUM.md |
 | Real growth | 1.1 %/yr, constant | Close to the EC Ageing Report's potential growth for France; see the limitations |
 
@@ -75,11 +75,11 @@ No official source contains that boost.
 
 | Check | Model | Target |
 |---|---|---|
-| officiel deficits 2026–29 | 5.38 / 4.93 / 3.95 / 2.81 | 5.4 / 5.0 / 3.9 / 2.8 |
-| commission deficits 2026–28 | 5.48 / 5.43 / 5.77 | 5.5 / 5.4 / 5.7 |
-| Interest 2026 / 2027 / 2029 (Md€) | 79.2 / ~90 / ~110 | 79.2 / ~91 / >100 |
-| commission debt 2036 | 145.4 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
-| Long run, 2056 | officiel: deficit 5.4 %, debt 130 %; commission: deficit 21.8 %, debt 290 % | extrapolation, no published source |
+| officiel deficits 2026–29 | 5.38 / 4.98 / 4.04 / 2.93 | 5.4 / 5.0 / 3.9 / 2.8 |
+| commission deficits 2026–28 | 5.48 / 5.48 / 5.86 | 5.5 / 5.4 / 5.7 |
+| Interest 2026 / 2027 / 2028 / 2029 (Md€), commission | 79.2 / 91.3 / 103.3 / 115.6 | 79.2 / ~91 / >100 / >100 |
+| commission debt 2036 | 147.4 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
+| Long run, 2056 | officiel: deficit 6.3 %, debt 140 %; commission: deficit 25.1 %, debt 313 % | extrapolation, no published source |
 
 **Like-for-like comparison.** Every scenario is measured against a reference built with the
 same reference path, uncertainty band and AI / floor settings (`reference_request_for()` in
