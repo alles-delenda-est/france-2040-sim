@@ -110,12 +110,22 @@ def _effets_croissance(export: dict[str, Any]) -> str:
 
 def _menages(export: dict[str, Any]) -> str:
     m = export["scenarios"][FLAGSHIP]["bands"]["central"]["microsim"]
+
+    def pensions_pct(c: dict[str, Any]) -> float:
+        lost = c["eur_yr_equinoxe"] + c["eur_yr_age_legal"]
+        return c["pct_ndv"] * lost / c["eur_yr"] if c["eur_yr"] else 0.0
+
     rows = [
         [re.sub(r"Top ([\d.]+)%", r"\1 % les plus aisés", c["id"]).replace(".", ",")]
-        + [_num(c[k], sign=True, fr=True) + " %" for k in ("pct_ndv", "pct_ndv_long_terme")]
+        + [
+            _num(v, sign=True, fr=True) + " %"
+            for v in (c["pct_ndv"], pensions_pct(c), c["pct_ndv_long_terme"])
+        ]
         for c in m["deciles"] + m["pareto_tail"]
     ]
-    return _table(["Groupe", "Effet direct", "Long terme, salaires compris"], rows)
+    return _table(
+        ["Groupe", "Effet direct", "Dont pensions en moins", "Long terme, salaires compris"], rows
+    )
 
 
 def _hypotheses(export: dict[str, Any]) -> str:

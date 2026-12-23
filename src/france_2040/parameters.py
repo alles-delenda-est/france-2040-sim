@@ -85,6 +85,7 @@ FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive 
 # in GROWTH_EFFECT_RANGES, minus the 20 % of the rest that other taxes recover (comp.recup.ir).
 IR_BEHAVIOURAL_EROSION_SHARE: float = 0.11
 PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
+REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
 AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
 # Share of the gross saving lost that way (decision 2026-12-23, values of budget_fr_sim_test):

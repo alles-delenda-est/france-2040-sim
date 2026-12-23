@@ -63,9 +63,13 @@ from france_2040.panel.generator import SyntheticPanel, build_synthetic_panel
 from france_2040.panel.transitions import step_panel_year
 from france_2040.parameters import (
     AGE_EROSION_SHARE,
+    AGE_LEGAL_COST_MD_PER_YEAR_DOWN,
+    AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP,
     BENEFIT_TAX_RETURN_SHARE,
+    EQUINOXE_SAVINGS_MD,
     IR_BEHAVIOURAL_EROSION_SHARE,
     PFU_BEHAVIOURAL_EROSION_SHARE,
+    REFERENCE_LEGAL_AGE,
     TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
     TIER3_ONDAM_MD_PER_PP,
     TIER3_REGALIEN_ED_MD_PER_UNIT,
@@ -527,6 +531,7 @@ def run_simulation(
         # Household table: the levers, plus the taxes that finance tax cuts (VAT, CSG and
         # incremental land-value tax), which households pay too.
         microsim_levers = dict(request.levers)
+        age_shift = request.levers.get("age_legal", REFERENCE_LEGAL_AGE) - REFERENCE_LEGAL_AGE
         csg_fin_pts = fin_flows["csg"] / params_for("csg").yield_md_per_pt_2025
         if csg_fin_pts > 1e-9:
             microsim_levers["csg_activite_delta"] = (
@@ -553,6 +558,17 @@ def run_simulation(
                 "cotis_patronales_delta": -static_by_lever.get("cotis_patronales_delta", 0.0),
             },
             lvt_incremental_total_md=lvt_state.net_yield_md if lvt_inc_rate > 0.0 else None,
+            # Full-effect savings, as the budget books them. The legal-age saving is net of the
+            # share that comes back as unemployment, sickness or minimum-income benefits.
+            equinoxe_total_md=EQUINOXE_SAVINGS_MD if pension_mode in (1, 3) else 0.0,
+            legal_age=REFERENCE_LEGAL_AGE + age_shift,
+            legal_age_total_md=(1.0 - AGE_EROSION_SHARE)
+            * age_shift
+            * (
+                AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP
+                if age_shift >= 0.0
+                else AGE_LEGAL_COST_MD_PER_YEAR_DOWN
+            ),
         )
 
     idx_2040 = HEADLINE_YEAR - START_YEAR

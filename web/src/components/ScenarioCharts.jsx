@@ -125,12 +125,12 @@ const CHANNEL_LABELS = {
 function fmtEur(v) {
   if (v === undefined || v === null || Number.isNaN(v)) return '—'
   const r = Math.round(v)
-  return `${r > 0 ? '+' : ''}${r === 0 ? 0 : r} €`
+  return `${r > 0 ? '+' : ''}${r === 0 ? 0 : r}\u00a0€`
 }
 function fmtPct(v) {
   if (v === undefined || v === null || Number.isNaN(v)) return '—'
   const clean = Math.abs(v) < 0.005 ? 0 : v
-  return `${clean.toFixed(2)} %`
+  return `${clean.toFixed(2)}\u00a0%`
 }
 function fmtMd(meur, signed = false) {
   if (meur === undefined || meur === null || Number.isNaN(meur)) return '—'
@@ -512,6 +512,13 @@ export default function ScenarioCharts({
                   <strong>{fmtMd(microsim.r_lvt_incremental_meur)}</strong>
                 </>
               )}
+              {microsim.r_equinoxe_meur !== undefined && (
+                <>
+                  {' '}
+                  · pensions Équinoxe <strong>{fmtMd(microsim.r_equinoxe_meur)}</strong> · âge légal{' '}
+                  <strong>{fmtMd(microsim.r_legal_age_meur)}</strong> (après impôts et prestations)
+                </>
+              )}
               {microsim.r_wage_pass_through_meur !== undefined && (
                 <>
                   {' '}
@@ -558,6 +565,10 @@ export default function ScenarioCharts({
                     <th>dont impôts directs et prestations</th>
                     <th>dont TVA</th>
                     <th>dont taxe sol incr.</th>
+                    <th>dont pensions Équinoxe</th>
+                    <th title="Pensions non versées pendant les années de travail en plus. Les salaires gagnés ne sont pas comptés.">
+                      dont âge légal
+                    </th>
                     <th title="Part estimée des baisses de cotisations employeurs transmise aux salaires nets (hypothèse, hors vue statutaire)">
                       + salaires (long terme, {ptLabel})
                     </th>
@@ -578,6 +589,8 @@ export default function ScenarioCharts({
                       <td>{fmtEur(row.eur_yr_direct)}</td>
                       <td>{fmtEur(row.eur_yr_tva)}</td>
                       <td>{fmtEur(row.eur_yr_tvs_incr)}</td>
+                      <td>{fmtEur(row.eur_yr_equinoxe)}</td>
+                      <td>{fmtEur(row.eur_yr_age_legal)}</td>
                       <td>{fmtEur(wageOf(row))}</td>
                       <td>{fmtPct(pctLongRunOf(row))}</td>
                       <td>{row.contains_modelled_tail ? 'Oui (I5/I6/W3)' : 'Non'}</td>
