@@ -7,27 +7,32 @@
 
 The AI productivity path of the frontier is multiplied by a French capture rate Φ:
 
-`Φ = 0.62 + 0.23 × k × (0.50 × D + 0.175 × U + 0.15 × E)`, capped at 0.85
+`Φ = 0.62 + 0.23 × k × (0.50 × D + 0.325 × E)`, capped at 0.85
 
 - **D**: energy, grid connections and permits (lever #24), 0 to 1.
-- **U**: unemployment-insurance reform (#11); 1 = a 20 % cut in generosity.
 - **E**: employment-protection reform (#10), 0 to 1.
-- **k**: reader option. 0 = reforms do not move Φ; 1 = central; 1/0.825 = the three levers at full
+- **k**: reader option. 0 = reforms do not move Φ; 1 = central; 1/0.825 = both levers at full
   strength reach the cap.
+
+**Unemployment insurance (#11) has no weight since 2026-12-23.** Its 0.175 moved to employment
+protection (0.15 → 0.325; Patrick's decision, on this review's evidence). The sum of the weights is
+unchanged, so 0.325 is a reallocation, not an estimate. No published figure changed, because every
+preset sets both levers to the same intensity (a test checks this). A scenario that cuts
+unemployment benefits without easing employment protection now gets no AI gain from it.
 
 The minimum-wage relief redesign (#12) is excluded (decision 2026-12-22). Its former weight (0.175)
 was not given to another lever, so the central case tops out at 0.81.
 
-**No source identifies 0.62, 0.85 or any of the weights.** They date from the first version of the
+**No source identifies 0.62, 0.85 or any of the weights.** They come from the first version of the
 model and were not in the parameter catalogue until this review.
 
 ## Evidence by lever
 
 | Lever | Weight | What was found | Support |
 |---|---|---|---|
-| Employment protection (#10) | 0.15 | Canton (European Commission, 2026): one point less on the OECD strictness index, about France versus Denmark, goes with AI adoption 9–10 points higher. "A statistical association rather than a causal effect." Cette, Lopez & Mairesse (NBER WP 22603): stricter protection lowers ICT and R&D capital. | **Best of the three**, not causal |
+| Employment protection (#10) | 0.325 | Canton (European Commission, 2026): one point less on the OECD strictness index, about France versus Denmark, goes with AI adoption 9–10 points higher. "A statistical association rather than a causal effect." Cette, Lopez & Mairesse (NBER WP 22603): stricter protection lowers ICT and R&D capital. | **Best of the three**, not causal |
 | Energy & permits (#24) | 0.50 | Cette, Lopez & Mairesse (NBER WP 19488): upstream market regulation lowers productivity, partly through R&D and ICT. IMF WP/25/67: regulation could cut Europe's AI gains by "well over 30 percent", assuming 50 % lower AI exposure in regulated tasks; but the rules tested are the AI Act, data privacy and occupational licensing, which this lever does not change. No study found linking energy prices or permits to firms' AI adoption. | Partial, indirect |
-| Unemployment insurance (#11) | 0.175 | No study found on technology or AI adoption. IPP report 55 (2025), 2021 reform: more days worked, no effect detected on contract type, wages or career transitions (short horizon). Canton recommends flexibility *and* security for workers ("flexicurity"), which does not argue for lower benefits. | **None direct** |
+| Unemployment insurance (#11) | 0 (was 0.175) | No study found on technology or AI adoption. IPP report 55 (2025), 2021 reform: more days worked, no effect detected on contract type, wages or career transitions (short horizon). Canton recommends flexibility *and* security for workers ("flexicurity"), which does not argue for lower benefits. | **None direct** |
 | Minimum-wage relief (#12) | excluded | Bozio-Wasmer (2024, p. 111): subsidised low-wage labour can lead firms to under-invest in technology, an effect they call very hard to identify empirically. Its productivity gain is already counted in the labour wedge (+0.10 % of GDP). | Mechanism only |
 
 **Starting value (0.62).** OECD (Filippucci, Gal, Laengle & Schief 2025) projects AI adoption by 2034
@@ -72,15 +77,11 @@ in the central band, in points of GDP:
 
 The Atlas says this but does not offer the starting value as an option yet.
 
-## Open decisions (Patrick)
+## Deferred
 
-**1. Move the unemployment-insurance weight (0.175) to employment protection (0.15 → 0.325)?**
-The evidence supports it. It changes no published figure, because every preset sets both levers to
-the same intensity (a test checks this); it would matter only for a scenario that sets them
-differently. Not done here: it is a choice of economic assumption.
-
-**2. Let readers vary the starting value too (for example 0.50 / 0.62 / 0.75)?** It weighs
-most on comparisons with the status quo, but it changes every published figure.
+**Letting readers vary the starting value too** (for example 0.50 / 0.62 / 0.75). It weighs most on
+comparisons with the status quo, but it changes every published figure. Patrick chose to wait
+(2026-12-23).
 
 ## Limits of this review
 

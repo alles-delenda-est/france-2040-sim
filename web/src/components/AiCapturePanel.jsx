@@ -32,9 +32,9 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
       <h3 id="ai-capture-title">Sensibilité : les réformes accélèrent-elles les gains de l&apos;IA ?</h3>
       <p>
         Le modèle suppose que la France capte une partie seulement des gains de productivité de
-        l&apos;IA, et que certaines réformes (énergie et permis, protection de l&apos;emploi,
-        assurance chômage) augmentent cette part. <strong>Aucune source ne chiffre ce lien.</strong>{' '}
-        Voici le résultat selon son ampleur supposée.
+        l&apos;IA, et que deux réformes (énergie et permis, protection de l&apos;emploi) augmentent
+        cette part. <strong>Aucune source ne chiffre ce lien.</strong> Voici le résultat selon son
+        ampleur supposée.
       </p>
       <div className="table-scroll">
         <table className="reference-table">
@@ -75,8 +75,9 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
       <small className="muted-note">
         Seule la protection de l&apos;emploi a un appui direct : une législation plus stricte va avec une
         adoption plus faible de l&apos;IA (Canton, Commission européenne, 2026 ; association, pas
-        causalité). Pour l&apos;énergie et les permis, le poids le plus élevé du modèle, et pour
-        l&apos;assurance chômage, nous n&apos;avons trouvé aucune étude directe. La part captée sans réforme
+        causalité). Pour l&apos;énergie et les permis, le poids le plus élevé du modèle, nous
+        n&apos;avons trouvé aucune étude directe. L&apos;assurance chômage n&apos;a plus de poids, faute
+        d&apos;étude reliant l&apos;indemnisation à l&apos;adoption de l&apos;IA. La part captée sans réforme
         (62 %) est aussi une hypothèse ; elle pèse surtout sur l&apos;écart avec le statu quo. « Dette
         stabilisée » : déficit ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Voir
         docs/AI_CAPTURE.md.

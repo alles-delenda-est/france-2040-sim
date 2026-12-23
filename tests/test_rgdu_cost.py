@@ -192,11 +192,11 @@ def test_rgdu_weight_in_ai_capture_is_not_reassigned():
         )
 
     assert phi(0.0, 0.0, 0.0, 0.0) == pytest.approx(PHI_STATUS_QUO)
-    # As the simulator calls it (rgdu_reform=0): 0.62 + 0.23 x (0.50 + 0.175 + 0.15)
+    # As the simulator calls it (rgdu_reform=0): 0.62 + 0.23 x (0.50 + 0.325)
     assert phi(1.0, 1.0, 0.0, 1.0) == pytest.approx(0.80975)
-    # Flagship levers: 0.62 + 0.23 x (0.50 + 0.175 x 0.75 + 0.15 x 0.75)
+    # Flagship levers: 0.62 + 0.23 x (0.50 + 0.325 x 0.75)
     assert phi(1.0, 0.75, 0.0, 0.75) == pytest.approx(0.7910625)
-    # Unemployment-insurance reform alone keeps its own weight only: 0.62 + 0.23 x 0.175
-    assert phi(0.0, 1.0, 0.0, 0.0) == pytest.approx(0.66025)
+    # Unemployment-insurance reform alone has no effect since 2026-12-23 (docs/AI_CAPTURE.md)
+    assert phi(0.0, 1.0, 0.0, 0.0) == pytest.approx(PHI_STATUS_QUO)
     # Sensitivity runs can still switch the channel on; only then is the ceiling reached.
     assert phi(1.0, 1.0, 1.0, 1.0) == pytest.approx(PHI_CEILING)

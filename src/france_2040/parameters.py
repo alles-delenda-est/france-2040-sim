@@ -104,8 +104,10 @@ RISK_PREMIUM_DEFAULT_SLOPE_BP: float = 3.0
 AI_CAPTURE_STATUS_QUO: float = 0.62
 AI_CAPTURE_CEILING: float = 0.85
 AI_CAPTURE_WEIGHT_DEREG: float = 0.50
-AI_CAPTURE_WEIGHT_ARE: float = 0.175
-AI_CAPTURE_WEIGHT_EPL: float = 0.15
+# Unemployment insurance's 0.175 moved to EPL (Patrick, 2026-12-23): no evidence links benefit
+# generosity to AI adoption, while EPL has the best evidence of the three. The sum is unchanged.
+AI_CAPTURE_WEIGHT_ARE: float = 0.0
+AI_CAPTURE_WEIGHT_EPL: float = 0.325
 # RGDU redesign: excluded by the simulator since 2026-12-22, kept for sensitivity runs only.
 AI_CAPTURE_WEIGHT_RGDU_EXCLUDED: float = 0.175
 EMPIRICAL_DEBT_RANGE_MAX_PCT: float = 200.0
@@ -567,8 +569,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "travaillés, pas d'effet détecté sur contrats, salaires ou transitions"
         ),
         notes=(
-            "Le poids le moins étayé. Canton (Commission européenne, 2026) recommande souplesse et "
-            "sécurité des travailleurs ensemble, ce qui ne plaide pas pour une baisse de l'ARE."
+            "Nul depuis le 2026-12-23 : son poids (0,175) est passé à la protection de l'emploi, "
+            "mieux étayée. Canton (Commission européenne, 2026) recommande souplesse et sécurité des "
+            "travailleurs ensemble, ce qui ne plaide pas pour une baisse de l'ARE."
         ),
     ),
     ParameterEntry(
@@ -584,8 +587,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "France–Danemark) va avec 9 à 10 points d'adoption de l'IA en plus ; association, pas causalité"
         ),
         notes=(
-            "Le levier le mieux étayé des trois, avec le poids le plus faible. Voir aussi Cette, "
-            "Lopez & Mairesse (NBER WP 22603) sur TIC et R&D."
+            "Le levier le mieux étayé. 0,15 à l'origine, plus 0,175 repris de l'assurance chômage le "
+            "2026-12-23 : somme des poids conservée, valeur non estimée. Voir aussi Cette, Lopez & "
+            "Mairesse (NBER WP 22603) sur TIC et R&D."
         ),
     ),
     ParameterEntry(
