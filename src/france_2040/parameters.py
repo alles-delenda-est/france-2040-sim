@@ -84,6 +84,15 @@ EMPIRICAL_DEBT_RANGE_MAX_PCT: float = 200.0
 # clamp, now reported as a shortfall): at 0.92 the incremental rate is already ~40 % of land
 # value a year; at 0.995 the closed form would allow ~700 % a year (review finding, 2026-12-19).
 LVT_MAX_RENT_ABSORPTION_SHARE: float = 0.92
+# Household table, long-run view: share of an employer-contribution cut (incl. minimum-wage
+# relief) that reaches workers as higher gross wages, and the share of a gross wage rise that
+# reaches net pay (after employee contributions, CSG and CRDS; before income tax).
+# Household table: share of net VAT revenue paid by households (the rest: government 14.1 %,
+# businesses 19.4 %, associations 1.5 %). DG Tresor, "Analyse de la composition des recettes
+# de TVA" (Sept. 2025), 2022 data.
+VAT_HOUSEHOLD_SHARE: float = 0.651
+EMPLOYER_SSC_WAGE_PASS_THROUGH: float = 0.5
+NET_WAGE_SHARE_OF_GROSS: float = 0.78
 
 
 PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
@@ -416,6 +425,55 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         bounds=(0.99, 0.999),
         source="macro/lvt_housing.py (remplace le plafond silencieux à 0,92)",
         notes="Garde anti-singularité uniquement ; tout déficit de financement est rapporté explicitement.",
+    ),
+    ParameterEntry(
+        id="vat_household_share",
+        category="household_incidence",
+        label="Part des recettes nettes de TVA payée par les ménages",
+        value=VAT_HOUSEHOLD_SHARE,
+        unit="part",
+        epistemic_status="sourced",
+        bounds=(0.56, 0.68),
+        source=(
+            "DG Trésor, « Analyse de la composition des recettes de TVA » (sept. 2025) : en "
+            "2022, 65,1 % de la TVA nette émane des ménages, 14,1 % des APU, 19,4 % des "
+            "entreprises, 1,5 % des associations. IGF (2026) : 56 % pour la seule consommation "
+            "finale ; IPP (2025) : ~68 %."
+        ),
+        notes=(
+            "Le tableau ménages répartit 65,1 % du rendement budgétaire de la TVA (7,5 Md€/pt) "
+            "entre déciles selon la table d'incidence ; le reste pèse sur les APU, les "
+            "entreprises et les non-résidents."
+        ),
+    ),
+    ParameterEntry(
+        id="employer_ssc_wage_pass_through",
+        category="household_incidence",
+        label="Transmission aux salaires d'une baisse de cotisations employeurs (long terme)",
+        value=EMPLOYER_SSC_WAGE_PASS_THROUGH,
+        unit="part de l'économie employeur",
+        epistemic_status="assumption",
+        bounds=(0.0, 1.0),
+        source=(
+            "Saez, Schoefer & Seim (AER 2019, Suède) et Benzarti & Harju (JEEA 2021, Finlande) : "
+            "~0 ; Bozio, Breda & Grenet (France) : transmission pour les cotisations liées à des "
+            "droits ; Landais, Piketty & Saez (2011) : 100 % à long terme par convention."
+        ),
+        notes=(
+            "Valeur centrale 0,5 (milieu de la fourchette). Utilisée uniquement pour la vue "
+            "« long terme » du tableau ménages ; la vue statutaire reste à 0."
+        ),
+    ),
+    ParameterEntry(
+        id="net_wage_share_of_gross",
+        category="household_incidence",
+        label="Part d'une hausse de salaire brut perçue en net (avant IR)",
+        value=NET_WAGE_SHARE_OF_GROSS,
+        unit="part",
+        epistemic_status="sourced",
+        bounds=(0.75, 0.80),
+        source="Insee : salaire net ≈ 78 % du brut dans le secteur privé (cotisations salariales, CSG, CRDS).",
+        notes="Appliquée uniformément ; l'impôt sur le revenu n'est pas déduit.",
     ),
 )
 

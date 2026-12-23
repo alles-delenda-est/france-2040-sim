@@ -493,11 +493,37 @@ def run_simulation(
             capi_nominal_return=0.065,
         )
 
-    microsim = (
-        compute_panel_incidence_with_policyengine(base_panel, request.levers, year=2025)
-        if request.run_policyengine_microsim
-        else None
-    )
+    microsim = None
+    if request.run_policyengine_microsim:
+        # Household table: the levers, plus the taxes that finance tax cuts (VAT, CSG and
+        # incremental land-value tax), which households pay too.
+        microsim_levers = dict(request.levers)
+        csg_fin_pts = fin_flows["csg"] / params_for("csg").yield_md_per_pt_2025
+        if csg_fin_pts > 1e-9:
+            microsim_levers["csg_activite_delta"] = (
+                microsim_levers.get("csg_activite_delta", 0.0) + csg_fin_pts
+            )
+        vat_points = request.levers.get("tva_normal", 0.0) + (
+            fin_flows["tva"] / params_for("tva").yield_md_per_pt_2025
+        )
+        lvt_inc_rate = (
+            lvt_state.tau_inc * (1.0 + lvt_state.delta_v_ratio)
+            if lvt_state.net_yield_md > 0.0
+            else 0.0
+        )
+        microsim = compute_panel_incidence_with_policyengine(
+            base_panel,
+            microsim_levers,
+            year=2025,
+            vat_points=vat_points,
+            lvt_incremental_rate=lvt_inc_rate,
+            # Employers' saving in the budget: minus the lever's static yield (a cut costs).
+            employer_saving_budget_md={
+                lid: -static_by_lever.get(lid, 0.0)
+                for lid in ("cotis_patronales_delta", "smic_rgdu_slope")
+            },
+            lvt_incremental_total_md=lvt_state.net_yield_md if lvt_inc_rate > 0.0 else None,
+        )
 
     idx_2040 = HEADLINE_YEAR - START_YEAR
     gdp_scale_2040 = (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** idx_2040

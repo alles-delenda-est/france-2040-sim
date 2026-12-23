@@ -8,7 +8,14 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from france_2040.config import MIN_CELL_RECORDS
+from france_2040.macro.tax_financing import params_for
 from france_2040.panel.generator import SyntheticPanel
+from france_2040.parameters import (
+    EMPLOYER_SSC_WAGE_PASS_THROUGH,
+    NET_WAGE_SHARE_OF_GROSS,
+    VAT_HOUSEHOLD_SHARE,
+    YIELD_TVA_NORMAL_MD_PER_PT,
+)
 
 
 @dataclass(frozen=True)
@@ -22,6 +29,45 @@ class PolicyEngineBridgeResult:
     pareto_tail: list[dict[str, float | int | str | bool]]
     modelled_tail_note: str
     active_reforms: list[str] = field(default_factory=list)
+    # Components added on top of the policyengine-fr direct-tax/benefit pass (M EUR totals on
+    # the panel; positive = revenue raised from households).
+    vat_points: float = 0.0
+    r_tva_meur: float = 0.0
+    vat_scale_to_budget: float = 1.0
+    lvt_incremental_rate: float = 0.0
+    r_lvt_incremental_meur: float = 0.0
+    wage_pass_through: float = 0.0
+    r_wage_pass_through_meur: float = 0.0
+    employer_saving_engine_md: dict[str, float] = field(default_factory=dict)
+    employer_scale_to_budget: dict[str, float] = field(default_factory=dict)
+    ranking: str = "niveau_de_vie"
+    coverage_note: str = ""
+
+
+# OECD-modified equivalence scale (Insee): 1 for the first adult, 0.5 per other person aged 14+,
+# 0.3 per child under 14.
+_UC_FIRST_ADULT = 1.0
+_UC_OTHER_14PLUS = 0.5
+_UC_CHILD_UNDER_14 = 0.3
+# Panel employment_status codes (see panel/generator.py).
+_STATUS_PRIVATE_EMPLOYEE = 0
+_STATUS_UNEMPLOYED = 3
+# Levers that cut employer contributions (the long-run view passes part of them to wages).
+_EMPLOYER_LEVERS = ("cotis_patronales_delta", "smic_rgdu_slope")
+
+COVERAGE_NOTE = (
+    "Effet statique annuel par ménage, réformes pleinement en place (législation 2025). Inclus : impôts directs, cotisations et "
+    "prestations calculés par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de "
+    "financement : 65,1 % du rendement budgétaire, part payée par les ménages selon la DG "
+    "Trésor, répartie par la table d'incidence par décile de niveau de vie) et la taxe sur la valeur "
+    "du sol incrémentale qui finance des baisses de cotisations (incidence statutaire : "
+    "propriétaires du sol). Non inclus : cotisations et allègements employeurs (incidence sur "
+    "l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et "
+    "d'emploi, et taxe de transition retraites (panneau séparé). La vue « long terme » ajoute "
+    "la part estimée des baisses de cotisations employeurs (dont allègements au SMIC) "
+    "transmise aux salaires nets (hypothèse, voir le catalogue des paramètres). Déciles de niveau de vie (revenu disponible par unité de "
+    "consommation, seuils calculés sur les personnes)."
+)
 
 
 def is_policyengine_available() -> bool:
@@ -116,7 +162,7 @@ def _compose_reforms(lever_values: dict[str, float]):
         covered_levers.append("tva_normal")
     cp_pp = lever_values.get("cotis_patronales_delta", 0.0)
     if abs(cp_pp) > 1e-6:
-        active.append(pe_reforms.make_cotisations_patronales_delta_reform(cp_pp))
+        active.append(pe_reforms.make_cotisations_patronales_delta_reform(cp_pp, target="maladie"))
         covered_levers.append("cotis_patronales_delta")
     csg_pp = lever_values.get("csg_activite_delta", 0.0)
     if abs(csg_pp) > 1e-6:
@@ -178,12 +224,43 @@ def compute_panel_incidence_with_policyengine(
     year: int = 2026,
     *,
     sample_stride: int = 4,
+    vat_points: float = 0.0,
+    lvt_incremental_rate: float = 0.0,
+    wage_pass_through: float = EMPLOYER_SSC_WAGE_PASS_THROUGH,
+    employer_saving_budget_md: dict[str, float] | None = None,
+    lvt_incremental_total_md: float | None = None,
 ) -> PolicyEngineBridgeResult:
     """Run statutory baseline vs composite reform on the calibrated panel via policyengine-fr.
 
     Uses ``sample_stride`` (default 4 -> 10,000 representative records across all strata)
     for fast interactive batch execution, or ``sample_stride=1`` for all 40,000 records.
+
+    policyengine-fr does not model consumption, so VAT is added from the VAT incidence table
+    (% of disposable income per point, by niveau-de-vie decile): ``vat_points`` is the total
+    change in the standard rate (lever + VAT financing). ``lvt_incremental_rate`` is the
+    incremental land-value tax as a share of each household's (pre-capitalisation) land value.
+    ``wage_pass_through`` is the share of any employer-contribution cut (measured per worker by
+    policyengine-fr, minimum-wage relief included) passed on to gross wages in the long run; its
+    net value is reported separately and never enters the statutory total.
+    ``employer_saving_budget_md`` (lever id -> employers' saving in the budget, Md EUR; negative
+    for a contribution increase) sets each lever's total; policyengine-fr gives its distribution.
+    ``lvt_incremental_total_md``, when given, sets the incremental land tax's total likewise.
+    Households are ranked by niveau de vie (disposable income per consumption unit) with
+    person-weighted cut-offs, as Insee does.
     """
+    if not np.isfinite(vat_points) or not np.isfinite(lvt_incremental_rate):
+        raise ValueError("vat_points and lvt_incremental_rate must be finite")
+    if lvt_incremental_rate < 0.0:
+        raise ValueError(f"lvt_incremental_rate must be >= 0, got {lvt_incremental_rate}")
+    if not 0.0 <= wage_pass_through <= 1.0:
+        raise ValueError(f"wage_pass_through must be in [0, 1], got {wage_pass_through}")
+    for lid, md in (employer_saving_budget_md or {}).items():
+        if not np.isfinite(md):
+            raise ValueError(f"employer_saving_budget_md[{lid!r}] must be finite, got {md}")
+    if lvt_incremental_total_md is not None and not (
+        np.isfinite(lvt_incremental_total_md) and lvt_incremental_total_md >= 0.0
+    ):
+        raise ValueError(f"lvt_incremental_total_md must be >= 0, got {lvt_incremental_total_md}")
     if not is_policyengine_available():
         return PolicyEngineBridgeResult(
             available=False,
@@ -192,6 +269,9 @@ def compute_panel_incidence_with_policyengine(
             deciles=[],
             pareto_tail=[],
             modelled_tail_note="policyengine-fr not installed in current Python environment",
+            vat_points=vat_points,
+            lvt_incremental_rate=lvt_incremental_rate,
+            wage_pass_through=wage_pass_through,
         )
 
     from policyengine_core.simulations import SimulationBuilder
@@ -202,6 +282,9 @@ def compute_panel_incidence_with_policyengine(
     is_tail_sub = panel.is_modelled_tail[idx]
 
     y_str = str(year)
+    n_sub = idx.size
+    uc = np.zeros(n_sub, dtype=np.float64)
+    n_persons = np.zeros(n_sub, dtype=np.float64)
     individus: dict[str, dict[str, dict[str, float | int]]] = {}
     foyers: dict[str, dict[str, object]] = {}
     familles: dict[str, dict[str, object]] = {}
@@ -219,12 +302,19 @@ def compute_panel_incidence_with_policyengine(
         sal_tot = float(panel.salaire_brut[k])
         pen_tot = float(panel.pension_retraite[k])
         cap_tot = float(panel.revenus_capital[k])
+        # Jobseekers: the panel records their replacement income as earned income. Pass the
+        # reference person's share to policyengine-fr as unemployment benefit (ARE) so ARE
+        # levers and the levies on benefits apply; a spouse's share stays a wage.
+        unemployed = int(panel.employment_status[k]) == _STATUS_UNEMPLOYED
+        ref_share = 0.60 if couple else 1.0
+        are_ref = ref_share * sal_tot if unemployed else 0.0
 
         if couple:
             sid = f"s{i}"
             individus[pid] = {
                 "age": {y_str: age_p},
-                "salaire_brut": {y_str: 0.60 * sal_tot},
+                "salaire_brut": {y_str: 0.60 * sal_tot - are_ref},
+                "allocation_chomage_brute": {y_str: are_ref},
                 "pension_retraite": {y_str: 0.60 * pen_tot},
                 "revenus_capital": {y_str: 0.50 * cap_tot},
             }
@@ -239,7 +329,8 @@ def compute_panel_incidence_with_policyengine(
         else:
             individus[pid] = {
                 "age": {y_str: age_p},
-                "salaire_brut": {y_str: sal_tot},
+                "salaire_brut": {y_str: sal_tot - are_ref},
+                "allocation_chomage_brute": {y_str: are_ref},
                 "pension_retraite": {y_str: pen_tot},
                 "revenus_capital": {y_str: cap_tot},
             }
@@ -247,15 +338,22 @@ def compute_panel_incidence_with_policyengine(
             conjoint_ids = []
 
         child_ids: list[str] = []
+        n_adults = len(adult_ids)
+        uc_i = _UC_FIRST_ADULT + _UC_OTHER_14PLUS * (n_adults - 1)
         for j in range(n_kids):
             cid = f"c{i}_{j}"
             child_ids.append(cid)
+            child_age = min(17, 5 + 4 * j)
+            uc_i += _UC_OTHER_14PLUS if child_age >= 14 else _UC_CHILD_UNDER_14
             individus[cid] = {
-                "age": {y_str: min(17, 5 + 4 * j)},
+                "age": {y_str: child_age},
                 "salaire_brut": {y_str: 0.0},
                 "pension_retraite": {y_str: 0.0},
                 "revenus_capital": {y_str: 0.0},
             }
+
+        uc[i] = uc_i
+        n_persons[i] = n_adults + n_kids
 
         foyers[fid] = {
             "declarants": adult_ids,
@@ -273,6 +371,21 @@ def compute_panel_incidence_with_policyengine(
             "valeur_terrain_imposable": {y_str: float(panel.valeur_terrain[k])},
             "taxe_fonciere_locale": {y_str: float(0.00716 * panel.valeur_terrain[k])},
         }
+
+    # Employer savings are measured one year later: the minimum-wage relief (RGDU) reform
+    # reshapes the 2026 curve, which 2025 law does not have. Inputs are repeated for that year.
+    y_emp = str(year + 1)
+
+    def _add_employer_year(node: object) -> None:
+        if isinstance(node, dict):
+            if set(node) == {y_str}:
+                node[y_emp] = node[y_str]
+            else:
+                for child in node.values():
+                    _add_employer_year(child)
+
+    for table in (individus, foyers, menages):
+        _add_employer_year(table)
 
     data = {
         "individus": individus,
@@ -295,48 +408,115 @@ def compute_panel_incidence_with_policyengine(
             sim_ref = SimulationBuilder().build_from_entities(tbs_ref, data)
             ndv_ref = np.asarray(sim_ref.calculate("revenu_disponible", y_str), dtype=np.float64)
 
-    delta_ndv = ndv_ref - ndv_base
-    r_stat_meur = -float(np.sum(w_sub * delta_ndv)) / 1e6
+        # Employer savings, lever by lever, for the long-run wage view. policyengine-fr gives
+        # who saves (per worker, net of the minimum-wage relief, under next year's law, where
+        # the 2026 relief reform applies); the total is set to the budget's cost of each lever
+        # when given, as for VAT (review 2026-12-21: for the relief reform the engine finds
+        # 20.8 bn vs a 2.4 bn budget cost, flagged separately).
+        def _employer_contrib_by_household(sim) -> np.ndarray:
+            per_person = np.asarray(
+                sim.calculate("cotisations_patronales", y_emp), dtype=np.float64
+            ) - np.asarray(sim.calculate("reduction_generale", y_emp), dtype=np.float64)
+            return np.asarray(sim.populations["menage"].sum(per_person), dtype=np.float64)
 
-    cuts = _weighted_quantile_cuts(ndv_base, w_sub, [0.1 * d for d in range(1, 10)])
-    bounds = [-np.inf, *cuts, np.inf]
-    deciles: list[dict[str, float | int | str | bool]] = []
-    for d in range(10):
-        mask = (ndv_base >= bounds[d]) & (
-            ndv_base < bounds[d + 1] if d < 9 else ndv_base <= bounds[d + 1]
-        )
+        is_private = panel.employment_status[idx] == _STATUS_PRIVATE_EMPLOYEE
+        employer_saving = np.zeros_like(ndv_base)
+        employer_scale: dict[str, float] = {}
+        employer_engine_md: dict[str, float] = {}
+        active_employer = [
+            lid for lid in _EMPLOYER_LEVERS if lid in active_reforms and wage_pass_through > 0.0
+        ]
+        if active_employer:
+            contrib_base = _employer_contrib_by_household(sim_base)
+            for lid in active_employer:
+                one_cls, _ = _compose_reforms({lid: lever_values[lid]})
+                sim_one = SimulationBuilder().build_from_entities(
+                    one_cls(CountryTaxBenefitSystem(strict_years=False)), data
+                )
+                saving = np.where(
+                    is_private, contrib_base - _employer_contrib_by_household(sim_one), 0.0
+                )
+                del sim_one
+                engine_md = float(np.sum(w_sub * saving)) / 1e9
+                target_md = (employer_saving_budget_md or {}).get(lid)
+                if target_md is None:
+                    scale = 1.0  # no budget figure: keep the engine's own total
+                elif abs(engine_md) > 1e-6 and target_md * engine_md > 0.0:
+                    scale = target_md / engine_md  # same direction: budget total, engine split
+                else:
+                    scale = 0.0  # budget sees no saving, or the two disagree on its sign
+                employer_engine_md[lid] = round(engine_md, 2)
+                employer_scale[lid] = round(scale, 4)
+                employer_saving += scale * saving
+
+    delta_direct = ndv_ref - ndv_base
+    r_stat_meur = -float(np.sum(w_sub * delta_direct)) / 1e6 + 0.0
+
+    # Rank by niveau de vie with person-weighted cut-offs (Insee definition).
+    ndv_uc = ndv_base / uc
+    w_persons = w_sub * n_persons
+    cuts = _weighted_quantile_cuts(ndv_uc, w_persons, [0.1 * d for d in range(1, 10)])
+    decile_idx = np.searchsorted(np.asarray(cuts), ndv_uc, side="right")
+
+    # VAT: the incidence table (% of disposable income per point, by niveau-de-vie decile) gives
+    # the pattern across deciles; its total is scaled so households pay VAT_HOUSEHOLD_SHARE of
+    # the budget yield per point (on the panel the raw table alone gives ~58 % of it).
+    vat_pct_per_pt = np.asarray(params_for("tva").incidence_pct_income_per_pt, dtype=np.float64)
+    vat_raw_per_pt = (vat_pct_per_pt[decile_idx] / 100.0) * np.maximum(ndv_base, 0.0)
+    raw_total_md = float(np.sum(w_sub * vat_raw_per_pt)) / 1e9
+    vat_scale = (
+        VAT_HOUSEHOLD_SHARE * YIELD_TVA_NORMAL_MD_PER_PT / raw_total_md
+        if raw_total_md > 0.0
+        else 0.0
+    )
+    delta_vat = -vat_scale * vat_points * vat_raw_per_pt
+    # Incremental land-value tax, statutory incidence on land owners.
+    delta_lvt = -lvt_incremental_rate * panel.valeur_terrain[idx]
+    raw_lvt_md = -float(np.sum(w_sub * delta_lvt)) / 1e9
+    if lvt_incremental_total_md is not None and raw_lvt_md > 0.0:
+        delta_lvt *= lvt_incremental_total_md / raw_lvt_md  # budget total, land-value split
+    delta_total = delta_direct + delta_vat + delta_lvt
+    # Long-run view only: the passed-on share of employer savings, as net pay (before IR).
+    # Only private employees count above: policyengine-fr applies private-sector employer rates
+    # to every wage, but civil servants and the self-employed do not pay them (a 1-pt cut saves
+    # 10.1 bn on the whole panel, 7.0 bn on private employees, vs 7.4 bn in the catalogue).
+    delta_wage = wage_pass_through * NET_WAGE_SHARE_OF_GROSS * employer_saving
+    delta_long_run = delta_total + delta_wage
+    r_wage_meur = float(np.sum(w_sub * delta_wage)) / 1e6 + 0.0
+    r_tva_meur = -float(np.sum(w_sub * delta_vat)) / 1e6 + 0.0
+    r_lvt_inc_meur = -float(np.sum(w_sub * delta_lvt)) / 1e6 + 0.0
+
+    def _cell(cell_id: str, mask: np.ndarray, *, tail: bool | None = None) -> dict:
         cnt = int(np.sum(mask))
         w_m = float(np.sum(w_sub[mask]))
-        mean_delta = float(np.sum(w_sub[mask] * delta_ndv[mask]) / w_m) if w_m > 0 else 0.0
-        mean_base = float(np.sum(w_sub[mask] * ndv_base[mask]) / w_m) if w_m > 0 else 1.0
-        deciles.append(
-            {
-                "id": f"D{d + 1}",
-                "unweighted_n": cnt,
-                "passes_30_guard": cnt >= MIN_CELL_RECORDS,
-                "eur_yr": round(mean_delta, 1),
-                "pct_ndv": round(100.0 * mean_delta / max(mean_base, 1.0), 3),
-                "contains_modelled_tail": bool(np.any(is_tail_sub[mask])),
-            }
-        )
 
-    tail_cuts = _weighted_quantile_cuts(ndv_base, w_sub, [0.99, 0.999])
-    pareto_specs = [("Top 1%", tail_cuts[0]), ("Top 0.1%", tail_cuts[1])]
-    pareto_tail: list[dict[str, float | int | str | bool]] = []
-    for label, thr in pareto_specs:
-        mask = ndv_base >= thr
-        cnt = int(np.sum(mask))
-        w_m = float(np.sum(w_sub[mask]))
-        mean_delta = float(np.sum(w_sub[mask] * delta_ndv[mask]) / w_m) if w_m > 0 else 0.0
-        pareto_tail.append(
-            {
-                "id": label,
-                "unweighted_n": cnt,
-                "passes_30_guard": cnt >= MIN_CELL_RECORDS,
-                "eur_yr": round(mean_delta, 1),
-                "contains_modelled_tail": True,
-            }
-        )
+        def mean(x: np.ndarray) -> float:
+            return float(np.sum(w_sub[mask] * x[mask]) / w_m) if w_m > 0 else 0.0
+
+        mean_total = mean(delta_total)
+        mean_long_run = mean(delta_long_run)
+        mean_base = mean(ndv_base) if w_m > 0 else 1.0
+        return {
+            "id": cell_id,
+            "unweighted_n": cnt,
+            "passes_30_guard": cnt >= MIN_CELL_RECORDS,
+            "eur_yr": round(mean_total, 1),
+            "eur_yr_direct": round(mean(delta_direct), 1),
+            "eur_yr_tva": round(mean(delta_vat), 1),
+            "eur_yr_tvs_incr": round(mean(delta_lvt), 1),
+            "pct_ndv": round(100.0 * mean_total / max(mean_base, 1.0), 3),
+            "eur_yr_salaires_lt": round(mean(delta_wage), 1),
+            "eur_yr_long_terme": round(mean_long_run, 1),
+            "pct_ndv_long_terme": round(100.0 * mean_long_run / max(mean_base, 1.0), 3),
+            "contains_modelled_tail": (bool(np.any(is_tail_sub[mask])) if tail is None else tail),
+        }
+
+    deciles = [_cell(f"D{d + 1}", decile_idx == d) for d in range(10)]
+    tail_cuts = _weighted_quantile_cuts(ndv_uc, w_persons, [0.99, 0.999])
+    pareto_tail = [
+        _cell(label, ndv_uc >= thr, tail=True)
+        for label, thr in (("Top 1%", tail_cuts[0]), ("Top 0.1%", tail_cuts[1]))
+    ]
 
     return PolicyEngineBridgeResult(
         available=True,
@@ -346,4 +526,15 @@ def compute_panel_incidence_with_policyengine(
         pareto_tail=pareto_tail,
         modelled_tail_note="Strates I5/I6/W3 = points de queue Pareto modélisés (gpinter) ; aucune fiche individuelle affichée.",
         active_reforms=active_reforms,
+        vat_points=vat_points,
+        r_tva_meur=r_tva_meur,
+        vat_scale_to_budget=vat_scale,
+        lvt_incremental_rate=lvt_incremental_rate,
+        r_lvt_incremental_meur=r_lvt_inc_meur,
+        wage_pass_through=wage_pass_through,
+        r_wage_pass_through_meur=r_wage_meur,
+        employer_saving_engine_md=employer_engine_md,
+        employer_scale_to_budget=employer_scale,
+        ranking="niveau_de_vie",
+        coverage_note=COVERAGE_NOTE,
     )

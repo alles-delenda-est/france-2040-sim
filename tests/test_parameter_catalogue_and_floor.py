@@ -198,3 +198,24 @@ def test_tier1_label_is_honest_and_atlas_exports_stress_view():
     sc = payload["scenarios"]["paquet_complet_2040"]
     assert sc["prudent_ai_zero_floor"]["tier_breakdown_2040_md"]["tier3_haircut"] == 0.5
     assert sc["prudent_ai_zero_tier3_zero_stress"]["tier_breakdown_2040_md"]["tier3_haircut"] == 0.0
+
+
+def test_household_table_inputs_are_validated_and_catalogued():
+    """Bad inputs are refused before any engine call; the new assumptions are in the catalogue."""
+    from france_2040.parameters import PARAMETER_BY_ID
+    from france_2040.tax_benefit.policyengine_bridge import (
+        compute_panel_incidence_with_policyengine,
+    )
+
+    for kwargs in (
+        {"vat_points": float("nan")},
+        {"lvt_incremental_rate": -0.01},
+        {"wage_pass_through": 1.5},
+        {"employer_saving_budget_md": {"cotis_patronales_delta": float("inf")}},
+        {"lvt_incremental_total_md": -1.0},
+    ):
+        with pytest.raises(ValueError):
+            compute_panel_incidence_with_policyengine(None, {}, **kwargs)
+    assert PARAMETER_BY_ID["vat_household_share"].value == pytest.approx(0.651)
+    assert PARAMETER_BY_ID["employer_ssc_wage_pass_through"].epistemic_status == "assumption"
+    assert PARAMETER_BY_ID["net_wage_share_of_gross"].value == pytest.approx(0.78)
