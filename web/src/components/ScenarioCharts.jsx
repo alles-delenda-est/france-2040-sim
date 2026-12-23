@@ -126,12 +126,14 @@ function fmtEur(v) {
 }
 function fmtPct(v) {
   if (v === undefined || v === null || Number.isNaN(v)) return '—'
-  return `${v.toFixed(2)} %`
+  const clean = Math.abs(v) < 0.005 ? 0 : v
+  return `${clean.toFixed(2)} %`
 }
 function fmtMd(meur, signed = false) {
   if (meur === undefined || meur === null || Number.isNaN(meur)) return '—'
   const md = meur / 1000
-  return `${signed && md > 0 ? '+' : ''}${md.toFixed(1)} Md€`
+  const clean = Math.abs(md) < 0.05 ? 0 : md
+  return `${signed && clean > 0 ? '+' : ''}${clean.toFixed(1)} Md€`
 }
 function fmtPts(v) {
   if (v === undefined || v === null || Number.isNaN(v)) return '—'
@@ -151,7 +153,8 @@ export default function ScenarioCharts({
   const ptCentral = ms?.wage_pass_through ?? 0.5
   const ptOptions = ms?.wage_pass_through_options || []
   const hasFullWage = typeof ms?.r_wage_full_meur === 'number'
-  const pt = hasFullWage && passThrough !== null ? passThrough : ptCentral
+  const hasEmployerCut = hasFullWage && ms.r_wage_full_meur !== 0
+  const pt = hasEmployerCut && passThrough !== null ? passThrough : ptCentral
   const ptLabel = `${Math.round(100 * pt)} %`
   const wageOf = (row) =>
     hasFullWage ? pt * row.eur_yr_salaires_plein : row.eur_yr_salaires_lt
@@ -473,8 +476,8 @@ export default function ScenarioCharts({
               {microsim.coverage_note || microsim.modelled_tail_note}
             </p>
             <p className="muted-note">
-              Montants agrégés sur le panel (année {microsim.year}) : impôts directs et
-              prestations <strong>{fmtMd(microsim.r_stat_meur)}</strong>
+              Montants agrégés sur le panel (année {microsim.year}, + = prélèvements nets sauf
+              salaires) : impôts directs et prestations <strong>{fmtMd(microsim.r_stat_meur)}</strong>
               {microsim.r_tva_meur !== undefined && (
                 <>
                   {' '}
@@ -498,7 +501,7 @@ export default function ScenarioCharts({
               )}
               . {microsim.modelled_tail_note}
             </p>
-            {hasFullWage && ms.r_wage_full_meur !== 0 && ptOptions.length > 0 && (
+            {hasEmployerCut && ptOptions.length > 0 && (
               <div
                 className="filter-pills"
                 role="group"

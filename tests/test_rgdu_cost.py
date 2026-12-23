@@ -175,3 +175,17 @@ def test_rgdu_lever_no_longer_moves_ai_capture_or_panel_reallocation():
     ai = [[r.ai_tfp_level_pct for r in res.apu_rows] for res in runs]
     assert ai[0] == ai[1]
     assert runs[0].final_panel_summary == runs[1].final_panel_summary
+
+
+def test_ai_capture_ceiling_remains_reachable_without_rgdu():
+    """With RGDU removed from AI capture, #24, #11 and #10 alone still reach PHI_CEILING (0.85)."""
+    from france_2040.macro.ai_productivity import PHI_CEILING, compute_capture_rate_phi
+
+    phi_no_rgdu = compute_capture_rate_phi(
+        energie_dereg=1.0, are_activation_score=1.0, rgdu_reform=0.0, epl_reform=1.0
+    )
+    phi_with_rgdu = compute_capture_rate_phi(
+        energie_dereg=1.0, are_activation_score=1.0, rgdu_reform=1.0, epl_reform=1.0
+    )
+    assert phi_no_rgdu == pytest.approx(PHI_CEILING)
+    assert phi_with_rgdu == pytest.approx(phi_no_rgdu)

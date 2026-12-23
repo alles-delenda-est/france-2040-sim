@@ -41,11 +41,12 @@ def compute_capture_rate_phi(
 
     Driven primarily by product/energy/datacenter deregulation (#24) and labour
     mobility/activation (#11), with modest weight on EPL (#10, per Cette-Lopez-Mairesse).
-    The simulator passes ``rgdu_reform=0``: since 2026-12-22 the RGDU redesign (#12) has no
-    AI-capture effect (no empirical basis); the argument is kept for sensitivity runs.
+    Since 2026-12-22 the RGDU redesign (#12) has no AI-capture effect (no empirical basis),
+    so ``rgdu_reform`` is kept only as an unused compatibility argument and ``PHI_CEILING``
+    (0.85) remains reachable through #24, #11 and #10 alone.
     """
     dereg = min(max(energie_dereg, 0.0), 1.0)
-    mobility = min(max(0.5 * are_activation_score + 0.5 * rgdu_reform, 0.0), 1.0)
+    mobility = min(max(are_activation_score, 0.0), 1.0)
     epl = min(max(epl_reform, 0.0), 1.0)
     raw_lift = 0.50 * dereg + 0.35 * mobility + 0.15 * epl
     return min(PHI_CEILING, PHI_STATUS_QUO + (PHI_CEILING - PHI_STATUS_QUO) * raw_lift)
