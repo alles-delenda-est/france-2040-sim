@@ -25,7 +25,7 @@ model and were not in the parameter catalogue until this review.
 
 | Lever | Weight | What was found | Support |
 |---|---|---|---|
-| Employment protection (#10) | 0.15 | Canton (European Commission, 2026): one point of the OECD index, about France versus Denmark, goes with AI adoption 9–10 points higher. "A statistical association rather than a causal effect." Cette, Lopez & Mairesse (NBER WP 22603): stricter protection lowers ICT and R&D capital. | **Best of the three**, not causal |
+| Employment protection (#10) | 0.15 | Canton (European Commission, 2026): one point less on the OECD strictness index, about France versus Denmark, goes with AI adoption 9–10 points higher. "A statistical association rather than a causal effect." Cette, Lopez & Mairesse (NBER WP 22603): stricter protection lowers ICT and R&D capital. | **Best of the three**, not causal |
 | Energy & permits (#24) | 0.50 | Cette, Lopez & Mairesse (NBER WP 19488): upstream market regulation lowers productivity, partly through R&D and ICT. IMF WP/25/67: regulation could cut Europe's AI gains by "well over 30 percent", assuming 50 % lower AI exposure in regulated tasks; but the rules tested are the AI Act, data privacy and occupational licensing, which this lever does not change. No study found linking energy prices or permits to firms' AI adoption. | Partial, indirect |
 | Unemployment insurance (#11) | 0.175 | No study found on technology or AI adoption. IPP report 55 (2025), 2021 reform: more days worked, no effect detected on contract type, wages or career transitions (short horizon). Canton recommends flexibility *and* security for workers ("flexicurity"), which does not argue for lower benefits. | **None direct** |
 | Minimum-wage relief (#12) | excluded | Bozio-Wasmer (2024, p. 111): subsidised low-wage labour can lead firms to under-invest in technology, an effect they call very hard to identify empirically. Its productivity gain is already counted in the labour wedge (+0.10 % of GDP). | Mechanism only |
@@ -35,7 +35,7 @@ at 15–50 % in France, Italy and Japan, against 30–60 % in the US, Canada, th
 ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible but not measured.
 
 **Cap (0.85).** The IMF paper, formerly cited for it, does not give this figure. The catalogue bounds
-(0.75–0.95) are a convention.
+(0.83–0.95) are a convention, set above the range of the starting value.
 
 ## How much it matters (central band, borrowing)
 
@@ -54,13 +54,23 @@ under all three options; its surplus beyond zero debt goes from 360 to 381 bn.
 
 **One conclusion depends on it.** In the optimistic band, the supply shock's debt counts as *not
 stabilised* in 2056 if reforms have no effect on AI gains (106 % of GDP), but as *stabilised* under
-the central and high options (96 % and 94 %). No such flip in the prudent or central bands. The Atlas
+the central and high options (96 % and 94 %). It is a near miss: the test requires a 2056 deficit of
+at most 3 % of GDP and debt no more than 0.5 point above 2051. Without the effect, debt is flat
+but the deficit is 3.3 % (2.5 % in the central option). No such flip in the prudent or central bands. The Atlas
 table follows the band the reader selects.
 
-**The starting value matters more than the weights.** Moving 0.62 across its bounds (0.50 to 0.83)
-changes the 2056 debt gap between the supply shock and the status quo from 122 to 106 points (17
-points), against 7.5 for the weights. It also moves the status quo itself (272 % to 248 % of GDP).
-The Atlas says so but does not offer it as an option yet.
+**The starting value matters most for comparisons with the status quo**, because it moves the status
+quo too (2056 debt from 273 % to 248 % of GDP across its bounds, 0.50 to 0.83). Range of each result
+in the central band, in points of GDP:
+
+| Result | Starting value, 0.50 to 0.83 | Options, no effect to high |
+|---|---|---|
+| Supply shock, 2056 debt gap to status quo | 16.7 (122.4 to 105.8) | 7.5 |
+| Supply shock, own 2056 debt | 7.5 | 7.5 |
+| Full package, own 2040 debt | 1.0 | 2.4 |
+| Chile variant, own 2056 debt | 2.8 | 6.9 |
+
+The Atlas says this but does not offer the starting value as an option yet.
 
 ## Open decisions (Patrick)
 
@@ -69,8 +79,8 @@ The evidence supports it. It changes no published figure, because every preset s
 the same intensity (a test checks this); it would matter only for a scenario that sets them
 differently. Not done here: it is a choice of economic assumption.
 
-**2. Let readers vary the starting value too (for example 0.50 / 0.62 / 0.75)?** It is the more
-influential assumption, but it changes the status quo and every published comparison.
+**2. Let readers vary the starting value too (for example 0.50 / 0.62 / 0.75)?** It weighs
+most on comparisons with the status quo, but it changes every published figure.
 
 ## Limits of this review
 

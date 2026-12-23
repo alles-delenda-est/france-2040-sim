@@ -77,8 +77,9 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
         adoption plus faible de l&apos;IA (Canton, Commission européenne, 2026 ; association, pas
         causalité). Pour l&apos;énergie et les permis, le poids le plus élevé du modèle, et pour
         l&apos;assurance chômage, nous n&apos;avons trouvé aucune étude directe. La part captée sans réforme
-        (62 %) est aussi une hypothèse, et elle pèse davantage sur les résultats que l&apos;effet des
-        réformes montré ici. Voir docs/AI_CAPTURE.md.
+        (62 %) est aussi une hypothèse ; elle pèse surtout sur l&apos;écart avec le statu quo. « Dette
+        stabilisée » : déficit ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Voir
+        docs/AI_CAPTURE.md.
       </small>
     </section>
   )

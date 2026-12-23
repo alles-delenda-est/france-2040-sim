@@ -514,9 +514,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         ),
         notes=(
             "Bornes : rapport des bas (15/30) et des hauts (50/60) de fourchette. S'applique aussi "
-            "au statu quo. C'est l'hypothèse de captation qui pèse le plus : sur ces bornes, l'écart "
-            "de dette 2056 entre le choc d'offre et le statu quo varie de 17 points de PIB, contre "
-            "7,5 pour les poids des réformes (bande centrale)."
+            "au statu quo. Pèse surtout sur l'écart avec le statu quo : sur ces bornes, l'écart de "
+            "dette 2056 entre le choc d'offre et le statu quo varie de 17 points de PIB, contre 7,5 "
+            "entre les options « sans effet » et « poids relevés » (bande centrale)."
         ),
     ),
     ParameterEntry(
@@ -526,15 +526,15 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=AI_CAPTURE_CEILING,
         unit="part du gain frontière",
         epistemic_status="assumption",
-        bounds=(0.75, 0.95),
+        bounds=(0.83, 0.95),
         source=(
             "Ordre de grandeur : FMI WP/25/67, la réglementation réduirait les gains de l'IA en "
             "Europe de « well over 30 percent » (scénarios illustratifs)"
         ),
         notes=(
             "Un plafond, pas une cible : avec les poids centraux, les leviers atteignent au plus "
-            "0,81. Le FMI ne donne pas le chiffre de 0,85 ; bornes conventionnelles. Doit rester "
-            "au-dessus de la valeur sans réforme."
+            "0,81. Le FMI ne donne pas le chiffre de 0,85 ; bornes conventionnelles, au-dessus de "
+            "celles de la valeur sans réforme."
         ),
     ),
     ParameterEntry(
@@ -580,8 +580,8 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="assumption",
         bounds=(0.0, 0.50),
         source=(
-            "Canton (Commission européenne, 2026) : un point d'indice OCDE (≈ écart France–"
-            "Danemark) va avec 9 à 10 points d'adoption de l'IA en plus ; association, pas causalité"
+            "Canton (Commission européenne, 2026) : un point d'indice OCDE de moins (≈ écart "
+            "France–Danemark) va avec 9 à 10 points d'adoption de l'IA en plus ; association, pas causalité"
         ),
         notes=(
             "Le levier le mieux étayé des trois, avec le poids le plus faible. Voir aussi Cette, "
