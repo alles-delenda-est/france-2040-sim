@@ -44,7 +44,7 @@ Every slider displays a visible tier badge; Tier 1 levers that also induce a mac
 | | 7 | `tva_normal` | **T1** (+T2) | Shift 20% standard VAT (static BDF incidence + supply/wedge) |
 | **C. Labour Wedge & Labour Market** | 8 | `cotis_patronales_delta` | **T1** (+T2) | Shift employer cotisations (`make_cotisations_patronales_delta_reform`) + `cout_du_travail` employment band (Haut Conseil / CAE Focus) |
 | | 9 | `csg_activite_delta` | **T1** (+T2) | Shift activity or all-bases CSG |
-| | 10 | `travail_licenciement` | **T2** | EPL / CDI predictability reform (low-confidence channel; modest weight in $\Phi$, not main driver) |
+| | 10 | `travail_licenciement` | **T2** | EPL / CDI predictability reform (low-confidence channel; weight 0.325 in $\Phi$, second to #24, an assumption) |
 | | 11 | `travail_assurance_chomage` | **T1** (+T2) | ARE replacement/duration/degressivity (2026 baseline: 57%, 18/22.5/27m, 30% deg. > €92.57/day, RC cap) |
 | | 12 | `smic_rgdu_slope` | **T1** (+T2) | Move the **2026 RGDU** (`P = 1.75`, `Tmin = 2%`, exit `3 SMIC`, frozen SMIC ref `1,823.03 €`) towards a linear relief to `2.5 SMIC` (`P = 1`, `Tmin = 0`, SMIC rate −4.05 pts); static cost from `macro/rgdu_cost.py` (~2.1 Md€ at intensity 1) |
 | **D. Pensions & Capitalisation** | 13 | `pension_mode` | **T2** | PAYG / Équinoxe / Sweden NDC+PPM / Chile funded (`CapiModel` single-pocket + CPI-indexed transfers + 2057–2075 tail) |
@@ -84,7 +84,7 @@ Every tax-cut lever (#3, #5, #6, #8, #9, #12, #19, #23) carries an explicit `fin
      - **Central:** `+0.30 pp/yr` TFP peak (~3% cumulative level gain, OECD/Bergeaud/IMF European midpoint)
      - **Ambitieux:** `+0.65 pp/yr` TFP peak (~6.5% cumulative level gain, OECD G7 rapid-adoption upper bound)
      - **AI = 0 toggle:** hard zero-AI floor.
-   - Capture rate $\Phi$ starts at `0.62` and is capped at `0.85` (assumption; never `1.0`), raised by energy/compute/product-market deregulation (#24, weight 0.50), labour activation (#11, 0.175) and EPL reform (#10, 0.15); the RGDU redesign (#12) has no capture effect since 2026-12-22 (plausible but unquantified, and already counted in its labour-wedge effect). Its weight is not reassigned, so the levers can reach at most ~`0.81`. No source identifies these weights; readers see low / central / high options (`docs/AI_CAPTURE.md`).
+   - Capture rate $\Phi$ starts at `0.62` and is capped at `0.85` (assumption; never `1.0`), raised by energy/compute/product-market deregulation (#24, weight 0.50) and EPL reform (#10, 0.325); unemployment insurance (#11) has no weight since 2026-12-23 (no evidence found); the RGDU redesign (#12) has no capture effect since 2026-12-22 (plausible but unquantified, and already counted in its labour-wedge effect). The RGDU weight is not reassigned, so the levers can reach at most ~`0.81`. No source identifies these weights; readers see low / central / high options (`docs/AI_CAPTURE.md`).
 
 ---
 

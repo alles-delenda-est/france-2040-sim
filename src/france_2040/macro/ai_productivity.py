@@ -39,7 +39,7 @@ DEFAULT_AI_CAPTURE: AiCapturePreset = "centrale"
 AI_CAPTURE_LIFT_MULTIPLIER: dict[AiCapturePreset, float] = {
     "nulle": 0.0,  # reforms leave the capture rate at its status-quo value
     "centrale": 1.0,
-    # rescaled so that #24, #11 and #10 together at full strength reach the ceiling
+    # rescaled so that the weighted levers together at full strength reach the ceiling
     "haute": 1.0 / (AI_CAPTURE_WEIGHT_DEREG + AI_CAPTURE_WEIGHT_ARE + AI_CAPTURE_WEIGHT_EPL),
 }
 AI_CAPTURE_LABELS: dict[AiCapturePreset, str] = {
@@ -75,15 +75,16 @@ def compute_capture_rate_phi(
 ) -> float:
     """Compute French capture rate Φ ∈ [0.62, 0.85] without double-counting EPL.
 
-    Weights: product/energy/datacenter deregulation (#24) 0.50, unemployment insurance (#11)
-    0.175, EPL (#10) 0.15. All are assumptions; EPL has the best evidence (docs/AI_CAPTURE.md).
+    Weights: product/energy/datacenter deregulation (#24) 0.50, EPL (#10) 0.325, unemployment
+    insurance (#11) 0 since 2026-12-23 (no evidence found; its 0.175 moved to EPL, which has the
+    best). All are assumptions (docs/AI_CAPTURE.md).
     The simulator passes ``rgdu_reform=0``: since 2026-12-22 the RGDU redesign (#12) has no
     AI-capture effect. Bozio-Wasmer (2024, p. 111) name the mechanism (subsidised low-wage labour
     can lead firms to under-invest in technology) but call such firm-level effects very hard to
     identify empirically, and its productivity gain is already in the labour wedge
     (``RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY``), so counting it here too would double-count.
 
-    Its former weight (0.175 of the lift) is deliberately NOT moved to another lever, so the
+    The RGDU's former weight (0.175 of the lift) is deliberately NOT moved to another lever, so the
     highest rate the simulator can reach is 0.62 + 0.23 x 0.825 = 0.81, below ``PHI_CEILING``.
     The argument is kept for sensitivity runs.
 
