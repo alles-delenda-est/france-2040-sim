@@ -18,10 +18,10 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Paquet | Central, 2040 | Central, 2056 | Plancher prudent, 2056 | Test sans économies, 2056 | Dette stabilisée (central / plancher) |
 |---|---|---|---|---|---|
 | Statu quo | −8,2 % / 155,1 % | −18,8 % / 263,5 % | −25,1 % / 313,2 % | −25,1 % / 313,2 % | non / non |
-| Consolidation classique | −5,6 % / 135,0 % | −10,0 % / 181,9 % | −16,3 % / 241,5 % | −19,0 % / 264,1 % | non / non |
-| Choc d'offre + Réforme de l'État | −4,3 % / 124,4 % | −6,8 % / 147,3 % | −20,7 % / 278,6 % | −25,5 % / 316,2 % | non / non |
-| Paquet complet France 2040 | +3,5 % / 60,4 % | +4,6 % / 0,0 % | −2,6 % / 97,8 % | −7,7 % / 157,8 % | oui / oui |
-| Paquet complet — variante bascule chilienne | +1,2 % / 97,5 % | −0,9 % / 40,0 % | −13,8 % / 201,9 % | −23,5 % / 288,1 % | oui / non |
+| Consolidation classique | −5,6 % / 135,3 % | −10,1 % / 183,2 % | −16,5 % / 243,1 % | −19,2 % / 265,8 % | non / non |
+| Choc d'offre + Réforme de l'État | −4,4 % / 124,7 % | −6,8 % / 148,3 % | −20,9 % / 280,1 % | −25,7 % / 317,8 % | non / non |
+| Paquet complet France 2040 | +3,1 % / 63,7 % | +4,3 % / 0,0 % | −3,5 % / 109,7 % | −9,0 % / 172,2 % | oui / non |
+| Paquet complet — variante bascule chilienne | +0,7 % / 101,0 % | −1,6 % / 49,5 % | −15,5 % / 218,7 % | −26,2 % / 309,0 % | oui / non |
 <!-- /table:resultats -->
 
 - **Central** : hypothèses centrales, avec les gains de l'IA.
@@ -151,6 +151,7 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-22 | **Allègements de cotisations au voisinage du SMIC** | Allègement linéaire jusqu'à 2,5 SMIC, avec un taux au SMIC réduit de 4,05 points : environ 2,1 Md€ par an et +0,10 % de PIB. | Atténue la « smicardisation ». La première définition coûtait en réalité environ 32 Md€, et non 2,4. | ce document |
 | 2026-12-22 | **Allègements de cotisations et IA** | Aucun effet sur les gains de l'IA. Le poids de ce levier n'est donné à aucun autre. | Le mécanisme est plausible mais non chiffré, et son gain de productivité est déjà compté. | [AI_CAPTURE](AI_CAPTURE.md) |
 | 2026-12-23 | **Réformes et gains de l'IA** | Trois options affichées : sans effet, central, relevé. Le poids de l'assurance chômage passe à la protection de l'emploi. | Aucune source ne chiffre ce lien. La protection de l'emploi est la mieux étayée ; rien ne relie l'indemnisation du chômage à l'adoption de l'IA. | [AI_CAPTURE](AI_CAPTURE.md) |
+| 2026-12-23 | **Économies sur les pensions et le chômage** | Comptées après les impôts perdus : 20 % en moins en général, 38 % en moins sur les pensions élevées que vise Équinoxe. | Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an. | ce document |
 | 2026-12-23 | **Part des gains de l'IA captée sans réforme** | Reste à 62 %. Laisser le lecteur la faire varier est reporté. | Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés. | [AI_CAPTURE](AI_CAPTURE.md) |
 <!-- /table:decisions -->
 
