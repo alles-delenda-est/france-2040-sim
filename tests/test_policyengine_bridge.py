@@ -144,3 +144,29 @@ def test_employer_contribution_increase_lowers_long_run_wages(panel):
     assert res.r_wage_pass_through_meur == pytest.approx(-0.5 * NET_WAGE_SHARE_OF_GROSS * 7.4e3)
     assert res.r_lvt_incremental_meur == pytest.approx(20.0e3)
     assert all(row["eur_yr_salaires_lt"] <= 0.0 for row in res.deciles)
+
+
+def test_property_taxes_replaced_by_lvt_are_on_the_panel(panel):
+    """IFI, transfer duties (DMTO) and the second-home tax (THRS) are in the baseline at their
+    published totals, and the S3_IFI land-tax swap removes them (review 2026-12-21: without
+    them the swap showed as an ~19 bn tax rise on households)."""
+    from france_2040.adapters import PublishedTablesAdapter
+
+    targets = PublishedTablesAdapter().load_tables().macro_targets_2026
+    res = compute_panel_incidence_with_policyengine(
+        panel, {"lvt_scenario": 5.0}, year=2025, lvt_incremental_rate=0.005
+    )  # S3_IFI
+    base, ref = res.property_taxes_base_meur, res.property_taxes_reform_meur
+    # DMTO and THRS are allocated to their totals; the 4-in-1 sample adds a little noise.
+    assert base["dmto"] == pytest.approx(targets["dmto_meur"], rel=0.05)
+    assert base["thrs"] == pytest.approx(targets["thrs_meur"], rel=0.08)
+    # IFI: declared share calibrated to the DGFiP 2024 yield (2.2 bn).
+    assert base["ifi"] == pytest.approx(2_200.0, rel=0.15)
+    assert ref == {"ifi": 0.0, "dmto": 0.0, "thrs": 0.0}
+    # Ranking on Insee disposable income keeps wealth-tail households out of D1.
+    assert not res.deciles[0]["contains_modelled_tail"]
+    assert abs(res.deciles[0]["eur_yr_tvs_incr"]) < abs(res.deciles[1]["eur_yr_tvs_incr"])
+    # S3 (no "_IFI") abolishes the duties but keeps IFI.
+    res_s3 = compute_panel_incidence_with_policyengine(panel, {"lvt_scenario": 4.0}, year=2025)
+    assert res_s3.property_taxes_reform_meur["ifi"] == pytest.approx(base["ifi"])
+    assert res_s3.property_taxes_reform_meur["dmto"] == 0.0

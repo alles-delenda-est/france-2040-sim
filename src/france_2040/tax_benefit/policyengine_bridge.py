@@ -7,11 +7,16 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from france_2040.adapters import PublishedTablesAdapter
 from france_2040.config import MIN_CELL_RECORDS
 from france_2040.macro.tax_financing import params_for
 from france_2040.panel.generator import SyntheticPanel
 from france_2040.parameters import (
     EMPLOYER_SSC_WAGE_PASS_THROUGH,
+    IFI_DECLARED_SHARE_OF_MARKET,
+    IFI_LAND_SHARE_MAIN_RESIDENCE,
+    IFI_LAND_SHARE_OTHER_PROPERTY,
+    IFI_RENTAL_GROSS_YIELD,
     NET_WAGE_SHARE_OF_GROSS,
     VAT_HOUSEHOLD_SHARE,
     YIELD_TVA_NORMAL_MD_PER_PT,
@@ -42,6 +47,10 @@ class PolicyEngineBridgeResult:
     employer_scale_to_budget: dict[str, float] = field(default_factory=dict)
     ranking: str = "niveau_de_vie"
     coverage_note: str = ""
+    # Property taxes the LVT swaps replace, as policyengine-fr computes them on the panel
+    # (M EUR): under current law, and under the composite reform.
+    property_taxes_base_meur: dict[str, float] = field(default_factory=dict)
+    property_taxes_reform_meur: dict[str, float] = field(default_factory=dict)
 
 
 # OECD-modified equivalence scale (Insee): 1 for the first adult, 0.5 per other person aged 14+,
@@ -52,6 +61,85 @@ _UC_CHILD_UNDER_14 = 0.3
 # Panel employment_status codes (see panel/generator.py).
 _STATUS_PRIVATE_EMPLOYEE = 0
 _STATUS_UNEMPLOYED = 3
+# Panel tenure codes for owners (0 = outright, 1 = mortgage; see panel/generator.py).
+_OWNER_TENURES = (0, 1)
+# THRS only on other property above this value (policyengine-fr population/archetypes.py).
+_THRS_MIN_OTHER_PROPERTY_EUR = 50_000.0
+
+
+def _property_market_values(panel: SyntheticPanel) -> tuple[np.ndarray, np.ndarray]:
+    """Market value of each household's main residence and other property, in EUR.
+
+    Derived from land value and rental income with policyengine-fr's population ratios
+    (land = 0.55 x main residence + 0.58 x other property; rents = 3.6 % x other property).
+    Owners only: the panel holds land and rental income only for owners, so the property taxes
+    an LVT swap abolishes fall on the same households as the land tax that replaces them.
+    """
+    is_owner = np.isin(panel.tenure, _OWNER_TENURES)
+    other = np.where(
+        is_owner, np.maximum(panel.revenus_fonciers, 0.0) / IFI_RENTAL_GROSS_YIELD, 0.0
+    )
+    land_rp = np.maximum(panel.valeur_terrain - IFI_LAND_SHARE_OTHER_PROPERTY * other, 0.0)
+    rp = np.where(is_owner, land_rp / IFI_LAND_SHARE_MAIN_RESIDENCE, 0.0)
+    return rp, other
+
+
+def _property_tax_inputs(panel: SyntheticPanel) -> dict[str, np.ndarray]:
+    """Per-household property inputs for policyengine-fr, so the taxes an LVT swap replaces
+    are all present: IFI (declared values), transfer duties (DMTO, annualised) and the
+    second-home tax (THRS). The two are allocated to the published household totals:
+    policyengine-fr would compute DMTO on the IFI inputs, which are declared values (~1/3 of
+    market), so they are passed directly. DMTO is spread by market value: an expected annual
+    burden (~0.18 % of value, i.e. ~5.8 % duty x 3.1 % turnover), not the cash paid by movers.
+    THRS falls on other property above 50 kEUR, as in policyengine-fr's archetypes.
+    """
+    rp, other = _property_market_values(panel)
+    targets = PublishedTablesAdapter().load_tables().macro_targets_2026
+    for key in ("dmto_meur", "thrs_meur"):
+        if not targets.get(key, 0.0) > 0.0:
+            raise ValueError(f"published target {key!r} missing or not positive")
+    w = panel.weights
+    market = rp + other
+    second_homes = np.where(other > _THRS_MIN_OTHER_PROPERTY_EUR, other, 0.0)
+    bases = (float(np.sum(w * market)), float(np.sum(w * second_homes)))
+    if min(bases) <= 0.0:
+        raise ValueError("panel has no property to carry DMTO or THRS")
+    dmto = targets["dmto_meur"] * 1e6 * market / bases[0]
+    thrs = targets["thrs_meur"] * 1e6 * second_homes / bases[1]
+    return {
+        "ifi_rp": IFI_DECLARED_SHARE_OF_MARKET * rp,
+        "ifi_other": IFI_DECLARED_SHARE_OF_MARKET * other,
+        "dmto": dmto,
+        "thrs": thrs,
+    }
+
+
+# Property/wealth taxes deducted by policyengine-fr's revenu_disponible so LVT reforms capture
+# their abolition, but NOT deducted in Insee's official revenu disponible / niveau de vie concept.
+_INSEE_EXCLUDED_PROPERTY_TAXES = (
+    "taxe_fonciere",
+    "droits_mutation_annualises",
+    "taxe_habitation_residence_secondaire",
+    "ifi",
+)
+
+# Property taxes reported per run: policyengine-fr variable -> label. IFI is per foyer fiscal
+# (one per panel household here), the others per menage.
+_PROPERTY_TAX_VARIABLES = {
+    "ifi": "ifi",
+    "droits_mutation_annualises": "dmto",
+    "taxe_habitation_residence_secondaire": "thrs",
+}
+
+
+def _property_taxes_meur(sim, y_str: str, w_sub: np.ndarray) -> dict[str, float]:
+    """Weighted panel totals of the property taxes an LVT swap replaces, in M EUR."""
+    return {
+        label: round(float(np.sum(w_sub * np.asarray(sim.calculate(var, y_str)))) / 1e6, 1)
+        for var, label in _PROPERTY_TAX_VARIABLES.items()
+    }
+
+
 # Levers that cut employer contributions (the long-run view passes part of them to wages).
 _EMPLOYER_LEVERS = ("cotis_patronales_delta", "smic_rgdu_slope")
 
@@ -66,7 +154,11 @@ COVERAGE_NOTE = (
     "d'emploi, et taxe de transition retraites (panneau séparé). La vue « long terme » ajoute "
     "la part estimée des baisses de cotisations employeurs (dont allègements au SMIC) "
     "transmise aux salaires nets (hypothèse, voir le catalogue des paramètres). Déciles de niveau de vie (revenu disponible par unité de "
-    "consommation, seuils calculés sur les personnes)."
+    "consommation, seuils calculés sur les personnes ; classement et dénominateurs des % sur le "
+    "revenu disponible au sens de l'Insee, avant impôts fonciers et IFI, dont les variations "
+    "restent incluses dans l'impact de la réforme). L'IFI du panel reproduit le rendement "
+    "(2,2 Md€) avec trop peu de redevables trop riches : l'effet de sa suppression est "
+    "surestimé en haut de la distribution."
 )
 
 
@@ -282,6 +374,7 @@ def compute_panel_incidence_with_policyengine(
     is_tail_sub = panel.is_modelled_tail[idx]
 
     y_str = str(year)
+    prop = _property_tax_inputs(panel)
     n_sub = idx.size
     uc = np.zeros(n_sub, dtype=np.float64)
     n_persons = np.zeros(n_sub, dtype=np.float64)
@@ -359,6 +452,9 @@ def compute_panel_incidence_with_policyengine(
             "declarants": adult_ids,
             "personnes_a_charge": child_ids,
             "revenus_fonciers_bruts": {y_str: float(panel.revenus_fonciers[k])},
+            # Property wealth, so IFI is computed (and its abolition in S2_IFI/S3_IFI counts).
+            "patrimoine_immobilier_residence_principale": {y_str: float(prop["ifi_rp"][k])},
+            "patrimoine_immobilier_autre": {y_str: float(prop["ifi_other"][k])},
         }
         familles[faid] = {
             "parents": adult_ids,
@@ -370,6 +466,9 @@ def compute_panel_incidence_with_policyengine(
             "enfants": child_ids,
             "valeur_terrain_imposable": {y_str: float(panel.valeur_terrain[k])},
             "taxe_fonciere_locale": {y_str: float(0.00716 * panel.valeur_terrain[k])},
+            # Taxes the LVT swaps replace (neutralised by S1-S3_IFI), at their published totals.
+            "droits_mutation_annualises": {y_str: float(prop["dmto"][k])},
+            "taxe_habitation_residence_secondaire": {y_str: float(prop["thrs"][k])},
         }
 
     # Employer savings are measured one year later: the minimum-wage relief (RGDU) reform
@@ -399,14 +498,29 @@ def compute_panel_incidence_with_policyengine(
         tbs_base = CountryTaxBenefitSystem(strict_years=False)
         sim_base = SimulationBuilder().build_from_entities(tbs_base, data)
         ndv_base = np.asarray(sim_base.calculate("revenu_disponible", y_str), dtype=np.float64)
+        # Rank deciles, allocate VAT, and compute % denominators on the Insee disposable-income
+        # concept (before property/wealth taxes) so asset-rich, cash-poor households are not
+        # dropped into D1. delta_direct stays ndv_ref - ndv_base so reforms still register.
+        prop_tax_base = sum(
+            (
+                np.asarray(sim_base.calculate(var, y_str), dtype=np.float64)
+                for var in _INSEE_EXCLUDED_PROPERTY_TAXES
+            ),
+            np.zeros_like(ndv_base),
+        )
+        ndv_insee = ndv_base + prop_tax_base
+
+        prop_base_meur = _property_taxes_meur(sim_base, y_str, w_sub)
 
         reform_cls, active_reforms = _compose_reforms(lever_values)
         if reform_cls is None:
             ndv_ref = ndv_base
+            prop_ref_meur = dict(prop_base_meur)
         else:
             tbs_ref = reform_cls(CountryTaxBenefitSystem(strict_years=False))
             sim_ref = SimulationBuilder().build_from_entities(tbs_ref, data)
             ndv_ref = np.asarray(sim_ref.calculate("revenu_disponible", y_str), dtype=np.float64)
+            prop_ref_meur = _property_taxes_meur(sim_ref, y_str, w_sub)
 
         # Employer savings, lever by lever, for the long-run wage view. policyengine-fr gives
         # who saves (per worker, net of the minimum-wage relief, under next year's law, where
@@ -453,7 +567,7 @@ def compute_panel_incidence_with_policyengine(
     r_stat_meur = -float(np.sum(w_sub * delta_direct)) / 1e6 + 0.0
 
     # Rank by niveau de vie with person-weighted cut-offs (Insee definition).
-    ndv_uc = ndv_base / uc
+    ndv_uc = ndv_insee / uc
     w_persons = w_sub * n_persons
     cuts = _weighted_quantile_cuts(ndv_uc, w_persons, [0.1 * d for d in range(1, 10)])
     decile_idx = np.searchsorted(np.asarray(cuts), ndv_uc, side="right")
@@ -462,7 +576,7 @@ def compute_panel_incidence_with_policyengine(
     # the pattern across deciles; its total is scaled so households pay VAT_HOUSEHOLD_SHARE of
     # the budget yield per point (on the panel the raw table alone gives ~58 % of it).
     vat_pct_per_pt = np.asarray(params_for("tva").incidence_pct_income_per_pt, dtype=np.float64)
-    vat_raw_per_pt = (vat_pct_per_pt[decile_idx] / 100.0) * np.maximum(ndv_base, 0.0)
+    vat_raw_per_pt = (vat_pct_per_pt[decile_idx] / 100.0) * np.maximum(ndv_insee, 0.0)
     raw_total_md = float(np.sum(w_sub * vat_raw_per_pt)) / 1e9
     vat_scale = (
         VAT_HOUSEHOLD_SHARE * YIELD_TVA_NORMAL_MD_PER_PT / raw_total_md
@@ -495,7 +609,7 @@ def compute_panel_incidence_with_policyengine(
 
         mean_total = mean(delta_total)
         mean_long_run = mean(delta_long_run)
-        mean_base = mean(ndv_base) if w_m > 0 else 1.0
+        mean_base = mean(ndv_insee) if w_m > 0 else 1.0
         return {
             "id": cell_id,
             "unweighted_n": cnt,
@@ -537,4 +651,6 @@ def compute_panel_incidence_with_policyengine(
         employer_scale_to_budget=employer_scale,
         ranking="niveau_de_vie",
         coverage_note=COVERAGE_NOTE,
+        property_taxes_base_meur=prop_base_meur,
+        property_taxes_reform_meur=prop_ref_meur,
     )
