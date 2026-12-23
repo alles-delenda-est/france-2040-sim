@@ -696,7 +696,7 @@
       "id": "ai_capture_weight_are",
       "category": "ai_capture",
       "label": "Poids de l'assurance ch\u00f4mage (#11) dans la captation de l'IA",
-      "value": 0.175,
+      "value": 0.0,
       "unit": "part de la hausse de \u03a6",
       "epistemic_status": "assumption",
       "bounds": [
@@ -704,13 +704,13 @@
         0.25
       ],
       "source": "Aucun appui direct. IPP, rapport 55 (2025), r\u00e9forme de 2021 : plus de jours travaill\u00e9s, pas d'effet d\u00e9tect\u00e9 sur contrats, salaires ou transitions",
-      "notes": "Le poids le moins \u00e9tay\u00e9. Canton (Commission europ\u00e9enne, 2026) recommande souplesse et s\u00e9curit\u00e9 des travailleurs ensemble, ce qui ne plaide pas pour une baisse de l'ARE."
+      "notes": "Nul depuis le 2026-12-23 : son poids (0,175) est pass\u00e9 \u00e0 la protection de l'emploi, mieux \u00e9tay\u00e9e. Canton (Commission europ\u00e9enne, 2026) recommande souplesse et s\u00e9curit\u00e9 des travailleurs ensemble, ce qui ne plaide pas pour une baisse de l'ARE."
     },
     {
       "id": "ai_capture_weight_epl",
       "category": "ai_capture",
       "label": "Poids de la protection de l'emploi (#10) dans la captation de l'IA",
-      "value": 0.15,
+      "value": 0.325,
       "unit": "part de la hausse de \u03a6",
       "epistemic_status": "assumption",
       "bounds": [
@@ -718,7 +718,7 @@
         0.5
       ],
       "source": "Canton (Commission europ\u00e9enne, 2026) : un point d'indice OCDE de moins (\u2248 \u00e9cart France\u2013Danemark) va avec 9 \u00e0 10 points d'adoption de l'IA en plus ; association, pas causalit\u00e9",
-      "notes": "Le levier le mieux \u00e9tay\u00e9 des trois, avec le poids le plus faible. Voir aussi Cette, Lopez & Mairesse (NBER WP 22603) sur TIC et R&D."
+      "notes": "Le levier le mieux \u00e9tay\u00e9. 0,15 \u00e0 l'origine, plus 0,175 repris de l'assurance ch\u00f4mage le 2026-12-23 : somme des poids conserv\u00e9e, valeur non estim\u00e9e. Voir aussi Cette, Lopez & Mairesse (NBER WP 22603) sur TIC et R&D."
     },
     {
       "id": "lvt_max_rent_absorption_guard",
@@ -968,7 +968,7 @@
       "default": 0.0,
       "supports_financement": false,
       "is_financing_only": false,
-      "summary": "R\u00e9duit l'incertitude contentieuse (canal basse confiance : poids mod\u00e9r\u00e9 dans \u03a6, sans double compte).",
+      "summary": "R\u00e9duit l'incertitude contentieuse (canal basse confiance : poids 0,325 dans la captation IA \u03a6, hypoth\u00e8se, sans double compte).",
       "citation": "Bartelsman et al. (2016) ; Cette, Lopez & Mairesse NBER WP 22603 ; France Strat\u00e9gie (2024)",
       "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
     },
@@ -30450,7 +30450,7 @@
                 "surplus_beyond_zero_debt_md": 0.0
               }
             ],
-            "capture_rate": 0.8273484848484848,
+            "capture_rate": 0.8273484848484849,
             "ai_gain_2040_pct": 0.801
           }
         },
@@ -30713,7 +30713,7 @@
                 "surplus_beyond_zero_debt_md": 380.554
               }
             ],
-            "capture_rate": 0.8273484848484848,
+            "capture_rate": 0.8273484848484849,
             "ai_gain_2040_pct": 2.404
           }
         },
@@ -30976,7 +30976,7 @@
                 "surplus_beyond_zero_debt_md": 522.84
               }
             ],
-            "capture_rate": 0.8273484848484848,
+            "capture_rate": 0.8273484848484849,
             "ai_gain_2040_pct": 5.208
           }
         }
@@ -37904,7 +37904,7 @@
                 "surplus_beyond_zero_debt_md": 0.0
               }
             ],
-            "capture_rate": 0.8273484848484848,
+            "capture_rate": 0.8273484848484849,
             "ai_gain_2040_pct": 0.801
           }
         },
@@ -38167,7 +38167,7 @@
                 "surplus_beyond_zero_debt_md": 0.0
               }
             ],
-            "capture_rate": 0.8273484848484848,
+            "capture_rate": 0.8273484848484849,
             "ai_gain_2040_pct": 2.404
           }
         },
@@ -38430,7 +38430,7 @@
                 "surplus_beyond_zero_debt_md": 174.891
               }
             ],
-            "capture_rate": 0.8273484848484848,
+            "capture_rate": 0.8273484848484849,
             "ai_gain_2040_pct": 5.208
           }
         }
