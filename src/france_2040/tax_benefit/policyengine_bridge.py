@@ -450,7 +450,7 @@ def compute_panel_incidence_with_policyengine(
                 employer_saving += scale * saving
 
     delta_direct = ndv_ref - ndv_base
-    r_stat_meur = -float(np.sum(w_sub * delta_direct)) / 1e6
+    r_stat_meur = -float(np.sum(w_sub * delta_direct)) / 1e6 + 0.0
 
     # Rank by niveau de vie with person-weighted cut-offs (Insee definition).
     ndv_uc = ndv_base / uc
@@ -482,9 +482,9 @@ def compute_panel_incidence_with_policyengine(
     # 10.1 bn on the whole panel, 7.0 bn on private employees, vs 7.4 bn in the catalogue).
     delta_wage = wage_pass_through * NET_WAGE_SHARE_OF_GROSS * employer_saving
     delta_long_run = delta_total + delta_wage
-    r_wage_meur = float(np.sum(w_sub * delta_wage)) / 1e6
-    r_tva_meur = -float(np.sum(w_sub * delta_vat)) / 1e6
-    r_lvt_inc_meur = -float(np.sum(w_sub * delta_lvt)) / 1e6
+    r_wage_meur = float(np.sum(w_sub * delta_wage)) / 1e6 + 0.0
+    r_tva_meur = -float(np.sum(w_sub * delta_vat)) / 1e6 + 0.0
+    r_lvt_inc_meur = -float(np.sum(w_sub * delta_lvt)) / 1e6 + 0.0
 
     def _cell(cell_id: str, mask: np.ndarray, *, tail: bool | None = None) -> dict:
         cnt = int(np.sum(mask))
