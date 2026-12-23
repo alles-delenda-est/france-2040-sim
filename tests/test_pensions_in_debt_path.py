@@ -10,7 +10,13 @@ from __future__ import annotations
 
 import pytest
 
-from france_2040.config import EQUINOXE_SAVINGS_MD, REF_INFLATION, REF_REAL_GROWTH
+from france_2040.config import (
+    DEMAND_PERSISTENCE_LAMBDA,
+    EQUINOXE_SAVINGS_MD,
+    FISCAL_MULTIPLIER,
+    REF_INFLATION,
+    REF_REAL_GROWTH,
+)
 from france_2040.macro.pensions import project_pension_module
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.parameters import (
@@ -230,3 +236,22 @@ def test_levies_never_exceed_outstanding_transition_debt():
     assert hi.peak_debt_md < lo.peak_debt_md
     for a, b in zip(hi.rows, lo.rows, strict=True):
         assert a.transition_debt_md <= b.transition_debt_md + 1e-6
+
+
+def test_tiers_and_demand_use_the_net_saving(panel, reference):
+    """The 2040 tiers equal the balance causes, and demand falls by the net cut, not the gross."""
+    levers = {"indexation_pensions": -2.5, "pension_mode": 1.0, "travail_assurance_chomage": -15.0}
+    res = _run(panel, reference, levers)
+    row = res.apu_rows[14]
+    scale = (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** 14
+    causes = row.cause_ex_ante_vs_ref_md + row.cause_behav_vs_ref_md + row.cause_supply_vs_ref_md
+    tiers = res.tier_breakdown_2040_md
+    total = sum(v for k, v in tiers.items() if k != "tier3_haircut")
+    assert total == pytest.approx(causes / scale, abs=0.05)
+    # Demand: multiplier x yearly change of the net ex-ante effect, as a share of GDP
+    level, expected = 0.0, 0.0
+    for r in res.apu_rows[:15]:
+        ratio = r.ex_ante_md / r.yb_md
+        expected = DEMAND_PERSISTENCE_LAMBDA * expected + FISCAL_MULTIPLIER * (ratio - level)
+        level = ratio
+    assert row.yd_pct == pytest.approx(-100.0 * expected, abs=1e-3)

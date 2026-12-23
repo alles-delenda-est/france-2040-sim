@@ -381,7 +381,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "Un gel des pensions de base économise 6,6 Md€ bruts mais 5,2 Md€ nets (−21,2 %) : "
             "moins d'IR et de CSG, plus d'aides sous conditions de ressources. Appliqué à "
             "l'indexation des pensions, aux baisses automatiques du mode suédois et, par "
-            "extension, à l'assurance chômage."
+            "extension, à l'assurance chômage (policyengine-fr y mesure plutôt 35 %)."
         ),
     ),
     ParameterEntry(

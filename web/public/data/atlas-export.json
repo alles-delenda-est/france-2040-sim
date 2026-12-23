@@ -480,7 +480,7 @@
         0.3
       ],
       "source": "IPP, Note n\u00b0 129 (sept. 2026) ; budget_fr_sim_test comp.offset.prestations",
-      "notes": "Un gel des pensions de base \u00e9conomise 6,6 Md\u20ac bruts mais 5,2 Md\u20ac nets (\u221221,2 %) : moins d'IR et de CSG, plus d'aides sous conditions de ressources. Appliqu\u00e9 \u00e0 l'indexation des pensions, aux baisses automatiques du mode su\u00e9dois et, par extension, \u00e0 l'assurance ch\u00f4mage."
+      "notes": "Un gel des pensions de base \u00e9conomise 6,6 Md\u20ac bruts mais 5,2 Md\u20ac nets (\u221221,2 %) : moins d'IR et de CSG, plus d'aides sous conditions de ressources. Appliqu\u00e9 \u00e0 l'indexation des pensions, aux baisses automatiques du mode su\u00e9dois et, par extension, \u00e0 l'assurance ch\u00f4mage (policyengine-fr y mesure plut\u00f4t 35 %)."
     },
     {
       "id": "high_pension_tax_return_share",

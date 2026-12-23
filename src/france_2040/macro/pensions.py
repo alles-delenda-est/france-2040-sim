@@ -100,7 +100,9 @@ class PensionYearRow:
     reform_effect_md: float  # savings from age / indexation / Équinoxe / ABM (+ = better balance)
     # Income tax and CSG lost (and means-tested benefits added) because pensions are lower.
     # A cost of the APU as a whole, not of the pension system: reform_effect_md stays gross.
-    # The age lever has its own offset (AGE_EROSION_SHARE, applied in the simulator).
+    # The legal-age saving is NOT reduced here: its total, growth included, was calibrated on the
+    # COR's results (docs/OPEN_CALIBRATION_ITEMS.md, item 11). AGE_EROSION_SHARE is something else:
+    # the saving that moves to unemployment, sickness and minimum-income benefits.
     tax_return_md: float
     transition_cost_md: float  # diverted contributions net of PAYG phase-out (- = cost)
     state_transfer_memo_md: float  # intra-APU transfer: nets to zero, NOT in the balance

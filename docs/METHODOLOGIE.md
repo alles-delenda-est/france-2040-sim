@@ -109,7 +109,7 @@ Gain de PIB en 2040, bande centrale :
 
 ### 3.5 Les retraites
 
-- **Équinoxe** (paquet complet et variante) : économies sur les pensions les plus élevées, 20,5 Md€ par an à terme (hypothèse reprise de CapiModel), et suppression de l'abattement fiscal de 10 %.
+- **Équinoxe** (paquet complet et variante) : économies sur les pensions les plus élevées, 20,5 Md€ bruts par an à terme (hypothèse reprise de CapiModel), soit 12,7 Md€ après les impôts perdus, et suppression de l'abattement fiscal de 10 %.
 - **Bascule chilienne** (variante, en plus d'Équinoxe) : toutes les cotisations vont sur des comptes individuels dès 2027, tandis que l'État continue de payer les pensions déjà acquises. Le calcul reproduit les flux de CapiModel. Détail : [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) et [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md).
 
 ### 3.6 La taxe sur le sol
@@ -138,7 +138,7 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-17 | **Stabilisation de la dette** | C'est un résultat affiché, jamais une condition imposée au modèle. | La première version supposait que le paquet complet était viable, au lieu de le vérifier. | [REVIEW_2026-12-17](REVIEW_2026-12-17.md) |
 | 2026-12-17 | **Abattement de 10 % sur les pensions** | Supprimé dans le paquet complet : environ 5 Md€ par an, selon le chiffrage officiel. | C'est le volet fiscal de la réforme Équinoxe. CapiModel retenait 7 Md€, ce qui n'était pas un choix délibéré. | ce document |
 | 2026-12-17 | **Financement de la transition vers la capitalisation** | Emprunt par défaut. Pour la variante chilienne, le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG. | Une hausse d'impôt évite la dette de transition, mais à des taux jamais observés : environ 51 points de TVA la première année. La fin des taux réduits ne suffit pas, le reste est emprunté. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
-| 2026-12-18 | **Retraites du paquet complet** | Réforme Équinoxe seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison. | Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075 et décide à elle seule du résultat. | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) |
+| 2026-12-18 | **Retraites du paquet complet** | Réforme Équinoxe seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison. | Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075. Elle ajoute environ 40 points de PIB de dette en 2040. | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) |
 | 2026-12-18 | **Prime de risque sur la dette** | 3 points de base par point de dette au-dessus du niveau de fin 2025, active par défaut et sans plafond. Options affichées : 0, 2 et 6. | Valeur centrale de l'étude de la Commission. Aucune source ne justifie l'ancien plafond de 400 points de base. | [RISK_PREMIUM](RISK_PREMIUM.md) |
 | 2026-12-18 | **Taux d'intérêt de base** | 3,75 % sur les nouveaux emprunts (3,5 % auparavant). | Taux moyen des émissions 2026 de l'Agence France Trésor : 3,71 %. Reproduit la charge d'intérêts 2027 du budget (environ 91 Md€). | [RISK_PREMIUM](RISK_PREMIUM.md) |
 | 2026-12-18 | **TVA ou CSG pour financer la transition** | Rendement, effet de long terme et répartition différents ; même effet à court terme. | Les études se contredisent sur l'écart à court terme : le modèle n'en invente pas. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
@@ -212,7 +212,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 Dans les paquets, les hausses de TVA et de CSG ne freinent donc pas la croissance à long terme, alors que les baisses d'impôt la stimulent. (Ce coût est en revanche compté quand la TVA ou la CSG finance la transition chilienne.)
 
-Avec les valeurs centrales de `budget_fr_sim_test`, coût des hausses compris, la dette du paquet complet en 2040 augmenterait d'environ 5 points de PIB, et de 12 points environ en retirant aussi les trois effets sans équivalent. Dans les deux cas, elle resterait stabilisée en bande centrale (calculs du 23 décembre 2026).
+Avec les valeurs centrales de `budget_fr_sim_test`, coût des hausses compris, la dette du paquet complet en 2040 augmenterait de 4 à 5 points de PIB, et de 11 à 12 points en retirant aussi les trois effets sans équivalent. Dans les deux cas, elle resterait stabilisée en bande centrale (calculs du 23 décembre 2026).
 
 Pour l'impôt sur les sociétés, une [revue des études](CORPORATE_TAX_EFFECT.md) ne retient aucune des deux valeurs : elle propose +0,10 par point, dans une fourchette de 0,04 à 0,20. Cette valeur n'est pas encore adoptée. Elle ajouterait environ 1 point de dette au paquet complet en 2040, sans changer de conclusion.
 
@@ -226,7 +226,7 @@ Pour l'impôt sur les sociétés, une [revue des études](CORPORATE_TAX_EFFECT.m
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
-**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 20 % en général, 38 % pour les pensions élevées que vise Équinoxe. Elle ne tient pas compte des autres mesures d'un même paquet, comme la suppression de l'abattement de 10 %.
+**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 20 % en général, 38 % pour les pensions élevées que vise Équinoxe. Elle ne tient pas compte des autres mesures d'un même paquet, comme la suppression de l'abattement de 10 %. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
 
 **8. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
 

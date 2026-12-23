@@ -73,7 +73,7 @@ too small.
 - **The largest growth driver was the least documented (2026-12-23).** The reform growth coefficients date
   from the first commit, are not in the catalogue and were labelled "sourced". Tax cuts raise growth in
   the packages, but their VAT and CSG rises do not lower it (only the transition tax does). With
-  budget_fr_sim_test's values the flagship's 2040 debt goes from 60 % to about 65 % of GDP, or 72 % without
+  budget_fr_sim_test's values the flagship's 2040 debt goes from 64 % to about 68 % of GDP, or 75 % without
   the housing, energy and immigration effects, which have no equivalent there. The central conclusion holds.
 
 ## Open questions
