@@ -208,5 +208,13 @@
     "raison": "Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés.",
     "doc": "AI_CAPTURE.md",
     "parametres": { "ai_capture_status_quo": 0.62 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Rendement net de la TVA et de la CSG",
+    "choix": "Une hausse perd 3 % en fraude. Pour la TVA, 20 % de plus repartent l'année suivante dans les pensions et prestations, qui suivent les prix.",
+    "raison": "Le modèle l'appliquait déjà au financement de la bascule chilienne, mais pas aux autres hausses. L'Institut des politiques publiques trouve 21 % pour l'indexation.",
+    "doc": "TRANSITION_TAX_FINANCING.md",
+    "parametres": { "vat_indexation_clawback": 0.2, "vat_csg_leakage": 0.03 }
   }
 ]

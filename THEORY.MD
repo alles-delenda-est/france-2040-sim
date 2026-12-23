@@ -21,10 +21,10 @@ too small.
 - **Interest is the amplifier.** Deficit → debt → premium → higher rate on all refinanced debt. The
   premium mainly decides how badly the *status quo* explodes; a package that keeps debt near today's
   level is barely affected.
-- **Three assumptions carry the flagship.** Its central result (71 % of GDP of debt in 2040) rests on
-  growth effects of the reforms (about 2.6 % of GDP, tax rises deducted), assumed spending savings, and AI
-  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (89 % of GDP in
-  2056). In the very pessimistic case it needs about 74 % of them: with half it fails. Growth and savings
+- **Three assumptions carry the flagship.** Its central result (73 % of GDP of debt in 2040) rests on
+  growth effects of the reforms (about 2.5 % of GDP, tax rises deducted), assumed spending savings, and AI
+  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (95 % of GDP in
+  2056). In the very pessimistic case it needs about 80 % of them: with half it fails. Growth and savings
   are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
   keeps paying legacy pensions. The transition debt is never repaid within the horizon. Added
@@ -56,6 +56,9 @@ too small.
 - **A gross saving is not a saving.** Cutting a taxable pension also cuts income tax and CSG: 20 % of the
   saving on average, 38 % on high pensions. Booking it gross made the flagship pass the severe test. Ask of
   every euro saved: what does the State stop collecting?
+- **A gross tax is not a tax either (2026-12-24).** VAT raises prices, and indexed pensions and benefits take back
+  20 % of it a year later. The model knew this for the Chile switch but not for its own VAT lever: the same tax was
+  worth more in one place than in the other. One rule per tax, applied wherever it is used.
 - **The first reference explosion came from interest** (rate 4.38 % on 3,620 Md€), not from policy. It
   still explodes today, but for a documented reason: r > g with an ageing drift and a debt premium.
 - **The government plan contains about 3 points of GDP of unvoted effort.** Measuring a package against it

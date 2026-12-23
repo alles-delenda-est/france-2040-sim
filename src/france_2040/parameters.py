@@ -85,6 +85,11 @@ FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive 
 # in GROWTH_EFFECT_RANGES, minus the 20 % of the rest that other taxes recover (comp.recup.ir).
 IR_BEHAVIOURAL_EROSION_SHARE: float = 0.11
 PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
+# VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition): share of the
+# yield lost to extra fraud (budget_fr_sim_test comp.theta.tva), and share of the VAT yield paid
+# back from the next year because pensions and benefits follow prices (IPP 2025, table A2.3).
+VAT_CSG_LEAKAGE_SHARE: float = 0.03
+VAT_INDEXATION_CLAWBACK_SHARE: float = 0.20
 REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
 AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
@@ -421,6 +426,43 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "Réponse totale 0,35, moins 0,22 d'activité réelle (comptée dans les effets sur le "
             "PIB), dont 20 % récupérés sur d'autres impôts : 0,11. Remplace 0,20, qui citait par "
             "erreur ce taux de récupération. Symétrique ; aucun paquet publié n'utilise ce levier."
+        ),
+    ),
+    ParameterEntry(
+        id="vat_indexation_clawback",
+        category="behavioural",
+        label="Rendement de la TVA reversé par l'indexation des pensions et prestations",
+        value=VAT_INDEXATION_CLAWBACK_SHARE,
+        unit="part du rendement",
+        epistemic_status="sourced",
+        bounds=(0.15, 0.25),
+        source=(
+            "IPP, « Effets budgétaires et redistributifs des mesures socio-fiscales » (juin 2025), "
+            "tableaux 2.1 et A2.3"
+        ),
+        notes=(
+            "Une hausse de TVA augmente les prix, donc les pensions et prestations indexées, avec "
+            "un an de retard. IPP, pour un point sur tous les taux : 2,3 Md€ sur 10,8 Md€ nets de "
+            "la TVA payée par les administrations (21 %) si 80 % de la hausse passe dans les prix, "
+            "25 % si elle y passe en entier, environ 15 % à 60 %. Le rendement de 7,5 Md€ par "
+            "point (DG Trésor) est lui aussi net de la TVA payée par les administrations."
+        ),
+    ),
+    ParameterEntry(
+        id="vat_csg_leakage",
+        category="behavioural",
+        label="Rendement de la TVA et de la CSG perdu en fraude",
+        value=VAT_CSG_LEAKAGE_SHARE,
+        unit="part du rendement",
+        epistemic_status="sourced",
+        bounds=(0.0, 0.08),
+        source=(
+            "Commission européenne (DG TAXUD), VAT Gap in the EU 2025 ; budget_fr_sim_test "
+            "comp.theta.tva ; CSG : Neisser (2021)"
+        ),
+        notes=(
+            "Fraude supplémentaire due à la hausse du taux. L'écart de TVA total est de 5,6 % en "
+            "2023. Le travail en moins est compté à part, dans les effets sur le PIB."
         ),
     ),
     ParameterEntry(

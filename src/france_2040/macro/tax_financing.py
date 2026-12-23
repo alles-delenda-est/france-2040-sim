@@ -16,6 +16,9 @@ does not invent one.
 
 The gross tax needed is solved so that, after leakage and clawback, the net revenue equals
 the net cost:  net = gross * (1 - leakage - clawback).
+
+The same shares apply to the VAT and CSG levers and to the VAT or CSG that finances a tax cut
+(simulator.py), so a point of tax is worth the same wherever it is used.
 """
 
 from __future__ import annotations
@@ -23,7 +26,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from france_2040.parameters import GROWTH_EFFECT_RANGES
+from france_2040.parameters import (
+    GROWTH_EFFECT_RANGES,
+    VAT_CSG_LEAKAGE_SHARE,
+    VAT_INDEXATION_CLAWBACK_SHARE,
+)
 
 TaxKind = Literal["tva", "tva_assiette", "csg"]
 TAX_KINDS: tuple[TaxKind, ...] = ("tva", "tva_assiette", "csg")
@@ -47,16 +54,16 @@ class TaxFinancingParams:
 
 TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
     # VAT, standard 20 % rate. Yield: DG Trésor via budget_fr_sim_test params (7.5 Md/pt).
-    # Leakage: EU VAT compliance gap (EC DG TAXUD), 0.03. CPI pass-through 0.80 (Banque de
-    # France, IMF WP 15/214) gives ~+0.39 % CPI per point; the clawback of ~20 % of the yield
-    # through pension and benefit revaluation is our own estimate (LOW confidence).
+    # That yield is already net of the VAT paid by public bodies (8.9 Md/pt gross).
+    # Leakage: EU VAT compliance gap (EC DG TAXUD), 0.03. Clawback through pension and benefit
+    # revaluation: IPP (June 2025) finds 21 % of the same net yield at 0.80 pass-through.
     # Supply: -0.12 % GDP per point, lag 5 years (budget_fr_sim_test sigma-fiscal.md).
     # Incidence: policyengine-fr microsimulation, static (before the indexation offset).
     "tva": TaxFinancingParams(
         label="TVA (taux normal)",
         yield_md_per_pt_2025=7.5,
-        leakage_share=0.03,
-        indexation_clawback_share=0.20,
+        leakage_share=VAT_CSG_LEAKAGE_SHARE,
+        indexation_clawback_share=VAT_INDEXATION_CLAWBACK_SHARE,
         sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1],
         sigma_lag_years=5.0,
         validated_max_pts=5.0,
@@ -81,7 +88,7 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         label="TVA : suppression des taux réduits",
         yield_md_per_pt_2025=0.53,
         leakage_share=0.05,
-        indexation_clawback_share=0.20,
+        indexation_clawback_share=VAT_INDEXATION_CLAWBACK_SHARE,
         sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1] * 0.53 / 7.5,
         sigma_lag_years=5.0,
         validated_max_pts=100.0,
@@ -107,7 +114,7 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
     "csg": TaxFinancingParams(
         label="CSG (toutes assiettes)",
         yield_md_per_pt_2025=17.0,
-        leakage_share=0.03,
+        leakage_share=VAT_CSG_LEAKAGE_SHARE,
         indexation_clawback_share=0.0,
         sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["csg_activite_delta"][1],
         sigma_lag_years=5.0,
@@ -121,6 +128,12 @@ def params_for(kind: str) -> TaxFinancingParams:
     if kind not in TAX_FINANCING:
         raise ValueError(f"unknown transition tax {kind!r}; expected one of {TAX_KINDS}")
     return TAX_FINANCING[kind]  # type: ignore[index]
+
+
+def net_share(kind: str) -> float:
+    """Share of the gross yield left after fraud and indexation, once both are in full effect."""
+    p = params_for(kind)
+    return 1.0 - p.leakage_share - p.indexation_clawback_share
 
 
 @dataclass(frozen=True)
