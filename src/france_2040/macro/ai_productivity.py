@@ -18,7 +18,9 @@ AI_FRONTIER_PEAK_PP: dict[EpistemicBand, float] = {
 }
 
 PHI_STATUS_QUO: float = 0.62
-PHI_CEILING: float = 0.85  # IMF WP/25/67 + OECD IPM 48 upper capture bound (< 1.0)
+# Upper bound on capture (IMF WP/25/67 + OECD IPM 48; < 1.0). It is a cap, not a target: with the
+# levers as wired since 2026-12-22 (RGDU excluded), the highest reachable rate is ~0.81.
+PHI_CEILING: float = 0.85
 
 
 @dataclass(frozen=True)
@@ -40,7 +42,16 @@ def compute_capture_rate_phi(
     """Compute French capture rate Φ ∈ [0.62, 0.85] without double-counting EPL.
 
     Driven primarily by product/energy/datacenter deregulation (#24) and labour
-    mobility/activation (#11, #12), with modest weight on EPL (#10, per Cette-Lopez-Mairesse).
+    mobility/activation (#11), with modest weight on EPL (#10, per Cette-Lopez-Mairesse).
+    The simulator passes ``rgdu_reform=0``: since 2026-12-22 the RGDU redesign (#12) has no
+    AI-capture effect. Bozio-Wasmer (2024, p. 111) name the mechanism (subsidised low-wage labour
+    can lead firms to under-invest in technology) but call such firm-level effects very hard to
+    identify empirically, and its productivity gain is already in the labour wedge
+    (``RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY``), so counting it here too would double-count.
+
+    Its former weight (0.175 of the lift) is deliberately NOT moved to another lever, so the
+    highest rate the simulator can reach is 0.62 + 0.23 x 0.825 = 0.81, below ``PHI_CEILING``.
+    The argument is kept for sensitivity runs.
     """
     dereg = min(max(energie_dereg, 0.0), 1.0)
     mobility = min(max(0.5 * are_activation_score + 0.5 * rgdu_reform, 0.0), 1.0)

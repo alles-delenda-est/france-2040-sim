@@ -33,6 +33,7 @@ from france_2040.macro.reference_path import (
     ReferenceVariant,
     validate_variant,
 )
+from france_2040.macro.rgdu_cost import rgdu_static_cost_md
 from france_2040.macro.risk_premium import (
     DEFAULT_RISK_PREMIUM,
     RiskPremiumPreset,
@@ -49,9 +50,9 @@ from france_2040.panel.transitions import step_panel_year
 from france_2040.parameters import (
     AGE_EROSION_SHARE,
     BAND_MULTIPLIERS,
-    COST_SMIC_RGDU_SLOPE_MD,
     IR_BEHAVIOURAL_EROSION_SHARE,
     PFU_BEHAVIOURAL_EROSION_SHARE,
+    RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY,
     TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
     TIER3_ONDAM_MD_PER_PP,
     TIER3_REGALIEN_ED_MD_PER_UNIT,
@@ -172,7 +173,8 @@ def _estimate_lever_impacts_2026_md(
         "csg_activite_delta": levers.get("csg_activite_delta", 0.0) * YIELD_CSG_ALL_BASES_MD_PER_PT,
         "travail_assurance_chomage": -levers.get("travail_assurance_chomage", 0.0)
         * YIELD_ARE_MD_PER_PCT,
-        "smic_rgdu_slope": -levers.get("smic_rgdu_slope", 0.0) * COST_SMIC_RGDU_SLOPE_MD,
+        # Not linear in intensity: computed on the Insee EQTP wage distribution (macro/rgdu_cost).
+        "smic_rgdu_slope": -rgdu_static_cost_md(levers.get("smic_rgdu_slope", 0.0)),
         # Disable #19 DMTO standalone when LVT mode (a) is active
         "dmto_reduction": (
             0.0
@@ -222,7 +224,7 @@ def _estimate_lever_impacts_2026_md(
         "labour_wedge": bm
         * (
             max(0.0, -levers.get("cotis_patronales_delta", 0.0)) * 0.22
-            + levers.get("smic_rgdu_slope", 0.0) * 0.35
+            + levers.get("smic_rgdu_slope", 0.0) * RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY
             + max(0.0, -levers.get("travail_assurance_chomage", 0.0)) * 0.03
         ),
         "age_legal_participation": bm * max(-0.4, age_shift * 0.38),
@@ -324,7 +326,10 @@ def run_simulation(
         ai_enabled=request.ai_enabled and not request.sigma_zero_floor,
         energie_dereg=request.levers.get("energie_deregulation", 0.0),
         are_activation_score=max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
-        rgdu_reform=request.levers.get("smic_rgdu_slope", 0.0),
+        # The RGDU redesign no longer feeds the AI-capture rate: the mechanism is plausible but
+        # unquantified, and its productivity gain is already counted in the labour wedge
+        # (RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY).
+        rgdu_reform=0.0,
         epl_reform=request.levers.get("travail_licenciement", 0.0),
     )
 
@@ -473,10 +478,10 @@ def run_simulation(
 
     # Advance 40,000-household longitudinal panel from 2026 to 2056
     cur_panel = base_panel
+    # The RGDU redesign (smic_rgdu_slope) no longer adds to reallocation (decision 2026-12-22).
     reallocation = min(
         1.0,
         0.4 * request.levers.get("travail_licenciement", 0.0)
-        + 0.35 * request.levers.get("smic_rgdu_slope", 0.0)
         + 0.25 * max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
     )
     capi_share = 0.0 if pension_mode in (0, 1) else (0.14 if pension_mode == 2 else 0.75)
@@ -518,9 +523,10 @@ def run_simulation(
             vat_points=vat_points,
             lvt_incremental_rate=lvt_inc_rate,
             # Employers' saving in the budget: minus the lever's static yield (a cut costs).
+            # The RGDU redesign has no long-run wage effect in the household table (see
+            # _EMPLOYER_LEVERS in the bridge); its cost reaches households through its financing.
             employer_saving_budget_md={
-                lid: -static_by_lever.get(lid, 0.0)
-                for lid in ("cotis_patronales_delta", "smic_rgdu_slope")
+                "cotis_patronales_delta": -static_by_lever.get("cotis_patronales_delta", 0.0),
             },
             lvt_incremental_total_md=lvt_state.net_yield_md if lvt_inc_rate > 0.0 else None,
         )

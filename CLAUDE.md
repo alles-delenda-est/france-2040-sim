@@ -7,7 +7,7 @@
 - `src/france_2040/panel/`: Stratified 40k allocator (Bankier/Bethel), quantile-placed copula generator, Deville–Särndal raker, and 2026–2056 longitudinal transitions.
 - `src/france_2040/tax_benefit/`: Canonical bridge importing `policyengine-fr` directly (no duplicated French tax-benefit statutes).
 - `src/france_2040/macro/`:
-  - `ai_productivity.py`: Transitory saturating AI TFP ramp (`Prudent / Central / Ambitieux / AI=0`) × capture rate `Φ ∈ [0.60, 0.85]`.
+  - `ai_productivity.py`: Transitory saturating AI TFP ramp (`Prudent / Central / Ambitieux / AI=0`) × capture rate `Φ` (0.62 status quo, capped at 0.85; ~0.81 is the most the levers can reach).
   - `lvt_housing.py`: Mode (a) equal-yield & Mode (b) incremental LVT with exact post-capitalisation base solver & `absorption_loyers` coupled to PLU/ZAN deregulation.
   - `pensions.py`: Single-pocket `CapiModel` port + CPI-indexed transfers + ESA 2010 HLM/CDC financing classification + `2057–2075` macro solvency tail.
   - `apu_e1_e12.py`: 3-bloc Maastricht APU E1–E12 loop (`M = 8.45y`, `β = 3 bp/pt`) & exact cause decomposition (`< 1e-6`).
