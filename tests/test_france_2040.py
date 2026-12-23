@@ -131,7 +131,8 @@ def test_panel_top_tail_pensions_and_rents_are_calibrated():
     targets = PublishedTablesAdapter().load_tables().macro_targets_2026
     p = build_synthetic_panel()
     w = p.weights
-    assert p.pension_retraite.max() <= MAX_HOUSEHOLD_PENSION_EUR * 1.001
+    assert p.pension_retraite.max() <= MAX_HOUSEHOLD_PENSION_EUR
+    assert np.all(p.revenus_fonciers[~np.isin(p.tenure, (0, 1))] == 0.0)
     for arr in (p.pension_retraite, p.revenus_capital, p.revenus_fonciers, p.salaire_brut):
         assert np.all(np.isfinite(arr)) and np.all(arr >= 0.0)
     assert np.sum(w * p.pension_retraite) / 1e6 == pytest.approx(
@@ -165,6 +166,10 @@ def test_rental_income_calibration_rejects_bad_targets():
     with pytest.raises(ValueError):  # the top quarter cannot hold more than the total
         _calibrate_rental_income(
             wealth, weights, total_eur=100.0, top_mean_eur=500.0, top_share=0.25
+        )
+    with pytest.raises(ValueError, match="positive wealth"):
+        _calibrate_rental_income(
+            np.zeros(4), weights, total_eur=100.0, top_mean_eur=10.0, top_share=0.25
         )
 
 

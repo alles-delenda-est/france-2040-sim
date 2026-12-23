@@ -154,7 +154,7 @@ def test_property_taxes_replaced_by_lvt_are_on_the_panel(panel):
 
     targets = PublishedTablesAdapter().load_tables().macro_targets_2026
     res = compute_panel_incidence_with_policyengine(
-        panel, {"lvt_scenario": 5.0}, year=2025
+        panel, {"lvt_scenario": 5.0}, year=2025, lvt_incremental_rate=0.005
     )  # S3_IFI
     base, ref = res.property_taxes_base_meur, res.property_taxes_reform_meur
     # DMTO and THRS are allocated to their totals; the 4-in-1 sample adds a little noise.
@@ -163,6 +163,9 @@ def test_property_taxes_replaced_by_lvt_are_on_the_panel(panel):
     # IFI: declared share calibrated to the DGFiP 2024 yield (2.2 bn).
     assert base["ifi"] == pytest.approx(2_200.0, rel=0.15)
     assert ref == {"ifi": 0.0, "dmto": 0.0, "thrs": 0.0}
+    # Ranking on Insee disposable income keeps wealth-tail households out of D1.
+    assert not res.deciles[0]["contains_modelled_tail"]
+    assert abs(res.deciles[0]["eur_yr_tvs_incr"]) < abs(res.deciles[1]["eur_yr_tvs_incr"])
     # S3 (no "_IFI") abolishes the duties but keeps IFI.
     res_s3 = compute_panel_incidence_with_policyengine(panel, {"lvt_scenario": 4.0}, year=2025)
     assert res_s3.property_taxes_reform_meur["ifi"] == pytest.approx(base["ifi"])
