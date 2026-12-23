@@ -66,9 +66,9 @@ under all three options.
 
 **One conclusion depends on it.** In the optimistic band, the supply shock's debt counts as *not
 stabilised* in 2056 if reforms have no effect on AI gains (114 % of GDP), but as *stabilised* under
-the central and high options (102 % and 100 %). It is a near miss: the test requires a 2056 deficit of
+the central and high options (102 % and 100 %). The central option passes only just: the test requires a 2056 deficit of
 at most 3 % of GDP and debt no more than 0.5 point above 2051. Without the effect, debt
-rises by 1.7 points and the deficit is 3.9 % (3.0 % in the central option). No such flip in the prudent or central bands. The Atlas
+rises by 1.7 points and the deficit is 3.9 % (2.96 % in the central option). No such flip in the prudent or central bands. The Atlas
 table follows the band the reader selects.
 
 **The starting value matters most for comparisons with the status quo**, because it moves the status
@@ -77,10 +77,10 @@ in the central band, in points of GDP:
 
 | Result | Starting value, 0.50 to 0.83 | Options, no effect to high |
 |---|---|---|
-| Supply shock, 2056 debt gap to status quo | 16.7 (122.4 to 105.8) | 7.5 |
-| Supply shock, own 2056 debt | 7.5 | 7.5 |
-| Full package, own 2040 debt | 1.0 | 2.4 |
-| Chile variant, own 2056 debt | 2.8 | 6.9 |
+| Supply shock, 2056 debt gap to status quo | 16.1 (106.1 to 89.9) | 8.0 |
+| Supply shock, own 2056 debt | 8.1 | 8.0 |
+| Full package, own 2040 debt | 1.0 | 2.5 |
+| Chile variant, own 2056 debt | 3.0 | 7.5 |
 
 The Atlas says this but does not offer the starting value as an option yet.
 

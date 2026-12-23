@@ -222,7 +222,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 **1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 85 % du PIB au lieu de 71 %.
 - **Trois valeurs sont surtout des hypothèses** : permis de construire (transposé du Royaume-Uni), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 75 %.
 - Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 70 à 72 %.
-- **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (elle ne décourage pas de produire du sol, mais elle pèse sur les propriétaires) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 31 Md€ par an.
+- **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 31 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
 **2. Après 2028, la trajectoire sans réforme est une extrapolation.** La croissance y est constante. La Commission prévoit moins à court terme.

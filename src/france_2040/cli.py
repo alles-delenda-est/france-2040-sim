@@ -1,4 +1,4 @@
-"""CLI exporter producing deterministic & Atlas JSON, very pessimistic case included."""
+"""CLI exporter: deterministic Atlas JSON, with the very pessimistic case beside each result."""
 
 from __future__ import annotations
 
