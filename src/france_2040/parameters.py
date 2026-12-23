@@ -297,8 +297,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "Bas : effet emploi seul (~0,03 %). Haut : gains de productivité entièrement crédités "
             "(~0,2 %). Proportionnel à l'intensité (approximation : aux intensités basses, la "
             "baisse au SMIC précède les gains au milieu de l'échelle). Le levier n'alimente plus "
-            "la réallocation du panel ni la captation des gains de l'IA (sans fondement "
-            "empirique). Remplace 0,35 % fixé pour la refonte précédente (~32 Md€)."
+            "la réallocation du panel ni la captation des gains de l'IA (mécanisme "
+            "plausible mais non chiffré, Bozio-Wasmer p. 111 ; gain de productivité déjà compté "
+            "ici). Remplace 0,35 % fixé pour la refonte précédente (~32 Md€)."
         ),
     ),
     ParameterEntry(

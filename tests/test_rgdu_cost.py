@@ -177,15 +177,26 @@ def test_rgdu_lever_no_longer_moves_ai_capture_or_panel_reallocation():
     assert runs[0].final_panel_summary == runs[1].final_panel_summary
 
 
-def test_ai_capture_ceiling_remains_reachable_without_rgdu():
-    """With RGDU removed from AI capture, #24, #11 and #10 alone still reach PHI_CEILING (0.85)."""
-    from france_2040.macro.ai_productivity import PHI_CEILING, compute_capture_rate_phi
+def test_rgdu_weight_in_ai_capture_is_not_reassigned():
+    """Decision 2026-12-22/23: RGDU leaves the AI-capture rate and its weight goes to no other
+    lever, so #24, #11 and #10 at full strength reach ~0.81, not PHI_CEILING (0.85)."""
+    from france_2040.macro.ai_productivity import (
+        PHI_CEILING,
+        PHI_STATUS_QUO,
+        compute_capture_rate_phi,
+    )
 
-    phi_no_rgdu = compute_capture_rate_phi(
-        energie_dereg=1.0, are_activation_score=1.0, rgdu_reform=0.0, epl_reform=1.0
-    )
-    phi_with_rgdu = compute_capture_rate_phi(
-        energie_dereg=1.0, are_activation_score=1.0, rgdu_reform=1.0, epl_reform=1.0
-    )
-    assert phi_no_rgdu == pytest.approx(PHI_CEILING)
-    assert phi_with_rgdu == pytest.approx(phi_no_rgdu)
+    def phi(dereg: float, are: float, rgdu: float, epl: float) -> float:
+        return compute_capture_rate_phi(
+            energie_dereg=dereg, are_activation_score=are, rgdu_reform=rgdu, epl_reform=epl
+        )
+
+    assert phi(0.0, 0.0, 0.0, 0.0) == pytest.approx(PHI_STATUS_QUO)
+    # As the simulator calls it (rgdu_reform=0): 0.62 + 0.23 x (0.50 + 0.175 + 0.15)
+    assert phi(1.0, 1.0, 0.0, 1.0) == pytest.approx(0.80975)
+    # Flagship levers: 0.62 + 0.23 x (0.50 + 0.175 x 0.75 + 0.15 x 0.75)
+    assert phi(1.0, 0.75, 0.0, 0.75) == pytest.approx(0.7910625)
+    # Unemployment-insurance reform alone keeps its own weight only: 0.62 + 0.23 x 0.175
+    assert phi(0.0, 1.0, 0.0, 0.0) == pytest.approx(0.66025)
+    # Sensitivity runs can still switch the channel on; only then is the ceiling reached.
+    assert phi(1.0, 1.0, 1.0, 1.0) == pytest.approx(PHI_CEILING)

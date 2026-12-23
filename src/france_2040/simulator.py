@@ -326,8 +326,9 @@ def run_simulation(
         ai_enabled=request.ai_enabled and not request.sigma_zero_floor,
         energie_dereg=request.levers.get("energie_deregulation", 0.0),
         are_activation_score=max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
-        # The RGDU redesign no longer feeds the AI-capture rate (no empirical basis; its
-        # supply effect is RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY in the labour wedge only).
+        # The RGDU redesign no longer feeds the AI-capture rate: the mechanism is plausible but
+        # unquantified, and its productivity gain is already counted in the labour wedge
+        # (RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY).
         rgdu_reform=0.0,
         epl_reform=request.levers.get("travail_licenciement", 0.0),
     )
