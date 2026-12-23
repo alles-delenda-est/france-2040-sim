@@ -26,7 +26,7 @@ export default function CorporateEffectPanel({ sensitivity, labels, defaultOptio
           <thead>
             <tr>
               <th scope="col">Effet sur le PIB, par point</th>
-              <th scope="col">Effet du paquet, % PIB</th>
+              <th scope="col">Effet de cette mesure en 2040, % PIB</th>
               <th scope="col">Solde 2040, % PIB</th>
               <th scope="col">Dette 2040, % PIB</th>
               <th scope="col">Dette 2056, % PIB</th>

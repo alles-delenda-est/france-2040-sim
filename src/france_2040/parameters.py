@@ -412,7 +412,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=IR_BEHAVIOURAL_EROSION_SHARE,
         unit="part du flux",
         epistemic_status="sourced",
-        bounds=(0.04, 0.20),
+        bounds=(0.0, 0.22),
         source="Calcul sur budget_fr_sim_test : comp.theta.ir, offre.ir.*, comp.recup.ir",
         notes=(
             "Réponse totale 0,35, moins 0,22 d'activité réelle (comptée dans les effets sur le "

@@ -116,7 +116,7 @@ Sources:
     stock.
   - At 3.75 % the model gives 91.3 Md€ of APU interest in 2027 (PLF 2027: ~91), and passes 100 Md€
     in 2028 as the PLF says. At 3.5 % it gave 89.8, and 99.6 in 2028.
-  - Effect on the headline when it was adopted (2056, floor, Commission reference; current results
+  - Effect on the headline when it was adopted (2056, former "prudent floor", Commission reference; current results
     are in the table above):
 
     | | 3.5 % | 3.75 % |

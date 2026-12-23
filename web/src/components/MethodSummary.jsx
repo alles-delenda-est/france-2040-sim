@@ -42,7 +42,7 @@ export default function MethodSummary({ parameters, flagship }) {
             </li>
             <li>
               <strong>Test sévère :</strong> chaque résultat est aussi donné dans un « scénario très pessimiste » :
-              ni gains de l&apos;IA ni gains de croissance, coût des hausses d&apos;impôt au plus haut, et la moitié
+              ni gains de l&apos;IA ni gains de croissance, coût des hausses de TVA et de CSG au plus haut, et la moitié
               des économies supposées.
             </li>
           </ul>
@@ -62,7 +62,8 @@ export default function MethodSummary({ parameters, flagship }) {
             )}
             <li>
               Les effets des réformes sur la croissance restent incertains. Ceux du logement, de l&apos;énergie et
-              de l&apos;immigration sont surtout des hypothèses.
+              de l&apos;immigration sont surtout des hypothèses. La taxe sur le sol est supposée ne pas freiner la
+              croissance.
             </li>
             <li>
               Le tableau des ménages ne compte ni les réductions de pensions d&apos;Équinoxe ni le recul de

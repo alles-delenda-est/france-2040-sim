@@ -110,6 +110,51 @@ def test_vat_rise_lowers_long_run_gdp_and_erodes_its_own_yield(panel):
     assert last.maastricht_balance_md > base.maastricht_balance_md
 
 
+def test_effects_build_up_over_eight_years(panel):
+    """One VAT point costs 0.12 % of GDP in the long run: 0.015 more each year from 2027 to 2034."""
+    rows = _run(panel, {"tva_normal": 1.0}, ai_enabled=False).apu_rows
+    path = {r.year: r.ys_pct for r in rows}
+    assert path[2026] == 0.0
+    assert path[2027] == pytest.approx(-0.015, abs=1e-4)
+    assert path[2030] == pytest.approx(-0.060, abs=1e-4)
+    assert path[2034] == path[2056] == pytest.approx(-0.120, abs=1e-4)
+
+
+def test_a_cut_financed_by_csg_counts_both_effects(panel):
+    """2 points of employer contributions: +0.36. They cost 14.8 bn, so 0.87 point of CSG: -0.21."""
+    res = _run(panel, {"cotis_patronales_delta": -2.0}, {"cotis_patronales_delta": "csg"})
+    ch = res.gdp_channels_2040_pct
+    assert ch["labour_wedge"] == pytest.approx(0.36)
+    assert ch["household_taxes"] == pytest.approx(-0.24 * 2 * 7.4 / 17.0, abs=1e-3)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [{"band": "prudent"}, {"band": "central"}, {"band": "ambitieux"}, FLOOR],
+    ids=["prudent", "central", "ambitieux", "very pessimistic"],
+)
+@pytest.mark.parametrize("kind", ["tva", "csg"])
+def test_transition_tax_cost_is_counted_once_and_shown(panel, case, kind):
+    p = PRESET_BY_ID["paquet_complet_variante_chili"]
+    res = _run(panel, p.levers, p.financement, pension_transition_financement=kind, **case)
+    ch = res.gdp_channels_2040_pct
+    assert ch["transition_tax"] < 0.0
+    # The lines of the Atlas breakdown add up to the GDP gap of 2040
+    shown = sum(ch[c] for c in (*CHANNELS, "transition_tax", "ai_tfp_level", "cyclical_demand"))
+    assert shown == pytest.approx(ch["total_vs_ref_pct"], abs=8e-3)
+    # Same points of tax in every band: the cost follows the band's value, 5-year build-up
+    tax = res.transition_tax
+    size = {"prudent": 2, "central": 1, "ambitieux": 0}[case["band"]]
+    lever = {"tva": "tva_normal", "csg": "csg_activite_delta"}[kind]
+    expected, level = [], 0.0
+    for points in tax["points_by_year"]:
+        level += (-GROWTH_EFFECT_RANGES[lever][size] * points - level) / 5.0
+        expected.append(level)
+    assert tax["supply_gdp_pct_by_year"] == pytest.approx(expected, abs=3e-3)
+    # Borrowing raises no tax
+    assert _run(panel, p.levers, p.financement).gdp_channels_2040_pct["transition_tax"] == 0.0
+
+
 def test_very_pessimistic_case_is_worse_than_the_prudent_band(panel):
     p = PRESET_BY_ID["paquet_complet_2040"]
     prudent = _run(panel, p.levers, p.financement, band="prudent")

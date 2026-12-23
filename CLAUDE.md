@@ -33,4 +33,5 @@
 ## Rules
 - Never merge restricted microdata (`data/restricted/`) into the repository.
 - Never double-count EPL, AI public-sector productivity, or LVT tax-swap efficiency across modules.
-- Always display the very pessimistic case (`sigma_zero_floor`) side by side; never call it "prudent" or "cautious" and enforce the `≥ 30` unweighted records reporting guard.
+- Always display the very pessimistic case (`sigma_zero_floor`) side by side; never call it "prudent" or "cautious".
+- Enforce the `≥ 30` unweighted records reporting guard.

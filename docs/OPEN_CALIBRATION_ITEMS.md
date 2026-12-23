@@ -12,10 +12,12 @@ Items carried over from `weekend-review/france-2040/review_notes_round2.md` §I 
 9. **AI capture rate (2026-12-23):** no source identifies the starting value, the cap or the lever weights (`docs/AI_CAPTURE.md`). The unemployment-insurance weight moved to employment protection, which has the better evidence. Open: let readers vary the starting value (deferred by Patrick); catalogue the frontier AI path (0.10 / 0.30 / 0.65 points a year).
 10. **Growth effects of the reforms (values set 2026-12-23, [GROWTH_EFFECTS](GROWTH_EFFECTS.md)).** Remaining:
     - **Patrick to confirm** the three weakest central values: housing permits 0.40, energy and industrial permits 0.10, skilled immigration 0.20;
+    - **Patrick to confirm** the income-tax avoidance share, 11 % instead of 20 % (no published package uses it);
+    - the growth gain of a later legal age starts in 2027, one year before the reform and its savings (older than this change);
     - corporate and production taxes share one coefficient; the evidence review recommends two;
     - whether the reference already contains the CVAE phase-out (then lever #23 would count it twice);
     - labour taxes: compare with policyengine-fr's labour-supply responses (hours and participation, about 0.25 in total);
-    - no growth effect for the flat tax on capital income, property taxes or spending cuts.
+    - no growth effect for the land tax, the pension allowance, the flat tax on capital income or spending cuts.
     Also uncatalogued: the output responses of the balance (0.436 / 0.60), the demand multiplier (0.45) and its persistence (0.70), growth (1.1 %), the rent-recapture factor (0.08) and the land constants.
 11. **Benefit savings net of the tax they lose (fixed 2026-12-23):** pension indexation (return 20 %), Équinoxe (38 %), unemployment insurance and Swedish automatic cuts (20 %). Effect at that step: 2040 debt of the flagship 63.7 % of GDP instead of 60.4 %. Remaining:
     - the 38 % is an average: it ignores the removal of the 10 % pension allowance in the same package;

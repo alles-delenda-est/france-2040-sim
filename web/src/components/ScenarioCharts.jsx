@@ -115,7 +115,8 @@ const CHANNEL_LABELS = {
   corporate_capital_is: "Coût du capital & IS / impôts de prod.",
   energy_industrial: 'Énergie post-ARENH & permis',
   immigration_mix: 'Mix qualification immigration hors UE',
-  household_taxes: 'TVA, CSG & impôt sur le revenu (coût des hausses, financements compris)',
+  household_taxes: 'TVA, CSG & impôt sur le revenu (coût des hausses et des financements)',
+  transition_tax: 'Impôt finançant la transition des retraites (coût)',
   ai_tfp_level: 'PTF IA × Travail (Φ borné, transitoire)',
   cyclical_demand: 'Effet demande conjoncturel résiduel',
 }
@@ -272,7 +273,7 @@ export default function ScenarioCharts({
         que celle de 2051 (+0,5 point). C&apos;est un critère de stabilisation en fin d&apos;horizon, pas
         une preuve de soutenabilité à long terme. <strong>Scénario très pessimiste</strong> : aucun
         gain de l&apos;IA, aucun gain de croissance grâce aux réformes, mais le coût des hausses
-        d&apos;impôt compté au plus haut, et la moitié seulement des économies de dépenses supposées.
+        de TVA, de CSG et d&apos;impôt sur le revenu compté au plus haut, et la moitié seulement des économies de dépenses supposées.
         Ces mauvaises surprises sont peu probables toutes ensemble : c&apos;est un test, pas une
         prévision prudente.
       </small>
@@ -445,7 +446,9 @@ export default function ScenarioCharts({
         <div className="panel-card">
           <h3>Décomposition euro-pour-euro PIB 2040 &amp; Queue retraites 2057–2075</h3>
           <div className="tier-bars">
-            {Object.entries(CHANNEL_LABELS).map(([k, label]) => (
+            {Object.entries(CHANNEL_LABELS)
+              .filter(([k]) => k !== 'transition_tax' || headline.gdp_channels_2040_pct[k])
+              .map(([k, label]) => (
               <div key={k} className="tier-bar-row">
                 <span>
                   {label}

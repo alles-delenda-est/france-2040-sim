@@ -561,6 +561,8 @@ def run_simulation(
     row_2056 = apu_rows[-1]
     gdp_2040_channels = {
         **{k: round(v, 3) for k, v in supply_channels.items()},
+        # Growth cost of the tax that finances the Chile transition, booked year by year
+        "transition_tax": round(tax_years[idx_2040].supply_gdp_pct, 3) if tax_years else 0.0,
         "ai_tfp_level": round(ai_path[idx_2040].cumulative_level_pct, 3),
         "cyclical_demand": round(row_2040.yd_pct, 3),
         "total_vs_ref_pct": round(row_2040.ys_pct + row_2040.yd_pct, 3),

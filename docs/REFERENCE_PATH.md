@@ -70,7 +70,7 @@ ageing costs have a single source.
 
 ## Calibration check (tests)
 
-The checks use the reference **without the model's AI productivity boost** (prudent band, AI = 0).
+The checks use the reference **without the model's AI productivity boost** (prudent band, `ai_enabled=False`).
 No official source contains that boost.
 
 | Check | Model | Target |

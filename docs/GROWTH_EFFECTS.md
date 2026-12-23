@@ -48,8 +48,9 @@ economies. Low value: the earlier Gemini review in `budget_fr_sim_test`.
 paper (WP/25/67, "AI and Productivity in Europe") about AI, whose gains the model counts separately: it was
 probably counted twice. Two landmarks:
 - La Fabrique de l'industrie (2023): *doubling* the electricity price cuts French industrial turnover by 9.7 Md€. In
-  proportion, a 10 % price cut is worth about 0.01 % of GDP.
-- The IMF ceiling above. With housing, the central total is 0.5 %, below 0.7 %. The former total was 1.1 %.
+  proportion, a 10 % price cut adds 0.03 % of GDP in turnover, so about 0.01 % in value added if that is a third of it.
+- The IMF ceiling above. With housing, the central total is 0.5 %, below 0.7 %. The former total was 1.1 %. In the
+  ambitious band the two add up to 1.0 %, above that ceiling: read that band as optimistic.
 
 **Skilled immigration (0.20).** The lever keeps the number of arrivals fixed and shifts them towards skilled jobs. Two
 studies disagree:
@@ -90,18 +91,23 @@ Commission reference, borrowing, central band unless stated; before = after the 
 | Share of the savings needed there to stabilise debt | about 56 % | about 74 % |
 | Chile variant, 2056 | 49.5 %, stabilised | 68.8 %, **not stabilised** (debt rises again, by 1.4 point in five years) |
 
-Corporate tax alone, full package, 2040 debt: 71.8 % with 0.04, 71.1 % with 0.10, 70.1 % with 0.20. No conclusion depends
-on it.
+Corporate tax alone, full package, 2040 debt: 71.8 % with 0.04, 71.1 % with 0.10, 70.1 % with 0.20. This does not
+change the package's conclusion. One other result flips: in the ambitious band, the supply shock stabilises debt with 0.20
+(2056: −2.96 %, 102 %) but not with 0.10 (−3.21 %, 105 %) or 0.04. It is a near miss either way.
 
 ## Choices and limits
 
-- **Income tax: avoidance is now 11 % of the yield, not 20 %.** The catalogue cited the wrong parameter: the 20 % in
+- **Income tax: avoidance is now 11 % of the yield, not 20 %. Patrick to confirm.** The catalogue cited the wrong parameter: the 20 % in
   `budget_fr_sim_test` is the share of avoided tax that other taxes recover. Total response 0.35, minus 0.22 of real
-  activity (now a growth cost), leaves 0.13, of which 20 % is recovered.
+  activity (now a growth cost), leaves 0.13, of which 20 % is recovered. Range: 0 to 0.22, from the low and high cases of the same engine. No
+  published package uses this lever.
 - **The tax that finances the Chile transition** has the same coefficients, but its cost follows its rate year by year
-  (`macro/tax_financing.py`). It also takes the high value in the prudent band and the very pessimistic case.
-- **Not counted:** any growth effect of the flat tax on capital income, property taxes, spending cuts (education and
-  health included) or employment protection. Employment protection only acts through AI capture.
+  (`macro/tax_financing.py`) and has its own line in the Atlas. It also takes the high value in the prudent band and the very pessimistic case.
+- **Tax rises assumed to cost no growth:** the land tax (25.9 Md€ in the full package: the supply of land is fixed) and the
+  end of the 10 % pension allowance (about 5 Md€: it falls on people who mostly no longer work). So even the very
+  pessimistic case leaves out about 31 Md€ of rises.
+- **Not counted:** any growth effect of the flat tax on capital income, spending cuts (education and health included) or
+  employment protection. Employment protection only acts through AI capture.
 - Effects add up; interactions between reforms are ignored. All reach full strength after 8 years.
 - The base taxes are not reduced by the VAT lever's own leakage (item 11 of [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md)).
 

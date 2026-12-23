@@ -49,27 +49,26 @@ ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible bu
 
 ## How much it matters (central band, borrowing)
 
-*Computed on 2026-12-23, before the growth effects of the reforms were revised and benefit savings counted net of tax. The Atlas shows the current
-figures; the differences between options are almost unchanged.*
+*Computed on 2026-12-23. The Atlas shows the current figures.*
 
 | Scenario | Option | Φ | AI gain 2040, % GDP | Debt 2040, % GDP | Debt 2056, % GDP |
 |---|---|---|---|---|---|
-| Supply shock | no effect | 0.62 | 1.80 | 126.2 | 153.6 |
-| | **central** | 0.74 | 2.16 | 124.4 | 147.3 |
-| | high | 0.77 | 2.24 | 124.0 | 146.0 |
-| Full package | no effect | 0.62 | 1.80 | 62.3 | 0.0 |
-| | **central** | 0.79 | 2.30 | 60.4 | 0.0 |
-| | high | 0.83 | 2.40 | 60.0 | 0.0 |
+| Supply shock | no effect | 0.62 | 1.80 | 131.3 | 170.2 |
+| | **central** | 0.74 | 2.16 | 129.5 | 163.5 |
+| | high | 0.77 | 2.24 | 129.1 | 162.1 |
+| Full package | no effect | 0.62 | 1.80 | 73.2 | 9.4 |
+| | **central** | 0.79 | 2.30 | 71.1 | 4.2 |
+| | high | 0.83 | 2.40 | 70.7 | 3.1 |
 
 The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040
-debt moves by about 2 points and 2056 debt by up to 7.5. The full package reaches zero debt in 2056
-under all three options; its surplus beyond zero debt goes from 360 to 381 bn.
+debt moves by about 2 points and 2056 debt by up to 8. The full package nearly repays its debt by 2056
+under all three options.
 
 **One conclusion depends on it.** In the optimistic band, the supply shock's debt counts as *not
-stabilised* in 2056 if reforms have no effect on AI gains (106 % of GDP), but as *stabilised* under
-the central and high options (96 % and 94 %). It is a near miss: the test requires a 2056 deficit of
-at most 3 % of GDP and debt no more than 0.5 point above 2051. Without the effect, debt is flat
-but the deficit is 3.3 % (2.5 % in the central option). No such flip in the prudent or central bands. The Atlas
+stabilised* in 2056 if reforms have no effect on AI gains (114 % of GDP), but as *stabilised* under
+the central and high options (102 % and 100 %). It is a near miss: the test requires a 2056 deficit of
+at most 3 % of GDP and debt no more than 0.5 point above 2051. Without the effect, debt
+rises by 1.7 points and the deficit is 3.9 % (3.0 % in the central option). No such flip in the prudent or central bands. The Atlas
 table follows the band the reader selects.
 
 **The starting value matters most for comparisons with the status quo**, because it moves the status

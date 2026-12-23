@@ -1,4 +1,4 @@
-"""CLI exporter producing deterministic & side-by-side Prudent/AI=0 Atlas JSON."""
+"""CLI exporter producing deterministic & Atlas JSON, very pessimistic case included."""
 
 from __future__ import annotations
 
@@ -232,6 +232,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         "ai_capture_default": DEFAULT_AI_CAPTURE,
         "ai_capture_labels": AI_CAPTURE_LABELS,
         "corporate_effect_labels": CORPORATE_EFFECT_LABELS,
+        # Row highlighted in the Atlas: the size used for a CUT, as in every published package
         "corporate_effect_default": GAIN_SIZE,
         "floor_tier3_haircut": FLOOR_TIER3_HAIRCUT,
         "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},

@@ -175,15 +175,23 @@
     "date": "2026-12-23",
     "sujet": "Impôt sur les sociétés et croissance",
     "choix": "+0,10 % de PIB par point de baisse, au lieu de 0,20. L'Atlas montre aussi 0,04 et 0,20.",
-    "raison": "0,20 est le haut de la fourchette des études : la baisse se paierait entièrement elle-même.",
+    "raison": "0,20 est le haut de la fourchette retenue : la baisse se paierait entièrement elle-même.",
     "doc": "CORPORATE_TAX_EFFECT.md",
     "parametres": { "growth_corporate": 0.1 }
   },
   {
     "date": "2026-12-23",
+    "sujet": "Optimisation de l'impôt sur le revenu (à confirmer)",
+    "choix": "11 % d'une hausse est perdue en optimisation, au lieu de 20 %.",
+    "raison": "L'ancienne valeur citait par erreur un autre paramètre. L'effet sur l'activité est maintenant compté dans la croissance. Aucun paquet publié n'utilise ce levier.",
+    "doc": "GROWTH_EFFECTS.md",
+    "parametres": { "ir_behavioural_erosion": 0.11 }
+  },
+  {
+    "date": "2026-12-23",
     "sujet": "Scénario très pessimiste",
-    "choix": "L'ancien « plancher prudent » compte maintenant le coût des hausses d'impôt pour la croissance, et change de nom.",
-    "raison": "Il ne retient aucun gain, tous les coûts et la moitié des économies : c'est un cas très défavorable, pas une hypothèse prudente.",
+    "choix": "L'ancien « plancher prudent » compte maintenant le coût des hausses de TVA, de CSG et d'impôt sur le revenu pour la croissance, et change de nom.",
+    "raison": "Il ne retient aucun gain, compte ces coûts au plus haut et la moitié des économies : c'est un cas très défavorable, pas une hypothèse prudente.",
     "doc": "GROWTH_EFFECTS.md"
   },
   {
