@@ -112,6 +112,16 @@ def test_household_table_components_match_budget_totals(panel):
     land_meur = float(np.sum(panel.weights * panel.valeur_terrain)) / 1e6
     assert res.r_lvt_incremental_meur == pytest.approx(0.005 * land_meur, rel=0.05)
     assert res.r_wage_pass_through_meur == pytest.approx(0.5 * NET_WAGE_SHARE_OF_GROSS * 7.4e3)
+    # The 100 % figures let the Atlas show any pass-through option: the view is proportional.
+    assert res.r_wage_full_meur == pytest.approx(NET_WAGE_SHARE_OF_GROSS * 7.4e3)
+    assert res.wage_pass_through_options == [0.25, 0.5, 0.75]
+    for row in res.deciles + res.pareto_tail:
+        assert row["eur_yr_salaires_lt"] == pytest.approx(
+            0.5 * row["eur_yr_salaires_plein"], abs=0.1
+        )
+        assert row["pct_ndv_long_terme"] == pytest.approx(
+            row["pct_ndv"] + 0.5 * row["pct_salaires_plein"], abs=2e-3
+        )
     # Engine finds 6-8 bn per point for private employees; the budget cost sets the total
     assert 5.0 < res.employer_saving_engine_md["cotis_patronales_delta"] < 9.0
     assert res.r_stat_meur > 1_000.0  # the ARE cut saves money; the employer cut is not in it

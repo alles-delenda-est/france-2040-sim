@@ -92,6 +92,9 @@ LVT_MAX_RENT_ABSORPTION_SHARE: float = 0.92
 # de TVA" (Sept. 2025), 2022 data.
 VAT_HOUSEHOLD_SHARE: float = 0.651
 EMPLOYER_SSC_WAGE_PASS_THROUGH: float = 0.5
+# Values a reader can pick for the household table's long-run view (decision 2026-12-21:
+# central 50 %, with 25 % and 75 % shown as options).
+EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS: tuple[float, ...] = (0.25, 0.5, 0.75)
 # Property wealth for IFI, derived from each household's land value and rental income with
 # policyengine-fr's own population ratios (population/archetypes.py): land = 0.55 x main
 # residence + 0.58 x other property; rents = 3.6 % x other property. Declared (taxable) value =
@@ -489,8 +492,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "droits ; Landais, Piketty & Saez (2011) : 100 % à long terme par convention."
         ),
         notes=(
-            "Valeur centrale 0,5 (milieu de la fourchette). Utilisée uniquement pour la vue "
-            "« long terme » du tableau ménages ; la vue statutaire reste à 0."
+            "Valeur centrale 0,5 (milieu de la fourchette) ; options 0,25 et 0,75 sélectionnables "
+            "dans l'Atlas. Utilisée uniquement pour la vue « long terme » du tableau ménages ; la "
+            "vue statutaire reste à 0."
         ),
     ),
     ParameterEntry(

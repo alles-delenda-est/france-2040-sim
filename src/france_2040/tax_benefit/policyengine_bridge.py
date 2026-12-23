@@ -13,6 +13,7 @@ from france_2040.macro.tax_financing import params_for
 from france_2040.panel.generator import SyntheticPanel
 from france_2040.parameters import (
     EMPLOYER_SSC_WAGE_PASS_THROUGH,
+    EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS,
     IFI_DECLARED_SHARE_OF_MARKET,
     IFI_LAND_SHARE_MAIN_RESIDENCE,
     IFI_LAND_SHARE_OTHER_PROPERTY,
@@ -43,6 +44,10 @@ class PolicyEngineBridgeResult:
     r_lvt_incremental_meur: float = 0.0
     wage_pass_through: float = 0.0
     r_wage_pass_through_meur: float = 0.0
+    # The wage view is proportional to the pass-through: totals and cells also carry the
+    # figure at 100 %, so the Atlas can show any of the options without another engine run.
+    wage_pass_through_options: list[float] = field(default_factory=list)
+    r_wage_full_meur: float = 0.0
     employer_saving_engine_md: dict[str, float] = field(default_factory=dict)
     employer_scale_to_budget: dict[str, float] = field(default_factory=dict)
     ranking: str = "niveau_de_vie"
@@ -537,9 +542,7 @@ def compute_panel_incidence_with_policyengine(
         employer_saving = np.zeros_like(ndv_base)
         employer_scale: dict[str, float] = {}
         employer_engine_md: dict[str, float] = {}
-        active_employer = [
-            lid for lid in _EMPLOYER_LEVERS if lid in active_reforms and wage_pass_through > 0.0
-        ]
+        active_employer = [lid for lid in _EMPLOYER_LEVERS if lid in active_reforms]
         if active_employer:
             contrib_base = _employer_contrib_by_household(sim_base)
             for lid in active_employer:
@@ -594,7 +597,9 @@ def compute_panel_incidence_with_policyengine(
     # Only private employees count above: policyengine-fr applies private-sector employer rates
     # to every wage, but civil servants and the self-employed do not pay them (a 1-pt cut saves
     # 10.1 bn on the whole panel, 7.0 bn on private employees, vs 7.4 bn in the catalogue).
-    delta_wage = wage_pass_through * NET_WAGE_SHARE_OF_GROSS * employer_saving
+    delta_wage_full = NET_WAGE_SHARE_OF_GROSS * employer_saving
+    delta_wage = wage_pass_through * delta_wage_full
+    r_wage_full_meur = float(np.sum(w_sub * delta_wage_full)) / 1e6 + 0.0
     delta_long_run = delta_total + delta_wage
     r_wage_meur = float(np.sum(w_sub * delta_wage)) / 1e6 + 0.0
     r_tva_meur = -float(np.sum(w_sub * delta_vat)) / 1e6 + 0.0
@@ -622,6 +627,8 @@ def compute_panel_incidence_with_policyengine(
             "eur_yr_salaires_lt": round(mean(delta_wage), 1),
             "eur_yr_long_terme": round(mean_long_run, 1),
             "pct_ndv_long_terme": round(100.0 * mean_long_run / max(mean_base, 1.0), 3),
+            "eur_yr_salaires_plein": round(mean(delta_wage_full), 1),
+            "pct_salaires_plein": round(100.0 * mean(delta_wage_full) / max(mean_base, 1.0), 4),
             "contains_modelled_tail": (bool(np.any(is_tail_sub[mask])) if tail is None else tail),
         }
 
@@ -647,6 +654,8 @@ def compute_panel_incidence_with_policyengine(
         r_lvt_incremental_meur=r_lvt_inc_meur,
         wage_pass_through=wage_pass_through,
         r_wage_pass_through_meur=r_wage_meur,
+        wage_pass_through_options=list(EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS),
+        r_wage_full_meur=r_wage_full_meur,
         employer_saving_engine_md=employer_engine_md,
         employer_scale_to_budget=employer_scale,
         ranking="niveau_de_vie",
