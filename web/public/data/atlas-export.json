@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.9.0",
+  "schema_version": "1.10.0",
   "reference_default": "commission",
   "risk_premium_default": "centrale",
   "risk_premium_presets": {
@@ -9,6 +9,12 @@
     "elevee": "\u00c9lev\u00e9e : 6 pb par point de dette (test de stress Commission)"
   },
   "risk_premium_empirical_debt_max_pct": 200.0,
+  "ai_capture_default": "centrale",
+  "ai_capture_labels": {
+    "nulle": "R\u00e9formes sans effet sur la captation",
+    "centrale": "Poids centraux",
+    "haute": "Poids relev\u00e9s (plafond atteint \u00e0 pleine intensit\u00e9)"
+  },
   "band_multipliers": {
     "prudent": 0.65,
     "central": 1.0,
@@ -643,6 +649,76 @@
       ],
       "source": "macro/risk_premium.py (EMPIRICAL_DEBT_RANGE_MAX = 2,0)",
       "notes": "Drapeau d'alerte au-dessus de 200 % du PIB (extrapolation hors \u00e9chantillon)."
+    },
+    {
+      "id": "ai_capture_status_quo",
+      "category": "ai_capture",
+      "label": "Captation des gains de l'IA sans r\u00e9forme (\u03a6)",
+      "value": 0.62,
+      "unit": "part du gain fronti\u00e8re",
+      "epistemic_status": "assumption",
+      "bounds": [
+        0.5,
+        0.83
+      ],
+      "source": "Aucune source ne donne ce chiffre. Rep\u00e8re : OCDE (Filippucci et al. 2025), adoption de l'IA en 2034 de 15\u201350 % en France, Italie, Japon contre 30\u201360 % aux \u00c9tats-Unis, Canada, Royaume-Uni, Allemagne",
+      "notes": "Bornes : rapport des bas (15/30) et des hauts (50/60) de fourchette. S'applique aussi au statu quo. P\u00e8se surtout sur l'\u00e9cart avec le statu quo : sur ces bornes, l'\u00e9cart de dette 2056 entre le choc d'offre et le statu quo varie de 17 points de PIB, contre 7,5 entre les options \u00ab sans effet \u00bb et \u00ab poids relev\u00e9s \u00bb (bande centrale)."
+    },
+    {
+      "id": "ai_capture_ceiling",
+      "category": "ai_capture",
+      "label": "Plafond de captation des gains de l'IA (\u03a6)",
+      "value": 0.85,
+      "unit": "part du gain fronti\u00e8re",
+      "epistemic_status": "assumption",
+      "bounds": [
+        0.83,
+        0.95
+      ],
+      "source": "Ordre de grandeur : FMI WP/25/67, la r\u00e9glementation r\u00e9duirait les gains de l'IA en Europe de \u00ab well over 30 percent \u00bb (sc\u00e9narios illustratifs)",
+      "notes": "Un plafond, pas une cible : avec les poids centraux, les leviers atteignent au plus 0,81. Le FMI ne donne pas le chiffre de 0,85 ; bornes conventionnelles, au-dessus de celles de la valeur sans r\u00e9forme."
+    },
+    {
+      "id": "ai_capture_weight_dereg",
+      "category": "ai_capture",
+      "label": "Poids de l'\u00e9nergie & des permis (#24) dans la captation de l'IA",
+      "value": 0.5,
+      "unit": "part de la hausse de \u03a6",
+      "epistemic_status": "assumption",
+      "bounds": [
+        0.0,
+        0.65
+      ],
+      "source": "Cette, Lopez & Mairesse (NBER WP 19488) : la r\u00e9glementation des march\u00e9s en amont freine R&D et TIC. FMI WP/25/67 teste d'autres r\u00e8gles (AI Act, donn\u00e9es, professions)",
+      "notes": "Appui partiel : aucune \u00e9tude trouv\u00e9e ne relie prix de l'\u00e9nergie ou permis \u00e0 l'adoption de l'IA par les entreprises."
+    },
+    {
+      "id": "ai_capture_weight_are",
+      "category": "ai_capture",
+      "label": "Poids de l'assurance ch\u00f4mage (#11) dans la captation de l'IA",
+      "value": 0.175,
+      "unit": "part de la hausse de \u03a6",
+      "epistemic_status": "assumption",
+      "bounds": [
+        0.0,
+        0.25
+      ],
+      "source": "Aucun appui direct. IPP, rapport 55 (2025), r\u00e9forme de 2021 : plus de jours travaill\u00e9s, pas d'effet d\u00e9tect\u00e9 sur contrats, salaires ou transitions",
+      "notes": "Le poids le moins \u00e9tay\u00e9. Canton (Commission europ\u00e9enne, 2026) recommande souplesse et s\u00e9curit\u00e9 des travailleurs ensemble, ce qui ne plaide pas pour une baisse de l'ARE."
+    },
+    {
+      "id": "ai_capture_weight_epl",
+      "category": "ai_capture",
+      "label": "Poids de la protection de l'emploi (#10) dans la captation de l'IA",
+      "value": 0.15,
+      "unit": "part de la hausse de \u03a6",
+      "epistemic_status": "assumption",
+      "bounds": [
+        0.0,
+        0.5
+      ],
+      "source": "Canton (Commission europ\u00e9enne, 2026) : un point d'indice OCDE de moins (\u2248 \u00e9cart France\u2013Danemark) va avec 9 \u00e0 10 points d'adoption de l'IA en plus ; association, pas causalit\u00e9",
+      "notes": "Le levier le mieux \u00e9tay\u00e9 des trois, avec le poids le plus faible. Voir aussi Cette, Lopez & Mairesse (NBER WP 22603) sur TIC et R&D."
     },
     {
       "id": "lvt_max_rent_absorption_guard",
@@ -7804,6 +7880,797 @@
           "max_premium_bp": 1884.9,
           "first_year_beyond_empirical_range": 2044
         }
+      },
+      "ai_capture_sensitivity": {
+        "prudent": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.468,
+                "primary_pct_gdp": -2.588,
+                "interest_pct_gdp": 2.88,
+                "debt_pct_gdp": 119.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.833,
+                "primary_pct_gdp": -2.676,
+                "interest_pct_gdp": 3.157,
+                "debt_pct_gdp": 122.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -6.083,
+                "primary_pct_gdp": -2.659,
+                "interest_pct_gdp": 3.424,
+                "debt_pct_gdp": 124.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -6.318,
+                "primary_pct_gdp": -2.637,
+                "interest_pct_gdp": 3.682,
+                "debt_pct_gdp": 126.97,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -7.587,
+                "primary_pct_gdp": -2.636,
+                "interest_pct_gdp": 4.951,
+                "debt_pct_gdp": 141.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -9.173,
+                "primary_pct_gdp": -2.722,
+                "interest_pct_gdp": 6.452,
+                "debt_pct_gdp": 161.8,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -11.522,
+                "primary_pct_gdp": -2.966,
+                "interest_pct_gdp": 8.556,
+                "debt_pct_gdp": 188.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -15.161,
+                "primary_pct_gdp": -3.324,
+                "interest_pct_gdp": 11.837,
+                "debt_pct_gdp": 225.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -22.815,
+                "primary_pct_gdp": -3.753,
+                "interest_pct_gdp": 19.062,
+                "debt_pct_gdp": 295.75,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.468,
+                "primary_pct_gdp": -2.588,
+                "interest_pct_gdp": 2.88,
+                "debt_pct_gdp": 119.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.833,
+                "primary_pct_gdp": -2.676,
+                "interest_pct_gdp": 3.157,
+                "debt_pct_gdp": 122.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -6.083,
+                "primary_pct_gdp": -2.659,
+                "interest_pct_gdp": 3.424,
+                "debt_pct_gdp": 124.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -6.318,
+                "primary_pct_gdp": -2.637,
+                "interest_pct_gdp": 3.682,
+                "debt_pct_gdp": 126.97,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -7.587,
+                "primary_pct_gdp": -2.636,
+                "interest_pct_gdp": 4.951,
+                "debt_pct_gdp": 141.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -9.173,
+                "primary_pct_gdp": -2.722,
+                "interest_pct_gdp": 6.452,
+                "debt_pct_gdp": 161.8,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -11.522,
+                "primary_pct_gdp": -2.966,
+                "interest_pct_gdp": 8.556,
+                "debt_pct_gdp": 188.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -15.161,
+                "primary_pct_gdp": -3.324,
+                "interest_pct_gdp": 11.837,
+                "debt_pct_gdp": 225.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -22.815,
+                "primary_pct_gdp": -3.753,
+                "interest_pct_gdp": 19.062,
+                "debt_pct_gdp": 295.75,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.468,
+                "primary_pct_gdp": -2.588,
+                "interest_pct_gdp": 2.88,
+                "debt_pct_gdp": 119.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.833,
+                "primary_pct_gdp": -2.676,
+                "interest_pct_gdp": 3.157,
+                "debt_pct_gdp": 122.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -6.083,
+                "primary_pct_gdp": -2.659,
+                "interest_pct_gdp": 3.424,
+                "debt_pct_gdp": 124.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -6.318,
+                "primary_pct_gdp": -2.637,
+                "interest_pct_gdp": 3.682,
+                "debt_pct_gdp": 126.97,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -7.587,
+                "primary_pct_gdp": -2.636,
+                "interest_pct_gdp": 4.951,
+                "debt_pct_gdp": 141.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -9.173,
+                "primary_pct_gdp": -2.722,
+                "interest_pct_gdp": 6.452,
+                "debt_pct_gdp": 161.8,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -11.522,
+                "primary_pct_gdp": -2.966,
+                "interest_pct_gdp": 8.556,
+                "debt_pct_gdp": 188.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -15.161,
+                "primary_pct_gdp": -3.324,
+                "interest_pct_gdp": 11.837,
+                "debt_pct_gdp": 225.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -22.815,
+                "primary_pct_gdp": -3.753,
+                "interest_pct_gdp": 19.062,
+                "debt_pct_gdp": 295.75,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          }
+        },
+        "central": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.442,
+                "primary_pct_gdp": -2.564,
+                "interest_pct_gdp": 2.878,
+                "debt_pct_gdp": 119.79,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.781,
+                "primary_pct_gdp": -2.629,
+                "interest_pct_gdp": 3.152,
+                "debt_pct_gdp": 121.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.992,
+                "primary_pct_gdp": -2.578,
+                "interest_pct_gdp": 3.414,
+                "debt_pct_gdp": 124.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -6.173,
+                "primary_pct_gdp": -2.51,
+                "interest_pct_gdp": 3.663,
+                "debt_pct_gdp": 126.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -7.029,
+                "primary_pct_gdp": -2.213,
+                "interest_pct_gdp": 4.816,
+                "debt_pct_gdp": 138.85,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -8.242,
+                "primary_pct_gdp": -2.175,
+                "interest_pct_gdp": 6.067,
+                "debt_pct_gdp": 155.05,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -10.164,
+                "primary_pct_gdp": -2.408,
+                "interest_pct_gdp": 7.756,
+                "debt_pct_gdp": 177.16,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -13.069,
+                "primary_pct_gdp": -2.762,
+                "interest_pct_gdp": 10.307,
+                "debt_pct_gdp": 207.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -18.846,
+                "primary_pct_gdp": -3.186,
+                "interest_pct_gdp": 15.66,
+                "debt_pct_gdp": 263.52,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.442,
+                "primary_pct_gdp": -2.564,
+                "interest_pct_gdp": 2.878,
+                "debt_pct_gdp": 119.79,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.781,
+                "primary_pct_gdp": -2.629,
+                "interest_pct_gdp": 3.152,
+                "debt_pct_gdp": 121.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.992,
+                "primary_pct_gdp": -2.578,
+                "interest_pct_gdp": 3.414,
+                "debt_pct_gdp": 124.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -6.173,
+                "primary_pct_gdp": -2.51,
+                "interest_pct_gdp": 3.663,
+                "debt_pct_gdp": 126.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -7.029,
+                "primary_pct_gdp": -2.213,
+                "interest_pct_gdp": 4.816,
+                "debt_pct_gdp": 138.85,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -8.242,
+                "primary_pct_gdp": -2.175,
+                "interest_pct_gdp": 6.067,
+                "debt_pct_gdp": 155.05,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -10.164,
+                "primary_pct_gdp": -2.408,
+                "interest_pct_gdp": 7.756,
+                "debt_pct_gdp": 177.16,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -13.069,
+                "primary_pct_gdp": -2.762,
+                "interest_pct_gdp": 10.307,
+                "debt_pct_gdp": 207.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -18.846,
+                "primary_pct_gdp": -3.186,
+                "interest_pct_gdp": 15.66,
+                "debt_pct_gdp": 263.52,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.442,
+                "primary_pct_gdp": -2.564,
+                "interest_pct_gdp": 2.878,
+                "debt_pct_gdp": 119.79,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.781,
+                "primary_pct_gdp": -2.629,
+                "interest_pct_gdp": 3.152,
+                "debt_pct_gdp": 121.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.992,
+                "primary_pct_gdp": -2.578,
+                "interest_pct_gdp": 3.414,
+                "debt_pct_gdp": 124.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -6.173,
+                "primary_pct_gdp": -2.51,
+                "interest_pct_gdp": 3.663,
+                "debt_pct_gdp": 126.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -7.029,
+                "primary_pct_gdp": -2.213,
+                "interest_pct_gdp": 4.816,
+                "debt_pct_gdp": 138.85,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -8.242,
+                "primary_pct_gdp": -2.175,
+                "interest_pct_gdp": 6.067,
+                "debt_pct_gdp": 155.05,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -10.164,
+                "primary_pct_gdp": -2.408,
+                "interest_pct_gdp": 7.756,
+                "debt_pct_gdp": 177.16,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -13.069,
+                "primary_pct_gdp": -2.762,
+                "interest_pct_gdp": 10.307,
+                "debt_pct_gdp": 207.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -18.846,
+                "primary_pct_gdp": -3.186,
+                "interest_pct_gdp": 15.66,
+                "debt_pct_gdp": 263.52,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          }
+        },
+        "ambitieux": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.397,
+                "primary_pct_gdp": -2.523,
+                "interest_pct_gdp": 2.874,
+                "debt_pct_gdp": 119.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.689,
+                "primary_pct_gdp": -2.546,
+                "interest_pct_gdp": 3.143,
+                "debt_pct_gdp": 121.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.832,
+                "primary_pct_gdp": -2.436,
+                "interest_pct_gdp": 3.396,
+                "debt_pct_gdp": 123.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.922,
+                "primary_pct_gdp": -2.291,
+                "interest_pct_gdp": 3.63,
+                "debt_pct_gdp": 125.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -6.082,
+                "primary_pct_gdp": -1.492,
+                "interest_pct_gdp": 4.59,
+                "debt_pct_gdp": 133.52,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -6.696,
+                "primary_pct_gdp": -1.25,
+                "interest_pct_gdp": 5.447,
+                "debt_pct_gdp": 143.69,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -7.979,
+                "primary_pct_gdp": -1.463,
+                "interest_pct_gdp": 6.516,
+                "debt_pct_gdp": 158.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -9.856,
+                "primary_pct_gdp": -1.81,
+                "interest_pct_gdp": 8.047,
+                "debt_pct_gdp": 178.68,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -13.254,
+                "primary_pct_gdp": -2.225,
+                "interest_pct_gdp": 11.029,
+                "debt_pct_gdp": 214.21,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.397,
+                "primary_pct_gdp": -2.523,
+                "interest_pct_gdp": 2.874,
+                "debt_pct_gdp": 119.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.689,
+                "primary_pct_gdp": -2.546,
+                "interest_pct_gdp": 3.143,
+                "debt_pct_gdp": 121.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.832,
+                "primary_pct_gdp": -2.436,
+                "interest_pct_gdp": 3.396,
+                "debt_pct_gdp": 123.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.922,
+                "primary_pct_gdp": -2.291,
+                "interest_pct_gdp": 3.63,
+                "debt_pct_gdp": 125.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -6.082,
+                "primary_pct_gdp": -1.492,
+                "interest_pct_gdp": 4.59,
+                "debt_pct_gdp": 133.52,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -6.696,
+                "primary_pct_gdp": -1.25,
+                "interest_pct_gdp": 5.447,
+                "debt_pct_gdp": 143.69,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -7.979,
+                "primary_pct_gdp": -1.463,
+                "interest_pct_gdp": 6.516,
+                "debt_pct_gdp": 158.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -9.856,
+                "primary_pct_gdp": -1.81,
+                "interest_pct_gdp": 8.047,
+                "debt_pct_gdp": 178.68,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -13.254,
+                "primary_pct_gdp": -2.225,
+                "interest_pct_gdp": 11.029,
+                "debt_pct_gdp": 214.21,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.397,
+                "primary_pct_gdp": -2.523,
+                "interest_pct_gdp": 2.874,
+                "debt_pct_gdp": 119.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.689,
+                "primary_pct_gdp": -2.546,
+                "interest_pct_gdp": 3.143,
+                "debt_pct_gdp": 121.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.832,
+                "primary_pct_gdp": -2.436,
+                "interest_pct_gdp": 3.396,
+                "debt_pct_gdp": 123.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.922,
+                "primary_pct_gdp": -2.291,
+                "interest_pct_gdp": 3.63,
+                "debt_pct_gdp": 125.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -6.082,
+                "primary_pct_gdp": -1.492,
+                "interest_pct_gdp": 4.59,
+                "debt_pct_gdp": 133.52,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -6.696,
+                "primary_pct_gdp": -1.25,
+                "interest_pct_gdp": 5.447,
+                "debt_pct_gdp": 143.69,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -7.979,
+                "primary_pct_gdp": -1.463,
+                "interest_pct_gdp": 6.516,
+                "debt_pct_gdp": 158.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -9.856,
+                "primary_pct_gdp": -1.81,
+                "interest_pct_gdp": 8.047,
+                "debt_pct_gdp": 178.68,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -13.254,
+                "primary_pct_gdp": -2.225,
+                "interest_pct_gdp": 11.029,
+                "debt_pct_gdp": 214.21,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          }
+        }
       }
     },
     "consolidation_classique": {
@@ -14433,6 +15300,797 @@
           ],
           "max_premium_bp": 1025.9,
           "first_year_beyond_empirical_range": 2049
+        }
+      },
+      "ai_capture_sensitivity": {
+        "prudent": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.231,
+                "primary_pct_gdp": -2.347,
+                "interest_pct_gdp": 2.884,
+                "debt_pct_gdp": 119.82,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.321,
+                "primary_pct_gdp": -2.165,
+                "interest_pct_gdp": 3.156,
+                "debt_pct_gdp": 121.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.264,
+                "primary_pct_gdp": -1.857,
+                "interest_pct_gdp": 3.407,
+                "debt_pct_gdp": 123.28,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.164,
+                "primary_pct_gdp": -1.531,
+                "interest_pct_gdp": 3.634,
+                "debt_pct_gdp": 124.74,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.588,
+                "primary_pct_gdp": -1.082,
+                "interest_pct_gdp": 4.507,
+                "debt_pct_gdp": 131.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -6.424,
+                "primary_pct_gdp": -1.119,
+                "interest_pct_gdp": 5.305,
+                "debt_pct_gdp": 141.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -7.643,
+                "primary_pct_gdp": -1.355,
+                "interest_pct_gdp": 6.288,
+                "debt_pct_gdp": 154.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -9.394,
+                "primary_pct_gdp": -1.711,
+                "interest_pct_gdp": 7.683,
+                "debt_pct_gdp": 173.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -12.518,
+                "primary_pct_gdp": -2.14,
+                "interest_pct_gdp": 10.377,
+                "debt_pct_gdp": 206.78,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.231,
+                "primary_pct_gdp": -2.347,
+                "interest_pct_gdp": 2.884,
+                "debt_pct_gdp": 119.82,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.321,
+                "primary_pct_gdp": -2.165,
+                "interest_pct_gdp": 3.156,
+                "debt_pct_gdp": 121.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.264,
+                "primary_pct_gdp": -1.857,
+                "interest_pct_gdp": 3.407,
+                "debt_pct_gdp": 123.28,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.164,
+                "primary_pct_gdp": -1.531,
+                "interest_pct_gdp": 3.634,
+                "debt_pct_gdp": 124.74,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.588,
+                "primary_pct_gdp": -1.082,
+                "interest_pct_gdp": 4.507,
+                "debt_pct_gdp": 131.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -6.424,
+                "primary_pct_gdp": -1.119,
+                "interest_pct_gdp": 5.305,
+                "debt_pct_gdp": 141.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -7.643,
+                "primary_pct_gdp": -1.355,
+                "interest_pct_gdp": 6.288,
+                "debt_pct_gdp": 154.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -9.394,
+                "primary_pct_gdp": -1.711,
+                "interest_pct_gdp": 7.683,
+                "debt_pct_gdp": 173.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -12.518,
+                "primary_pct_gdp": -2.14,
+                "interest_pct_gdp": 10.377,
+                "debt_pct_gdp": 206.78,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.231,
+                "primary_pct_gdp": -2.347,
+                "interest_pct_gdp": 2.884,
+                "debt_pct_gdp": 119.82,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.321,
+                "primary_pct_gdp": -2.165,
+                "interest_pct_gdp": 3.156,
+                "debt_pct_gdp": 121.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.264,
+                "primary_pct_gdp": -1.857,
+                "interest_pct_gdp": 3.407,
+                "debt_pct_gdp": 123.28,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.164,
+                "primary_pct_gdp": -1.531,
+                "interest_pct_gdp": 3.634,
+                "debt_pct_gdp": 124.74,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.588,
+                "primary_pct_gdp": -1.082,
+                "interest_pct_gdp": 4.507,
+                "debt_pct_gdp": 131.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -6.424,
+                "primary_pct_gdp": -1.119,
+                "interest_pct_gdp": 5.305,
+                "debt_pct_gdp": 141.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -7.643,
+                "primary_pct_gdp": -1.355,
+                "interest_pct_gdp": 6.288,
+                "debt_pct_gdp": 154.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -9.394,
+                "primary_pct_gdp": -1.711,
+                "interest_pct_gdp": 7.683,
+                "debt_pct_gdp": 173.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -12.518,
+                "primary_pct_gdp": -2.14,
+                "interest_pct_gdp": 10.377,
+                "debt_pct_gdp": 206.78,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          }
+        },
+        "central": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.205,
+                "primary_pct_gdp": -2.323,
+                "interest_pct_gdp": 2.882,
+                "debt_pct_gdp": 119.73,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.269,
+                "primary_pct_gdp": -2.118,
+                "interest_pct_gdp": 3.151,
+                "debt_pct_gdp": 121.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.174,
+                "primary_pct_gdp": -1.777,
+                "interest_pct_gdp": 3.397,
+                "debt_pct_gdp": 122.91,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.022,
+                "primary_pct_gdp": -1.407,
+                "interest_pct_gdp": 3.615,
+                "debt_pct_gdp": 124.12,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.055,
+                "primary_pct_gdp": -0.673,
+                "interest_pct_gdp": 4.382,
+                "debt_pct_gdp": 128.61,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -5.568,
+                "primary_pct_gdp": -0.591,
+                "interest_pct_gdp": 4.977,
+                "debt_pct_gdp": 134.96,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -6.476,
+                "primary_pct_gdp": -0.816,
+                "interest_pct_gdp": 5.66,
+                "debt_pct_gdp": 144.55,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -7.772,
+                "primary_pct_gdp": -1.168,
+                "interest_pct_gdp": 6.604,
+                "debt_pct_gdp": 158.18,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -9.966,
+                "primary_pct_gdp": -1.592,
+                "interest_pct_gdp": 8.373,
+                "debt_pct_gdp": 181.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.205,
+                "primary_pct_gdp": -2.323,
+                "interest_pct_gdp": 2.882,
+                "debt_pct_gdp": 119.73,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.269,
+                "primary_pct_gdp": -2.118,
+                "interest_pct_gdp": 3.151,
+                "debt_pct_gdp": 121.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.174,
+                "primary_pct_gdp": -1.777,
+                "interest_pct_gdp": 3.397,
+                "debt_pct_gdp": 122.91,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.022,
+                "primary_pct_gdp": -1.407,
+                "interest_pct_gdp": 3.615,
+                "debt_pct_gdp": 124.12,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.055,
+                "primary_pct_gdp": -0.673,
+                "interest_pct_gdp": 4.382,
+                "debt_pct_gdp": 128.61,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -5.568,
+                "primary_pct_gdp": -0.591,
+                "interest_pct_gdp": 4.977,
+                "debt_pct_gdp": 134.96,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -6.476,
+                "primary_pct_gdp": -0.816,
+                "interest_pct_gdp": 5.66,
+                "debt_pct_gdp": 144.55,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -7.772,
+                "primary_pct_gdp": -1.168,
+                "interest_pct_gdp": 6.604,
+                "debt_pct_gdp": 158.18,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -9.966,
+                "primary_pct_gdp": -1.592,
+                "interest_pct_gdp": 8.373,
+                "debt_pct_gdp": 181.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.205,
+                "primary_pct_gdp": -2.323,
+                "interest_pct_gdp": 2.882,
+                "debt_pct_gdp": 119.73,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.269,
+                "primary_pct_gdp": -2.118,
+                "interest_pct_gdp": 3.151,
+                "debt_pct_gdp": 121.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.174,
+                "primary_pct_gdp": -1.777,
+                "interest_pct_gdp": 3.397,
+                "debt_pct_gdp": 122.91,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.022,
+                "primary_pct_gdp": -1.407,
+                "interest_pct_gdp": 3.615,
+                "debt_pct_gdp": 124.12,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.055,
+                "primary_pct_gdp": -0.673,
+                "interest_pct_gdp": 4.382,
+                "debt_pct_gdp": 128.61,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -5.568,
+                "primary_pct_gdp": -0.591,
+                "interest_pct_gdp": 4.977,
+                "debt_pct_gdp": 134.96,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -6.476,
+                "primary_pct_gdp": -0.816,
+                "interest_pct_gdp": 5.66,
+                "debt_pct_gdp": 144.55,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -7.772,
+                "primary_pct_gdp": -1.168,
+                "interest_pct_gdp": 6.604,
+                "debt_pct_gdp": 158.18,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -9.966,
+                "primary_pct_gdp": -1.592,
+                "interest_pct_gdp": 8.373,
+                "debt_pct_gdp": 181.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          }
+        },
+        "ambitieux": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.16,
+                "primary_pct_gdp": -2.281,
+                "interest_pct_gdp": 2.879,
+                "debt_pct_gdp": 119.56,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.178,
+                "primary_pct_gdp": -2.036,
+                "interest_pct_gdp": 3.143,
+                "debt_pct_gdp": 121.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.017,
+                "primary_pct_gdp": -1.638,
+                "interest_pct_gdp": 3.379,
+                "debt_pct_gdp": 122.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.775,
+                "primary_pct_gdp": -1.192,
+                "interest_pct_gdp": 3.583,
+                "debt_pct_gdp": 123.04,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -4.149,
+                "primary_pct_gdp": 0.025,
+                "interest_pct_gdp": 4.174,
+                "debt_pct_gdp": 123.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -4.146,
+                "primary_pct_gdp": 0.302,
+                "interest_pct_gdp": 4.449,
+                "debt_pct_gdp": 124.23,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -4.596,
+                "primary_pct_gdp": 0.096,
+                "interest_pct_gdp": 4.692,
+                "debt_pct_gdp": 127.33,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -5.272,
+                "primary_pct_gdp": -0.249,
+                "interest_pct_gdp": 5.023,
+                "debt_pct_gdp": 132.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -6.326,
+                "primary_pct_gdp": -0.664,
+                "interest_pct_gdp": 5.662,
+                "debt_pct_gdp": 143.32,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.16,
+                "primary_pct_gdp": -2.281,
+                "interest_pct_gdp": 2.879,
+                "debt_pct_gdp": 119.56,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.178,
+                "primary_pct_gdp": -2.036,
+                "interest_pct_gdp": 3.143,
+                "debt_pct_gdp": 121.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.017,
+                "primary_pct_gdp": -1.638,
+                "interest_pct_gdp": 3.379,
+                "debt_pct_gdp": 122.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.775,
+                "primary_pct_gdp": -1.192,
+                "interest_pct_gdp": 3.583,
+                "debt_pct_gdp": 123.04,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -4.149,
+                "primary_pct_gdp": 0.025,
+                "interest_pct_gdp": 4.174,
+                "debt_pct_gdp": 123.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -4.146,
+                "primary_pct_gdp": 0.302,
+                "interest_pct_gdp": 4.449,
+                "debt_pct_gdp": 124.23,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -4.596,
+                "primary_pct_gdp": 0.096,
+                "interest_pct_gdp": 4.692,
+                "debt_pct_gdp": 127.33,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -5.272,
+                "primary_pct_gdp": -0.249,
+                "interest_pct_gdp": 5.023,
+                "debt_pct_gdp": 132.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -6.326,
+                "primary_pct_gdp": -0.664,
+                "interest_pct_gdp": 5.662,
+                "debt_pct_gdp": 143.32,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.16,
+                "primary_pct_gdp": -2.281,
+                "interest_pct_gdp": 2.879,
+                "debt_pct_gdp": 119.56,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.178,
+                "primary_pct_gdp": -2.036,
+                "interest_pct_gdp": 3.143,
+                "debt_pct_gdp": 121.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.017,
+                "primary_pct_gdp": -1.638,
+                "interest_pct_gdp": 3.379,
+                "debt_pct_gdp": 122.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.775,
+                "primary_pct_gdp": -1.192,
+                "interest_pct_gdp": 3.583,
+                "debt_pct_gdp": 123.04,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -4.149,
+                "primary_pct_gdp": 0.025,
+                "interest_pct_gdp": 4.174,
+                "debt_pct_gdp": 123.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -4.146,
+                "primary_pct_gdp": 0.302,
+                "interest_pct_gdp": 4.449,
+                "debt_pct_gdp": 124.23,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -4.596,
+                "primary_pct_gdp": 0.096,
+                "interest_pct_gdp": 4.692,
+                "debt_pct_gdp": 127.33,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -5.272,
+                "primary_pct_gdp": -0.249,
+                "interest_pct_gdp": 5.023,
+                "debt_pct_gdp": 132.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -6.326,
+                "primary_pct_gdp": -0.664,
+                "interest_pct_gdp": 5.662,
+                "debt_pct_gdp": 143.32,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          }
         }
       }
     },
@@ -21077,6 +22735,797 @@
           ],
           "max_premium_bp": 1447.7,
           "first_year_beyond_empirical_range": 2046
+        }
+      },
+      "ai_capture_sensitivity": {
+        "prudent": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.239,
+                "primary_pct_gdp": -2.362,
+                "interest_pct_gdp": 2.877,
+                "debt_pct_gdp": 119.55,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.349,
+                "primary_pct_gdp": -2.208,
+                "interest_pct_gdp": 3.141,
+                "debt_pct_gdp": 121.13,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.321,
+                "primary_pct_gdp": -1.939,
+                "interest_pct_gdp": 3.382,
+                "debt_pct_gdp": 122.6,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.256,
+                "primary_pct_gdp": -1.656,
+                "interest_pct_gdp": 3.6,
+                "debt_pct_gdp": 123.93,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.246,
+                "primary_pct_gdp": -0.844,
+                "interest_pct_gdp": 4.402,
+                "debt_pct_gdp": 129.28,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -5.975,
+                "primary_pct_gdp": -0.885,
+                "interest_pct_gdp": 5.089,
+                "debt_pct_gdp": 137.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -7.032,
+                "primary_pct_gdp": -1.118,
+                "interest_pct_gdp": 5.914,
+                "debt_pct_gdp": 149.05,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -8.537,
+                "primary_pct_gdp": -1.47,
+                "interest_pct_gdp": 7.067,
+                "debt_pct_gdp": 165.22,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -11.148,
+                "primary_pct_gdp": -1.893,
+                "interest_pct_gdp": 9.255,
+                "debt_pct_gdp": 193.28,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.47,
+                "primary_pct_gdp": -2.895,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.237,
+                "primary_pct_gdp": -2.36,
+                "interest_pct_gdp": 2.877,
+                "debt_pct_gdp": 119.54,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.344,
+                "primary_pct_gdp": -2.204,
+                "interest_pct_gdp": 3.14,
+                "debt_pct_gdp": 121.11,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.312,
+                "primary_pct_gdp": -1.931,
+                "interest_pct_gdp": 3.381,
+                "debt_pct_gdp": 122.56,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.242,
+                "primary_pct_gdp": -1.644,
+                "interest_pct_gdp": 3.598,
+                "debt_pct_gdp": 123.87,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.194,
+                "primary_pct_gdp": -0.803,
+                "interest_pct_gdp": 4.39,
+                "debt_pct_gdp": 128.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -5.89,
+                "primary_pct_gdp": -0.833,
+                "interest_pct_gdp": 5.057,
+                "debt_pct_gdp": 136.82,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -6.917,
+                "primary_pct_gdp": -1.065,
+                "interest_pct_gdp": 5.852,
+                "debt_pct_gdp": 148.02,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -8.378,
+                "primary_pct_gdp": -1.416,
+                "interest_pct_gdp": 6.962,
+                "debt_pct_gdp": 163.69,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -10.899,
+                "primary_pct_gdp": -1.838,
+                "interest_pct_gdp": 9.061,
+                "debt_pct_gdp": 190.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.743625,
+            "ai_gain_2040_pct": 0.72
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.47,
+                "primary_pct_gdp": -2.894,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.236,
+                "primary_pct_gdp": -2.359,
+                "interest_pct_gdp": 2.877,
+                "debt_pct_gdp": 119.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.343,
+                "primary_pct_gdp": -2.203,
+                "interest_pct_gdp": 3.14,
+                "debt_pct_gdp": 121.11,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.31,
+                "primary_pct_gdp": -1.929,
+                "interest_pct_gdp": 3.381,
+                "debt_pct_gdp": 122.56,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.239,
+                "primary_pct_gdp": -1.642,
+                "interest_pct_gdp": 3.597,
+                "debt_pct_gdp": 123.86,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -5.183,
+                "primary_pct_gdp": -0.795,
+                "interest_pct_gdp": 4.388,
+                "debt_pct_gdp": 128.92,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -5.873,
+                "primary_pct_gdp": -0.822,
+                "interest_pct_gdp": 5.051,
+                "debt_pct_gdp": 136.69,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -6.893,
+                "primary_pct_gdp": -1.054,
+                "interest_pct_gdp": 5.84,
+                "debt_pct_gdp": 147.81,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -8.345,
+                "primary_pct_gdp": -1.405,
+                "interest_pct_gdp": 6.94,
+                "debt_pct_gdp": 163.36,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -10.847,
+                "primary_pct_gdp": -1.827,
+                "interest_pct_gdp": 9.02,
+                "debt_pct_gdp": 190.32,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.7698484848484848,
+            "ai_gain_2040_pct": 0.746
+          }
+        },
+        "central": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.165,
+                "primary_pct_gdp": -2.293,
+                "interest_pct_gdp": 2.872,
+                "debt_pct_gdp": 119.29,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.199,
+                "primary_pct_gdp": -2.071,
+                "interest_pct_gdp": 3.127,
+                "debt_pct_gdp": 120.56,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.08,
+                "primary_pct_gdp": -1.725,
+                "interest_pct_gdp": 3.355,
+                "debt_pct_gdp": 121.61,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.91,
+                "primary_pct_gdp": -1.357,
+                "interest_pct_gdp": 3.553,
+                "debt_pct_gdp": 122.4,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -4.262,
+                "primary_pct_gdp": -0.106,
+                "interest_pct_gdp": 4.156,
+                "debt_pct_gdp": 123.38,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -4.549,
+                "primary_pct_gdp": -0.034,
+                "interest_pct_gdp": 4.515,
+                "debt_pct_gdp": 126.17,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -5.138,
+                "primary_pct_gdp": -0.254,
+                "interest_pct_gdp": 4.884,
+                "debt_pct_gdp": 131.33,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -5.982,
+                "primary_pct_gdp": -0.599,
+                "interest_pct_gdp": 5.383,
+                "debt_pct_gdp": 139.29,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -7.327,
+                "primary_pct_gdp": -1.014,
+                "interest_pct_gdp": 6.313,
+                "debt_pct_gdp": 153.55,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.459,
+                "primary_pct_gdp": -2.884,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.94,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.158,
+                "primary_pct_gdp": -2.286,
+                "interest_pct_gdp": 2.872,
+                "debt_pct_gdp": 119.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.183,
+                "primary_pct_gdp": -2.057,
+                "interest_pct_gdp": 3.126,
+                "debt_pct_gdp": 120.5,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.054,
+                "primary_pct_gdp": -1.702,
+                "interest_pct_gdp": 3.352,
+                "debt_pct_gdp": 121.5,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.869,
+                "primary_pct_gdp": -1.321,
+                "interest_pct_gdp": 3.548,
+                "debt_pct_gdp": 122.22,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -4.111,
+                "primary_pct_gdp": 0.01,
+                "interest_pct_gdp": 4.122,
+                "debt_pct_gdp": 122.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -4.313,
+                "primary_pct_gdp": 0.117,
+                "interest_pct_gdp": 4.43,
+                "debt_pct_gdp": 124.39,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -4.83,
+                "primary_pct_gdp": -0.101,
+                "interest_pct_gdp": 4.729,
+                "debt_pct_gdp": 128.48,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -5.58,
+                "primary_pct_gdp": -0.445,
+                "interest_pct_gdp": 5.135,
+                "debt_pct_gdp": 135.13,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -6.759,
+                "primary_pct_gdp": -0.858,
+                "interest_pct_gdp": 5.901,
+                "debt_pct_gdp": 147.33,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.743625,
+            "ai_gain_2040_pct": 2.161
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.458,
+                "primary_pct_gdp": -2.883,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.94,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.156,
+                "primary_pct_gdp": -2.285,
+                "interest_pct_gdp": 2.872,
+                "debt_pct_gdp": 119.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.18,
+                "primary_pct_gdp": -2.055,
+                "interest_pct_gdp": 3.126,
+                "debt_pct_gdp": 120.49,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -5.048,
+                "primary_pct_gdp": -1.697,
+                "interest_pct_gdp": 3.351,
+                "debt_pct_gdp": 121.48,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.86,
+                "primary_pct_gdp": -1.313,
+                "interest_pct_gdp": 3.546,
+                "debt_pct_gdp": 122.18,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -4.08,
+                "primary_pct_gdp": 0.035,
+                "interest_pct_gdp": 4.115,
+                "debt_pct_gdp": 122.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -4.264,
+                "primary_pct_gdp": 0.148,
+                "interest_pct_gdp": 4.412,
+                "debt_pct_gdp": 124.01,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -4.766,
+                "primary_pct_gdp": -0.069,
+                "interest_pct_gdp": 4.697,
+                "debt_pct_gdp": 127.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -5.496,
+                "primary_pct_gdp": -0.412,
+                "interest_pct_gdp": 5.084,
+                "debt_pct_gdp": 134.26,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -6.642,
+                "primary_pct_gdp": -0.825,
+                "interest_pct_gdp": 5.817,
+                "debt_pct_gdp": 146.04,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.7698484848484848,
+            "ai_gain_2040_pct": 2.237
+          }
+        },
+        "ambitieux": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.073,
+                "primary_pct_gdp": -2.207,
+                "interest_pct_gdp": 2.866,
+                "debt_pct_gdp": 118.97,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -5.011,
+                "primary_pct_gdp": -1.901,
+                "interest_pct_gdp": 3.11,
+                "debt_pct_gdp": 119.85,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -4.776,
+                "primary_pct_gdp": -1.455,
+                "interest_pct_gdp": 3.321,
+                "debt_pct_gdp": 120.36,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.466,
+                "primary_pct_gdp": -0.972,
+                "interest_pct_gdp": 3.494,
+                "debt_pct_gdp": 120.44,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -2.956,
+                "primary_pct_gdp": 0.889,
+                "interest_pct_gdp": 3.845,
+                "debt_pct_gdp": 115.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -2.667,
+                "primary_pct_gdp": 1.147,
+                "interest_pct_gdp": 3.814,
+                "debt_pct_gdp": 111.22,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -2.746,
+                "primary_pct_gdp": 0.945,
+                "interest_pct_gdp": 3.69,
+                "debt_pct_gdp": 108.17,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -2.96,
+                "primary_pct_gdp": 0.609,
+                "interest_pct_gdp": 3.57,
+                "debt_pct_gdp": 106.38,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -3.289,
+                "primary_pct_gdp": 0.206,
+                "interest_pct_gdp": 3.495,
+                "debt_pct_gdp": 106.11,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          },
+          "centrale": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.439,
+                "primary_pct_gdp": -2.865,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.056,
+                "primary_pct_gdp": -2.191,
+                "interest_pct_gdp": 2.865,
+                "debt_pct_gdp": 118.91,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -4.978,
+                "primary_pct_gdp": -1.871,
+                "interest_pct_gdp": 3.107,
+                "debt_pct_gdp": 119.72,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -4.719,
+                "primary_pct_gdp": -1.405,
+                "interest_pct_gdp": 3.314,
+                "debt_pct_gdp": 120.13,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.378,
+                "primary_pct_gdp": -0.895,
+                "interest_pct_gdp": 3.482,
+                "debt_pct_gdp": 120.06,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -2.648,
+                "primary_pct_gdp": 1.13,
+                "interest_pct_gdp": 3.778,
+                "debt_pct_gdp": 113.87,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -2.205,
+                "primary_pct_gdp": 1.453,
+                "interest_pct_gdp": 3.658,
+                "debt_pct_gdp": 107.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -2.174,
+                "primary_pct_gdp": 1.257,
+                "interest_pct_gdp": 3.431,
+                "debt_pct_gdp": 102.59,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -2.285,
+                "primary_pct_gdp": 0.925,
+                "interest_pct_gdp": 3.21,
+                "debt_pct_gdp": 98.59,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -2.53,
+                "primary_pct_gdp": 0.524,
+                "interest_pct_gdp": 3.054,
+                "debt_pct_gdp": 95.57,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.743625,
+            "ai_gain_2040_pct": 4.681
+          },
+          "haute": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.438,
+                "primary_pct_gdp": -2.864,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.87,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -5.053,
+                "primary_pct_gdp": -2.188,
+                "interest_pct_gdp": 2.865,
+                "debt_pct_gdp": 118.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -4.971,
+                "primary_pct_gdp": -1.864,
+                "interest_pct_gdp": 3.107,
+                "debt_pct_gdp": 119.69,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -4.707,
+                "primary_pct_gdp": -1.394,
+                "interest_pct_gdp": 3.313,
+                "debt_pct_gdp": 120.08,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.359,
+                "primary_pct_gdp": -0.879,
+                "interest_pct_gdp": 3.48,
+                "debt_pct_gdp": 119.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -2.583,
+                "primary_pct_gdp": 1.18,
+                "interest_pct_gdp": 3.764,
+                "debt_pct_gdp": 113.5,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -2.108,
+                "primary_pct_gdp": 1.518,
+                "interest_pct_gdp": 3.626,
+                "debt_pct_gdp": 106.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": -2.055,
+                "primary_pct_gdp": 1.323,
+                "interest_pct_gdp": 3.378,
+                "debt_pct_gdp": 101.42,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": -2.159,
+                "primary_pct_gdp": 0.991,
+                "interest_pct_gdp": 3.15,
+                "debt_pct_gdp": 97.0,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -2.397,
+                "primary_pct_gdp": 0.591,
+                "interest_pct_gdp": 2.988,
+                "debt_pct_gdp": 93.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.7698484848484848,
+            "ai_gain_2040_pct": 4.846
+          }
         }
       }
     },
@@ -27740,6 +30189,797 @@
           "max_premium_bp": 14.5,
           "first_year_beyond_empirical_range": null
         }
+      },
+      "ai_capture_sensitivity": {
+        "prudent": {
+          "nulle": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.53,
+                "primary_pct_gdp": -1.645,
+                "interest_pct_gdp": 2.885,
+                "debt_pct_gdp": 119.14,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.79,
+                "primary_pct_gdp": -0.662,
+                "interest_pct_gdp": 3.128,
+                "debt_pct_gdp": 119.38,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -2.818,
+                "primary_pct_gdp": 0.495,
+                "interest_pct_gdp": 3.313,
+                "debt_pct_gdp": 118.5,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -1.729,
+                "primary_pct_gdp": 1.701,
+                "interest_pct_gdp": 3.43,
+                "debt_pct_gdp": 116.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 1.051,
+                "primary_pct_gdp": 4.211,
+                "interest_pct_gdp": 3.16,
+                "debt_pct_gdp": 96.32,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 1.909,
+                "primary_pct_gdp": 4.393,
+                "interest_pct_gdp": 2.485,
+                "debt_pct_gdp": 74.6,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 2.374,
+                "primary_pct_gdp": 4.194,
+                "interest_pct_gdp": 1.819,
+                "debt_pct_gdp": 53.62,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 2.66,
+                "primary_pct_gdp": 3.851,
+                "interest_pct_gdp": 1.191,
+                "debt_pct_gdp": 34.0,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 2.93,
+                "primary_pct_gdp": 3.434,
+                "interest_pct_gdp": 0.504,
+                "debt_pct_gdp": 12.57,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          },
+          "centrale": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.47,
+                "primary_pct_gdp": -2.894,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.526,
+                "primary_pct_gdp": -1.642,
+                "interest_pct_gdp": 2.884,
+                "debt_pct_gdp": 119.13,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.783,
+                "primary_pct_gdp": -0.655,
+                "interest_pct_gdp": 3.128,
+                "debt_pct_gdp": 119.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -2.806,
+                "primary_pct_gdp": 0.506,
+                "interest_pct_gdp": 3.311,
+                "debt_pct_gdp": 118.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -1.711,
+                "primary_pct_gdp": 1.716,
+                "interest_pct_gdp": 3.428,
+                "debt_pct_gdp": 116.36,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 1.112,
+                "primary_pct_gdp": 4.26,
+                "interest_pct_gdp": 3.148,
+                "debt_pct_gdp": 95.96,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 1.993,
+                "primary_pct_gdp": 4.456,
+                "interest_pct_gdp": 2.463,
+                "debt_pct_gdp": 73.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 2.469,
+                "primary_pct_gdp": 4.258,
+                "interest_pct_gdp": 1.788,
+                "debt_pct_gdp": 52.59,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 2.766,
+                "primary_pct_gdp": 3.916,
+                "interest_pct_gdp": 1.15,
+                "debt_pct_gdp": 32.64,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 3.049,
+                "primary_pct_gdp": 3.499,
+                "interest_pct_gdp": 0.45,
+                "debt_pct_gdp": 10.8,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.7910625,
+            "ai_gain_2040_pct": 0.766
+          },
+          "haute": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.469,
+                "primary_pct_gdp": -2.894,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.525,
+                "primary_pct_gdp": -1.641,
+                "interest_pct_gdp": 2.884,
+                "debt_pct_gdp": 119.13,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.782,
+                "primary_pct_gdp": -0.654,
+                "interest_pct_gdp": 3.128,
+                "debt_pct_gdp": 119.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -2.803,
+                "primary_pct_gdp": 0.508,
+                "interest_pct_gdp": 3.311,
+                "debt_pct_gdp": 118.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -1.707,
+                "primary_pct_gdp": 1.72,
+                "interest_pct_gdp": 3.427,
+                "debt_pct_gdp": 116.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 1.125,
+                "primary_pct_gdp": 4.27,
+                "interest_pct_gdp": 3.145,
+                "debt_pct_gdp": 95.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 2.01,
+                "primary_pct_gdp": 4.469,
+                "interest_pct_gdp": 2.459,
+                "debt_pct_gdp": 73.75,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 2.49,
+                "primary_pct_gdp": 4.271,
+                "interest_pct_gdp": 1.782,
+                "debt_pct_gdp": 52.37,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 2.788,
+                "primary_pct_gdp": 3.93,
+                "interest_pct_gdp": 1.142,
+                "debt_pct_gdp": 32.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 3.074,
+                "primary_pct_gdp": 3.513,
+                "interest_pct_gdp": 0.439,
+                "debt_pct_gdp": 10.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.8273484848484848,
+            "ai_gain_2040_pct": 0.801
+          }
+        },
+        "central": {
+          "nulle": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.42,
+                "primary_pct_gdp": -1.543,
+                "interest_pct_gdp": 2.878,
+                "debt_pct_gdp": 118.76,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.571,
+                "primary_pct_gdp": -0.462,
+                "interest_pct_gdp": 3.109,
+                "debt_pct_gdp": 118.54,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -2.478,
+                "primary_pct_gdp": 0.795,
+                "interest_pct_gdp": 3.273,
+                "debt_pct_gdp": 117.05,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -1.261,
+                "primary_pct_gdp": 2.104,
+                "interest_pct_gdp": 3.365,
+                "debt_pct_gdp": 114.28,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 2.168,
+                "primary_pct_gdp": 5.084,
+                "interest_pct_gdp": 2.916,
+                "debt_pct_gdp": 89.12,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 3.245,
+                "primary_pct_gdp": 5.357,
+                "interest_pct_gdp": 2.112,
+                "debt_pct_gdp": 62.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 3.868,
+                "primary_pct_gdp": 5.169,
+                "interest_pct_gdp": 1.301,
+                "debt_pct_gdp": 36.35,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 4.316,
+                "primary_pct_gdp": 4.835,
+                "interest_pct_gdp": 0.519,
+                "debt_pct_gdp": 11.68,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 4.428,
+                "primary_pct_gdp": 4.428,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 360.052
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          },
+          "centrale": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.458,
+                "primary_pct_gdp": -2.883,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.94,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.41,
+                "primary_pct_gdp": -1.533,
+                "interest_pct_gdp": 2.877,
+                "debt_pct_gdp": 118.73,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.55,
+                "primary_pct_gdp": -0.443,
+                "interest_pct_gdp": 3.107,
+                "debt_pct_gdp": 118.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -2.443,
+                "primary_pct_gdp": 0.826,
+                "interest_pct_gdp": 3.269,
+                "debt_pct_gdp": 116.91,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -1.207,
+                "primary_pct_gdp": 2.15,
+                "interest_pct_gdp": 3.358,
+                "debt_pct_gdp": 114.04,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 2.34,
+                "primary_pct_gdp": 5.224,
+                "interest_pct_gdp": 2.884,
+                "debt_pct_gdp": 88.1,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 3.481,
+                "primary_pct_gdp": 5.536,
+                "interest_pct_gdp": 2.055,
+                "debt_pct_gdp": 60.37,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 4.136,
+                "primary_pct_gdp": 5.351,
+                "interest_pct_gdp": 1.215,
+                "debt_pct_gdp": 33.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 4.615,
+                "primary_pct_gdp": 5.019,
+                "interest_pct_gdp": 0.404,
+                "debt_pct_gdp": 7.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 4.614,
+                "primary_pct_gdp": 4.614,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 376.966
+              }
+            ],
+            "capture_rate": 0.7910625,
+            "ai_gain_2040_pct": 2.298
+          },
+          "haute": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.457,
+                "primary_pct_gdp": -2.882,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.93,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.408,
+                "primary_pct_gdp": -1.531,
+                "interest_pct_gdp": 2.877,
+                "debt_pct_gdp": 118.72,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.546,
+                "primary_pct_gdp": -0.439,
+                "interest_pct_gdp": 3.106,
+                "debt_pct_gdp": 118.44,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -2.436,
+                "primary_pct_gdp": 0.833,
+                "interest_pct_gdp": 3.269,
+                "debt_pct_gdp": 116.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -1.196,
+                "primary_pct_gdp": 2.16,
+                "interest_pct_gdp": 3.356,
+                "debt_pct_gdp": 113.99,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 2.376,
+                "primary_pct_gdp": 5.254,
+                "interest_pct_gdp": 2.878,
+                "debt_pct_gdp": 87.88,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 3.531,
+                "primary_pct_gdp": 5.574,
+                "interest_pct_gdp": 2.043,
+                "debt_pct_gdp": 59.96,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 4.192,
+                "primary_pct_gdp": 5.39,
+                "interest_pct_gdp": 1.197,
+                "debt_pct_gdp": 32.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 4.678,
+                "primary_pct_gdp": 5.058,
+                "interest_pct_gdp": 0.38,
+                "debt_pct_gdp": 7.03,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 4.653,
+                "primary_pct_gdp": 4.653,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 380.554
+              }
+            ],
+            "capture_rate": 0.8273484848484848,
+            "ai_gain_2040_pct": 2.404
+          }
+        },
+        "ambitieux": {
+          "nulle": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.293,
+                "primary_pct_gdp": -1.423,
+                "interest_pct_gdp": 2.869,
+                "debt_pct_gdp": 118.32,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.316,
+                "primary_pct_gdp": -0.231,
+                "interest_pct_gdp": 3.086,
+                "debt_pct_gdp": 117.55,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -2.081,
+                "primary_pct_gdp": 1.146,
+                "interest_pct_gdp": 3.228,
+                "debt_pct_gdp": 115.37,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -0.707,
+                "primary_pct_gdp": 2.582,
+                "interest_pct_gdp": 3.289,
+                "debt_pct_gdp": 111.72,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 3.511,
+                "primary_pct_gdp": 6.162,
+                "interest_pct_gdp": 2.65,
+                "debt_pct_gdp": 80.52,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 4.909,
+                "primary_pct_gdp": 6.583,
+                "interest_pct_gdp": 1.674,
+                "debt_pct_gdp": 47.42,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 5.738,
+                "primary_pct_gdp": 6.41,
+                "interest_pct_gdp": 0.672,
+                "debt_pct_gdp": 15.11,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 6.087,
+                "primary_pct_gdp": 6.087,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 425.899
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 5.693,
+                "primary_pct_gdp": 5.693,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 478.419
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          },
+          "centrale": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.437,
+                "primary_pct_gdp": -2.863,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.87,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.27,
+                "primary_pct_gdp": -1.403,
+                "interest_pct_gdp": 2.868,
+                "debt_pct_gdp": 118.24,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.272,
+                "primary_pct_gdp": -0.191,
+                "interest_pct_gdp": 3.081,
+                "debt_pct_gdp": 117.38,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -2.007,
+                "primary_pct_gdp": 1.212,
+                "interest_pct_gdp": 3.219,
+                "debt_pct_gdp": 115.05,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -0.593,
+                "primary_pct_gdp": 2.681,
+                "interest_pct_gdp": 3.274,
+                "debt_pct_gdp": 111.21,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 3.857,
+                "primary_pct_gdp": 6.448,
+                "interest_pct_gdp": 2.591,
+                "debt_pct_gdp": 78.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 5.382,
+                "primary_pct_gdp": 6.944,
+                "interest_pct_gdp": 1.562,
+                "debt_pct_gdp": 43.5,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 6.276,
+                "primary_pct_gdp": 6.779,
+                "interest_pct_gdp": 0.502,
+                "debt_pct_gdp": 9.32,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 6.459,
+                "primary_pct_gdp": 6.459,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 456.412
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 6.069,
+                "primary_pct_gdp": 6.069,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 515.066
+              }
+            ],
+            "capture_rate": 0.7910625,
+            "ai_gain_2040_pct": 4.98
+          },
+          "haute": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.435,
+                "primary_pct_gdp": -2.861,
+                "interest_pct_gdp": 2.573,
+                "debt_pct_gdp": 117.86,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -4.265,
+                "primary_pct_gdp": -1.398,
+                "interest_pct_gdp": 2.867,
+                "debt_pct_gdp": 118.22,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -3.263,
+                "primary_pct_gdp": -0.182,
+                "interest_pct_gdp": 3.08,
+                "debt_pct_gdp": 117.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -1.991,
+                "primary_pct_gdp": 1.226,
+                "interest_pct_gdp": 3.217,
+                "debt_pct_gdp": 114.99,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -0.569,
+                "primary_pct_gdp": 2.701,
+                "interest_pct_gdp": 3.271,
+                "debt_pct_gdp": 111.1,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 3.93,
+                "primary_pct_gdp": 6.508,
+                "interest_pct_gdp": 2.578,
+                "debt_pct_gdp": 78.02,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 5.482,
+                "primary_pct_gdp": 7.02,
+                "interest_pct_gdp": 1.538,
+                "debt_pct_gdp": 42.67,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 6.389,
+                "primary_pct_gdp": 6.856,
+                "interest_pct_gdp": 0.467,
+                "debt_pct_gdp": 8.11,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 6.537,
+                "primary_pct_gdp": 6.537,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 462.884
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 6.147,
+                "primary_pct_gdp": 6.147,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 522.84
+              }
+            ],
+            "capture_rate": 0.8273484848484848,
+            "ai_gain_2040_pct": 5.208
+          }
+        }
       }
     },
     "paquet_complet_variante_chili": {
@@ -34402,6 +37642,797 @@
           ],
           "max_premium_bp": 936.0,
           "first_year_beyond_empirical_range": 2049
+        }
+      },
+      "ai_capture_sensitivity": {
+        "prudent": {
+          "nulle": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.471,
+                "primary_pct_gdp": -2.896,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -17.075,
+                "primary_pct_gdp": -14.19,
+                "interest_pct_gdp": 2.885,
+                "debt_pct_gdp": 131.03,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -13.189,
+                "primary_pct_gdp": -9.59,
+                "interest_pct_gdp": 3.599,
+                "debt_pct_gdp": 139.67,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -8.728,
+                "primary_pct_gdp": -4.526,
+                "interest_pct_gdp": 4.202,
+                "debt_pct_gdp": 143.41,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.919,
+                "primary_pct_gdp": -1.303,
+                "interest_pct_gdp": 4.616,
+                "debt_pct_gdp": 144.11,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -1.825,
+                "primary_pct_gdp": 3.206,
+                "interest_pct_gdp": 5.031,
+                "debt_pct_gdp": 130.84,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -0.727,
+                "primary_pct_gdp": 3.744,
+                "interest_pct_gdp": 4.47,
+                "debt_pct_gdp": 114.11,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 0.118,
+                "primary_pct_gdp": 3.734,
+                "interest_pct_gdp": 3.616,
+                "debt_pct_gdp": 96.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 0.959,
+                "primary_pct_gdp": 3.773,
+                "interest_pct_gdp": 2.814,
+                "debt_pct_gdp": 79.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -3.493,
+                "primary_pct_gdp": -0.953,
+                "interest_pct_gdp": 2.539,
+                "debt_pct_gdp": 79.42,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 0.6
+          },
+          "centrale": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.47,
+                "primary_pct_gdp": -2.894,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -17.07,
+                "primary_pct_gdp": -14.186,
+                "interest_pct_gdp": 2.884,
+                "debt_pct_gdp": 131.02,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -13.181,
+                "primary_pct_gdp": -9.582,
+                "interest_pct_gdp": 3.598,
+                "debt_pct_gdp": 139.64,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -8.715,
+                "primary_pct_gdp": -4.515,
+                "interest_pct_gdp": 4.2,
+                "debt_pct_gdp": 143.36,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.898,
+                "primary_pct_gdp": -1.286,
+                "interest_pct_gdp": 4.612,
+                "debt_pct_gdp": 144.01,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -1.756,
+                "primary_pct_gdp": 3.256,
+                "interest_pct_gdp": 5.013,
+                "debt_pct_gdp": 130.43,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -0.624,
+                "primary_pct_gdp": 3.808,
+                "interest_pct_gdp": 4.432,
+                "debt_pct_gdp": 113.29,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 0.241,
+                "primary_pct_gdp": 3.799,
+                "interest_pct_gdp": 3.557,
+                "debt_pct_gdp": 95.39,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 1.084,
+                "primary_pct_gdp": 3.838,
+                "interest_pct_gdp": 2.753,
+                "debt_pct_gdp": 77.87,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -3.351,
+                "primary_pct_gdp": -0.881,
+                "interest_pct_gdp": 2.47,
+                "debt_pct_gdp": 77.28,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.7910625,
+            "ai_gain_2040_pct": 0.766
+          },
+          "haute": {
+            "is_solvent_2056": false,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.469,
+                "primary_pct_gdp": -2.894,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -17.069,
+                "primary_pct_gdp": -14.185,
+                "interest_pct_gdp": 2.884,
+                "debt_pct_gdp": 131.02,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -13.179,
+                "primary_pct_gdp": -9.581,
+                "interest_pct_gdp": 3.598,
+                "debt_pct_gdp": 139.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -8.712,
+                "primary_pct_gdp": -4.512,
+                "interest_pct_gdp": 4.2,
+                "debt_pct_gdp": 143.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.894,
+                "primary_pct_gdp": -1.282,
+                "interest_pct_gdp": 4.612,
+                "debt_pct_gdp": 143.99,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -1.742,
+                "primary_pct_gdp": 3.267,
+                "interest_pct_gdp": 5.009,
+                "debt_pct_gdp": 130.34,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": -0.602,
+                "primary_pct_gdp": 3.821,
+                "interest_pct_gdp": 4.423,
+                "debt_pct_gdp": 113.12,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 0.268,
+                "primary_pct_gdp": 3.812,
+                "interest_pct_gdp": 3.545,
+                "debt_pct_gdp": 95.12,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 1.111,
+                "primary_pct_gdp": 3.851,
+                "interest_pct_gdp": 2.741,
+                "debt_pct_gdp": 77.52,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -3.321,
+                "primary_pct_gdp": -0.866,
+                "interest_pct_gdp": 2.455,
+                "debt_pct_gdp": 76.83,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.8273484848484848,
+            "ai_gain_2040_pct": 0.801
+          }
+        },
+        "central": {
+          "nulle": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.462,
+                "primary_pct_gdp": -2.887,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.95,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -16.937,
+                "primary_pct_gdp": -14.059,
+                "interest_pct_gdp": 2.878,
+                "debt_pct_gdp": 130.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -12.926,
+                "primary_pct_gdp": -9.35,
+                "interest_pct_gdp": 3.576,
+                "debt_pct_gdp": 138.73,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -8.343,
+                "primary_pct_gdp": -4.191,
+                "interest_pct_gdp": 4.152,
+                "debt_pct_gdp": 141.79,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.399,
+                "primary_pct_gdp": -0.871,
+                "interest_pct_gdp": 4.529,
+                "debt_pct_gdp": 141.66,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -0.556,
+                "primary_pct_gdp": 4.101,
+                "interest_pct_gdp": 4.657,
+                "debt_pct_gdp": 122.64,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 0.934,
+                "primary_pct_gdp": 4.724,
+                "interest_pct_gdp": 3.789,
+                "debt_pct_gdp": 99.76,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 1.961,
+                "primary_pct_gdp": 4.72,
+                "interest_pct_gdp": 2.759,
+                "debt_pct_gdp": 75.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 2.867,
+                "primary_pct_gdp": 4.758,
+                "interest_pct_gdp": 1.892,
+                "debt_pct_gdp": 52.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -1.317,
+                "primary_pct_gdp": 0.149,
+                "interest_pct_gdp": 1.466,
+                "debt_pct_gdp": 45.66,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 1.801
+          },
+          "centrale": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.458,
+                "primary_pct_gdp": -2.883,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.94,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -16.924,
+                "primary_pct_gdp": -14.047,
+                "interest_pct_gdp": 2.877,
+                "debt_pct_gdp": 130.59,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -12.901,
+                "primary_pct_gdp": -9.328,
+                "interest_pct_gdp": 3.573,
+                "debt_pct_gdp": 138.64,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -8.303,
+                "primary_pct_gdp": -4.157,
+                "interest_pct_gdp": 4.146,
+                "debt_pct_gdp": 141.63,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.34,
+                "primary_pct_gdp": -0.821,
+                "interest_pct_gdp": 4.519,
+                "debt_pct_gdp": 141.38,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -0.362,
+                "primary_pct_gdp": 4.245,
+                "interest_pct_gdp": 4.607,
+                "debt_pct_gdp": 121.46,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 1.217,
+                "primary_pct_gdp": 4.906,
+                "interest_pct_gdp": 3.689,
+                "debt_pct_gdp": 97.47,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 2.267,
+                "primary_pct_gdp": 4.905,
+                "interest_pct_gdp": 2.638,
+                "debt_pct_gdp": 72.53,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 3.194,
+                "primary_pct_gdp": 4.943,
+                "interest_pct_gdp": 1.749,
+                "debt_pct_gdp": 48.51,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -0.935,
+                "primary_pct_gdp": 0.355,
+                "interest_pct_gdp": 1.29,
+                "debt_pct_gdp": 39.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.7910625,
+            "ai_gain_2040_pct": 2.298
+          },
+          "haute": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.457,
+                "primary_pct_gdp": -2.882,
+                "interest_pct_gdp": 2.575,
+                "debt_pct_gdp": 117.93,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -16.921,
+                "primary_pct_gdp": -14.044,
+                "interest_pct_gdp": 2.877,
+                "debt_pct_gdp": 130.58,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -12.896,
+                "primary_pct_gdp": -9.323,
+                "interest_pct_gdp": 3.573,
+                "debt_pct_gdp": 138.62,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -8.295,
+                "primary_pct_gdp": -4.149,
+                "interest_pct_gdp": 4.145,
+                "debt_pct_gdp": 141.59,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -5.327,
+                "primary_pct_gdp": -0.81,
+                "interest_pct_gdp": 4.517,
+                "debt_pct_gdp": 141.32,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": -0.321,
+                "primary_pct_gdp": 4.275,
+                "interest_pct_gdp": 4.597,
+                "debt_pct_gdp": 121.21,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 1.277,
+                "primary_pct_gdp": 4.944,
+                "interest_pct_gdp": 3.668,
+                "debt_pct_gdp": 96.98,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 2.331,
+                "primary_pct_gdp": 4.944,
+                "interest_pct_gdp": 2.613,
+                "debt_pct_gdp": 71.82,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 3.263,
+                "primary_pct_gdp": 4.982,
+                "interest_pct_gdp": 1.719,
+                "debt_pct_gdp": 47.59,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": -0.854,
+                "primary_pct_gdp": 0.399,
+                "interest_pct_gdp": 1.253,
+                "debt_pct_gdp": 38.79,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.8273484848484848,
+            "ai_gain_2040_pct": 2.404
+          }
+        },
+        "ambitieux": {
+          "nulle": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.445,
+                "primary_pct_gdp": -2.871,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -16.776,
+                "primary_pct_gdp": -13.907,
+                "interest_pct_gdp": 2.869,
+                "debt_pct_gdp": 130.16,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -12.621,
+                "primary_pct_gdp": -9.072,
+                "interest_pct_gdp": 3.549,
+                "debt_pct_gdp": 137.64,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -7.892,
+                "primary_pct_gdp": -3.799,
+                "interest_pct_gdp": 4.093,
+                "debt_pct_gdp": 139.9,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.785,
+                "primary_pct_gdp": -0.358,
+                "interest_pct_gdp": 4.427,
+                "debt_pct_gdp": 138.77,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 0.973,
+                "primary_pct_gdp": 5.206,
+                "interest_pct_gdp": 4.234,
+                "debt_pct_gdp": 112.81,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 2.91,
+                "primary_pct_gdp": 5.97,
+                "interest_pct_gdp": 3.06,
+                "debt_pct_gdp": 82.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 4.06,
+                "primary_pct_gdp": 5.976,
+                "interest_pct_gdp": 1.916,
+                "debt_pct_gdp": 51.45,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 5.121,
+                "primary_pct_gdp": 6.013,
+                "interest_pct_gdp": 0.892,
+                "debt_pct_gdp": 21.61,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 1.323,
+                "primary_pct_gdp": 1.553,
+                "interest_pct_gdp": 0.23,
+                "debt_pct_gdp": 5.67,
+                "surplus_beyond_zero_debt_md": 0.0
+              }
+            ],
+            "capture_rate": 0.62,
+            "ai_gain_2040_pct": 3.903
+          },
+          "centrale": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.437,
+                "primary_pct_gdp": -2.863,
+                "interest_pct_gdp": 2.574,
+                "debt_pct_gdp": 117.87,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -16.748,
+                "primary_pct_gdp": -13.88,
+                "interest_pct_gdp": 2.868,
+                "debt_pct_gdp": 130.07,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -12.568,
+                "primary_pct_gdp": -9.024,
+                "interest_pct_gdp": 3.544,
+                "debt_pct_gdp": 137.44,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -7.807,
+                "primary_pct_gdp": -3.726,
+                "interest_pct_gdp": 4.082,
+                "debt_pct_gdp": 139.54,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.66,
+                "primary_pct_gdp": -0.253,
+                "interest_pct_gdp": 4.407,
+                "debt_pct_gdp": 138.19,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 1.362,
+                "primary_pct_gdp": 5.5,
+                "interest_pct_gdp": 4.138,
+                "debt_pct_gdp": 110.42,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 3.442,
+                "primary_pct_gdp": 6.337,
+                "interest_pct_gdp": 2.895,
+                "debt_pct_gdp": 77.94,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 4.643,
+                "primary_pct_gdp": 6.349,
+                "interest_pct_gdp": 1.706,
+                "debt_pct_gdp": 44.94,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 5.756,
+                "primary_pct_gdp": 6.385,
+                "interest_pct_gdp": 0.629,
+                "debt_pct_gdp": 13.14,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 1.969,
+                "primary_pct_gdp": 1.969,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 167.117
+              }
+            ],
+            "capture_rate": 0.7910625,
+            "ai_gain_2040_pct": 4.98
+          },
+          "haute": {
+            "is_solvent_2056": true,
+            "years": [
+              {
+                "year": 2026,
+                "balance_pct_gdp": -5.435,
+                "primary_pct_gdp": -2.861,
+                "interest_pct_gdp": 2.573,
+                "debt_pct_gdp": 117.86,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2027,
+                "balance_pct_gdp": -16.742,
+                "primary_pct_gdp": -13.875,
+                "interest_pct_gdp": 2.867,
+                "debt_pct_gdp": 130.05,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2028,
+                "balance_pct_gdp": -12.556,
+                "primary_pct_gdp": -9.014,
+                "interest_pct_gdp": 3.542,
+                "debt_pct_gdp": 137.4,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2029,
+                "balance_pct_gdp": -7.79,
+                "primary_pct_gdp": -3.71,
+                "interest_pct_gdp": 4.08,
+                "debt_pct_gdp": 139.47,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2030,
+                "balance_pct_gdp": -4.633,
+                "primary_pct_gdp": -0.23,
+                "interest_pct_gdp": 4.403,
+                "debt_pct_gdp": 138.07,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2035,
+                "balance_pct_gdp": 1.443,
+                "primary_pct_gdp": 5.562,
+                "interest_pct_gdp": 4.118,
+                "debt_pct_gdp": 109.92,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2040,
+                "balance_pct_gdp": 3.553,
+                "primary_pct_gdp": 6.414,
+                "interest_pct_gdp": 2.861,
+                "debt_pct_gdp": 77.0,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2045,
+                "balance_pct_gdp": 4.765,
+                "primary_pct_gdp": 6.427,
+                "interest_pct_gdp": 1.662,
+                "debt_pct_gdp": 43.58,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2050,
+                "balance_pct_gdp": 5.889,
+                "primary_pct_gdp": 6.463,
+                "interest_pct_gdp": 0.574,
+                "debt_pct_gdp": 11.36,
+                "surplus_beyond_zero_debt_md": 0.0
+              },
+              {
+                "year": 2056,
+                "balance_pct_gdp": 2.056,
+                "primary_pct_gdp": 2.056,
+                "interest_pct_gdp": 0.0,
+                "debt_pct_gdp": 0.0,
+                "surplus_beyond_zero_debt_md": 174.891
+              }
+            ],
+            "capture_rate": 0.8273484848484848,
+            "ai_gain_2040_pct": 5.208
+          }
         }
       },
       "transition_financing": {
