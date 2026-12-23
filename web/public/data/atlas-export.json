@@ -3489,7 +3489,7 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": -0.0,
+            "r_stat_meur": 0.0,
             "deciles": [
               {
                 "id": "D1",
@@ -3665,10 +3665,10 @@
             "modelled_tail_note": "Strates I5/I6/W3 = points de queue Pareto mod\u00e9lis\u00e9s (gpinter) ; aucune fiche individuelle affich\u00e9e.",
             "active_reforms": [],
             "vat_points": 0.0,
-            "r_tva_meur": -0.0,
-            "vat_scale_to_budget": 1.1241818479979122,
+            "r_tva_meur": 0.0,
+            "vat_scale_to_budget": 1.1241818501320664,
             "lvt_incremental_rate": 0.0,
-            "r_lvt_incremental_meur": -0.0,
+            "r_lvt_incremental_meur": 0.0,
             "wage_pass_through": 0.5,
             "r_wage_pass_through_meur": 0.0,
             "employer_saving_engine_md": {},
@@ -10075,7 +10075,7 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": 10646.125418238347,
+            "r_stat_meur": 10646.125652911294,
             "deciles": [
               {
                 "id": "D1",
@@ -10255,10 +10255,10 @@
               "indexation_pensions"
             ],
             "vat_points": 1.5,
-            "r_tva_meur": 7323.75,
-            "vat_scale_to_budget": 1.1241818479979122,
+            "r_tva_meur": 7323.750000000001,
+            "vat_scale_to_budget": 1.1241818501320664,
             "lvt_incremental_rate": 0.0,
-            "r_lvt_incremental_meur": -0.0,
+            "r_lvt_incremental_meur": 0.0,
             "wage_pass_through": 0.5,
             "r_wage_pass_through_meur": 0.0,
             "employer_saving_engine_md": {},
@@ -16674,7 +16674,7 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": 21903.788693833314,
+            "r_stat_meur": 21903.78873389232,
             "deciles": [
               {
                 "id": "D1",
@@ -16856,7 +16856,7 @@
             ],
             "vat_points": 0.23999999999999996,
             "r_tva_meur": 1171.7999999999997,
-            "vat_scale_to_budget": 1.1241818479979122,
+            "vat_scale_to_budget": 1.1241818501320664,
             "lvt_incremental_rate": 0.005259417199715708,
             "r_lvt_incremental_meur": 22200.0,
             "wage_pass_through": 0.5,
@@ -23292,7 +23292,7 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": 38048.217412417885,
+            "r_stat_meur": 38048.217274587674,
             "deciles": [
               {
                 "id": "D1",
@@ -23480,7 +23480,7 @@
             ],
             "vat_points": 3.32,
             "r_tva_meur": 16209.9,
-            "vat_scale_to_budget": 1.1241818479979122,
+            "vat_scale_to_budget": 1.1241818501320664,
             "lvt_incremental_rate": 0.006135986733001659,
             "r_lvt_incremental_meur": 25900.000000000004,
             "wage_pass_through": 0.5,
@@ -29917,7 +29917,7 @@
           "microsim": {
             "available": true,
             "year": 2025,
-            "r_stat_meur": 38048.217412417885,
+            "r_stat_meur": 38048.217274587674,
             "deciles": [
               {
                 "id": "D1",
@@ -30105,7 +30105,7 @@
             ],
             "vat_points": 3.32,
             "r_tva_meur": 16209.9,
-            "vat_scale_to_budget": 1.1241818479979122,
+            "vat_scale_to_budget": 1.1241818501320664,
             "lvt_incremental_rate": 0.006135986733001659,
             "r_lvt_incremental_meur": 25900.000000000004,
             "wage_pass_through": 0.5,
