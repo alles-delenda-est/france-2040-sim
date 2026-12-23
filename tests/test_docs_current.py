@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
 from france_2040 import config
 from france_2040.doc_tables import DOCS, ROOT, render_tables, update_text
-from france_2040.parameters import PARAMETER_CATALOGUE
+from france_2040.levers import LEVERS
+from france_2040.parameters import PARAMETER_CATALOGUE, export_parameter_catalogue
 
 DECISIONS = json.loads((ROOT / "web/src/decisions.json").read_text("utf-8"))
 MARKDOWN = sorted([*(ROOT / "docs").glob("*.md"), ROOT / "README.md", ROOT / "THEORY.MD"])
@@ -25,17 +27,24 @@ def _anchors(path: Path) -> set[str]:
 @pytest.mark.parametrize("name", DOCS)
 def test_generated_tables_match_the_published_export(name):
     text = (ROOT / "docs" / name).read_text("utf-8")
-    assert "<!-- table:" in text
-    assert update_text(text, render_tables()) == text, (
+    assert update_text(name, text, render_tables()) == text, (
         f"docs/{name} is out of date: run `python -m france_2040.doc_tables`"
     )
 
 
-def test_published_parameters_match_the_catalogue():
+def test_a_misspelt_table_marker_is_reported():
+    text = (ROOT / "docs/RISK_PREMIUM.md").read_text("utf-8")
+    with pytest.raises(ValueError, match="expected table markers"):
+        update_text("RISK_PREMIUM.md", text.replace("table:risk-premium", "table:risk"), {})
+
+
+def test_published_cards_and_parameters_match_the_code():
+    """Texts and bounds too: an edited note only reaches readers once the export is rebuilt."""
     export = json.loads((ROOT / "web/public/data/atlas-export.json").read_text("utf-8"))
-    assert {p["id"]: p["value"] for p in export["parameters"]} == {
-        p.id: p.value for p in PARAMETER_CATALOGUE
-    }
+    parameters = json.loads(json.dumps(export_parameter_catalogue()))
+    levers = json.loads(json.dumps([asdict(lv) | {"tier_badge": lv.tier_badge} for lv in LEVERS]))
+    assert export["parameters"] == parameters
+    assert export["levers"] == levers
 
 
 @pytest.mark.parametrize("decision", DECISIONS, ids=lambda d: d["sujet"])

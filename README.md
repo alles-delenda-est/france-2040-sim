@@ -24,7 +24,7 @@ Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web appli
 ## Key Design Principles
 
 1. **Three Epistemic Lever Tiers (displayed on every UI slider):**
-   - **Tier 1 (`T1 · Chiffrage statutaire`)**: A published budget yield per unit (e.g. 7.5 Md€ per VAT point) times the size of the reform. The 40,000-household panel, run through [`policyengine-fr`](https://github.com/alles-delenda-est/policyengine-fr), shows *who pays*; it does not feed the public accounts.
+   - **Tier 1 (`T1 · Chiffrage statutaire`)**: A published budget yield per unit (e.g. 7.5 Md€ per VAT point) times the size of the reform. A sample of the 40,000-household panel, run through [`policyengine-fr`](https://github.com/alles-delenda-est/policyengine-fr), shows *who pays*; it does not feed the public accounts.
    - **Tier 2 (`T2 · Canal macro`)**: An estimated effect on growth or employment, with `Prudent / Central / Ambitieux` bands. Studies are cited per lever, but the growth coefficients are not yet derived from them or catalogued ([limits](docs/METHODOLOGIE.md#7-limites-à-connaître-avant-de-citer-un-chiffre)).
    - **Tier 3 (`T3 · Trajectoire d'économies supposée`)**: Assumed multi-year public-spending savings path with an explicit benchmark & sensitivity band.
 2. **No Free Lunches (`financement` rule):** Every tax-cut lever explicitly pairs with a funding rule (`deficit`, `tva`, `csg`, `lvt_incremental`, or `depenses`), including post-capitalisation land-value tax shrinkage and private-tenant rent absorption (`absorption_loyers`).

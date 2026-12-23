@@ -23,12 +23,12 @@ too small.
   level is barely affected.
 - **Three assumptions carry the flagship.** Its central result (60 % of GDP of debt in 2040) rests on
   growth effects of the reforms (about 4 % of GDP), assumed spending savings, and AI gains (about 2.3 %).
-  At the prudent floor, with none of the growth and half the savings, debt still stabilises. With none
-  of the savings either, it does not. So the claim the model supports is: *the package stabilises debt if
-  a good part of the spending savings is delivered*.
+  In the central band debt stabilises even with none of the savings (about 61 % of GDP in 2056). At the
+  prudent floor, with no growth effect and no AI, it stabilises only if about 45 % of the savings are
+  delivered. Growth and savings are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
-  keeps paying legacy pensions. The transition debt is never repaid within the horizon. The same package
-  stabilises debt at the floor with Équinoxe and fails with Chile.
+  keeps paying legacy pensions. The transition debt is never repaid within the horizon. The package
+  stabilises debt at the floor with Équinoxe alone and fails when the Chile switch is added.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
   the interest snowball. A tax pays as you go, but at rates never observed (about 51 VAT points or
   23 CSG points in 2027).
@@ -69,8 +69,9 @@ too small.
   unemployment insurance, which has none.
 - **The largest growth driver was the least documented (2026-12-23).** The reform growth coefficients date
   from the first commit, are not in the catalogue and were labelled "sourced". Tax cuts raise growth in
-  the model, but VAT and CSG rises do not lower it. With budget_fr_sim_test's values the flagship's 2040
-  debt goes from 60 % to about 65 % of GDP and its conclusion holds.
+  the packages, but their VAT and CSG rises do not lower it (only the transition tax does). With
+  budget_fr_sim_test's values the flagship's 2040 debt goes from 60 % to about 65 % of GDP, or 72 % without
+  the housing, energy and immigration effects, which have no equivalent there. The central conclusion holds.
 
 ## Open questions
 
@@ -79,7 +80,8 @@ too small.
   under review. Housing, energy and immigration have no equivalent in the linked models.
 - **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
   gap to the status quo.
-- **Household table:** capital income, rents and IFI are not yet calibrated (PR `#26`). The main benefit
+- **Household table:** it leaves out the Équinoxe pension cuts (20.5 bn a year) and the higher retirement
+  age, so it understates losses among high pensions. Capital income, rents and IFI are not yet calibrated (PR `#26`). The main benefit
   expected from the minimum-wage reform, better pay progression, is not modelled.
 - **Crises:** the premium is smooth. The Commission's stress tests (r − g +1 point; a one-year shock) are
   not implemented.

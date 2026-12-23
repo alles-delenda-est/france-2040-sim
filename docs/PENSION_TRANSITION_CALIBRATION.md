@@ -112,7 +112,8 @@ sourced presets and sensitivity are in RISK_PREMIUM.md.
 
 *Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
 
-Balance / debt, % of GDP. Same other measures in every row; transition financed by borrowing.
+Balance / debt, % of GDP. Both rows include the Équinoxe savings; the Chile row adds the switch and 20 Md€
+a year of HLM sales. Transition financed by borrowing.
 
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
@@ -124,7 +125,7 @@ Balance / debt, % of GDP. Same other measures in every row; transition financed 
 <!-- /table:pension-headline -->
 
 **The Chile switch decides the package's result.** Against the Commission reference, the package stabilises
-debt with Équinoxe and does not with the Chile switch. This is why the flagship uses Équinoxe since
+debt with Équinoxe alone and does not once the Chile switch is added. This is why the flagship uses Équinoxe since
 2026-12-18.
 
 ## Tax-financed option

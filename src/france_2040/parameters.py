@@ -466,7 +466,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="assumption",
         bounds=(1.0, 1.0),
         source="Convention de fourchette France 2040",
-        notes="Référence médiane des élasticités sourcées.",
+        notes="Valeurs centrales du modèle, sans correction.",
     ),
     ParameterEntry(
         id="band_multiplier_ambitieux",

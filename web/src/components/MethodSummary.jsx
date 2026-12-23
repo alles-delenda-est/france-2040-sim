@@ -9,7 +9,8 @@ const fmtDate = (iso) =>
 
 /** Short version of docs/METHODOLOGIE.md. Decisions come from decisions.json, shared with that document. */
 export default function MethodSummary({ parameters, flagship }) {
-  const assumptions = parameters.filter((p) => p.epistemic_status === 'assumption').length
+  const catalogue = parameters ?? []
+  const assumptions = catalogue.filter((p) => p.epistemic_status === 'assumption').length
   const floor = flagship?.prudent_ai_zero_floor
   const stress = flagship?.prudent_ai_zero_tier3_zero_stress
 
@@ -36,8 +37,8 @@ export default function MethodSummary({ parameters, flagship }) {
               les effets sur la croissance et les intérêts.
             </li>
             <li>
-              <strong>Ménages :</strong> 40 000 ménages fictifs, calés sur les statistiques publiques, montrent
-              qui paie. Ils n&apos;alimentent pas les comptes publics.
+              <strong>Ménages :</strong> un panel de ménages fictifs, calé sur les statistiques publiques, montre qui
+              paie. Il n&apos;alimente pas les comptes publics.
             </li>
             <li>
               <strong>Prudence :</strong> chaque résultat est aussi donné sans IA, sans effet des réformes sur la
@@ -51,17 +52,21 @@ export default function MethodSummary({ parameters, flagship }) {
             {floor && stress && (
               <li>
                 Dans ce plancher prudent, « {flagship.label} »{' '}
-                {floor.is_solvent_2056 ? 'stabilise' : 'ne stabilise pas'} la dette. Sans aucune des économies
-                supposées, il {stress.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'}.
+                {floor.is_solvent_2056 ? 'stabilise' : 'ne stabilise pas'} la dette. Dans ce même plancher, sans aucune
+                des économies supposées, il {stress.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'}.
               </li>
             )}
             <li>
               Les effets des réformes sur la croissance sont le point le moins documenté : leurs valeurs sont
-              fixées par le modèle, et les hausses de TVA et de CSG n&apos;y freinent pas la croissance.
+              fixées par le modèle, et les hausses de TVA et de CSG des paquets n&apos;y freinent pas la croissance.
+            </li>
+            <li>
+              Le tableau des ménages ne compte ni les réductions de pensions d&apos;Équinoxe ni le recul de
+              l&apos;âge légal : il sous-estime les pertes des retraités aux pensions élevées.
             </li>
             <li>
               Les gains de l&apos;IA et la part qu&apos;en capte la France sont des hypothèses, comme{' '}
-              {assumptions} des {parameters.length} paramètres du catalogue.
+              {assumptions} des {catalogue.length} paramètres du catalogue.
             </li>
             <li>Le modèle ne simule pas de crise financière : les taux montent progressivement avec la dette.</li>
           </ul>

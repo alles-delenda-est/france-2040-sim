@@ -24,22 +24,22 @@
   {
     "date": "2026-12-17",
     "sujet": "Abattement de 10 % sur les pensions",
-    "choix": "Supprimé dans le paquet complet (environ 5 Md€ par an).",
-    "raison": "C'est le volet fiscal de la réforme Équinoxe.",
+    "choix": "Supprimé dans le paquet complet : environ 5 Md€ par an, selon le chiffrage officiel.",
+    "raison": "C'est le volet fiscal de la réforme Équinoxe. CapiModel retenait 7 Md€, ce qui n'était pas un choix délibéré.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "ir_abattement_pensions_yield": 5.0 }
   },
   {
     "date": "2026-12-17",
     "sujet": "Financement de la transition vers la capitalisation",
-    "choix": "Emprunt par défaut. Le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG.",
-    "raison": "L'impôt évite la dette de transition, mais à des taux jamais observés : environ 51 points de TVA la première année.",
+    "choix": "Emprunt par défaut. Pour la variante chilienne, le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG.",
+    "raison": "Une hausse d'impôt évite la dette de transition, mais à des taux jamais observés : environ 51 points de TVA la première année. La fin des taux réduits ne suffit pas, le reste est emprunté.",
     "doc": "TRANSITION_TAX_FINANCING.md"
   },
   {
     "date": "2026-12-18",
     "sujet": "Retraites du paquet complet",
-    "choix": "Réforme Équinoxe. La bascule « à la chilienne » devient une variante de comparaison.",
+    "choix": "Réforme Équinoxe seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison.",
     "raison": "Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075 et décide à elle seule du résultat.",
     "doc": "PENSION_TRANSITION_CALIBRATION.md"
   },
@@ -60,9 +60,28 @@
     "constantes": { "RATE_STAR": 0.0375 }
   },
   {
+    "date": "2026-12-18",
+    "sujet": "TVA ou CSG pour financer la transition",
+    "choix": "Rendement, effet de long terme et répartition différents ; même effet à court terme.",
+    "raison": "Les études se contredisent sur l'écart à court terme : le modèle n'en invente pas.",
+    "doc": "TRANSITION_TAX_FINANCING.md"
+  },
+  {
+    "date": "2026-12-19",
+    "sujet": "Rendements budgétaires",
+    "choix": "Alignés sur budget_fr_sim_test : 7,5 Md€ par point de TVA (au lieu de 5,6), 17 Md€ par point de CSG (au lieu de 11,2), 4,95 Md€ par année d'âge légal (au lieu de 9,5).",
+    "raison": "Ces valeurs sont sourcées (DG Trésor notamment) ; les anciennes ne l'étaient pas.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": {
+      "tva_normal_yield": 7.5,
+      "csg_all_bases_yield": 17.0,
+      "age_legal_hausse_yield": 4.95
+    }
+  },
+  {
     "date": "2026-12-19",
     "sujet": "Paramètres et niveaux de preuve",
-    "choix": "Un catalogue public indique pour chaque paramètre s'il est sourcé ou supposé. Le niveau T1 s'appelle « chiffrage statutaire ».",
+    "choix": "Un catalogue public indique, pour chaque paramètre qu'il contient, s'il est sourcé ou supposé. Le niveau T1 s'appelle « chiffrage statutaire ».",
     "raison": "Les effets budgétaires viennent de rendements unitaires, pas d'une microsimulation ; l'ancien libellé laissait croire l'inverse.",
     "doc": "METHODOLOGIE.md"
   },
@@ -77,7 +96,7 @@
   {
     "date": "2026-12-21",
     "sujet": "Tableau des ménages",
-    "choix": "Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee.",
+    "choix": "Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee. Les baisses de pensions d'Équinoxe n'y sont pas.",
     "raison": "L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "vat_household_share": 0.651 }
@@ -104,7 +123,10 @@
     "choix": "Allègement linéaire jusqu'à 2,5 SMIC, avec un taux au SMIC réduit de 4,05 points : environ 2,1 Md€ par an et +0,10 % de PIB.",
     "raison": "Atténue la « smicardisation ». La première définition coûtait en réalité environ 32 Md€, et non 2,4.",
     "doc": "METHODOLOGIE.md",
-    "parametres": { "smic_rgdu_slope_cost": 2.14, "rgdu_supply_gdp_effect": 0.1 }
+    "parametres": {
+      "smic_rgdu_slope_cost": 2.14,
+      "rgdu_supply_gdp_effect": 0.1
+    }
   },
   {
     "date": "2026-12-22",

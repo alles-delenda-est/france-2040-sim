@@ -30,16 +30,21 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 Ce qu'il faut en retenir :
-- Le paquet complet stabilise la dette même dans le plancher prudent, **mais pas si les économies de dépenses ne se réalisent pas du tout**.
-- Avec la bascule chilienne au lieu d'Équinoxe, il ne la stabilise plus dans le plancher.
+- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (61 % du PIB en 2056).
+- Dans le plancher prudent, il ne la stabilise que si **environ 45 % au moins des économies supposées se réalisent**.
+- Si l'on ajoute la bascule chilienne à Équinoxe, il ne la stabilise plus dans le plancher.
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
+
+*(Seuils calculés le 23 décembre 2026.)*
 
 ### Effet sur les ménages (paquet complet, bande centrale)
 
-Variation du revenu disponible, par décile de niveau de vie.
+Variation du revenu disponible, par décile de niveau de vie, réformes pleinement en place.
+
+> **Ce tableau est incomplet.** Il ne compte ni les réductions de pensions d'Équinoxe (20,5 Md€ par an à terme), ni le recul de l'âge légal. Il sous-estime donc les pertes des retraités aux pensions élevées.
 
 <!-- table:menages -->
-| Groupe | Effet immédiat | Long terme, salaires compris |
+| Groupe | Effet direct | Long terme, salaires compris |
 |---|---|---|
 | D1 | −5,2 % | −5,0 % |
 | D2 | −5,1 % | −4,6 % |
@@ -55,7 +60,7 @@ Variation du revenu disponible, par décile de niveau de vie.
 | 0,1 % les plus aisés | −3,5 % | −2,7 % |
 <!-- /table:menages -->
 
-L'effet immédiat suppose que chacun supporte l'impôt qu'il verse légalement. Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
+L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
 
 ## 3. Comment le calcul fonctionne
 
@@ -73,7 +78,7 @@ Chaque paquet est comparé à une trajectoire calculée avec **les mêmes hypoth
 | **T2**, canal macroéconomique | Un effet sur la croissance ou l'emploi | Âge légal, logement, énergie |
 | **T3**, économies supposées | Une trajectoire de dépenses fixée par hypothèse, sans modèle | Administration, santé |
 
-Les réformes commencent en 2027. Elles atteignent leur plein effet en 4 ans pour les impôts, 6 ans pour les économies de dépenses et 8 ans pour la croissance. Chaque baisse d'impôt indique son financement : dette, TVA, CSG, taxe sur le sol ou économies de dépenses.
+Les réformes commencent en 2027. Elles atteignent leur plein effet en 4 ans pour les impôts, 6 ans pour les économies de dépenses, 8 ans pour la croissance et 10 ans pour Équinoxe. Chaque baisse d'impôt indique son financement : dette, TVA, CSG, taxe sur le sol ou économies de dépenses.
 
 ### 3.3 Les comptes publics
 
@@ -81,7 +86,7 @@ Chaque année, de 2026 à 2056 :
 1. **Demande.** Réduire le déficit de 1 € fait d'abord baisser l'activité de 0,45 €. L'effet s'estompe ensuite de 30 % par an.
 2. **Offre.** Les réformes et l'IA relèvent durablement le PIB (3.4).
 3. **Recettes.** 1 € de PIB en plus améliore le solde de 0,44 € s'il vient de l'offre, et de 0,60 € s'il vient de la demande.
-4. **Intérêts.** Les nouveaux emprunts coûtent 3,75 %, plus 3 points de base par point de dette au-dessus de 115,7 % du PIB, sans plafond. La dette ancienne se renouvelle en 8,45 ans en moyenne. Détail : [RISK_PREMIUM](RISK_PREMIUM.md).
+4. **Intérêts.** Les nouveaux emprunts coûtent 3,75 %, plus 3 points de base par point de dette au-dessus de 115,7 % du PIB, sans plafond. Sous ce niveau, le taux baisse, jusqu'à 3,25 % au minimum. La dette ancienne se renouvelle en 8,45 ans en moyenne. Détail : [RISK_PREMIUM](RISK_PREMIUM.md).
 
 La dette ne descend jamais sous zéro : l'excédent restant est affiché à part.
 
@@ -104,13 +109,13 @@ Gain de PIB en 2040, bande centrale :
 
 ### 3.5 Les retraites
 
-- **Équinoxe** (paquet complet) : économies sur les pensions les plus élevées, 20,5 Md€ par an à terme (hypothèse reprise de CapiModel), et suppression de l'abattement fiscal de 10 %.
-- **Bascule chilienne** (variante) : toutes les cotisations vont sur des comptes individuels dès 2027, tandis que l'État continue de payer les pensions déjà acquises. Le calcul reproduit les flux de CapiModel. Détail : [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) et [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md).
+- **Équinoxe** (paquet complet et variante) : économies sur les pensions les plus élevées, 20,5 Md€ par an à terme (hypothèse reprise de CapiModel), et suppression de l'abattement fiscal de 10 %.
+- **Bascule chilienne** (variante, en plus d'Équinoxe) : toutes les cotisations vont sur des comptes individuels dès 2027, tandis que l'État continue de payer les pensions déjà acquises. Le calcul reproduit les flux de CapiModel. Détail : [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) et [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md).
 
 ### 3.6 La taxe sur le sol
 
 Deux usages distincts :
-- **Remplacement à rendement égal** de la taxe foncière, des droits de mutation, de la taxe sur les résidences secondaires et de l'IFI. Effet nul sur le budget.
+- **Remplacement à rendement égal** de la taxe foncière, des droits de mutation, de la taxe sur les résidences secondaires, de l'IFI, et de l'impôt et des prélèvements sociaux sur les loyers et les plus-values immobilières. L'effet sur le budget est supposé nul.
 - **Taxe supplémentaire** qui finance les baisses de cotisations. Elle fait baisser la valeur du sol, donc sa propre base : le modèle résout ce cercle exactement. Elle ne peut pas dépasser 92 % de la rente foncière.
 
 ### 3.7 Les allègements de cotisations autour du SMIC
@@ -119,7 +124,7 @@ L'allègement devient linéaire et s'arrête à 2,5 SMIC au lieu de 3, avec un t
 
 ### 3.8 Les ménages
 
-Un panel de 40 000 ménages fictifs, calé sur les statistiques publiées, passe dans `policyengine-fr`, qui calcule ses impôts et prestations avec la législation 2025. La TVA, la taxe supplémentaire sur le sol et l'effet sur les salaires sont ajoutés à part, et leurs totaux calés sur le budget.
+Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un ménage sur quatre passe dans `policyengine-fr`, qui calcule ses impôts et prestations avec la législation 2025. La TVA, la taxe supplémentaire sur le sol et l'effet sur les salaires sont ajoutés à part, et leurs totaux calés sur le budget.
 
 **Ce tableau montre qui paie. Il n'alimente pas les comptes publics**, qui viennent des rendements unitaires (3.2). C'est une photographie d'une année, sans changement de comportement.
 
@@ -131,14 +136,16 @@ Un panel de 40 000 ménages fictifs, calé sur les statistiques publiées, passe
 | 2026-12-17 | **Trajectoire sans réforme** | Prévision de la Commission européenne à politique inchangée. Le plan du gouvernement n'est montré qu'en comparaison. | Aucune économie non votée n'est comptée. Les objectifs pluriannuels officiels ont été manqués à répétition. | [REFERENCE_PATH](REFERENCE_PATH.md) |
 | 2026-12-17 | **Économies de dépenses supposées (T3)** | Comptées à 50 % dans le plancher prudent, et à 0 % dans un test de résistance affiché à côté. | Aucun modèle ne les justifie : ce sont des hypothèses. | ce document |
 | 2026-12-17 | **Stabilisation de la dette** | C'est un résultat affiché, jamais une condition imposée au modèle. | La première version supposait que le paquet complet était viable, au lieu de le vérifier. | [REVIEW_2026-12-17](REVIEW_2026-12-17.md) |
-| 2026-12-17 | **Abattement de 10 % sur les pensions** | Supprimé dans le paquet complet (environ 5 Md€ par an). | C'est le volet fiscal de la réforme Équinoxe. | ce document |
-| 2026-12-17 | **Financement de la transition vers la capitalisation** | Emprunt par défaut. Le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG. | L'impôt évite la dette de transition, mais à des taux jamais observés : environ 51 points de TVA la première année. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
-| 2026-12-18 | **Retraites du paquet complet** | Réforme Équinoxe. La bascule « à la chilienne » devient une variante de comparaison. | Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075 et décide à elle seule du résultat. | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) |
+| 2026-12-17 | **Abattement de 10 % sur les pensions** | Supprimé dans le paquet complet : environ 5 Md€ par an, selon le chiffrage officiel. | C'est le volet fiscal de la réforme Équinoxe. CapiModel retenait 7 Md€, ce qui n'était pas un choix délibéré. | ce document |
+| 2026-12-17 | **Financement de la transition vers la capitalisation** | Emprunt par défaut. Pour la variante chilienne, le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG. | Une hausse d'impôt évite la dette de transition, mais à des taux jamais observés : environ 51 points de TVA la première année. La fin des taux réduits ne suffit pas, le reste est emprunté. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
+| 2026-12-18 | **Retraites du paquet complet** | Réforme Équinoxe seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison. | Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075 et décide à elle seule du résultat. | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) |
 | 2026-12-18 | **Prime de risque sur la dette** | 3 points de base par point de dette au-dessus du niveau de fin 2025, active par défaut et sans plafond. Options affichées : 0, 2 et 6. | Valeur centrale de l'étude de la Commission. Aucune source ne justifie l'ancien plafond de 400 points de base. | [RISK_PREMIUM](RISK_PREMIUM.md) |
 | 2026-12-18 | **Taux d'intérêt de base** | 3,75 % sur les nouveaux emprunts (3,5 % auparavant). | Taux moyen des émissions 2026 de l'Agence France Trésor : 3,71 %. Reproduit la charge d'intérêts 2027 du budget (environ 91 Md€). | [RISK_PREMIUM](RISK_PREMIUM.md) |
-| 2026-12-19 | **Paramètres et niveaux de preuve** | Un catalogue public indique pour chaque paramètre s'il est sourcé ou supposé. Le niveau T1 s'appelle « chiffrage statutaire ». | Les effets budgétaires viennent de rendements unitaires, pas d'une microsimulation ; l'ancien libellé laissait croire l'inverse. | ce document |
+| 2026-12-18 | **TVA ou CSG pour financer la transition** | Rendement, effet de long terme et répartition différents ; même effet à court terme. | Les études se contredisent sur l'écart à court terme : le modèle n'en invente pas. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
+| 2026-12-19 | **Rendements budgétaires** | Alignés sur budget_fr_sim_test : 7,5 Md€ par point de TVA (au lieu de 5,6), 17 Md€ par point de CSG (au lieu de 11,2), 4,95 Md€ par année d'âge légal (au lieu de 9,5). | Ces valeurs sont sourcées (DG Trésor notamment) ; les anciennes ne l'étaient pas. | ce document |
+| 2026-12-19 | **Paramètres et niveaux de preuve** | Un catalogue public indique, pour chaque paramètre qu'il contient, s'il est sourcé ou supposé. Le niveau T1 s'appelle « chiffrage statutaire ». | Les effets budgétaires viennent de rendements unitaires, pas d'une microsimulation ; l'ancien libellé laissait croire l'inverse. | ce document |
 | 2026-12-19 | **Plafond de la taxe sur le sol** | Elle ne peut pas prélever plus de 92 % de la rente foncière. Tout manque à gagner est affiché. | Sans plafond, la formule donne des taux absurdes : environ 700 % de la valeur du sol par an à 99,5 % de la rente. | ce document |
-| 2026-12-21 | **Tableau des ménages** | Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee. | L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement. | ce document |
+| 2026-12-21 | **Tableau des ménages** | Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee. Les baisses de pensions d'Équinoxe n'y sont pas. | L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement. | ce document |
 | 2026-12-21 | **Baisses de cotisations et salaires** | 50 % de la baisse finit par arriver dans les salaires. Options affichées : 25 % et 75 %. | Les études vont de presque 0 à 100 % : la valeur centrale est une hypothèse. | ce document |
 | 2026-12-21 | **Ménages les plus aisés** | Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés. | Le gain affiché pour les 0,1 % les plus aisés venait d'un défaut du panel, pas de la réforme. | ce document |
 | 2026-12-22 | **Allègements de cotisations au voisinage du SMIC** | Allègement linéaire jusqu'à 2,5 SMIC, avec un taux au SMIC réduit de 4,05 points : environ 2,1 Md€ par an et +0,10 % de PIB. | Atténue la « smicardisation ». La première définition coûtait en réalité environ 32 Md€, et non 2,4. | ce document |
@@ -151,15 +158,16 @@ Un panel de 40 000 ménages fictifs, calé sur les statistiques publiées, passe
 
 | Choix | Options | Par défaut |
 |---|---|---|
+| Paquet de réformes | Les cinq paquets de la section 2 | Paquet complet |
 | Bande d'incertitude | Prudent, central, ambitieux | Central |
-| Financement de la transition des retraites | Emprunt, TVA, fin des taux réduits, CSG | Emprunt |
-| Baisses de cotisations transmises aux salaires | 25 %, 50 %, 75 % | 50 % |
+| Financement de la transition des retraites (variante chilienne) | Emprunt, TVA, fin des taux réduits, CSG | Emprunt |
+| Baisses de cotisations transmises aux salaires (paquets qui les baissent) | 25 %, 50 %, 75 % | 50 % |
 
-L'Atlas affiche aussi, sans qu'il faille choisir : le plancher prudent, le test sans économies, quatre primes de risque, trois effets des réformes sur les gains de l'IA et la trajectoire officielle du gouvernement.
+Le réglage des leviers eux-mêmes n'est pas modifiable. L'Atlas affiche aussi, sans qu'il faille choisir : le plancher prudent, le test sans économies, quatre primes de risque, trois effets des réformes sur les gains de l'IA et la trajectoire officielle du gouvernement.
 
 ## 6. Hypothèses non sourcées
 
-Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalogue ont une source, indiquée dans l'Atlas.
+Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalogue ont une source, indiquée dans l'Atlas. Le catalogue est lui-même incomplet : il ne contient pas les effets sur la croissance décrits en section 7.
 
 <!-- table:hypotheses -->
 | Hypothèse | Valeur | Bornes plausibles |
@@ -187,7 +195,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 7. Limites à connaître avant de citer un chiffre
 
-**1. Les effets des réformes sur la croissance sont mal documentés.** C'est la limite la plus importante. Ces coefficients sont fixés dans le code et absents du catalogue des paramètres. Des études sont citées pour chaque levier, mais pas la façon d'en tirer la valeur. Sans eux, la dette du paquet complet en 2040 serait d'environ 82 % du PIB au lieu de 60 %. Le plancher prudent n'en compte aucun.
+**1. Les effets des réformes sur la croissance sont mal documentés.** C'est la limite la plus importante. Ces coefficients sont fixés dans le code et absents du catalogue des paramètres (sauf celui des allègements autour du SMIC). Des études sont citées pour chaque levier, mais pas la façon d'en tirer la valeur. Sans eux, la dette du paquet complet en 2040 serait d'environ 82 % du PIB au lieu de 60 %. Le plancher prudent n'en compte aucun.
 
 | Effet sur le PIB, en % | France 2040 | `budget_fr_sim_test` : bas / central / haut |
 |---|---|---|
@@ -201,24 +209,31 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Énergie, pleine intensité | +0,45 | pas d'équivalent |
 | Immigration, pleine intensité | +0,30 | pas d'équivalent |
 
-Les hausses de TVA et de CSG ne freinent donc pas la croissance à long terme, alors que les baisses d'impôt la stimulent. Avec les valeurs centrales de `budget_fr_sim_test`, coût des hausses compris, la dette du paquet complet en 2040 passerait de 60 % à environ 65 % du PIB (calcul du 23 décembre 2026). L'écart sur l'impôt sur les sociétés est le plus grand : aucune des deux valeurs n'est retenue tant que la revue des études n'est pas terminée.
+Dans les paquets, les hausses de TVA et de CSG ne freinent donc pas la croissance à long terme, alors que les baisses d'impôt la stimulent. (Ce coût est en revanche compté quand la TVA ou la CSG finance la transition chilienne.)
+
+Avec les valeurs centrales de `budget_fr_sim_test`, coût des hausses compris, la dette du paquet complet en 2040 passerait de 60 % à environ 65 % du PIB. Elle serait d'environ 72 % en retirant aussi les trois effets sans équivalent. Dans les deux cas, elle resterait stabilisée en bande centrale (calculs du 23 décembre 2026).
+
+L'écart sur l'impôt sur les sociétés fait l'objet d'une revue des études. Il pèse peu sur le résultat : environ 2 points de dette en 2040.
 
 **2. Après 2028, la trajectoire sans réforme est une extrapolation.** La croissance y est constante. La Commission prévoit moins à court terme.
 
 **3. La prime de risque est progressive.** Une crise de confiance serait plus brutale. Le modèle n'en simule pas.
 
-**4. Le panel de ménages est synthétique.** Il compte trop peu de redevables de l'IFI, et trop riches : l'effet de sa suppression est surestimé en haut de la distribution. Une correction est en préparation.
+**4. Le tableau des ménages omet des mesures importantes** : réductions de pensions d'Équinoxe, recul de l'âge légal, services publics.
 
-**5. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
+**5. Le panel de ménages est synthétique.** Il compte trop peu de redevables de l'IFI, et trop riches : l'effet de sa suppression est surestimé en haut de la distribution. Une correction est en préparation.
 
-**6. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
+**6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
-**7. La répartition entre État, Sécurité sociale et collectivités est fixe** (78 %, 14 % et 8 % du solde). Elle ne dit rien de l'effet réel d'une réforme sur chacun.
+**7. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
+
+**8. La répartition entre État, Sécurité sociale et collectivités est fixe** (78 %, 14 % et 8 % du solde). Elle ne dit rien de l'effet réel d'une réforme sur chacun.
 
 ## 8. Questions ouvertes
 
 - Remplacer les coefficients de croissance par des valeurs sourcées, et compter le coût des hausses d'impôt (limite 1). Piste pour les impôts sur le travail : les réactions de l'offre de travail de `policyengine-fr`, converties en PIB avec la méthode de `budget_fr_sim_test`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
+- Ajouter les réductions de pensions d'Équinoxe au tableau des ménages.
 - Calibrer les revenus du capital, les loyers et l'IFI du panel sur les données fiscales (en cours).
 - Ajouter les tests de résistance de la Commission sur les taux d'intérêt.
 - Vérifications de sources restantes : [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md).

@@ -19,12 +19,12 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCS = (
-    "METHODOLOGIE.md",
-    "RISK_PREMIUM.md",
-    "TRANSITION_TAX_FINANCING.md",
-    "PENSION_TRANSITION_CALIBRATION.md",
-)
+DOCS: dict[str, tuple[str, ...]] = {
+    "METHODOLOGIE.md": ("resultats", "menages", "croissance", "decisions", "hypotheses"),
+    "RISK_PREMIUM.md": ("risk-premium",),
+    "TRANSITION_TAX_FINANCING.md": ("transition",),
+    "PENSION_TRANSITION_CALIBRATION.md": ("pension-headline",),
+}
 _BLOCK = re.compile(r"(<!-- table:([\w-]+) -->\n)(.*?)(<!-- /table:\2 -->)", re.DOTALL)
 
 FLAGSHIP, CHILE = "paquet_complet_2040", "paquet_complet_variante_chili"
@@ -91,7 +91,7 @@ def _menages(export: dict[str, Any]) -> str:
         + [_num(c[k], sign=True, fr=True) + " %" for k in ("pct_ndv", "pct_ndv_long_terme")]
         for c in m["deciles"] + m["pareto_tail"]
     ]
-    return _table(["Groupe", "Effet immédiat", "Long terme, salaires compris"], rows)
+    return _table(["Groupe", "Effet direct", "Long terme, salaires compris"], rows)
 
 
 def _hypotheses(export: dict[str, Any]) -> str:
@@ -174,8 +174,11 @@ def render_tables(root: Path = ROOT) -> dict[str, str]:
     }
 
 
-def update_text(text: str, tables: dict[str, str]) -> str:
-    """Replace the content of every generated block; an unknown table name is an error."""
+def update_text(name: str, text: str, tables: dict[str, str]) -> str:
+    """Fill the generated blocks of document ``name``; a missing or misspelt marker is an error."""
+    found = tuple(m[2] for m in _BLOCK.finditer(text))
+    if found != DOCS[name]:
+        raise ValueError(f"docs/{name}: expected table markers {DOCS[name]}, found {found}")
     return _BLOCK.sub(lambda m: m[1] + tables[m[2]] + m[4], text)
 
 
@@ -184,7 +187,7 @@ def main() -> int:
     for name in DOCS:
         path = ROOT / "docs" / name
         old = path.read_text("utf-8")
-        new = update_text(old, tables)
+        new = update_text(name, old, tables)
         if new != old:
             path.write_text(new, "utf-8")
         print(f"{name}: {'updated' if new != old else 'already current'}")
