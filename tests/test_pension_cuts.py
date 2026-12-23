@@ -12,6 +12,8 @@ Worked example (one person per line, gross EUR a year, scale 1):
 
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -24,6 +26,7 @@ from france_2040.tax_benefit.pension_cuts import (
     pension_losses,
 )
 from france_2040.tax_benefit.policyengine_bridge import (
+    _panel_pension_losses,
     compute_panel_incidence_with_policyengine,
     is_policyengine_available,
 )
@@ -49,6 +52,18 @@ def test_equinoxe_worked_example_and_budget_total():
     half = pension_losses(12.0 * MONTHLY, np.full(4, 75.0), weights, equinoxe_total_md=exact / 2)
     assert half.equinoxe == pytest.approx(LOSS / 2)
     assert not half.legal_age.any()
+
+
+def test_panel_ages_are_not_rounded_up():
+    """At 64.7 a person is 64, and their spouse, one year younger, is not yet concerned."""
+    panel = build_synthetic_panel()
+    panel = dataclasses.replace(panel, age_ref=np.full(panel.n_records, 64.7))
+    idx = np.arange(0, panel.n_records, 20)
+    out = _panel_pension_losses(
+        panel, idx, panel.weights[idx] * 20.0, legal_age=66.5, legal_age_total_md=1.0
+    )
+    assert out.legal_age[0].sum() > 0.0
+    assert out.legal_age[1].sum() == 0.0
 
 
 def test_legal_age_falls_between_the_two_ages():
@@ -90,6 +105,8 @@ def test_impossible_totals_are_refused(kwargs):
         ({"pension_mode": 1.0, "age_legal": 66.5}, 20.5, 66.5, 0.8 * 2.5 * 4.95),
         ({"pension_mode": 3.0}, 20.5, 64.0, 0.0),
         ({"pension_mode": 2.0, "age_legal": 63.0}, 0.0, 63.0, -0.8 * 3.90),
+        # Never more than two years below current law
+        ({"pension_mode": 2.0, "age_legal": 61.0}, 0.0, 62.0, -0.8 * 2 * 3.90),
         ({}, 0.0, 64.0, 0.0),
     ],
 )

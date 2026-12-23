@@ -385,14 +385,16 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=HIGH_PENSION_TAX_RETURN_SHARE,
         unit="part de l'économie",
         epistemic_status="sourced",
-        bounds=(0.35, 0.45),
+        bounds=(0.23, 0.45),
         source=(
             "budget_fr_sim_test comp.offset.pensions_hautes : barème de l'IR (tranches à 30 et "
             "41 %) et CSG-CRDS-CASA à 9,1 % ; DREES ; IPP, Note n° 129"
         ),
         notes=(
             "Pensions de plus de 2 000 € bruts par mois, celles que vise la réforme Équinoxe. "
-            "Plus forte que le retour moyen (20 %), car ces pensions sont plus imposées."
+            "Plus forte que le retour moyen (20 %), car ces pensions sont plus imposées. Valeur "
+            "centrale à confirmer : l'IPP trouve moins, environ 26 % pour les retraités au-dessus "
+            "de 2 000 € par mois et 32 % au-dessus de 3 000 €."
         ),
     ),
     ParameterEntry(

@@ -37,8 +37,10 @@ every cut is multiplied by 0.63: **2,640 €** before tax.
 
 **The 38 % does not confirm the budget's 38 %** (`high_pension_tax_return_share`). Both use the same tax schedule, and the
 panel has too many high pensions, which are taxed more. It is an upper estimate. Under today's tax law, without the rest of
-the package, the panel gives 37.5 %. IPP Note 129, on administrative pension records, gives less: about 32 % for pensioners
-above 3,000 € a month (figure recorded in the 23 December decision notes of `budget_fr_sim_test`).
+the package, the panel also gives about 38 %. IPP Note 129, on administrative pension records, gives less: 25.5 % for
+pensioners above 2,000 € a month and 31.6 % above 3,000 €. These figures come from the 23 December decision notes of
+`budget_fr_sim_test`, which choose 26 % (range 23 to 36) for that project; its code still has 38 %. Équinoxe takes mostly from
+pensions above 3,000 €, so 32 % is the closer match here. **Patrick to confirm** the central value.
 
 ## Limits
 
@@ -47,8 +49,7 @@ above 3,000 € a month (figure recorded in the 23 December decision notes of `b
 - **Read averages, not individual cases.** In reality some people lose the whole pension of those years and others lose
   nothing. The table spreads the loss, about 12 % of the pensions paid at those ages.
 - **The panel has too many high pensions.** Pensions above 4,000 € a month total 119 Md€ in the panel. CapiModel implies 49 Md€
-  in its review note (`critique.md`: 9.8 Md€ saved at 20 %) and 60 to 67 Md€ in its code (`DREES_DECILES`, for 15.4 to 17.2 million
-  retirees). Applied as they stand, the rates would save 32.6 Md€ instead of 20.5, hence the factor 0.63. It keeps the total
+  in its review note (`critique.md`: 9.8 Md€ saved at 20 %) and about 70 Md€ in its code (`DREES_DECILES`, 18 million retirees). Applied as they stand, the rates would save 32.6 Md€ instead of 20.5, hence the factor 0.63. It keeps the total
   right, but spreads the loss over too many people and makes each individual cut too small.
 - **Whether the ninth or the top tenth loses most is uncertain.** It depends on how much of the Équinoxe cut falls on pensions
   above 4,000 €, and CapiModel's two sources disagree. The table lies between them:

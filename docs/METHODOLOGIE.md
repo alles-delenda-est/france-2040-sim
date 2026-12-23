@@ -230,13 +230,13 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **3. La prime de risque est progressive.** Une crise de confiance serait plus brutale. Le modèle n'en simule pas.
 
-**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Le panel compte aussi trop de pensions élevées : le total des réductions d'Équinoxe est juste, mais il est réparti sur trop de personnes. Selon la source retenue pour cette répartition, le dixième le plus touché est le neuvième (−9,0 % contre −8,0 % pour le dernier) ou le dernier (−8,5 % contre −8,0 %).
+**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Le panel compte aussi trop de pensions élevées : le total des réductions d'Équinoxe est juste, mais il est réparti sur trop de personnes. Deux autres répartitions, tirées de CapiModel, encadrent celle du tableau : avec l'une, le neuvième dixième est le plus touché (−9,0 % contre −8,0 % pour le dernier) ; avec l'autre, c'est le dernier (−8,5 % contre −8,0 %).
 
 **5. Le panel de ménages est synthétique.** Il compte trop peu de redevables de l'IFI, et trop riches : l'effet de sa suppression est surestimé en haut de la distribution. Une correction est en préparation.
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
-**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 20 % en général, 38 % pour les pensions élevées que vise Équinoxe. Pour Équinoxe, le calcul par ménage de `policyengine-fr` donne aussi 38 %, mais c'est une estimation haute, fondée sur le même barème. L'Institut des politiques publiques trouve environ 32 % pour les retraités au-dessus de 3 000 € par mois. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
+**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 20 % en général, 38 % pour les pensions élevées que vise Équinoxe. Pour Équinoxe, le calcul par ménage de `policyengine-fr` donne aussi 38 %, mais c'est une estimation haute, fondée sur le même barème. L'Institut des politiques publiques trouve environ 26 % pour les retraités au-dessus de 2 000 € par mois et 32 % au-dessus de 3 000 €. La valeur centrale reste à confirmer. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
 
 **8. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
 

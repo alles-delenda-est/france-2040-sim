@@ -481,11 +481,11 @@
       "unit": "part de l'\u00e9conomie",
       "epistemic_status": "sourced",
       "bounds": [
-        0.35,
+        0.23,
         0.45
       ],
       "source": "budget_fr_sim_test comp.offset.pensions_hautes : bar\u00e8me de l'IR (tranches \u00e0 30 et 41 %) et CSG-CRDS-CASA \u00e0 9,1 % ; DREES ; IPP, Note n\u00b0 129",
-      "notes": "Pensions de plus de 2 000 \u20ac bruts par mois, celles que vise la r\u00e9forme \u00c9quinoxe. Plus forte que le retour moyen (20 %), car ces pensions sont plus impos\u00e9es."
+      "notes": "Pensions de plus de 2 000 \u20ac bruts par mois, celles que vise la r\u00e9forme \u00c9quinoxe. Plus forte que le retour moyen (20 %), car ces pensions sont plus impos\u00e9es. Valeur centrale \u00e0 confirmer : l'IPP trouve moins, environ 26 % pour les retrait\u00e9s au-dessus de 2 000 \u20ac par mois et 32 % au-dessus de 3 000 \u20ac."
     },
     {
       "id": "sweden_transition_cost_factor",
