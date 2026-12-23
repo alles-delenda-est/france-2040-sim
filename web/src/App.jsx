@@ -189,7 +189,8 @@ export default function App() {
       />
 
       <AiCapturePanel
-        sensitivity={baseScenario.ai_capture_sensitivity}
+        sensitivity={baseScenario.ai_capture_sensitivity?.[band]}
+        band={band}
         labels={data.ai_capture_labels}
         defaultOption={data.ai_capture_default}
       />

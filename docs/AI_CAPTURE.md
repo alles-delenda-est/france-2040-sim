@@ -25,8 +25,8 @@ model and were not in the parameter catalogue until this review.
 
 | Lever | Weight | What was found | Support |
 |---|---|---|---|
-| Employment protection (#10) | 0.15 | Canton (European Commission, May 2026): one point of the OECD index, about France versus Denmark, goes with AI adoption 9–10 points higher. "A statistical association rather than a causal effect." Cette, Lopez & Mairesse (NBER WP 22603): stricter protection lowers ICT and R&D capital. | **Best of the three**, not causal |
-| Energy & permits (#24) | 0.50 | Cette, Lopez & Mairesse (NBER WP 19488): upstream market regulation lowers productivity, partly through R&D and ICT. IMF WP/25/67: regulation could cut Europe's AI gains by "well over 30 percent", but the rules tested are the AI Act, data privacy and occupational licensing, which this lever does not change. No study found linking energy prices or permits to firms' AI adoption. | Partial, indirect |
+| Employment protection (#10) | 0.15 | Canton (European Commission, 2026): one point of the OECD index, about France versus Denmark, goes with AI adoption 9–10 points higher. "A statistical association rather than a causal effect." Cette, Lopez & Mairesse (NBER WP 22603): stricter protection lowers ICT and R&D capital. | **Best of the three**, not causal |
+| Energy & permits (#24) | 0.50 | Cette, Lopez & Mairesse (NBER WP 19488): upstream market regulation lowers productivity, partly through R&D and ICT. IMF WP/25/67: regulation could cut Europe's AI gains by "well over 30 percent", assuming 50 % lower AI exposure in regulated tasks; but the rules tested are the AI Act, data privacy and occupational licensing, which this lever does not change. No study found linking energy prices or permits to firms' AI adoption. | Partial, indirect |
 | Unemployment insurance (#11) | 0.175 | No study found on technology or AI adoption. IPP report 55 (2025), 2021 reform: more days worked, no effect detected on contract type, wages or career transitions (short horizon). Canton recommends flexibility *and* security for workers ("flexicurity"), which does not argue for lower benefits. | **None direct** |
 | Minimum-wage relief (#12) | excluded | Bozio-Wasmer (2024, p. 111): subsidised low-wage labour can lead firms to under-invest in technology, an effect they call very hard to identify empirically. Its productivity gain is already counted in the labour wedge (+0.10 % of GDP). | Mechanism only |
 
@@ -34,8 +34,8 @@ model and were not in the parameter catalogue until this review.
 at 15–50 % in France, Italy and Japan, against 30–60 % in the US, Canada, the UK and Germany. The
 ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible but not measured.
 
-**Cap (0.85).** The IMF paper does not give this figure. If all the rules it tests applied in full,
-its result would put the captured share below about 0.70.
+**Cap (0.85).** The IMF paper, formerly cited for it, does not give this figure. The catalogue bounds
+(0.75–0.95) are a convention.
 
 ## How much it matters (central band, borrowing)
 
@@ -48,15 +48,29 @@ its result would put the captured share below about 0.70.
 | | **central** | 0.79 | 2.30 | 60.4 | 0.0 |
 | | high | 0.83 | 2.40 | 60.0 | 0.0 |
 
-The range is lopsided: the central case is close to the high one. The assumption is worth about
-2 points of debt in 2040 and up to 6 points in 2056. It changes no scenario's direction.
+The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040
+debt moves by about 2 points and 2056 debt by up to 7.5. The full package reaches zero debt in 2056
+under all three options; its surplus beyond zero debt goes from 360 to 381 bn.
 
-## Open decision (Patrick)
+**One conclusion depends on it.** In the optimistic band, the supply shock's debt counts as *not
+stabilised* in 2056 if reforms have no effect on AI gains (106 % of GDP), but as *stabilised* under
+the central and high options (96 % and 94 %). No such flip in the prudent or central bands. The Atlas
+table follows the band the reader selects.
 
-**Move the unemployment-insurance weight (0.175) to employment protection (0.15 → 0.325)?**
+**The starting value matters more than the weights.** Moving 0.62 across its bounds (0.50 to 0.83)
+changes the 2056 debt gap between the supply shock and the status quo from 122 to 106 points (17
+points), against 7.5 for the weights. It also moves the status quo itself (272 % to 248 % of GDP).
+The Atlas says so but does not offer it as an option yet.
+
+## Open decisions (Patrick)
+
+**1. Move the unemployment-insurance weight (0.175) to employment protection (0.15 → 0.325)?**
 The evidence supports it. It changes no published figure, because every preset sets both levers to
 the same intensity (a test checks this); it would matter only for a scenario that sets them
 differently. Not done here: it is a choice of economic assumption.
+
+**2. Let readers vary the starting value too (for example 0.50 / 0.62 / 0.75)?** It is the more
+influential assumption, but it changes the status quo and every published comparison.
 
 ## Limits of this review
 

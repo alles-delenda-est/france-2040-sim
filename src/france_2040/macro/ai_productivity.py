@@ -28,7 +28,7 @@ AI_FRONTIER_PEAK_PP: dict[EpistemicBand, float] = {
 }
 
 PHI_STATUS_QUO: float = AI_CAPTURE_STATUS_QUO
-# Upper bound on capture (IMF WP/25/67 + OECD IPM 48; < 1.0). It is a cap, not a target: with the
+# Upper bound on capture (assumption, < 1.0: docs/AI_CAPTURE.md). It is a cap, not a target: with the
 # levers as wired since 2026-12-22 (RGDU excluded), the highest reachable rate is ~0.81.
 PHI_CEILING: float = AI_CAPTURE_CEILING
 
@@ -75,8 +75,8 @@ def compute_capture_rate_phi(
 ) -> float:
     """Compute French capture rate Φ ∈ [0.62, 0.85] without double-counting EPL.
 
-    Driven primarily by product/energy/datacenter deregulation (#24) and labour
-    mobility/activation (#11), with modest weight on EPL (#10, per Cette-Lopez-Mairesse).
+    Weights: product/energy/datacenter deregulation (#24) 0.50, unemployment insurance (#11)
+    0.175, EPL (#10) 0.15. All are assumptions; EPL has the best evidence (docs/AI_CAPTURE.md).
     The simulator passes ``rgdu_reform=0``: since 2026-12-22 the RGDU redesign (#12) has no
     AI-capture effect. Bozio-Wasmer (2024, p. 111) name the mechanism (subsidised low-wage labour
     can lead firms to under-invest in technology) but call such firm-level effects very hard to

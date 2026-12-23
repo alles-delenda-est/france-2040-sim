@@ -1,5 +1,5 @@
 // How much the result depends on the assumed link between reforms and France's share of AI gains:
-// the central band (AI on, borrowing) under each option, each against a reference with the same
+// the selected band (AI on, borrowing) under each option, each against a reference with the same
 // option. Hidden when no lever of the scenario moves the capture rate (all options identical).
 
 function fmt(v, digits = 1) {
@@ -11,10 +11,18 @@ function fmt(v, digits = 1) {
   })
 }
 
+const BAND_LABELS = { prudent: 'prudente', central: 'centrale', ambitieux: 'ambitieuse' }
+
+// Debt is floored at zero: show the surplus beyond it, or options would look identical
+const fmtDebt = (y) =>
+  y?.debt_pct_gdp < 0.05 && y?.surplus_beyond_zero_debt_md > 0
+    ? `0 (excédent ${fmt(y.surplus_beyond_zero_debt_md, 0)} Md€)`
+    : fmt(y?.debt_pct_gdp)
+
 const yearOf = (h, year) =>
   Array.isArray(h?.years) ? h.years.find((y) => y.year === year) ?? null : null
 
-export default function AiCapturePanel({ sensitivity, labels, defaultOption }) {
+export default function AiCapturePanel({ sensitivity, labels, defaultOption, band }) {
   if (!sensitivity || !labels) return null
   const ids = Object.keys(labels).filter((id) => sensitivity[id])
   const rates = ids.map((id) => sensitivity[id].capture_rate)
@@ -30,7 +38,7 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption }) {
       </p>
       <div className="table-scroll">
         <table className="reference-table">
-          <caption>Bande centrale, IA active, financement par emprunt</caption>
+          <caption>Bande {BAND_LABELS[band] ?? band}, IA active, financement par emprunt</caption>
           <thead>
             <tr>
               <th scope="col">Effet supposé des réformes</th>
@@ -39,6 +47,7 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption }) {
               <th scope="col">Solde 2040, % PIB</th>
               <th scope="col">Dette 2040, % PIB</th>
               <th scope="col">Dette 2056, % PIB</th>
+              <th scope="col">Dette stabilisée</th>
             </tr>
           </thead>
           <tbody>
@@ -52,10 +61,11 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption }) {
                     {id === defaultOption && ' — par défaut'}
                   </th>
                   <td>{fmt(100 * s.capture_rate, 0)} %</td>
-                  <td>{fmt(s.ai_gain_2040_pct)}</td>
-                  <td>{fmt(y40?.balance_pct_gdp)}</td>
+                  <td>{fmt(s.ai_gain_2040_pct, 2)}</td>
+                  <td>{fmt(y40?.balance_pct_gdp, 2)}</td>
                   <td>{fmt(y40?.debt_pct_gdp)}</td>
-                  <td>{fmt(yearOf(s, 2056)?.debt_pct_gdp)}</td>
+                  <td>{fmtDebt(yearOf(s, 2056))}</td>
+                  <td>{typeof s.is_solvent_2056 === 'boolean' ? (s.is_solvent_2056 ? 'oui' : 'non') : '–'}</td>
                 </tr>
               )
             })}
@@ -63,10 +73,12 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption }) {
         </table>
       </div>
       <small className="muted-note">
-        Repères : Canton (Commission européenne, 2026), une protection de l&apos;emploi plus stricte va
-        avec une adoption plus faible de l&apos;IA (association, pas causalité) ; FMI WP/25/67, la
-        réglementation peut réduire les gains de plus de 30 %. Pour l&apos;assurance chômage, aucun
-        appui direct trouvé. Voir docs/AI_CAPTURE.md.
+        Seule la protection de l&apos;emploi a un appui direct : une législation plus stricte va avec une
+        adoption plus faible de l&apos;IA (Canton, Commission européenne, 2026 ; association, pas
+        causalité). Pour l&apos;énergie et les permis, le poids le plus élevé du modèle, et pour
+        l&apos;assurance chômage, nous n&apos;avons trouvé aucune étude directe. La part captée sans réforme
+        (62 %) est aussi une hypothèse, et elle pèse davantage sur les résultats que l&apos;effet des
+        réformes montré ici. Voir docs/AI_CAPTURE.md.
       </small>
     </section>
   )

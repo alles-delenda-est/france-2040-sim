@@ -94,28 +94,31 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         return out
 
     def ai_capture_sensitivity(preset) -> dict[str, object]:
-        """Central band (AI on, borrowing) under each assumption on how far reforms raise France's
+        """Every band (AI on, borrowing) under each assumption on how far reforms raise France's
         share of AI gains, each measured against a reference with the SAME assumption."""
         is_ref = preset.id == "statu_quo"
-        out: dict[str, object] = {}
-        for option in AI_CAPTURE_LIFT_MULTIPLIER:
+        scores = ai_capture_scores(preset.levers)
+
+        def headline(band, option) -> dict[str, object]:
             req = SimulationRequest(
                 levers=preset.levers,
                 financement=preset.financement,
-                band="central",
+                band=band,
                 ai_capture=option,
             )
             res = run_simulation(
                 req, panel=panel, reference_result=None if is_ref else ref_for(req)
             )
-            out[option] = {
+            return {
                 **_headline(res),
-                "capture_rate": compute_capture_rate_phi(
-                    **ai_capture_scores(preset.levers), preset=option
-                ),
+                "capture_rate": compute_capture_rate_phi(**scores, preset=option),
                 "ai_gain_2040_pct": res.gdp_channels_2040_pct["ai_tfp_level"],
             }
-        return out
+
+        return {
+            band: {option: headline(band, option) for option in AI_CAPTURE_LIFT_MULTIPLIER}
+            for band in BANDS
+        }
 
     # Reference paths shown in the warning: prudent floor, AI = 0, i.e. no assumption that
     # appears in no official source (this is also what is checked against the sources)

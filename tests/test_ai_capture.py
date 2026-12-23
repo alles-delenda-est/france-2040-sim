@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from france_2040.cli import build_atlas_payload
 from france_2040.macro.ai_productivity import (
     AI_CAPTURE_LABELS,
     AI_CAPTURE_LIFT_MULTIPLIER,
@@ -102,3 +103,41 @@ def test_moving_unemployment_insurance_weight_to_employment_protection_is_neutra
     for p in PRESETS:
         s = ai_capture_scores(p.levers)
         assert s["are_activation_score"] == pytest.approx(s["epl_reform"])
+
+
+def test_each_lever_uses_its_own_weight():
+    """Unequal intensities, so swapping #10 and #11 (equal in every preset) would be caught."""
+    levers = {"travail_assurance_chomage": -5.0, "travail_licenciement": 1.0}
+    # 0.62 + 0.23 x (0.175 x 0.25 + 0.15 x 1.0)
+    assert _phi(levers, "centrale") == pytest.approx(0.6645625)
+
+
+def test_reference_must_use_the_same_option(panel):
+    ref = run_simulation(SimulationRequest(levers={}, financement={}), panel=panel)
+    with pytest.raises(ValueError, match="reference_result"):
+        run_simulation(
+            SimulationRequest(levers={}, financement={}, ai_capture="haute"),
+            panel=panel,
+            reference_result=ref,
+        )
+
+
+def test_export_shows_every_band_and_option():
+    payload = build_atlas_payload(include_policyengine_microsim=False)
+    assert payload["ai_capture_default"] == "centrale"
+    sc = payload["scenarios"]["choc_offre_etat"]
+    sens = sc["ai_capture_sensitivity"]
+    assert set(sens) == {"prudent", "central", "ambitieux"}
+    for band, options in sens.items():
+        assert list(options) == ["nulle", "centrale", "haute"]
+        rates = [o["capture_rate"] for o in options.values()]
+        assert rates == pytest.approx([0.62, 0.743625, 0.769848], abs=1e-6)
+        gains = [o["ai_gain_2040_pct"] for o in options.values()]
+        assert gains[0] < gains[1] < gains[2]
+        # The central option is the scenario shown everywhere else in the Atlas
+        shown = sc["bands"][band]["apu_rows"][-1]
+        assert options["centrale"]["years"][-1]["debt_pct_gdp"] == shown["debt_pct_gdp"]
+    # docs/AI_CAPTURE.md: the one conclusion that depends on this assumption
+    flips = {b: [o["is_solvent_2056"] for o in sens[b].values()] for b in sens}
+    assert flips["ambitieux"] == [False, True, True]
+    assert flips["central"] == flips["prudent"] == [False, False, False]

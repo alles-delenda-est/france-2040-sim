@@ -84,7 +84,7 @@ Every tax-cut lever (#3, #5, #6, #8, #9, #12, #19, #23) carries an explicit `fin
      - **Central:** `+0.30 pp/yr` TFP peak (~3% cumulative level gain, OECD/Bergeaud/IMF European midpoint)
      - **Ambitieux:** `+0.65 pp/yr` TFP peak (~6.5% cumulative level gain, OECD G7 rapid-adoption upper bound)
      - **AI = 0 toggle:** hard zero-AI floor.
-   - Capture rate $\Phi$ starts at `0.62` and is capped at `0.85` (IMF/OECD regulatory drag; never `1.0`), driven primarily by energy/compute/product-market deregulation (#24) and labour activation (#11), with modest EPL weight (#10); the RGDU redesign (#12) has no capture effect since 2026-12-22 (plausible but unquantified, and already counted in its labour-wedge effect). Its weight is not reassigned, so the levers can reach at most ~`0.81`. No source identifies these weights; readers see low / central / high options (`docs/AI_CAPTURE.md`).
+   - Capture rate $\Phi$ starts at `0.62` and is capped at `0.85` (assumption; never `1.0`), raised by energy/compute/product-market deregulation (#24, weight 0.50), labour activation (#11, 0.175) and EPL reform (#10, 0.15); the RGDU redesign (#12) has no capture effect since 2026-12-22 (plausible but unquantified, and already counted in its labour-wedge effect). Its weight is not reassigned, so the levers can reach at most ~`0.81`. No source identifies these weights; readers see low / central / high options (`docs/AI_CAPTURE.md`).
 
 ---
 
