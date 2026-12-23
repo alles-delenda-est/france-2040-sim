@@ -11,7 +11,9 @@
   - `lvt_housing.py`: Mode (a) equal-yield & Mode (b) incremental LVT with exact post-capitalisation base solver & `absorption_loyers` coupled to PLU/ZAN deregulation.
   - `pensions.py`: Single-pocket `CapiModel` port + CPI-indexed transfers + ESA 2010 HLM/CDC financing classification + `2057–2075` macro solvency tail.
   - `apu_e1_e12.py`: 3-bloc Maastricht APU E1–E12 loop (`M = 8.45y`, `β = 3 bp/pt`) & exact cause decomposition (`< 1e-6`).
-- `web/`: React 19 + Vite 7 Campaign Atlas rendering deterministic + Monte Carlo exports and displaying T1/T2/T3 badges on every lever.
+- `web/`: React 19 + Vite 7 Campaign Atlas rendering the deterministic export (no Monte Carlo) and displaying T1/T2/T3 badges on every lever.
+- `web/src/decisions.json`: the decision register, shown on the Atlas and in `docs/METHODOLOGIE.md`.
+- `src/france_2040/doc_tables.py`: writes the result, assumption and decision tables in `docs/`.
 
 ## Setup and checks
 - Install: `pip install -e ".[microsim,dev]"` (policyengine-fr is pinned in `pyproject.toml`).
@@ -19,6 +21,13 @@
 - Export: `python -m france_2040.cli --out web/public/data/atlas-export.json`. It must print
   `policyengine-fr: actif`; it refuses to run without policyengine-fr unless `--skip-microsim`
   is passed on purpose (the Atlas would then lose its household decile table).
+
+## Documentation (keep it current in the same PR)
+- When a modelling decision is made or changed: update `web/src/decisions.json` (public French text), then the
+  text of `docs/METHODOLOGIE.md` and the technical note concerned.
+- When results change: rebuild the export, then run `python -m france_2040.doc_tables`.
+  `tests/test_docs_current.py` fails if a table, a quoted parameter value or a link is out of date.
+- Figures quoted in running text are not all checked by the test: re-read them when results move.
 
 ## Rules
 - Never merge restricted microdata (`data/restricted/`) into the repository.

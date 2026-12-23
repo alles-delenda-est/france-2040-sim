@@ -1,0 +1,136 @@
+[
+  {
+    "date": "2026-12-17",
+    "sujet": "Trajectoire sans réforme",
+    "choix": "Prévision de la Commission européenne à politique inchangée. Le plan du gouvernement n'est montré qu'en comparaison.",
+    "raison": "Aucune économie non votée n'est comptée. Les objectifs pluriannuels officiels ont été manqués à répétition.",
+    "doc": "REFERENCE_PATH.md"
+  },
+  {
+    "date": "2026-12-17",
+    "sujet": "Économies de dépenses supposées (T3)",
+    "choix": "Comptées à 50 % dans le plancher prudent, et à 0 % dans un test de résistance affiché à côté.",
+    "raison": "Aucun modèle ne les justifie : ce sont des hypothèses.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "floor_tier3_haircut": 0.5 }
+  },
+  {
+    "date": "2026-12-17",
+    "sujet": "Stabilisation de la dette",
+    "choix": "C'est un résultat affiché, jamais une condition imposée au modèle.",
+    "raison": "La première version supposait que le paquet complet était viable, au lieu de le vérifier.",
+    "doc": "REVIEW_2026-12-17.md"
+  },
+  {
+    "date": "2026-12-17",
+    "sujet": "Abattement de 10 % sur les pensions",
+    "choix": "Supprimé dans le paquet complet (environ 5 Md€ par an).",
+    "raison": "C'est le volet fiscal de la réforme Équinoxe.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "ir_abattement_pensions_yield": 5.0 }
+  },
+  {
+    "date": "2026-12-17",
+    "sujet": "Financement de la transition vers la capitalisation",
+    "choix": "Emprunt par défaut. Le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG.",
+    "raison": "L'impôt évite la dette de transition, mais à des taux jamais observés : environ 51 points de TVA la première année.",
+    "doc": "TRANSITION_TAX_FINANCING.md"
+  },
+  {
+    "date": "2026-12-18",
+    "sujet": "Retraites du paquet complet",
+    "choix": "Réforme Équinoxe. La bascule « à la chilienne » devient une variante de comparaison.",
+    "raison": "Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075 et décide à elle seule du résultat.",
+    "doc": "PENSION_TRANSITION_CALIBRATION.md"
+  },
+  {
+    "date": "2026-12-18",
+    "sujet": "Prime de risque sur la dette",
+    "choix": "3 points de base par point de dette au-dessus du niveau de fin 2025, active par défaut et sans plafond. Options affichées : 0, 2 et 6.",
+    "raison": "Valeur centrale de l'étude de la Commission. Aucune source ne justifie l'ancien plafond de 400 points de base.",
+    "doc": "RISK_PREMIUM.md",
+    "parametres": { "risk_premium_slope_central": 3.0 }
+  },
+  {
+    "date": "2026-12-18",
+    "sujet": "Taux d'intérêt de base",
+    "choix": "3,75 % sur les nouveaux emprunts (3,5 % auparavant).",
+    "raison": "Taux moyen des émissions 2026 de l'Agence France Trésor : 3,71 %. Reproduit la charge d'intérêts 2027 du budget (environ 91 Md€).",
+    "doc": "RISK_PREMIUM.md",
+    "constantes": { "RATE_STAR": 0.0375 }
+  },
+  {
+    "date": "2026-12-19",
+    "sujet": "Paramètres et niveaux de preuve",
+    "choix": "Un catalogue public indique pour chaque paramètre s'il est sourcé ou supposé. Le niveau T1 s'appelle « chiffrage statutaire ».",
+    "raison": "Les effets budgétaires viennent de rendements unitaires, pas d'une microsimulation ; l'ancien libellé laissait croire l'inverse.",
+    "doc": "METHODOLOGIE.md"
+  },
+  {
+    "date": "2026-12-19",
+    "sujet": "Plafond de la taxe sur le sol",
+    "choix": "Elle ne peut pas prélever plus de 92 % de la rente foncière. Tout manque à gagner est affiché.",
+    "raison": "Sans plafond, la formule donne des taux absurdes : environ 700 % de la valeur du sol par an à 99,5 % de la rente.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "lvt_max_rent_absorption_guard": 0.92 }
+  },
+  {
+    "date": "2026-12-21",
+    "sujet": "Tableau des ménages",
+    "choix": "Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee.",
+    "raison": "L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "vat_household_share": 0.651 }
+  },
+  {
+    "date": "2026-12-21",
+    "sujet": "Baisses de cotisations et salaires",
+    "choix": "50 % de la baisse finit par arriver dans les salaires. Options affichées : 25 % et 75 %.",
+    "raison": "Les études vont de presque 0 à 100 % : la valeur centrale est une hypothèse.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "employer_ssc_wage_pass_through": 0.5 }
+  },
+  {
+    "date": "2026-12-21",
+    "sujet": "Ménages les plus aisés",
+    "choix": "Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés.",
+    "raison": "Le gain affiché pour les 0,1 % les plus aisés venait d'un défaut du panel, pas de la réforme.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "ifi_declared_share_of_market": 0.345 }
+  },
+  {
+    "date": "2026-12-22",
+    "sujet": "Allègements de cotisations au voisinage du SMIC",
+    "choix": "Allègement linéaire jusqu'à 2,5 SMIC, avec un taux au SMIC réduit de 4,05 points : environ 2,1 Md€ par an et +0,10 % de PIB.",
+    "raison": "Atténue la « smicardisation ». La première définition coûtait en réalité environ 32 Md€, et non 2,4.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "smic_rgdu_slope_cost": 2.14, "rgdu_supply_gdp_effect": 0.1 }
+  },
+  {
+    "date": "2026-12-22",
+    "sujet": "Allègements de cotisations et IA",
+    "choix": "Aucun effet sur les gains de l'IA. Le poids de ce levier n'est donné à aucun autre.",
+    "raison": "Le mécanisme est plausible mais non chiffré, et son gain de productivité est déjà compté.",
+    "doc": "AI_CAPTURE.md"
+  },
+  {
+    "date": "2026-12-23",
+    "sujet": "Réformes et gains de l'IA",
+    "choix": "Trois options affichées : sans effet, central, relevé. Le poids de l'assurance chômage passe à la protection de l'emploi.",
+    "raison": "Aucune source ne chiffre ce lien. La protection de l'emploi est la mieux étayée ; rien ne relie l'indemnisation du chômage à l'adoption de l'IA.",
+    "doc": "AI_CAPTURE.md",
+    "parametres": {
+      "ai_capture_weight_dereg": 0.5,
+      "ai_capture_weight_epl": 0.325,
+      "ai_capture_weight_are": 0.0
+    }
+  },
+  {
+    "date": "2026-12-23",
+    "sujet": "Part des gains de l'IA captée sans réforme",
+    "choix": "Reste à 62 %. Laisser le lecteur la faire varier est reporté.",
+    "raison": "Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés.",
+    "doc": "AI_CAPTURE.md",
+    "parametres": { "ai_capture_status_quo": 0.62 }
+  }
+]

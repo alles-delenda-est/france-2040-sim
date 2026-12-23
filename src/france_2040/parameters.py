@@ -599,9 +599,12 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=LVT_MAX_RENT_ABSORPTION_SHARE,
         unit="part de r_land × V0",
         epistemic_status="assumption",
-        bounds=(0.99, 0.999),
-        source="macro/lvt_housing.py (remplace le plafond silencieux à 0,92)",
-        notes="Garde anti-singularité uniquement ; tout déficit de financement est rapporté explicitement.",
+        bounds=(0.80, 0.95),
+        source="macro/lvt_housing.py (revue du 2026-12-19)",
+        notes=(
+            "Garde numérique, bornes conventionnelles : la taxe incrémentale atteint 40 % de la "
+            "valeur du sol par an à 0,92, et environ 700 % à 0,995. Tout manque à gagner est affiché."
+        ),
     ),
     ParameterEntry(
         id="vat_household_share",

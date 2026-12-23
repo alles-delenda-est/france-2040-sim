@@ -30,44 +30,44 @@ in the first years is slightly negative: −9.5 bp under `centrale`, −6.4 unde
 |---|---|---|---|
 | Slope | 3 bp, unsourced | 0 / 2 / **3** / 6 bp, sourced | Literature |
 | Cap | +400 bp | **none** | We found no source for a cap. The ECB's TPI is conditional: its criteria include compliance with the EU fiscal framework, including the Council's recommendations under an excessive deficit procedure, which France is under (press reports, medium confidence). It cannot be assumed to cap French spreads |
-| Floor | −150 bp | −50 bp | A large discount below today's rate is implausible while the euro-area long rate is ~4 %. The floor binds below ~99 % of GDP (`centrale`) or ~107 % (`elevee`); it never binds in the shipped scenarios (lowest premium −44 bp) |
+| Floor | −150 bp | −50 bp | A large discount below today's rate is implausible while the euro-area long rate is ~4 %. The floor binds below ~99 % of GDP (`centrale`) or ~107 % (`elevee`); with the default preset it binds in the flagship (every band and the floor), in the Chile variant (every band) and in the supply-shock package (ambitious band), once debt has fallen that far |
 | Like-for-like | — | A scenario is always measured against a reference computed **with the same premium** (`reference_key`) | Otherwise the premium would be counted as a policy effect |
 | Range warning | — | Years with debt > 200 % of GDP are flagged (`debt_beyond_empirical_range`) | The slopes were estimated on far lower debt |
 
 ## Worked example
 
 Debt reaches 135.7 % of GDP, which is 20 points above today:
-- `aucune`: 3.50 %;
-- `faible`: 3.50 + 0.40 = 3.90 %;
-- **`centrale`: 3.50 + 0.60 = 4.10 %**;
-- `elevee`: 3.50 + 1.20 = 4.70 %.
+- `aucune`: 3.75 %;
+- `faible`: 3.75 + 0.40 = 4.15 %;
+- **`centrale`: 3.75 + 0.60 = 4.35 %**;
+- `elevee`: 3.75 + 1.20 = 4.95 %.
 
-Debt of 315.7 % (200 points above today) under `centrale` gives 3.50 + 6.00 = 9.50 %. The old cap
-would have stopped at 7.50 %.
+Debt of 315.7 % (200 points above today) under `centrale` gives 3.75 + 6.00 = 9.75 %. The old cap
+would have stopped at 7.75 %.
 
 ## Results (prudent floor, AI = 0, Commission reference, borrowing), 2056
 
-> These figures were computed with the base rate at 3.5 %. Since 2026-12-18 it is 3.75 %: in 2056 the flagship is +0.70 % / 48 %, the Chile variant −6.9 % / 128 % and the status quo −25.1 % / 313 % (see RISK_PREMIUM.md, "Base rate"). The comparisons between options are unchanged in direction.
+*Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
 
-| Preset | Status quo: balance / debt | Flagship (Équinoxe): balance / debt | Chile variant: balance / debt | Status quo passes 200 % of GDP |
+<!-- table:risk-premium -->
+| Preset | Status quo | Flagship (Équinoxe) | Chile variant | Status quo passes 200 % of GDP |
 |---|---|---|---|---|
-| `aucune` | −11.5 % / 225 % | +0.6 % / 48 % | −5.7 % / 106 % | 2051 |
-| `faible` | −17.2 % / 263 % | +0.9 % / 44 % | −5.8 % / 112 % | 2048 |
-| **`centrale`** | **−21.9 % / 290 %** | **+1.0 % / 43 %** | **−5.9 % / 117 %** | 2047 |
-| `elevee` | −55.8 % / 438 % (premium up to +16 points) | +1.0 % / 42 % | −7.7 % / 140 % | 2045 |
+| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −3.2 % / 102.5 % (max 0 bp) | −9.7 % / 162.9 % (max 0 bp) | 2049 |
+| `faible` | −19.2 % / 280.9 % (max 292 bp) | −2.8 % / 99.3 % (max 5 bp) | −11.8 % / 185.2 % (max 116 bp) | 2047 |
+| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −2.6 % / 97.8 % (max 7 bp) | −13.8 % / 201.9 % (max 217 bp) | 2046 |
+| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −2.5 % / 96.2 % (max 14 bp) | −30.4 % / 302.1 % (max 936 bp) | 2044 |
+<!-- /table:risk-premium -->
 
-Since 2026-12-18 the flagship package uses Équinoxe; the Chile switch is the preset
-`paquet_complet_variante_chili`. With debt falling below today's level, the flagship's premium
-turns slightly negative, so it does marginally *better* under the higher slopes.
+Each cell: balance / debt in 2056, % of GDP, and the highest premium reached. The flagship uses
+Équinoxe; the Chile switch is the preset `paquet_complet_variante_chili`.
 
 Reading:
-- **The premium mostly decides how badly the no-reform path explodes.** A package that keeps
-  debt near or below today's level is barely affected: 42–48 % for the flagship, 106–140 %
-  for the Chile variant.
-- Removing the old cap did not change either package's result. The cap only bound on the
-  status quo.
-- The Atlas shows this table for every scenario, with the debt the premium explains under the
-  default preset ("dont effet de la prime").
+- **The premium mostly decides how badly the no-reform path explodes.** The flagship keeps debt near
+  or below today's level, so it is barely affected: 96–103 % of GDP across the presets.
+- **The Chile variant is exposed.** Its debt passes 200 % of GDP under the default preset, and the
+  premium adds about 39 points of debt by 2056 (162.9 % without it, 201.9 % with it).
+- The old +400 bp cap would now bind on the status quo, and on the Chile variant under `elevee`.
+- The Atlas shows this table for every scenario.
 
 ## Market check (mid-December 2026)
 
@@ -116,7 +116,8 @@ Sources:
     stock.
   - At 3.75 % the model gives 91.3 Md€ of APU interest in 2027 (PLF 2027: ~91), and passes 100 Md€
     in 2028 as the PLF says. At 3.5 % it gave 89.8, and 99.6 in 2028.
-  - Effect on the headline (2056, floor, Commission reference):
+  - Effect on the headline when it was adopted (2056, floor, Commission reference; current results
+    are in the table above):
 
     | | 3.5 % | 3.75 % |
     |---|---|---|

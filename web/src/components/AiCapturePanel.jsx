@@ -2,6 +2,8 @@
 // the selected band (AI on, borrowing) under each option, each against a reference with the same
 // option. Hidden when no lever of the scenario moves the capture rate (all options identical).
 
+import DocLink from './DocLink.jsx'
+
 function fmt(v, digits = 1) {
   if (typeof v !== 'number' || !Number.isFinite(v)) return '–'
   const r = Number(v.toFixed(digits))
@@ -79,8 +81,8 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
         n&apos;avons trouvé aucune étude directe. L&apos;assurance chômage n&apos;a plus de poids, faute
         d&apos;étude reliant l&apos;indemnisation à l&apos;adoption de l&apos;IA. La part captée sans réforme
         (62 %) est aussi une hypothèse ; elle pèse surtout sur l&apos;écart avec le statu quo. « Dette
-        stabilisée » : déficit ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Voir
-        docs/AI_CAPTURE.md.
+        stabilisée » : déficit ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Voir{' '}
+        <DocLink file="AI_CAPTURE.md" />.
       </small>
     </section>
   )

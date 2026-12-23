@@ -2,6 +2,8 @@
 // borrowing, default reference) under each preset, each against a reference with the same
 // premium. The default preset is highlighted.
 
+import DocLink from './DocLink.jsx'
+
 function fmt(v, digits = 1) {
   if (typeof v !== 'number' || !Number.isFinite(v)) return '–'
   const r = Number(v.toFixed(digits))
@@ -76,8 +78,8 @@ export default function RiskPremiumPanel({ sensitivity, presets, defaultPreset, 
         de stress de la Commission : 6 pb. Pas de plafond : nous n&apos;avons trouvé aucune source qui en
         justifie un, et le bouclier de la BCE (TPI) est conditionnel au respect du cadre budgétaire
         européen ; on ne peut pas supposer qu&apos;il plafonnerait les taux français. Au-delà du seuil
-        indiqué, ces pentes sont extrapolées hors de l&apos;échantillon d&apos;estimation. Voir
-        docs/RISK_PREMIUM.md.
+        indiqué, ces pentes sont extrapolées hors de l&apos;échantillon d&apos;estimation. Voir{' '}
+        <DocLink file="RISK_PREMIUM.md" />.
       </small>
     </section>
   )
