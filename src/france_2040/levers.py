@@ -217,7 +217,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Réduit l'incertitude contentieuse (canal basse confiance : poids modéré dans Φ, sans double compte).",
+        summary="Réduit l'incertitude contentieuse (canal basse confiance : poids 0,325 dans la captation IA Φ, hypothèse, sans double compte).",
         citation="Bartelsman et al. (2016) ; Cette, Lopez & Mairesse NBER WP 22603 ; France Stratégie (2024)",
     ),
     LeverSpec(

@@ -44,7 +44,7 @@ Every slider displays a visible tier badge; Tier 1 levers that also induce a mac
 | | 7 | `tva_normal` | **T1** (+T2) | Shift 20% standard VAT (static BDF incidence + supply/wedge) |
 | **C. Labour Wedge & Labour Market** | 8 | `cotis_patronales_delta` | **T1** (+T2) | Shift employer cotisations (`make_cotisations_patronales_delta_reform`) + `cout_du_travail` employment band (Haut Conseil / CAE Focus) |
 | | 9 | `csg_activite_delta` | **T1** (+T2) | Shift activity or all-bases CSG |
-| | 10 | `travail_licenciement` | **T2** | EPL / CDI predictability reform (low-confidence channel; modest weight in $\Phi$, not main driver) |
+| | 10 | `travail_licenciement` | **T2** | EPL / CDI predictability reform (low-confidence channel; weight 0.325 in $\Phi$, second to #24, an assumption) |
 | | 11 | `travail_assurance_chomage` | **T1** (+T2) | ARE replacement/duration/degressivity (2026 baseline: 57%, 18/22.5/27m, 30% deg. > €92.57/day, RC cap) |
 | | 12 | `smic_rgdu_slope` | **T1** (+T2) | Move the **2026 RGDU** (`P = 1.75`, `Tmin = 2%`, exit `3 SMIC`, frozen SMIC ref `1,823.03 €`) towards a linear relief to `2.5 SMIC` (`P = 1`, `Tmin = 0`, SMIC rate −4.05 pts); static cost from `macro/rgdu_cost.py` (~2.1 Md€ at intensity 1) |
 | **D. Pensions & Capitalisation** | 13 | `pension_mode` | **T2** | PAYG / Équinoxe / Sweden NDC+PPM / Chile funded (`CapiModel` single-pocket + CPI-indexed transfers + 2057–2075 tail) |

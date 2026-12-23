@@ -179,7 +179,7 @@ def test_rgdu_lever_no_longer_moves_ai_capture_or_panel_reallocation():
 
 def test_rgdu_weight_in_ai_capture_is_not_reassigned():
     """Decision 2026-12-22/23: RGDU leaves the AI-capture rate and its weight goes to no other
-    lever, so #24, #11 and #10 at full strength reach ~0.81, not PHI_CEILING (0.85)."""
+    lever, so #24 and #10 at full strength reach ~0.81, not PHI_CEILING (0.85)."""
     from france_2040.macro.ai_productivity import (
         PHI_CEILING,
         PHI_STATUS_QUO,

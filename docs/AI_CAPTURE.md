@@ -16,9 +16,14 @@ The AI productivity path of the frontier is multiplied by a French capture rate 
 
 **Unemployment insurance (#11) has no weight since 2026-12-23.** Its 0.175 moved to employment
 protection (0.15 → 0.325; Patrick's decision, on this review's evidence). The sum of the weights is
-unchanged, so 0.325 is a reallocation, not an estimate. No published figure changed, because every
-preset sets both levers to the same intensity (a test checks this). A scenario that cuts
-unemployment benefits without easing employment protection now gets no AI gain from it.
+unchanged, so 0.325 is a reallocation, not an estimate. No published result changed, because every
+preset sets both levers to the same intensity (a test checks this). A scenario that set them
+differently would change, in both directions (central band, all other levers at status quo):
+
+| Lever alone, at full strength | Φ before | Φ now | Debt 2056 before, % GDP | Debt 2056 now, % GDP |
+|---|---|---|---|---|
+| Employment protection (#10) | 0.655 | 0.695 | 261.0 | 258.0 |
+| Unemployment insurance (#11) | 0.660 | 0.620 | 230.9 | 233.6 |
 
 The minimum-wage relief redesign (#12) is excluded (decision 2026-12-22). Its former weight (0.175)
 was not given to another lever, so the central case tops out at 0.81.
