@@ -102,8 +102,8 @@ higher rate applies to **all** public debt, not only the transition's. Chile mod
 
 | Reference | Extra public debt, 2040 | Extra public debt, 2056 | Average rate on all debt, 2056 (Chile vs Équinoxe) |
 |---|---|---|---|
-| commission | +2.2 tn€ (+48 pts of GDP) | **+14.9 tn€ (+194 pts)** | 10.7 % vs 6.9 % |
-| officiel | +2.1 tn€ (+44 pts) | +8.4 tn€ (+109 pts) | 5.8 % vs 3.6 % |
+| commission | +2.2 tn€ (+48 pts of GDP) | **+15.4 tn€ (+201 pts)** | 11.0 % vs 7.2 % |
+| officiel | +2.1 tn€ (+44 pts) | +8.6 tn€ (+112 pts) | 6.0 % vs 3.8 % |
 
 **The risk-premium assumption is one of the most important parameters in the model.** Its
 sourced presets and sensitivity are in RISK_PREMIUM.md.
@@ -124,9 +124,9 @@ a year of HLM sales. Transition financed by borrowing.
 | officiel | Chile switch (variant) | −0.1 % / 107.3 % | −3.0 % / 67.5 % |
 <!-- /table:pension-headline -->
 
-**The Chile switch decides the package's result.** Against the Commission reference, the package stabilises
-debt with Équinoxe alone and does not once the Chile switch is added. This is why the flagship uses Équinoxe since
-2026-12-18.
+**The Chile switch adds about 40 points of GDP of debt by 2040.** The flagship uses Équinoxe alone since
+2026-12-18 for this reason. At that date the package stabilised debt at the floor with Équinoxe alone. Since
+2026-12-23, pension savings are counted net of the tax they lose, and it no longer does (Commission reference).
 
 ## Tax-financed option
 

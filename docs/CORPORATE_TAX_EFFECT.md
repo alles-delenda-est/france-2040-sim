@@ -1,6 +1,8 @@
 # Corporate and production taxes: long-run effect on GDP
 
-> **Evidence review of 23 December 2026. No value has been changed yet.** It covers lever #23
+> **Evidence review of 23 December 2026. No value has been changed yet.** Its simulation figures predate the
+> deduction of the tax lost on pension savings (same day), which adds 3.3 points of GDP to the flagship's 2040 debt.
+> It covers lever #23
 > `is_impots_prod` in this model (+0.20 % of GDP per point) and the corporate-tax effect in
 > `budget_fr_sim_test` (+0.04). It was written by an AI research agent; "I" and "my" refer to it. The
 > central calculation and the main quotations were then checked against the saved sources. Several papers were

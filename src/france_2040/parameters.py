@@ -89,6 +89,10 @@ FLOOR_TIER3_HAIRCUT: float = 0.5  # Prudent / AI = 0 floor realizes 50% of posit
 IR_BEHAVIOURAL_EROSION_SHARE: float = 0.20  # symmetric -> budget_fr_sim_test comp.recup.ir
 PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
 AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
+# A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
+# Share of the gross saving lost that way (decision 2026-12-23, values of budget_fr_sim_test):
+BENEFIT_TAX_RETURN_SHARE: float = 0.20  # comp.offset.prestations: uniform pension or ARE cut
+HIGH_PENSION_TAX_RETURN_SHARE: float = 0.38  # comp.offset.pensions_hautes: pensions > 2,000 EUR
 
 BAND_MULTIPLIERS: dict[str, float] = {
     "prudent": 0.65,
@@ -258,7 +262,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="sourced",
         bounds=(0.30, 0.42),
         source="Unédic 2026 (masse ARE ~37 Md€)",
-        notes="Effet statique brut hors retour à l'emploi T2.",
+        notes="Montant brut ; le retour en impôts et en aides (20 %) est déduit à part.",
     ),
     ParameterEntry(
         id="smic_rgdu_slope_cost",
@@ -345,7 +349,10 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="sourced",
         bounds=(3.8, 4.8),
         source="COR / DREES 2026 (1 pp sur ~435 Md€ de pensions totales)",
-        notes="Réconcilié depuis 8,2 Md€/pp (cumul 2 ans) vers l'effet 1 pp plein régime.",
+        notes=(
+            "Réconcilié depuis 8,2 Md€/pp (cumul 2 ans) vers l'effet 1 pp plein régime. Montant "
+            "brut ; le retour en impôts et en aides (20 %) est déduit à part."
+        ),
     ),
     ParameterEntry(
         id="equinoxe_savings",
@@ -356,7 +363,43 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="assumption",
         bounds=(14.0, 24.0),
         source="CapiModel equinoxeSavings (critique.md)",
-        notes="Hypothèse paramétrique sur la réduction progressive des hautes pensions.",
+        notes=(
+            "Hypothèse paramétrique sur la réduction progressive des hautes pensions. Montant "
+            "brut (baisse des pensions versées) ; le retour en impôts (38 %) est déduit à part."
+        ),
+    ),
+    ParameterEntry(
+        id="benefit_tax_return_share",
+        category="pensions",
+        label="Économie sur une prestation perdue en impôts et en aides",
+        value=BENEFIT_TAX_RETURN_SHARE,
+        unit="part de l'économie",
+        epistemic_status="sourced",
+        bounds=(0.0, 0.30),
+        source="IPP, Note n° 129 (sept. 2026) ; budget_fr_sim_test comp.offset.prestations",
+        notes=(
+            "Un gel des pensions de base économise 6,6 Md€ bruts mais 5,2 Md€ nets (−21,2 %) : "
+            "moins d'IR et de CSG, plus d'aides sous conditions de ressources. Appliqué à "
+            "l'indexation des pensions, aux baisses automatiques du mode suédois et, par "
+            "extension, à l'assurance chômage."
+        ),
+    ),
+    ParameterEntry(
+        id="high_pension_tax_return_share",
+        category="pensions",
+        label="Économie sur les pensions élevées perdue en impôts",
+        value=HIGH_PENSION_TAX_RETURN_SHARE,
+        unit="part de l'économie",
+        epistemic_status="sourced",
+        bounds=(0.35, 0.45),
+        source=(
+            "budget_fr_sim_test comp.offset.pensions_hautes : barème de l'IR (tranches à 30 et "
+            "41 %) et CSG-CRDS-CASA à 9,1 % ; DREES ; IPP, Note n° 129"
+        ),
+        notes=(
+            "Pensions de plus de 2 000 € bruts par mois, celles que vise la réforme Équinoxe. "
+            "Plus forte que le retour moyen (20 %), car ces pensions sont plus imposées."
+        ),
     ),
     ParameterEntry(
         id="sweden_transition_cost_factor",

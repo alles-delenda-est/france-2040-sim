@@ -17,7 +17,11 @@ from france_2040.config import (
     TAIL_END_YEAR,
 )
 from france_2040.macro.reference_path import interp_table, pension_ageing_cost_pct
-from france_2040.parameters import SWEDEN_COST_FACTOR
+from france_2040.parameters import (
+    BENEFIT_TAX_RETURN_SHARE,
+    HIGH_PENSION_TAX_RETURN_SHARE,
+    SWEDEN_COST_FACTOR,
+)
 
 # ---------------------------------------------------------------------------------------------
 # Chile-mode (pension_mode 3) calibration to CapiModel `chili_finance`, consolidated basis
@@ -94,6 +98,10 @@ class PensionYearRow:
     levy_capacity_md: float
     # Flows into the consolidated APU accounts, vs the status-quo pension system (nominal Md):
     reform_effect_md: float  # savings from age / indexation / Équinoxe / ABM (+ = better balance)
+    # Income tax and CSG lost (and means-tested benefits added) because pensions are lower.
+    # A cost of the APU as a whole, not of the pension system: reform_effect_md stays gross.
+    # The age lever has its own offset (AGE_EROSION_SHARE, applied in the simulator).
+    tax_return_md: float
     transition_cost_md: float  # diverted contributions net of PAYG phase-out (- = cost)
     state_transfer_memo_md: float  # intra-APU transfer: nets to zero, NOT in the balance
 
@@ -127,7 +135,8 @@ def project_pension_module(
     Équinoxe, Swedish ABM cuts; these move household income, hence demand) and
     ``transition_cost_md`` (contributions diverted to funded accounts outside general
     government, net of the later PAYG phase-out; no demand effect). ``transition_debt_md``
-    is a memo: the cumulative debt of the pension-system switch alone (Équinoxe or ABM savings
+    is a memo of the pension system alone, before ``tax_return_md`` (tax lost on the pensions cut,
+    deducted by the simulator): the cumulative debt of the switch alone (Équinoxe or ABM savings
     plus the funded transition cost, excluding the separate age and indexation levers), at
     ``rate_d``.
 
@@ -188,6 +197,10 @@ def project_pension_module(
         # indexation), which are separate levers in France 2040
         mode_effect_md = equinoxe_savings_md * i_factor
         reform_effect_md = (age_savings_md + index_savings_md) * i_factor + mode_effect_md
+        tax_return_md = (
+            BENEFIT_TAX_RETURN_SHARE * index_savings_md
+            + HIGH_PENSION_TAX_RETURN_SHARE * equinoxe_savings_md
+        ) * i_factor
         if pension_mode == 3:
             # Gross cost net of the PAYG run-off (CapiModel calibration, see above)
             transition_cost_md = -interp_table(CHILE_COST_RATIO_KNOTS, y) * diverted_contrib_md
@@ -207,6 +220,7 @@ def project_pension_module(
             capped = max(payg_net_flow, -2.0 * i_factor)
             reform_effect_md += capped - payg_net_flow
             mode_effect_md += capped - payg_net_flow
+            tax_return_md += BENEFIT_TAX_RETURN_SHARE * (capped - payg_net_flow)
             payg_net_flow = capped
 
         # Memo: cumulative debt of the pension-system SWITCH (Équinoxe/ABM savings + funded
@@ -257,6 +271,7 @@ def project_pension_module(
                 tauk_sweep_md=tau_k_sweep,
                 levy_capacity_md=levy_capacity_md,
                 reform_effect_md=reform_effect_md,
+                tax_return_md=tax_return_md,
                 transition_cost_md=transition_cost_md,
                 state_transfer_memo_md=round(state_transfer_memo_md, 2),
             )

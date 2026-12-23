@@ -149,6 +149,14 @@
   },
   {
     "date": "2026-12-23",
+    "sujet": "Économies sur les pensions et le chômage",
+    "choix": "Comptées après les impôts perdus : 20 % en moins en général, 38 % en moins sur les pensions élevées que vise Équinoxe.",
+    "raison": "Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "benefit_tax_return_share": 0.2, "high_pension_tax_return_share": 0.38 }
+  },
+  {
+    "date": "2026-12-23",
     "sujet": "Part des gains de l'IA captée sans réforme",
     "choix": "Reste à 62 %. Laisser le lecteur la faire varier est reporté.",
     "raison": "Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés.",
