@@ -84,6 +84,11 @@ and the funded-pension transition was 35–100 times too small.
   Patrick chose a linear relief to 2.5 SMIC (SMIC rate −4.05 pts, no floor): the trap falls
   from 0.54 to 0.24 per euro for ~2.1 bn, costed on Insee's EQTP distribution.
 
+- **AI capture is an assumption, not a finding (2026-12-23).** No source gives the share of AI gains
+  France captures or how reforms raise it. The best evidence (employment protection) had the lowest
+  weight and unemployment insurance has none. Readers now see low / central / high; the choice moves
+  2040 debt by about 2 points and no conclusion (`docs/AI_CAPTURE.md`).
+
 ## Open questions
 
 - Household table:

@@ -3,6 +3,7 @@ import LeverCatalog from './components/LeverCatalog.jsx'
 import ScenarioCharts from './components/ScenarioCharts.jsx'
 import TransitionTaxPanel from './components/TransitionTaxPanel.jsx'
 import RiskPremiumPanel from './components/RiskPremiumPanel.jsx'
+import AiCapturePanel from './components/AiCapturePanel.jsx'
 import ReferenceWarning from './components/ReferenceWarning.jsx'
 import ParameterCatalogue from './components/ParameterCatalogue.jsx'
 
@@ -185,6 +186,12 @@ export default function App() {
         presets={data.risk_premium_presets}
         defaultPreset={data.risk_premium_default}
         debtMaxPct={data.risk_premium_empirical_debt_max_pct}
+      />
+
+      <AiCapturePanel
+        sensitivity={baseScenario.ai_capture_sensitivity}
+        labels={data.ai_capture_labels}
+        defaultOption={data.ai_capture_default}
       />
 
       <LeverCatalog

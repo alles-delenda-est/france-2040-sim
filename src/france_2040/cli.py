@@ -9,6 +9,13 @@ from pathlib import Path
 
 from france_2040.config import BANDS
 from france_2040.levers import LEVERS, TIER_LABELS
+from france_2040.macro.ai_productivity import (
+    AI_CAPTURE_LABELS,
+    AI_CAPTURE_LIFT_MULTIPLIER,
+    DEFAULT_AI_CAPTURE,
+    ai_capture_scores,
+    compute_capture_rate_phi,
+)
 from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
 from france_2040.macro.risk_premium import (
     DEFAULT_RISK_PREMIUM,
@@ -86,6 +93,30 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             }
         return out
 
+    def ai_capture_sensitivity(preset) -> dict[str, object]:
+        """Central band (AI on, borrowing) under each assumption on how far reforms raise France's
+        share of AI gains, each measured against a reference with the SAME assumption."""
+        is_ref = preset.id == "statu_quo"
+        out: dict[str, object] = {}
+        for option in AI_CAPTURE_LIFT_MULTIPLIER:
+            req = SimulationRequest(
+                levers=preset.levers,
+                financement=preset.financement,
+                band="central",
+                ai_capture=option,
+            )
+            res = run_simulation(
+                req, panel=panel, reference_result=None if is_ref else ref_for(req)
+            )
+            out[option] = {
+                **_headline(res),
+                "capture_rate": compute_capture_rate_phi(
+                    **ai_capture_scores(preset.levers), preset=option
+                ),
+                "ai_gain_2040_pct": res.gdp_channels_2040_pct["ai_tfp_level"],
+            }
+        return out
+
     # Reference paths shown in the warning: prudent floor, AI = 0, i.e. no assumption that
     # appears in no official source (this is also what is checked against the sources)
     floor_refs = {v: ref_for(floor_request(PRESETS[0], v, "deficit")) for v in REFERENCE_VARIANTS}
@@ -146,6 +177,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "financement": preset.financement,
             **main,
             "risk_premium_sensitivity": premium_sensitivity(preset),
+            "ai_capture_sensitivity": ai_capture_sensitivity(preset),
         }
         # A funded-pension transition can be financed by borrowing (default), a rise in the
         # standard VAT rate, the removal of the reduced VAT rates (capped: the rest is borrowed)
@@ -164,11 +196,13 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "1.9.0",
+        "schema_version": "1.10.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
         "risk_premium_default": DEFAULT_RISK_PREMIUM,
         "risk_premium_presets": {k: RP_LABELS[k] for k in RISK_PREMIUM_PRESETS},
         "risk_premium_empirical_debt_max_pct": 100.0 * EMPIRICAL_DEBT_RANGE_MAX,
+        "ai_capture_default": DEFAULT_AI_CAPTURE,
+        "ai_capture_labels": AI_CAPTURE_LABELS,
         "band_multipliers": BAND_MULTIPLIERS,
         "floor_tier3_haircut": FLOOR_TIER3_HAIRCUT,
         "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},

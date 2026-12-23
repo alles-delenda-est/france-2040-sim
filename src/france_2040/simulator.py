@@ -20,7 +20,14 @@ from france_2040.config import (
     FinancementMode,
 )
 from france_2040.levers import LEVER_BY_ID
-from france_2040.macro.ai_productivity import AiYearEffect, compute_ai_tfp_path
+from france_2040.macro.ai_productivity import (
+    DEFAULT_AI_CAPTURE,
+    AiCapturePreset,
+    AiYearEffect,
+    ai_capture_scores,
+    compute_ai_tfp_path,
+    validate_ai_capture,
+)
 from france_2040.macro.apu_e1_e12 import YearlyApuRow, project_apu_e1_e12
 from france_2040.macro.lvt_housing import (
     LvtIncrementalState,
@@ -92,6 +99,8 @@ class SimulationRequest:
     reference_variant: ReferenceVariant = DEFAULT_REFERENCE_VARIANT
     # Sovereign risk premium on new borrowing (macro/risk_premium.py); on by default
     risk_premium: RiskPremiumPreset = DEFAULT_RISK_PREMIUM
+    # How far reforms raise France's share of AI gains (macro/ai_productivity.py, docs/AI_CAPTURE.md)
+    ai_capture: AiCapturePreset = DEFAULT_AI_CAPTURE
 
 
 @dataclass(frozen=True)
@@ -124,13 +133,21 @@ def reference_request_for(request: SimulationRequest) -> SimulationRequest:
         sigma_zero_floor=request.sigma_zero_floor,
         reference_variant=request.reference_variant,
         risk_premium=request.risk_premium,
+        ai_capture=request.ai_capture,
     )
 
 
 def reference_key(req: SimulationRequest) -> tuple[object, ...]:
     # Effective AI, as the simulator applies it (the floor switches AI off)
     effective_ai = req.ai_enabled and not req.sigma_zero_floor
-    return (req.reference_variant, req.band, effective_ai, req.sigma_zero_floor, req.risk_premium)
+    return (
+        req.reference_variant,
+        req.band,
+        effective_ai,
+        req.sigma_zero_floor,
+        req.risk_premium,
+        req.ai_capture,
+    )
 
 
 def _band_multiplier(band: EpistemicBand) -> float:
@@ -293,6 +310,7 @@ def run_simulation(
         )
     validate_variant(request.reference_variant)
     validate_preset(request.risk_premium)
+    validate_ai_capture(request.ai_capture)
     if reference_result is not None:
         got, want = reference_key(reference_result.request), reference_key(request)
         if got != want:
@@ -324,13 +342,8 @@ def run_simulation(
         years,
         request.band,
         ai_enabled=request.ai_enabled and not request.sigma_zero_floor,
-        energie_dereg=request.levers.get("energie_deregulation", 0.0),
-        are_activation_score=max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
-        # The RGDU redesign no longer feeds the AI-capture rate: the mechanism is plausible but
-        # unquantified, and its productivity gain is already counted in the labour wedge
-        # (RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY).
-        rgdu_reform=0.0,
-        epl_reform=request.levers.get("travail_licenciement", 0.0),
+        **ai_capture_scores(request.levers),
+        capture_preset=request.ai_capture,
     )
 
     ex_ante_series: list[float] = []

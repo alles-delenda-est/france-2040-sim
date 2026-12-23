@@ -1,0 +1,104 @@
+"""AI-capture options (low / central / high) and their catalogue entries (docs/AI_CAPTURE.md)."""
+
+from __future__ import annotations
+
+import pytest
+
+from france_2040.macro.ai_productivity import (
+    AI_CAPTURE_LABELS,
+    AI_CAPTURE_LIFT_MULTIPLIER,
+    DEFAULT_AI_CAPTURE,
+    PHI_CEILING,
+    PHI_STATUS_QUO,
+    ai_capture_scores,
+    compute_capture_rate_phi,
+)
+from france_2040.panel.generator import build_synthetic_panel
+from france_2040.parameters import PARAMETER_BY_ID
+from france_2040.presets import PRESET_BY_ID, PRESETS
+from france_2040.simulator import SimulationRequest, reference_request_for, run_simulation
+
+
+@pytest.fixture(scope="module")
+def panel():
+    return build_synthetic_panel()
+
+
+def _phi(levers, option):
+    return compute_capture_rate_phi(**ai_capture_scores(levers), preset=option)
+
+
+# Worked examples, by hand: 0.62 + 0.23 x multiplier x (0.50 D + 0.175 U + 0.15 E)
+@pytest.mark.parametrize(
+    ("preset_id", "option", "expected"),
+    [
+        ("statu_quo", "haute", 0.62),
+        ("choc_offre_etat", "nulle", 0.62),
+        ("choc_offre_etat", "centrale", 0.743625),  # lift 0.375 + 0.0875 + 0.075 = 0.5375
+        ("choc_offre_etat", "haute", 0.769848),  # lift 0.5375 / 0.825
+        ("paquet_complet_2040", "centrale", 0.791063),  # lift 0.50 + 0.13125 + 0.1125
+        ("paquet_complet_2040", "haute", 0.827348),
+    ],
+)
+def test_capture_rate_worked_examples(preset_id, option, expected):
+    assert _phi(PRESET_BY_ID[preset_id].levers, option) == pytest.approx(expected, abs=1e-6)
+
+
+def test_high_option_reaches_the_ceiling_only_at_full_strength():
+    full = {
+        "energie_deregulation": 1.0,
+        "travail_assurance_chomage": -20.0,
+        "travail_licenciement": 1.0,
+    }
+    assert _phi(full, "haute") == pytest.approx(PHI_CEILING)
+    assert _phi(full, "centrale") == pytest.approx(0.80975)
+    assert _phi(full, "nulle") == pytest.approx(PHI_STATUS_QUO)
+
+
+def test_rgdu_and_benefit_increase_do_not_move_capture():
+    assert _phi({"smic_rgdu_slope": 1.0}, "haute") == pytest.approx(PHI_STATUS_QUO)
+    assert _phi({"travail_assurance_chomage": 15.0}, "haute") == pytest.approx(PHI_STATUS_QUO)
+
+
+def test_default_is_central_and_options_are_ordered(panel):
+    p = PRESET_BY_ID["choc_offre_etat"]
+
+    def debt_2056(**kw):
+        req = SimulationRequest(levers=p.levers, financement=p.financement, **kw)
+        return run_simulation(req, panel=panel).apu_rows[-1].debt_pct_gdp
+
+    default, low, central, high = (
+        debt_2056(),
+        debt_2056(ai_capture="nulle"),
+        debt_2056(ai_capture="centrale"),
+        debt_2056(ai_capture="haute"),
+    )
+    assert DEFAULT_AI_CAPTURE == "centrale"
+    assert default == central
+    assert low > central > high
+
+
+def test_unknown_option_is_refused_and_reference_follows_the_request(panel):
+    with pytest.raises(ValueError, match="ai_capture"):
+        run_simulation(
+            SimulationRequest(levers={}, financement={}, ai_capture="forte"), panel=panel
+        )
+    req = SimulationRequest(levers={}, financement={}, ai_capture="haute")
+    assert reference_request_for(req).ai_capture == "haute"
+
+
+def test_capture_parameters_are_catalogued_as_assumptions():
+    ids = ("status_quo", "ceiling", "weight_dereg", "weight_are", "weight_epl")
+    entries = [PARAMETER_BY_ID[f"ai_capture_{i}"] for i in ids]
+    for e in entries:
+        assert e.epistemic_status == "assumption"
+        assert e.bounds[0] <= e.value <= e.bounds[1]
+    assert [e.value for e in entries] == [0.62, 0.85, 0.50, 0.175, 0.15]
+    assert set(AI_CAPTURE_LABELS) == set(AI_CAPTURE_LIFT_MULTIPLIER)
+
+
+def test_moving_unemployment_insurance_weight_to_employment_protection_is_neutral_in_presets():
+    """docs/AI_CAPTURE.md: every preset sets both levers to the same intensity."""
+    for p in PRESETS:
+        s = ai_capture_scores(p.levers)
+        assert s["are_activation_score"] == pytest.approx(s["epl_reform"])
