@@ -152,8 +152,16 @@ def _calibrate_rental_income(
     ``total_eur`` and the wealthiest ``top_share`` of households average ``top_mean_eur``."""
     if total_eur <= 0.0 or top_mean_eur <= 0.0 or not 0.0 < top_share < 1.0:
         raise ValueError("rental income targets must be positive and top_share in (0, 1)")
+    if not (
+        np.all(np.isfinite(wealth))
+        and np.all(np.isfinite(weights))
+        and float(np.sum(weights)) > 0.0
+    ):
+        raise ValueError("wealth and weights must be finite with positive total weight")
     w_pos = np.maximum(wealth, 0.0)
-    scale = float(np.median(w_pos[w_pos > 0])) if np.any(w_pos > 0) else 1.0
+    if not np.any(w_pos > 0.0):
+        raise ValueError("rental income calibration requires positive wealth")
+    scale = float(np.median(w_pos[w_pos > 0]))
     x0 = w_pos / scale
     order = np.argsort(-w_pos, kind="mergesort")
     cum = np.cumsum(weights[order]) / float(np.sum(weights))
@@ -162,7 +170,7 @@ def _calibrate_rental_income(
     target = top_mean_eur * float(np.sum(weights[top])) / total_eur  # top group's share
 
     def top_share_of(beta: float) -> float:
-        x = x0**beta
+        x = np.where(w_pos > 0.0, x0**beta, 0.0)
         return float(np.sum(weights[top] * x[top]) / np.sum(weights * x))
 
     lo, hi = 0.0, 4.0
@@ -174,7 +182,7 @@ def _calibrate_rental_income(
             lo = mid
         else:
             hi = mid
-    x = x0 ** (0.5 * (lo + hi))
+    x = np.where(w_pos > 0.0, x0 ** (0.5 * (lo + hi)), 0.0)
     return x * (total_eur / float(np.sum(weights * x)))
 
 
@@ -336,6 +344,7 @@ def build_synthetic_panel(
         )
     else:
         raise RuntimeError("pension cap did not converge")
+    pension_retraite = np.minimum(pension_retraite, pen_cap)
     revenus_capital = (
         np.maximum(income_eur * cap_share, 0.03 * np.maximum(wealth_eur - 120_000.0, 0.0) * 0.25)
         + pension_excess
@@ -374,9 +383,10 @@ def build_synthetic_panel(
     # (raked) weights to two DGFiP facts: the declared total, and the average of the ~186,000
     # IFI households (taken as the wealthiest 186,000 households). Before, it was a share of
     # income for every household: 79.5 Md EUR, with 205 kEUR a year on average for the top
-    # 0.1 % by income. Every household gets some (no landlord/non-landlord split).
+    # 0.1 % by income. Only property owners receive rental income so tenants are not given
+    # notional rents (or S3 rent-exemption gains without owning property).
     revenus_fonciers = _calibrate_rental_income(
-        wealth_eur,
+        np.where(is_owner, wealth_eur, 0.0),
         raked_w,
         total_eur=tables.macro_targets_2026["revenus_fonciers_meur"] * 1e6,
         top_mean_eur=tables.macro_targets_2026["revenus_fonciers_moyen_foyers_ifi_eur"],
