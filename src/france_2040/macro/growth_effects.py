@@ -1,0 +1,130 @@
+"""Long-run effects of the reforms on the level of GDP (docs/GROWTH_EFFECTS.md).
+
+Each lever has a low, central and high effect size (``parameters.GROWTH_EFFECT_RANGES``). A band
+is a consistent mood about the reforms, not a common multiplier: the prudent band takes LOW gains
+and HIGH costs, the ambitious band the opposite. The very pessimistic case (``sigma_zero_floor``)
+counts no gain at all and keeps the costs at their high value (Patrick, 2026-12-23).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Literal
+
+from france_2040.config import EpistemicBand
+from france_2040.parameters import (
+    GROWTH_EFFECT_RANGES,
+    YIELD_CSG_ALL_BASES_MD_PER_PT,
+    YIELD_TVA_NORMAL_MD_PER_PT,
+)
+
+EffectSize = Literal["basse", "centrale", "haute"]
+_INDEX: dict[EffectSize, int] = {"basse": 0, "centrale": 1, "haute": 2}
+GAIN_SIZE: dict[EpistemicBand, EffectSize] = {
+    "prudent": "basse",
+    "central": "centrale",
+    "ambitieux": "haute",
+}
+COST_SIZE: dict[EpistemicBand, EffectSize] = {
+    "prudent": "haute",
+    "central": "centrale",
+    "ambitieux": "basse",
+}
+
+# Size of the corporate-tax effect: the band's own value by default, or the reader's choice.
+CORPORATE_EFFECT_LABELS: dict[EffectSize, str] = {
+    "basse": "Effet faible",
+    "centrale": "Effet central",
+    "haute": "Effet élevé",
+}
+
+# Result channels shown in the Atlas -> levers they contain.
+CHANNELS: dict[str, tuple[str, ...]] = {
+    "labour_wedge": ("cotis_patronales_delta", "smic_rgdu_slope", "travail_assurance_chomage"),
+    "age_legal_participation": ("age_legal",),
+    "housing_plu_mobility": ("logement_offre_plu",),
+    "corporate_capital_is": ("is_impots_prod",),
+    "energy_industrial": ("energie_deregulation",),
+    "immigration_mix": ("immigration_selection",),
+    "household_taxes": ("tva_normal", "csg_activite_delta", "ir_bareme_delta"),
+}
+# Levers whose RISE lowers GDP; for the others a higher setting raises it.
+_TAX_LIKE = frozenset(
+    {
+        "cotis_patronales_delta",
+        "travail_assurance_chomage",
+        "is_impots_prod",
+        "tva_normal",
+        "csg_activite_delta",
+        "ir_bareme_delta",
+    }
+)
+
+
+def validate_corporate_effect(size: str | None) -> None:
+    if size is not None and size not in _INDEX:
+        raise ValueError(f"corporate_effect must be None or one of {tuple(_INDEX)}, got {size!r}")
+
+
+def effect_size(
+    band: EpistemicBand,
+    *,
+    is_gain: bool,
+    very_pessimistic: bool = False,
+    choice: EffectSize | None = None,
+) -> EffectSize | None:
+    """Which size applies; None = the effect is not counted (a gain in the very pessimistic case)."""
+    if very_pessimistic and is_gain:
+        return None
+    if choice is not None:
+        return choice
+    if very_pessimistic:
+        return "haute"
+    return (GAIN_SIZE if is_gain else COST_SIZE)[band]
+
+
+def tax_cost_multiplier(lever: str, band: EpistemicBand, *, very_pessimistic: bool) -> float:
+    """Growth cost of a tax rise relative to its central value (used by macro/tax_financing.py)."""
+    size = effect_size(band, is_gain=False, very_pessimistic=very_pessimistic)
+    values = GROWTH_EFFECT_RANGES[lever]
+    return values[_INDEX[size]] / values[1]
+
+
+def growth_effects_pct(
+    levers: Mapping[str, float],
+    band: EpistemicBand,
+    *,
+    vat_financing_md: float = 0.0,
+    csg_financing_md: float = 0.0,
+    very_pessimistic: bool = False,
+    corporate_effect: EffectSize | None = None,
+) -> dict[str, float]:
+    """Effect of each lever on the level of GDP, in %, once the reforms are fully in place.
+
+    ``vat_financing_md`` and ``csg_financing_md`` are the VAT and CSG raised to pay for tax cuts:
+    they cost growth like the levers do. The tax that finances the Chile transition is NOT
+    included: its cost is booked year by year in macro/tax_financing.py.
+    """
+    validate_corporate_effect(corporate_effect)
+    out: dict[str, float] = {}
+    for lever, values in GROWTH_EFFECT_RANGES.items():
+        setting = levers.get(lever, 64.0 if lever == "age_legal" else 0.0)
+        if lever == "age_legal":
+            setting -= 64.0  # years above or below current law
+        elif lever == "tva_normal":
+            setting += vat_financing_md / YIELD_TVA_NORMAL_MD_PER_PT
+        elif lever == "csg_activite_delta":
+            setting += csg_financing_md / YIELD_CSG_ALL_BASES_MD_PER_PT
+        stimulus = -setting if lever in _TAX_LIKE else setting
+        size = effect_size(
+            band,
+            is_gain=stimulus > 0.0,
+            very_pessimistic=very_pessimistic,
+            choice=corporate_effect if lever == "is_impots_prod" else None,
+        )
+        out[lever] = 0.0 if size is None or stimulus == 0.0 else stimulus * values[_INDEX[size]]
+    return out
+
+
+def by_channel(effects: Mapping[str, float]) -> dict[str, float]:
+    return {ch: sum(effects[lever] for lever in levers) for ch, levers in CHANNELS.items()}

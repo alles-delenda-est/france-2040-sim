@@ -1,4 +1,4 @@
-// How much the result depends on the sovereign risk premium: the prudent floor (AI = 0,
+// How much the result depends on the sovereign risk premium: the very pessimistic case (AI = 0,
 // borrowing, default reference) under each preset, each against a reference with the same
 // premium. The default preset is highlighted.
 
@@ -39,7 +39,7 @@ export default function RiskPremiumPanel({ sensitivity, presets, defaultPreset, 
       </p>
       <div className="table-scroll">
         <table className="reference-table">
-          <caption>Plancher prudent (IA = 0, financement par emprunt), 2056</caption>
+          <caption>Scénario très pessimiste (sans IA, financement par emprunt), 2056</caption>
           <thead>
             <tr>
               <th scope="col">Hypothèse de prime</th>

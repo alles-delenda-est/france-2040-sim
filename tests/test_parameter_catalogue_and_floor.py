@@ -43,7 +43,7 @@ def test_parameter_catalogue_reconciled_and_tagged():
     assert PARAMETER_BY_ID["age_legal_hausse_yield"].value == pytest.approx(4.95)
     assert PARAMETER_BY_ID["age_legal_baisse_cost"].value == pytest.approx(3.90)
     assert PARAMETER_BY_ID["pension_indexation_yield"].value == pytest.approx(4.35)
-    assert PARAMETER_BY_ID["ir_behavioural_erosion"].value == pytest.approx(0.20)
+    assert PARAMETER_BY_ID["ir_behavioural_erosion"].value == pytest.approx(0.11)
     assert PARAMETER_BY_ID["sweden_transition_cost_factor"].epistemic_status == "assumption"
 
 
@@ -62,7 +62,7 @@ def test_ir_behavioural_erosion_is_symmetric(panel, reference):
         reference_result=reference,
     )
     assert up.apu_rows[Y2040].behav_md == pytest.approx(-down.apu_rows[Y2040].behav_md, abs=1e-6)
-    # 10% shift -> 10.0 Md stat * 0.20 symmetric erosion -> -2.0 Md in 2026 EUR
+    # 10 % shift -> 10.0 Md static x 0.11 -> -1.1 Md in 2026 EUR (the growth cost comes on top)
     assert up.tier_breakdown_2040_md["tier1_statutory_md"] == pytest.approx(10.0, abs=1e-2)
     assert up.apu_rows[Y2040].cause_behav_vs_ref_md < 0.0
     assert down.apu_rows[Y2040].cause_behav_vs_ref_md > 0.0
@@ -192,7 +192,7 @@ def test_lvt_ceiling_is_reported_not_silent():
 def test_tier1_label_is_honest_and_atlas_exports_stress_view():
     assert "précis" not in TIER_LABELS[1].lower()
     payload = build_atlas_payload(include_policyengine_microsim=False)
-    assert payload["band_multipliers"] == {"prudent": 0.65, "central": 1.0, "ambitieux": 1.35}
+    assert "band_multipliers" not in payload  # replaced by one range per growth effect
     assert payload["floor_tier3_haircut"] == 0.5
     assert len(payload["parameters"]) == len(PARAMETER_CATALOGUE)
     sc = payload["scenarios"]["paquet_complet_2040"]

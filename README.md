@@ -16,7 +16,7 @@ Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web appli
 |---|---|
 | **« Méthode et principaux choix »** on the Atlas page | Short summary: method, decisions and limits, in French |
 | [`docs/METHODOLOGIE.md`](docs/METHODOLOGIE.md) | Full methodology in French: current results, how the calculation works, every decision with its reason, assumptions and known limits |
-| [`docs/REFERENCE_PATH.md`](docs/REFERENCE_PATH.md), [`RISK_PREMIUM.md`](docs/RISK_PREMIUM.md), [`PENSION_TRANSITION_CALIBRATION.md`](docs/PENSION_TRANSITION_CALIBRATION.md), [`TRANSITION_TAX_FINANCING.md`](docs/TRANSITION_TAX_FINANCING.md), [`AI_CAPTURE.md`](docs/AI_CAPTURE.md), [`CORPORATE_TAX_EFFECT.md`](docs/CORPORATE_TAX_EFFECT.md) | Technical notes: sources, worked examples, sensitivity |
+| [`docs/REFERENCE_PATH.md`](docs/REFERENCE_PATH.md), [`RISK_PREMIUM.md`](docs/RISK_PREMIUM.md), [`PENSION_TRANSITION_CALIBRATION.md`](docs/PENSION_TRANSITION_CALIBRATION.md), [`TRANSITION_TAX_FINANCING.md`](docs/TRANSITION_TAX_FINANCING.md), [`AI_CAPTURE.md`](docs/AI_CAPTURE.md), [`GROWTH_EFFECTS.md`](docs/GROWTH_EFFECTS.md), [`CORPORATE_TAX_EFFECT.md`](docs/CORPORATE_TAX_EFFECT.md) | Technical notes: sources, worked examples, sensitivity |
 | [`docs/OPEN_CALIBRATION_ITEMS.md`](docs/OPEN_CALIBRATION_ITEMS.md) | What still has to be verified |
 | [`THEORY.MD`](THEORY.MD) | Why the model is built this way |
 | [`docs/SPEC_V1.md`](docs/SPEC_V1.md), [`docs/REVIEW_2026-12-17.md`](docs/REVIEW_2026-12-17.md) | History: original specification and external review |
@@ -25,10 +25,10 @@ Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web appli
 
 1. **Three Epistemic Lever Tiers (displayed on every UI slider):**
    - **Tier 1 (`T1 · Chiffrage statutaire`)**: A published budget yield per unit (e.g. 7.5 Md€ per VAT point) times the size of the reform. A sample of the 40,000-household panel, run through [`policyengine-fr`](https://github.com/alles-delenda-est/policyengine-fr), shows *who pays*; it does not feed the public accounts.
-   - **Tier 2 (`T2 · Canal macro`)**: An estimated effect on growth or employment, with `Prudent / Central / Ambitieux` bands. Studies are cited per lever, but the growth coefficients are not yet derived from them or catalogued ([limits](docs/METHODOLOGIE.md#7-limites-à-connaître-avant-de-citer-un-chiffre)).
+   - **Tier 2 (`T2 · Canal macro`)**: An estimated effect on growth or employment, with `Prudent / Central / Ambitieux` bands. Each effect has a low, central and high value with its source; housing, energy and immigration are mostly assumptions ([values](docs/GROWTH_EFFECTS.md)). Tax rises cost growth as tax cuts bring it.
    - **Tier 3 (`T3 · Trajectoire d'économies supposée`)**: Assumed multi-year public-spending savings path with an explicit benchmark & sensitivity band.
 2. **No Free Lunches (`financement` rule):** Every tax-cut lever explicitly pairs with a funding rule (`deficit`, `tva`, `csg`, `lvt_incremental`, or `depenses`), including post-capitalisation land-value tax shrinkage and private-tenant rent absorption (`absorption_loyers`).
-3. **Side-by-Side Epistemic Credibility:** Every headline scenario runs alongside its **`Prudent / AI = 0`** counterpart; whether the flagship package (`paquet_complet_2040`) stabilises debt under the `AI = 0` floor is a *reported result*, not an assumption.
+3. **Side-by-Side Epistemic Credibility:** Every headline scenario runs alongside a **very pessimistic case** (no AI, no growth gain from reforms, growth cost of tax rises at its high value, half of the assumed savings); whether the flagship package (`paquet_complet_2040`) stabilises debt there is a *reported result*, not an assumption.
 4. **Open 40,000-Household Panel + Pluggable Adapters:** Default `PublishedTablesAdapter` calibrates 40,000 households (`I1–I6` income ladder + `W1–W3` tiered wealth booster, Kish `deff ≈ 1.42`, `n_eff ≈ 28,000`) from open DGFiP / Insee / WID / `LVTShift` tables via quantile placement, *gpinter*-style Pareto tails, and Deville–Särndal bounded-logit raking.
 
 ## Quickstart

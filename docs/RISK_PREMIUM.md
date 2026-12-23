@@ -45,27 +45,27 @@ Debt reaches 135.7 % of GDP, which is 20 points above today:
 Debt of 315.7 % (200 points above today) under `centrale` gives 3.75 + 6.00 = 9.75 %. The old cap
 would have stopped at 7.75 %.
 
-## Results (prudent floor, AI = 0, Commission reference, borrowing), 2056
+## Results (very pessimistic case, Commission reference, borrowing), 2056
 
 *Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
 
 <!-- table:risk-premium -->
 | Preset | Status quo | Flagship (Équinoxe) | Chile variant | Status quo passes 200 % of GDP |
 |---|---|---|---|---|
-| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −3.9 % / 112.5 % (max 0 bp) | −10.4 % / 172.9 % (max 0 bp) | 2049 |
-| `faible` | −19.2 % / 280.9 % (max 292 bp) | −3.6 % / 110.6 % (max 5 bp) | −13.1 % / 199.0 % (max 140 bp) | 2047 |
-| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −3.5 % / 109.7 % (max 8 bp) | −15.5 % / 218.7 % (max 262 bp) | 2046 |
-| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −3.2 % / 107.2 % (max 16 bp) | −37.7 % / 342.2 % (max 1,133 bp) | 2044 |
+| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −5.0 % / 129.0 % (max 0 bp) | −11.6 % / 190.1 % (max 0 bp) | 2049 |
+| `faible` | −19.2 % / 280.9 % (max 292 bp) | −5.2 % / 130.7 % (max 20 bp) | −15.5 % / 225.2 % (max 188 bp) | 2047 |
+| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −5.3 % / 131.8 % (max 32 bp) | −19.3 % / 252.7 % (max 353 bp) | 2046 |
+| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −5.8 % / 135.8 % (max 86 bp) | −59.1 % / 446.5 % (max 1,630 bp) | 2044 |
 <!-- /table:risk-premium -->
 
 Each cell: balance / debt in 2056, % of GDP, and the highest premium reached. The flagship uses
 Équinoxe; the Chile switch is the preset `paquet_complet_variante_chili`.
 
 Reading:
-- **The premium mostly decides how badly the no-reform path explodes.** The flagship keeps debt near
-  or below today's level, so it is barely affected: 107–113 % of GDP across the presets.
+- **The premium mostly decides how badly the no-reform path explodes.** Even in this very pessimistic case the
+  flagship keeps debt within about 20 points of today's level, so it is little affected: 129–136 % of GDP across the presets.
 - **The Chile variant is exposed.** Its debt passes 200 % of GDP under the default preset, and the
-  premium adds about 46 points of debt by 2056 (172.9 % without it, 218.7 % with it).
+  premium adds about 63 points of debt by 2056 (190.1 % without it, 252.7 % with it).
 - The old +400 bp cap would now bind on the status quo, and on the Chile variant under `elevee`.
 - The Atlas shows this table for every scenario.
 

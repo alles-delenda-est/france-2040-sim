@@ -4,6 +4,7 @@ import ScenarioCharts from './components/ScenarioCharts.jsx'
 import TransitionTaxPanel from './components/TransitionTaxPanel.jsx'
 import RiskPremiumPanel from './components/RiskPremiumPanel.jsx'
 import AiCapturePanel from './components/AiCapturePanel.jsx'
+import CorporateEffectPanel from './components/CorporateEffectPanel.jsx'
 import ReferenceWarning from './components/ReferenceWarning.jsx'
 import MethodSummary from './components/MethodSummary.jsx'
 import ParameterCatalogue from './components/ParameterCatalogue.jsx'
@@ -146,30 +147,29 @@ export default function App() {
           )}
 
           <div className="control-group">
-            <span id="band-label">Fourchette d&apos;incertitude (élasticités + IA)</span>
+            <span id="band-label">Fourchette d&apos;incertitude (croissance + IA)</span>
             <div className="filter-pills" role="group" aria-labelledby="band-label">
               {[
                 { id: 'prudent', label: 'Prudent' },
                 { id: 'central', label: 'Central' },
                 { id: 'ambitieux', label: 'Ambitieux' },
-              ].map((b) => {
-                const mult = data.band_multipliers?.[b.id]
-                const multText =
-                  mult !== undefined ? ` (×${mult.toFixed(2).replace('.', ',')})` : ''
-                return (
-                  <button
-                    key={b.id}
-                    type="button"
-                    className={`pill-btn ${band === b.id ? 'active' : ''}`}
-                    onClick={() => setBand(b.id)}
-                    aria-pressed={band === b.id}
-                  >
-                    {b.label}
-                    {multText}
-                  </button>
-                )
-              })}
+              ].map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  className={`pill-btn ${band === b.id ? 'active' : ''}`}
+                  onClick={() => setBand(b.id)}
+                  aria-pressed={band === b.id}
+                >
+                  {b.label}
+                </button>
+              ))}
             </div>
+            <small className="muted-note">
+              Prudent : bas de fourchette pour ce que les réformes rapportent en croissance, haut de
+              fourchette pour ce que les hausses d&apos;impôt coûtent. Ambitieux : l&apos;inverse. Un scénario
+              très pessimiste est toujours affiché à côté.
+            </small>
           </div>
         </div>
       </header>
@@ -182,7 +182,6 @@ export default function App() {
         scenario={activeScenario}
         statuQuo={statuQuo}
         band={band}
-        bandMultipliers={data.band_multipliers}
       />
 
       <RiskPremiumPanel
@@ -197,6 +196,14 @@ export default function App() {
         band={band}
         labels={data.ai_capture_labels}
         defaultOption={data.ai_capture_default}
+      />
+
+      <CorporateEffectPanel
+        sensitivity={baseScenario.corporate_effect_sensitivity?.[band]}
+        band={band}
+        labels={data.corporate_effect_labels}
+        defaultOption={data.corporate_effect_default?.[band]}
+        parameter={data.parameters?.find((p) => p.id === 'growth_corporate')}
       />
 
       <MethodSummary parameters={data.parameters} flagship={data.scenarios.paquet_complet_2040} />

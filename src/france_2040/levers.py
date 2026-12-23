@@ -131,7 +131,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale proportionnellement les taux marginaux de l'IR. Perte forfaitaire de 20 % pour les changements de comportement.",
+        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation.",
         citation="DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
     ),
     LeverSpec(
@@ -157,7 +157,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         label="Variation du taux normal de TVA (20 %)",
         family="tax_land_capital",
         tier=1,
-        secondary_tier=None,
+        secondary_tier=2,
         unit="points de %",
         min_val=-3.0,
         max_val=5.0,
@@ -165,7 +165,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale le taux normal de TVA (20 %), incidence ménages pondérée sur BDF Insee. Effet de long terme sur la croissance non compté.",
+        summary="Décale le taux normal de TVA (20 %), incidence ménages pondérée sur BDF Insee. Une hausse d'un point abaisse le PIB de 0,12 % à long terme (valeur centrale).",
         citation="Insee BDF ; policyengine_fr make_tva_delta_reform",
     ),
     # C. Labour Wedge & Labour Market (5)
@@ -183,8 +183,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Baisse/hausse des cotisations patronales (coût statique T1, élasticité emploi en fourchette T2).",
-        citation="Haut Conseil des rémunérations (2024) ; CAE Focus (2026) ; make_cotisations_patronales_delta_reform",
+        summary="Baisse ou hausse des cotisations patronales. Une baisse d'un point élève le PIB de 0,18 % à long terme (valeur centrale).",
+        citation="budget_fr_sim_test (sigma-fiscal) ; Haut Conseil des rémunérations (2024) ; CAE Focus (2026) ; make_cotisations_patronales_delta_reform",
     ),
     LeverSpec(
         id="csg_activite_delta",
@@ -192,7 +192,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         label="CSG activité / toutes bases",
         family="labour_wedge_market",
         tier=1,
-        secondary_tier=None,
+        secondary_tier=2,
         unit="points de %",
         min_val=-3.0,
         max_val=4.0,
@@ -200,7 +200,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale la CSG sur toutes les assiettes. Effet de long terme sur l'offre de travail non compté.",
+        summary="Décale la CSG sur toutes les assiettes. Une hausse d'un point abaisse le PIB de 0,24 % à long terme (valeur centrale).",
         citation="policyengine_fr make_csg_all_bases_delta_reform",
     ),
     LeverSpec(
@@ -235,7 +235,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         supports_financement=False,
         is_financing_only=False,
         summary="Modifie l'ARE (socle 2026 : 57 %, 18/22,5/27 mois, dégressivité > 92,57 €/j) + taux de retour à l'emploi T2.",
-        citation="Unédic 2026 ; policyengine_fr make_are_delta_reform",
+        citation="Unédic 2026 ; Banque de France, Bulletin 264/1 (2026) ; policyengine_fr make_are_delta_reform",
     ),
     LeverSpec(
         id="smic_rgdu_slope",
@@ -292,7 +292,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         supports_financement=False,
         is_financing_only=False,
         summary="Socle intègre la suspension Loi 2025-1403 (1er sept. 2026 -> 1er janv. 2028) puis cible 64 ans (génération 1969+).",
-        citation="Loi 2025-1403 ; COR 2026 ; budget_fr_sim_test comp.offset.age_legal",
+        citation="Loi 2025-1403 ; COR 2026 ; DG Trésor, simulations pour le COR (mars 2026) ; budget_fr_sim_test comp.offset.age_legal",
     ),
     LeverSpec(
         id="indexation_pensions",
@@ -343,8 +343,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Accroît l'élasticité d'offre foncière, modère les loyers et réduit π_sub dans absorption_loyers.",
-        citation="Hsieh & Moretti (2019) ; LVTShift-FR FRANCE_2040_INTEGRATION.md §3",
+        summary="Accroît l'élasticité d'offre foncière, modère les loyers et réduit π_sub dans absorption_loyers. À pleine intensité, +0,40 % de PIB à long terme (hypothèse).",
+        citation="OBR (Royaume-Uni, mars 2025) ; FMI WP/25/104 ; LVTShift-FR FRANCE_2040_INTEGRATION.md §3",
     ),
     LeverSpec(
         id="logement_loyers",
@@ -446,8 +446,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Réduit le coût d'usage du capital et la fiscalité de production (investissement productif T2).",
-        citation="budget_fr_sim_test offre.sigma.is ; Devereux & Griffith",
+        summary="Réduit le coût d'usage du capital et la fiscalité de production. Un point de baisse élève le PIB de 0,10 % à long terme (0,04 à 0,20) ; une hausse coûte autant.",
+        citation="Revue des études : docs/CORPORATE_TAX_EFFECT.md",
     ),
     LeverSpec(
         id="energie_deregulation",
@@ -463,8 +463,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Socle post-ARENH (LFI 2025 art. 17 : prélèvement > 78/110 €/MWh) ; accélère raccordements & capture IA Φ.",
-        citation="LFI 2025 art. 17 ; IMF WP/25/67 ; OECD IPM 48 (2025)",
+        summary="Socle post-ARENH (LFI 2025 art. 17 : prélèvement > 78/110 €/MWh) ; accélère raccordements & capture IA Φ. Hors IA, +0,10 % de PIB à pleine intensité (hypothèse, faute d'étude).",
+        citation="LFI 2025 art. 17 ; FMI WP/25/67 (gains de l'IA) ; La Fabrique de l'industrie (2023)",
     ),
     # G. Immigration (1)
     LeverSpec(
@@ -481,8 +481,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Déplace la composition des flux non-UE vers l'emploi qualifié (volume fixe Insee ; borné par UE/asile/CEDH art. 8).",
-        citation="Insee projections ; Convention de Genève / Directive 2003/86",
+        summary="Déplace la composition des flux non-UE vers l'emploi qualifié (volume fixe Insee ; borné par UE/asile/CEDH art. 8). À pleine intensité, +0,20 % de PIB à long terme (hypothèse : les études divergent).",
+        citation="Basso, Mathur & Peri (2026) ; Jaumotte et al. (FMI, 2016) ; Insee ; Directive 2003/86",
     ),
     LeverSpec(
         id="ir_abattement_pensions",

@@ -82,7 +82,7 @@ def compute_capture_rate_phi(
     AI-capture effect. Bozio-Wasmer (2024, p. 111) name the mechanism (subsidised low-wage labour
     can lead firms to under-invest in technology) but call such firm-level effects very hard to
     identify empirically, and its productivity gain is already in the labour wedge
-    (``RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY``), so counting it here too would double-count.
+    (``GROWTH_EFFECT_RANGES``), so counting it here too would double-count.
 
     The RGDU's former weight (0.175 of the lift) is deliberately NOT moved to another lever, so the
     highest rate the simulator can reach is 0.62 + 0.23 x 0.825 = 0.81, below ``PHI_CEILING``.
@@ -112,7 +112,7 @@ def ai_capture_scores(levers: Mapping[str, float]) -> dict[str, float]:
         "are_activation_score": max(0.0, -levers.get("travail_assurance_chomage", 0.0)) / 20.0,
         # The RGDU redesign does not feed the capture rate: the mechanism is plausible but
         # unquantified, and its productivity gain is already counted in the labour wedge
-        # (RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY).
+        # (GROWTH_EFFECT_RANGES).
         "rgdu_reform": 0.0,
         "epl_reform": levers.get("travail_licenciement", 0.0),
     }

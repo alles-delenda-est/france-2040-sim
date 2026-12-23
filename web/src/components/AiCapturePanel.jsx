@@ -3,26 +3,7 @@
 // option. Hidden when no lever of the scenario moves the capture rate (all options identical).
 
 import DocLink from './DocLink.jsx'
-
-function fmt(v, digits = 1) {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return '–'
-  const r = Number(v.toFixed(digits))
-  return (Object.is(r, -0) ? 0 : r).toLocaleString('fr-FR', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })
-}
-
-const BAND_LABELS = { prudent: 'prudente', central: 'centrale', ambitieux: 'ambitieuse' }
-
-// Debt is floored at zero: show the surplus beyond it, or options would look identical
-const fmtDebt = (y) =>
-  y?.debt_pct_gdp < 0.05 && y?.surplus_beyond_zero_debt_md > 0
-    ? `0 (excédent ${fmt(y.surplus_beyond_zero_debt_md, 0)} Md€)`
-    : fmt(y?.debt_pct_gdp)
-
-const yearOf = (h, year) =>
-  Array.isArray(h?.years) ? h.years.find((y) => y.year === year) ?? null : null
+import { BAND_LABELS, fmt, fmtDebt, yearOf } from '../format.js'
 
 export default function AiCapturePanel({ sensitivity, labels, defaultOption, band }) {
   if (!sensitivity || !labels) return null

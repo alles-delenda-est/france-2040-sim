@@ -41,8 +41,9 @@ export default function MethodSummary({ parameters, flagship }) {
               paie. Il n&apos;alimente pas les comptes publics.
             </li>
             <li>
-              <strong>Prudence :</strong> chaque résultat est aussi donné dans un « plancher prudent » : sans IA,
-              sans effet des réformes sur la croissance et avec la moitié des économies supposées.
+              <strong>Test sévère :</strong> chaque résultat est aussi donné dans un « scénario très pessimiste » :
+              ni gains de l&apos;IA ni gains de croissance, coût des hausses d&apos;impôt au plus haut, et la moitié
+              des économies supposées.
             </li>
           </ul>
         </div>
@@ -51,14 +52,17 @@ export default function MethodSummary({ parameters, flagship }) {
           <ul>
             {floor && stress && (
               <li>
-                Dans le plancher prudent, « {flagship.label} »{' '}
-                {floor.is_solvent_2056 ? 'stabilise' : 'ne stabilise pas'} la dette. Dans ce même plancher, sans aucune
-                des économies supposées, il {stress.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'}.
+                Avec les hypothèses centrales, « {flagship.label} »{' '}
+                {flagship.bands?.central?.is_solvent_2056 ? 'stabilise' : 'ne stabilise pas'} la dette. Dans le scénario
+                très pessimiste, il {floor.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'}
+                {floor.is_solvent_2056 === stress.is_solvent_2056
+                  ? ', que la moitié des économies supposées se réalise ou aucune.'
+                  : `, mais ${stress.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'} sans les économies supposées.`}
               </li>
             )}
             <li>
-              Les effets des réformes sur la croissance sont le point le moins documenté : leurs valeurs sont
-              fixées par le modèle, et les hausses de TVA et de CSG des paquets n&apos;y freinent pas la croissance.
+              Les effets des réformes sur la croissance restent incertains. Ceux du logement, de l&apos;énergie et
+              de l&apos;immigration sont surtout des hypothèses.
             </li>
             <li>
               Le tableau des ménages ne compte ni les réductions de pensions d&apos;Équinoxe ni le recul de

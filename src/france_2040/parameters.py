@@ -56,12 +56,6 @@ RGDU_EQTP_NET_D9_2023_EUR: float = 4_302.0
 RGDU_SMIC_NET_MONTHLY_2023_EUR: float = 1_383.08  # SMIC net from 1 May 2023
 # General relief envelope, 2026 law: 75.4 Md EUR in 2024 (vie-publique 295634), 76.8 for 2025.
 RGDU_RELIEF_ENVELOPE_MD: float = 75.0
-# Lasting GDP level gain of the RGDU redesign at full intensity (% of GDP), decision 2026-12-22.
-# Bozio-Wasmer (2024) central scenario, close to this design: "+9 460" FTE ("une neutralite en
-# emploi", ~+0.03 % of GDP) plus 2.7-5.5 Md EUR of extra wage bill from productivity, of
-# "ampleur incertaine" (at most ~0.1-0.2 % of GDP). 0.10 credits the first fully, the second in
-# part. Replaces 0.35 (+ reallocation and AI-capture inputs) set for the previous ~32 bn design.
-RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY: float = 0.10
 YIELD_DMTO_MD_PER_PT: float = 0.138
 YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = 2.6  # matches budget_fr_sim_test rend.is
 PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et moyens costing
@@ -76,17 +70,20 @@ PENSION_INDEXATION_MD_PER_PP: float = 4.35  # reconciled from 8.2 (1 pp uniform 
 SWEDEN_COST_FACTOR: float = 0.45  # unsourced reduced-form Sweden PPM transition factor
 
 # ---------------------------------------------------------------------------------------------
-# 3. Tier-3 assumed spending paths & mandatory floor haircut
+# 3. Tier-3 assumed spending paths & their haircut in the very pessimistic case
 # ---------------------------------------------------------------------------------------------
 TIER3_ADMIN_SAVINGS_MD_PER_UNIT: float = 4.2
 TIER3_ONDAM_MD_PER_PP: float = 6.0
 TIER3_REGALIEN_ED_MD_PER_UNIT: float = 3.5
-FLOOR_TIER3_HAIRCUT: float = 0.5  # Prudent / AI = 0 floor realizes 50% of positive Tier-3 savings
+FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive Tier-3 savings
 
 # ---------------------------------------------------------------------------------------------
 # 4. Behavioural offsets, uncertainty bands & land ceiling guard
 # ---------------------------------------------------------------------------------------------
-IR_BEHAVIOURAL_EROSION_SHARE: float = 0.20  # symmetric -> budget_fr_sim_test comp.recup.ir
+# Income tax: share of a rise lost to avoidance and timing, on top of the growth cost (decision to
+# confirm, 2026-12-23): total response 0.35 (comp.theta.ir) minus 0.22 of real activity, now counted
+# in GROWTH_EFFECT_RANGES, minus the 20 % of the rest that other taxes recover (comp.recup.ir).
+IR_BEHAVIOURAL_EROSION_SHARE: float = 0.11
 PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
 AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
@@ -94,10 +91,28 @@ AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
 BENEFIT_TAX_RETURN_SHARE: float = 0.20  # comp.offset.prestations: uniform pension or ARE cut
 HIGH_PENSION_TAX_RETURN_SHARE: float = 0.38  # comp.offset.pensions_hautes: pensions > 2,000 EUR
 
-BAND_MULTIPLIERS: dict[str, float] = {
-    "prudent": 0.65,
-    "central": 1.0,
-    "ambitieux": 1.35,
+# ---------------------------------------------------------------------------------------------
+# 5. Long-run effects of the reforms on GDP (macro/growth_effects.py, docs/GROWTH_EFFECTS.md)
+# ---------------------------------------------------------------------------------------------
+# Low / central / high size of each effect, in % of GDP per unit of the lever, once in full effect.
+# A cut and a rise of the same tax have the same size and opposite signs. Tax, unemployment and
+# legal-age values: budget_fr_sim_test engine (2026-12-23). The other four: see the entries below.
+GROWTH_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
+    "cotis_patronales_delta": (0.11, 0.18, 0.29),  # per point
+    "csg_activite_delta": (0.14, 0.24, 0.38),  # per point, all bases
+    "tva_normal": (0.07, 0.12, 0.19),  # per point of the standard rate
+    "ir_bareme_delta": (0.015, 0.038, 0.069),  # per % of the income-tax schedule
+    "is_impots_prod": (0.04, 0.10, 0.20),  # per point (2.6 Md EUR)
+    "travail_assurance_chomage": (0.017, 0.032, 0.049),  # per % of generosity
+    "age_legal": (0.30, 0.50, 0.70),  # per year
+    # Bozio-Wasmer (2024) central scenario, close to this design: "+9 460" FTE ("une neutralite en
+    # emploi", ~+0.03 % of GDP) plus 2.7-5.5 Md EUR of extra wage bill from productivity, of
+    # "ampleur incertaine" (at most ~0.1-0.2 % of GDP). 0.10 credits the first fully, the second in
+    # part (decision 2026-12-22).
+    "smic_rgdu_slope": (0.03, 0.10, 0.20),  # full intensity
+    "logement_offre_plu": (0.15, 0.40, 0.70),  # full intensity
+    "energie_deregulation": (0.0, 0.10, 0.30),  # full intensity
+    "immigration_selection": (0.0, 0.20, 0.45),  # full intensity
 }
 
 # Read by macro/risk_premium.py (central slope and estimation range): single source.
@@ -297,28 +312,6 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes="Sert à caler le coût de la refonte RGDU sur le montant observé.",
     ),
     ParameterEntry(
-        id="rgdu_supply_gdp_effect",
-        category="behavioural",
-        label="Effet d'offre durable de la refonte RGDU (intensité 1)",
-        value=RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY,
-        unit="% du PIB",
-        epistemic_status="assumption",
-        bounds=(0.03, 0.20),
-        source=(
-            "Bozio-Wasmer (2024), scénario central (−4,05 pts au SMIC, sortie ~2,5 SMIC) : "
-            "« +9 460 » ETP, « une neutralité en emploi » ; masse salariale +2,7 à 5,5 Md€ "
-            "« grâce aux augmentations de productivité », d'« ampleur incertaine »"
-        ),
-        notes=(
-            "Bas : effet emploi seul (~0,03 %). Haut : gains de productivité entièrement crédités "
-            "(~0,2 %). Proportionnel à l'intensité (approximation : aux intensités basses, la "
-            "baisse au SMIC précède les gains au milieu de l'échelle). Le levier n'alimente plus "
-            "la réallocation du panel ni la captation des gains de l'IA (mécanisme "
-            "plausible mais non chiffré, Bozio-Wasmer p. 111 ; gain de productivité déjà compté "
-            "ici). Remplace 0,35 % fixé pour la refonte précédente (~32 Md€)."
-        ),
-    ),
-    ParameterEntry(
         id="age_legal_hausse_yield",
         category="pensions",
         label="Économie retraite par année d'âge légale (+)",
@@ -415,13 +408,17 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="ir_behavioural_erosion",
         category="behavioural",
-        label="Érosion comportementale symétrique sur l'IR",
+        label="Optimisation et report d'impôt sur l'IR, hors effet sur la croissance",
         value=IR_BEHAVIOURAL_EROSION_SHARE,
         unit="part du flux",
         epistemic_status="sourced",
-        bounds=(0.10, 0.30),
-        source="Saez et al. / budget_fr_sim_test comp.recup.ir",
-        notes="Symétrisé à 0,20 sur hausses et baisses (remplace 0,18 / -0,09 asymétrique).",
+        bounds=(0.04, 0.20),
+        source="Calcul sur budget_fr_sim_test : comp.theta.ir, offre.ir.*, comp.recup.ir",
+        notes=(
+            "Réponse totale 0,35, moins 0,22 d'activité réelle (comptée dans les effets sur le "
+            "PIB), dont 20 % récupérés sur d'autres impôts : 0,11. Remplace 0,20, qui citait par "
+            "erreur ce taux de récupération. Symétrique ; aucun paquet publié n'utilise ce levier."
+        ),
     ),
     ParameterEntry(
         id="pfu_behavioural_erosion",
@@ -454,7 +451,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="assumption",
         bounds=(2.0, 5.0),
         source="Hypothèse normative (absence de modèle micro-administratif)",
-        notes="Plafonnée à 50 % sur le plancher prudent et annulée dans le stress test T3 = 0 %.",
+        notes="Comptée à 50 % dans le scénario très pessimiste, à 0 % dans sa variante sans économies.",
     ),
     ParameterEntry(
         id="tier3_ondam_pp",
@@ -465,7 +462,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="assumption",
         bounds=(4.5, 7.0),
         source="PLFSS masse ONDAM (~265 Md€) + hypothèse de réalisation normative",
-        notes="Réduction à 50 % sur le plancher prudent, 0 % en stress test.",
+        notes="Comptée à 50 % dans le scénario très pessimiste, à 0 % dans sa variante sans économies.",
     ),
     ParameterEntry(
         id="tier3_regalien_ed_unit",
@@ -476,51 +473,203 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="assumption",
         bounds=(1.5, 4.5),
         source="Hypothèse normative de redéploiement budgétaire",
-        notes="Les économies positives subissent l'abattement de 50 % au plancher.",
+        notes="Les économies (pas les dépenses nouvelles) sont réduites de moitié dans le scénario très pessimiste.",
     ),
     ParameterEntry(
         id="floor_tier3_haircut",
         category="epistemic_bands",
-        label="Taux de réalisation T3 au plancher prudent",
+        label="Part des économies supposées réalisée dans le scénario très pessimiste",
         value=FLOOR_TIER3_HAIRCUT,
         unit="part réalisée",
         epistemic_status="assumption",
         bounds=(0.0, 1.0),
-        source="Revue France 2040 (item 6 : abattement plancher + stress 0 %)",
-        notes="50 % au plancher obligatoire ; 0 % dans la vue de stress dédiée.",
+        source="Convention (revue France 2040, point 6)",
+        notes="Une variante sans aucune économie est affichée à côté.",
     ),
     ParameterEntry(
-        id="band_multiplier_prudent",
-        category="epistemic_bands",
-        label="Multiplicateur d'élasticités — bande Prudente",
-        value=BAND_MULTIPLIERS["prudent"],
-        unit="× élasticité centrale",
-        epistemic_status="assumption",
-        bounds=(0.50, 0.75),
-        source="Convention de fourchette France 2040 (σ = 0 sur le plancher)",
-        notes="Affiché dans l'UI à côté de chaque sélecteur de bande.",
+        id="growth_cotis",
+        category="growth",
+        label="Effet sur le PIB : cotisations patronales",
+        value=GROWTH_EFFECT_RANGES["cotis_patronales_delta"][1],
+        unit="% du PIB par point",
+        epistemic_status="sourced",
+        bounds=GROWTH_EFFECT_RANGES["cotis_patronales_delta"][::2],
+        source=(
+            "budget_fr_sim_test, docs/sigma-fiscal.md : élasticité de l'offre de travail 0,25 "
+            "(0,15 à 0,40), Elminejad et al. (2023)"
+        ),
+        notes=(
+            "Une baisse élève le PIB, une hausse l'abaisse d'autant. Remplace 0,22, non documenté."
+        ),
     ),
     ParameterEntry(
-        id="band_multiplier_central",
-        category="epistemic_bands",
-        label="Multiplicateur d'élasticités — bande Centrale",
-        value=BAND_MULTIPLIERS["central"],
-        unit="× élasticité centrale",
-        epistemic_status="assumption",
-        bounds=(1.0, 1.0),
-        source="Convention de fourchette France 2040",
-        notes="Valeurs centrales du modèle, sans correction.",
+        id="growth_csg",
+        category="growth",
+        label="Effet sur le PIB : CSG",
+        value=GROWTH_EFFECT_RANGES["csg_activite_delta"][1],
+        unit="% du PIB par point",
+        epistemic_status="sourced",
+        bounds=GROWTH_EFFECT_RANGES["csg_activite_delta"][::2],
+        source=(
+            "budget_fr_sim_test, docs/sigma-fiscal.md : élasticité de l'offre de travail 0,25 "
+            "(0,15 à 0,40), Elminejad et al. (2023)"
+        ),
+        notes=(
+            "Une hausse abaisse le PIB. Compté depuis le 2026-12-23, y compris quand la CSG "
+            "finance une baisse d'impôt."
+        ),
     ),
     ParameterEntry(
-        id="band_multiplier_ambitieux",
-        category="epistemic_bands",
-        label="Multiplicateur d'élasticités — bande Ambitieuse",
-        value=BAND_MULTIPLIERS["ambitieux"],
-        unit="× élasticité centrale",
+        id="growth_vat",
+        category="growth",
+        label="Effet sur le PIB : TVA, taux normal",
+        value=GROWTH_EFFECT_RANGES["tva_normal"][1],
+        unit="% du PIB par point",
+        epistemic_status="sourced",
+        bounds=GROWTH_EFFECT_RANGES["tva_normal"][::2],
+        source=(
+            "budget_fr_sim_test, docs/sigma-fiscal.md : élasticité de l'offre de travail 0,25 "
+            "(0,15 à 0,40), Elminejad et al. (2023)"
+        ),
+        notes=(
+            "Une hausse abaisse le PIB. Compté depuis le 2026-12-23, y compris quand la TVA "
+            "finance une baisse d'impôt."
+        ),
+    ),
+    ParameterEntry(
+        id="growth_ir",
+        category="growth",
+        label="Effet sur le PIB : barème de l'impôt sur le revenu",
+        value=GROWTH_EFFECT_RANGES["ir_bareme_delta"][1],
+        unit="% du PIB par % du barème",
+        epistemic_status="sourced",
+        bounds=GROWTH_EFFECT_RANGES["ir_bareme_delta"][::2],
+        source=(
+            "budget_fr_sim_test, offre.ir.* : réactions par tranche, Lehmann et al. (2013), "
+            "Cabannes et al. (2014), Neisser (2021)"
+        ),
+        notes=("Une hausse abaisse le PIB. Aucun paquet publié n'utilise ce levier."),
+    ),
+    ParameterEntry(
+        id="growth_corporate",
+        category="growth",
+        label="Effet sur le PIB : impôt sur les sociétés et de production",
+        value=GROWTH_EFFECT_RANGES["is_impots_prod"][1],
+        unit="% du PIB par point (2,6 Md€)",
+        epistemic_status="sourced",
+        bounds=GROWTH_EFFECT_RANGES["is_impots_prod"][::2],
+        source=("Revue des études, docs/CORPORATE_TAX_EFFECT.md : 0,10, fourchette 0,04 à 0,20"),
+        notes=(
+            "Remplace 0,20. Une hausse coûte autant qu'une baisse rapporte. L'Atlas montre les "
+            "trois valeurs. Pour les seuls impôts de production, la fourchette de la revue va de "
+            "0,02 à 0,19."
+        ),
+    ),
+    ParameterEntry(
+        id="growth_unemployment",
+        category="growth",
+        label="Effet sur le PIB : assurance chômage",
+        value=GROWTH_EFFECT_RANGES["travail_assurance_chomage"][1],
+        unit="% du PIB par % de générosité",
+        epistemic_status="sourced",
+        bounds=GROWTH_EFFECT_RANGES["travail_assurance_chomage"][::2],
+        source=(
+            "Banque de France, Bulletin 264/1 (2026), réforme de 2023 : −0,4 point de chômage "
+            "structurel ; conversion budget_fr_sim_test"
+        ),
+        notes=("Une indemnisation moins généreuse élève l'emploi, donc le PIB. Remplace 0,03."),
+    ),
+    ParameterEntry(
+        id="growth_legal_age",
+        category="growth",
+        label="Effet sur le PIB : âge légal",
+        value=GROWTH_EFFECT_RANGES["age_legal"][1],
+        unit="% du PIB par année",
+        epistemic_status="sourced",
+        bounds=GROWTH_EFFECT_RANGES["age_legal"][::2],
+        source=(
+            "DG Trésor, simulations pour le COR (mars 2026), 64 → 65 ans : +0,5 % à 5 ans, +0,6 %"
+            " à 10 ans, +0,7 % à 18 ans"
+        ),
+        notes=("Remplace 0,38. Un abaissement de l'âge coûte autant qu'un relèvement rapporte."),
+    ),
+    ParameterEntry(
+        id="rgdu_supply_gdp_effect",
+        category="growth",
+        label="Effet d'offre durable de la refonte RGDU (intensité 1)",
+        value=GROWTH_EFFECT_RANGES["smic_rgdu_slope"][1],
+        unit="% du PIB",
         epistemic_status="assumption",
-        bounds=(1.25, 1.50),
-        source="Convention de fourchette France 2040",
-        notes="Borne haute des élasticités macroéconomiques.",
+        bounds=GROWTH_EFFECT_RANGES["smic_rgdu_slope"][::2],
+        source=(
+            "Bozio-Wasmer (2024), scénario central (−4,05 pts au SMIC, sortie ~2,5 SMIC) : "
+            "« +9 460 » ETP, « une neutralité en emploi » ; masse salariale +2,7 à 5,5 Md€ "
+            "« grâce aux augmentations de productivité », d'« ampleur incertaine »"
+        ),
+        notes=(
+            "Bas : effet emploi seul (~0,03 %). Haut : gains de productivité entièrement crédités "
+            "(~0,2 %). Proportionnel à l'intensité (approximation : aux intensités basses, la "
+            "baisse au SMIC précède les gains au milieu de l'échelle). Le levier n'alimente plus "
+            "la réallocation du panel ni la captation des gains de l'IA (mécanisme "
+            "plausible mais non chiffré, Bozio-Wasmer p. 111 ; gain de productivité déjà compté "
+            "ici). Remplace 0,35 % fixé pour la refonte précédente (~32 Md€)."
+        ),
+    ),
+    ParameterEntry(
+        id="growth_housing",
+        category="growth",
+        label="Effet sur le PIB : permis de construire (intensité 1)",
+        value=GROWTH_EFFECT_RANGES["logement_offre_plu"][1],
+        unit="% du PIB",
+        epistemic_status="assumption",
+        bounds=GROWTH_EFFECT_RANGES["logement_offre_plu"][::2],
+        source=(
+            "OBR (Royaume-Uni, mars 2025) : réforme de l'urbanisme en Angleterre, +0,2 % du PIB "
+            "en 2029-30, plus de 0,4 % en 2034-35"
+        ),
+        notes=(
+            "Transposé d'un autre pays. Haut : 0,7 %, maximum que le FMI (WP/25/104) attribue à "
+            "toutes les réformes de la réglementation des entreprises, urbanisme compris, dans "
+            "les économies avancées de l'UE. Remplace 0,65."
+        ),
+    ),
+    ParameterEntry(
+        id="growth_energy",
+        category="growth",
+        label="Effet sur le PIB : énergie et permis industriels, hors IA (intensité 1)",
+        value=GROWTH_EFFECT_RANGES["energie_deregulation"][1],
+        unit="% du PIB",
+        epistemic_status="assumption",
+        bounds=GROWTH_EFFECT_RANGES["energie_deregulation"][::2],
+        source=(
+            "Aucune étude ne chiffre cette réforme. Repères : La Fabrique de l'industrie (2023), "
+            "une électricité 10 % moins chère vaut environ 0,01 % du PIB pour l'industrie ; FMI, "
+            "WP/25/104"
+        ),
+        notes=(
+            "Valeur choisie par le modèle, à confirmer. Remplace 0,45, dont la source citée (FMI,"
+            " WP/25/67) porte sur l'IA, comptée à part. Avec le logement, le total central (0,5 "
+            "%) reste sous le maximum du FMI (0,7 %)."
+        ),
+    ),
+    ParameterEntry(
+        id="growth_immigration",
+        category="growth",
+        label="Effet sur le PIB : immigration plus qualifiée (intensité 1)",
+        value=GROWTH_EFFECT_RANGES["immigration_selection"][1],
+        unit="% du PIB",
+        epistemic_status="assumption",
+        bounds=GROWTH_EFFECT_RANGES["immigration_selection"][::2],
+        source=(
+            "Basso, Mathur et Peri (2026) : +1,5 % de PIB par travailleur pour des arrivées "
+            "qualifiées égales à 1 % des adultes. Jaumotte et al. (FMI, 2016) : pas de différence"
+            " significative selon la qualification"
+        ),
+        notes=(
+            "Bas : 0, si la qualification ne compte pas (FMI). Haut : 0,45, si 20 000 arrivées "
+            "par an deviennent qualifiées pendant 8 ans (hypothèse : 0,3 % des adultes). Central "
+            ": à mi-chemin, à confirmer. Remplace 0,30."
+        ),
     ),
     ParameterEntry(
         id="risk_premium_slope_central",

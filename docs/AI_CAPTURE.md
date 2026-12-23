@@ -49,7 +49,7 @@ ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible bu
 
 ## How much it matters (central band, borrowing)
 
-*Computed on 2026-12-23, before benefit savings were counted net of the tax they lose. The Atlas shows the current
+*Computed on 2026-12-23, before the growth effects of the reforms were revised and benefit savings counted net of tax. The Atlas shows the current
 figures; the differences between options are almost unchanged.*
 
 | Scenario | Option | Φ | AI gain 2040, % GDP | Debt 2040, % GDP | Debt 2056, % GDP |

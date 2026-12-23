@@ -13,7 +13,7 @@ const TIER_META = {
     label: 'T2 · Canal macro (effet estimé)',
     cls: 'tier-badge tier-2',
     title:
-      'Effet sur la croissance ou l’emploi. Des études sont citées pour chaque levier, mais la valeur est fixée par le modèle (fourchette Prudent / Central / Ambitieux).',
+      'Effet sur la croissance ou l’emploi. Valeur basse, centrale et haute dans le catalogue des paramètres, avec leur source ; quatre d’entre elles (allègements, logement, énergie, immigration) sont des hypothèses.',
   },
   3: {
     short: 'T3',

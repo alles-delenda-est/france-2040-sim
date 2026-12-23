@@ -139,13 +139,8 @@ def test_budget_uses_the_cost_schedule():
 
 def test_supply_effect_is_the_bozio_wasmer_calibration():
     """Decision 2026-12-22: +0.10 % of GDP at full intensity (Bozio-Wasmer: ~+9,460 FTE plus
-    uncertain wage gains), proportional to intensity, scaled by the band multiplier."""
-    from france_2040.parameters import RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY
-    from france_2040.simulator import _band_multiplier
-
-    assert RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY == 0.10
-    for band in ("central", "prudent"):
-        bm = _band_multiplier(band)
+    uncertain wage gains), proportional to intensity; 0.03 in the prudent band."""
+    for band, full in (("central", 0.10), ("prudent", 0.03)):
         for intensity in (0.5, 1.0):
             *_, supply, _fin = _estimate_lever_impacts_2026_md(
                 {"smic_rgdu_slope": intensity},
@@ -154,10 +149,9 @@ def test_supply_effect_is_the_bozio_wasmer_calibration():
                 sigma_zero_floor=False,
                 cap_rate=1.0,
             )
-            assert supply["labour_wedge"] == pytest.approx(bm * 0.10 * intensity)
+            assert supply["labour_wedge"] == pytest.approx(full * intensity)
             others = {k: v for k, v in supply.items() if k != "labour_wedge"}
             assert all(v == pytest.approx(0.0) for v in others.values()), others
-    assert _band_multiplier("prudent") != 1.0  # the band multiplier is really exercised
 
 
 def test_rgdu_lever_no_longer_moves_ai_capture_or_panel_reallocation():

@@ -46,7 +46,7 @@ Timing details:
 - The 2040 tier breakdown reports the tax **net** of leakage and clawback, so the tiers add up to the balance. The
   gross figure is in the Atlas tax panel.
 
-## Results (Chile variant, prudent floor, AI = 0, Commission reference)
+## Results (Chile variant, very pessimistic case, Commission reference)
 
 Pension calibration: CapiModel with the double-count fix (see PENSION_TRANSITION_CALIBRATION.md).
 
@@ -57,14 +57,14 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −6.3 % / 157.9 % | −15.5 % / 218.7 % | — |
-| Standard VAT rate rise | −3.3 % / 117.6 % | −5.1 % / 121.8 % | 51.4 / 15.5 / 3.5 / 23.4 points |
-| Removing reduced VAT rates | −4.9 % / 143.9 % | −11.3 % / 179.6 % | 100.0 / 100.0 / 50.2 / 100.0 % aligned |
-| CSG rise | −3.0 % / 114.6 % | −4.5 % / 115.2 % | 22.7 / 5.4 / 1.2 / 8.2 points |
+| Borrowing | −7.4 % / 166.8 % | −19.3 % / 252.7 % | — |
+| Standard VAT rate rise | −4.8 % / 133.1 % | −8.8 % / 163.7 % | 51.4 / 15.5 / 3.5 / 23.4 points |
+| Removing reduced VAT rates | −6.3 % / 155.6 % | −15.2 % / 218.3 % | 100.0 / 100.0 / 50.2 / 100.0 % aligned |
+| CSG rise | −4.4 % / 128.0 % | −7.6 % / 151.0 % | 22.7 / 5.4 / 1.2 / 8.2 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
-this floor.
+this case. In the central band, all three taxes do; borrowing does not.
 
 The second rise in the mid-2050s comes from the levies on funded capital: they fall to about 30 % of diverted
 contributions from 2053, while the transition cost is still about 75 %.

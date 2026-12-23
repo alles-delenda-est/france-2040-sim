@@ -15,24 +15,25 @@ Ce n'est pas une prévision. Les écarts entre paquets sont plus fiables que les
 Solde public / dette publique, en % du PIB. Transition des retraites financée par l'emprunt.
 
 <!-- table:resultats -->
-| Paquet | Central, 2040 | Central, 2056 | Plancher prudent, 2056 | Test sans économies, 2056 | Dette stabilisée (central / plancher) |
+| Paquet | Central, 2040 | Central, 2056 | Très pessimiste, 2056 | Très pessimiste sans économies, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
 | Statu quo | −8,2 % / 155,1 % | −18,8 % / 263,5 % | −25,1 % / 313,2 % | −25,1 % / 313,2 % | non / non |
-| Consolidation classique | −5,6 % / 135,3 % | −10,1 % / 183,2 % | −16,5 % / 243,1 % | −19,2 % / 265,8 % | non / non |
-| Choc d'offre + Réforme de l'État | −4,4 % / 124,7 % | −6,8 % / 148,3 % | −20,9 % / 280,1 % | −25,7 % / 317,8 % | non / non |
-| Paquet complet France 2040 | +3,1 % / 63,7 % | +4,3 % / 0,0 % | −3,5 % / 109,7 % | −9,0 % / 172,2 % | oui / non |
-| Paquet complet — variante bascule chilienne | +0,7 % / 101,0 % | −1,6 % / 49,5 % | −15,5 % / 218,7 % | −26,2 % / 309,0 % | oui / non |
+| Consolidation classique | −5,9 % / 137,3 % | −10,8 % / 190,1 % | −18,0 % / 256,6 % | −20,9 % / 280,2 % | non / non |
+| Choc d'offre + Réforme de l'État | −4,9 % / 129,5 % | −8,2 % / 163,5 % | −20,9 % / 280,5 % | −25,7 % / 318,3 % | non / non |
+| Paquet complet France 2040 | +2,3 % / 71,1 % | +3,5 % / 4,2 % | −5,3 % / 131,8 % | −11,8 % / 200,1 % | oui / non |
+| Paquet complet — variante bascule chilienne | −0,2 % / 109,7 % | −2,8 % / 68,8 % | −19,3 % / 252,7 % | −32,1 % / 353,7 % | non / non |
 <!-- /table:resultats -->
 
 - **Central** : hypothèses centrales, avec les gains de l'IA.
-- **Plancher prudent** : aucun gain de l'IA, aucun effet des réformes sur la croissance, et la moitié seulement des économies de dépenses supposées.
-- **Test sans économies** : le même plancher, avec zéro économie de dépenses supposée.
+- **Très pessimiste** : aucun gain de l'IA, aucun gain de croissance grâce aux réformes, mais le coût des hausses d'impôt compté au plus haut, et la moitié seulement des économies de dépenses supposées. Tout cela à la fois est peu probable : c'est un test, pas une prévision prudente. Pour des hypothèses prudentes, voir la bande « prudent » de l'Atlas.
+- **Très pessimiste sans économies** : le même scénario, avec zéro économie de dépenses supposée.
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 Ce qu'il faut en retenir :
-- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (70 % du PIB en 2056). Ce résultat repose alors sur les effets de croissance : sans eux non plus, la dette n'est plus stabilisée (environ 131 %).
-- Dans le plancher prudent, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 56 % de ces économies se réalisent.
-- La bascule chilienne, ajoutée à Équinoxe, alourdit la dette dans tous les cas.
+- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (89 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 131 % ou 122 %).
+- En bande prudente, il la stabilise aussi, à condition qu'environ 40 % des économies supposées se réalisent.
+- Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 74 % de ces économies se réalisent.
+- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+1,4 point en cinq ans).
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
 
 *(Seuils calculés le 23 décembre 2026.)*
@@ -92,20 +93,38 @@ La dette ne descend jamais sous zéro : l'excédent restant est affiché à part
 
 ### 3.4 La croissance
 
-Gain de PIB en 2040, bande centrale :
+Effet sur le PIB en 2040, en %, bande centrale :
 
 <!-- table:croissance -->
-| Paquet | Réformes, % du PIB | Gains de l'IA, % du PIB |
-|---|---|---|
-| Statu quo | 0,00 | 1,80 |
-| Consolidation classique | 0,00 | 1,80 |
-| Choc d'offre + Réforme de l'État | 2,26 | 2,16 |
-| Paquet complet France 2040 | 4,00 | 2,30 |
-| Paquet complet — variante bascule chilienne | 4,00 | 2,30 |
+| Paquet | Réformes | TVA, CSG et impôt sur le revenu | Gains de l'IA |
+|---|---|---|---|
+| Statu quo | 0,00 | 0,00 | +1,80 |
+| Consolidation classique | 0,00 | −0,30 | +1,80 |
+| Choc d'offre + Réforme de l'État | +1,51 | −0,01 | +2,16 |
+| Paquet complet France 2040 | +3,31 | −0,75 | +2,30 |
+| Paquet complet — variante bascule chilienne | +3,31 | −0,75 | +2,30 |
 <!-- /table:croissance -->
 
-- **Réformes.** Chaque levier a un coefficient fixe, multiplié par 0,65, 1 ou 1,35 selon la bande. Leurs limites sont importantes : voir la section 7.
+- **Réformes.** Chaque levier a un effet bas, central et haut, atteint en 8 ans. Une hausse d'impôt coûte autant de croissance qu'une baisse en rapporte, y compris quand elle finance une autre mesure. La bande prudente retient les gains bas et les coûts hauts ; la bande ambitieuse, l'inverse. Détail et calculs : [GROWTH_EFFECTS](GROWTH_EFFECTS.md).
 - **IA.** Les gains de productivité suivent une courbe en S, terminée vers 2044. La France en capte 62 % sans réforme. Les réformes de l'énergie et des permis, et de la protection de l'emploi, relèvent cette part. Aucune source ne chiffre ce lien : l'Atlas montre trois options. Détail : [AI_CAPTURE](AI_CAPTURE.md).
+
+<!-- table:effets-croissance -->
+| Réforme | Unité | Bas | Central | Haut | Statut |
+|---|---|---|---|---|---|
+| Cotisations patronales | % du PIB par point | 0,11 | 0,18 | 0,29 | sourcé |
+| CSG | % du PIB par point | 0,14 | 0,24 | 0,38 | sourcé |
+| TVA, taux normal | % du PIB par point | 0,07 | 0,12 | 0,19 | sourcé |
+| Barème de l'impôt sur le revenu | % du PIB par % du barème | 0,015 | 0,038 | 0,069 | sourcé |
+| Impôt sur les sociétés et de production | % du PIB par point (2,6 Md€) | 0,04 | 0,1 | 0,2 | sourcé |
+| Assurance chômage | % du PIB par % de générosité | 0,017 | 0,032 | 0,049 | sourcé |
+| Âge légal | % du PIB par année | 0,3 | 0,5 | 0,7 | sourcé |
+| Effet d'offre durable de la refonte RGDU (intensité 1) | % du PIB | 0,03 | 0,1 | 0,2 | hypothèse |
+| Permis de construire (intensité 1) | % du PIB | 0,15 | 0,4 | 0,7 | hypothèse |
+| Énergie et permis industriels, hors IA (intensité 1) | % du PIB | 0 | 0,1 | 0,3 | hypothèse |
+| Immigration plus qualifiée (intensité 1) | % du PIB | 0 | 0,2 | 0,45 | hypothèse |
+<!-- /table:effets-croissance -->
+
+*En % du PIB, pour une baisse d'impôt, une hausse de l'âge légal ou une réforme à pleine intensité. Une hausse d'impôt a l'effet inverse.*
 
 ### 3.5 Les retraites
 
@@ -134,7 +153,7 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | Date | Sujet | Choix | Pourquoi | Détail |
 |---|---|---|---|---|
 | 2026-12-17 | **Trajectoire sans réforme** | Prévision de la Commission européenne à politique inchangée. Le plan du gouvernement n'est montré qu'en comparaison. | Aucune économie non votée n'est comptée. Les objectifs pluriannuels officiels ont été manqués à répétition. | [REFERENCE_PATH](REFERENCE_PATH.md) |
-| 2026-12-17 | **Économies de dépenses supposées (T3)** | Comptées à 50 % dans le plancher prudent, et à 0 % dans un test de résistance affiché à côté. | Aucun modèle ne les justifie : ce sont des hypothèses. | ce document |
+| 2026-12-17 | **Économies de dépenses supposées (T3)** | Comptées à 50 % dans le scénario très pessimiste, et à 0 % dans une variante affichée à côté. | Aucun modèle ne les justifie : ce sont des hypothèses. | ce document |
 | 2026-12-17 | **Stabilisation de la dette** | C'est un résultat affiché, jamais une condition imposée au modèle. | La première version supposait que le paquet complet était viable, au lieu de le vérifier. | [REVIEW_2026-12-17](REVIEW_2026-12-17.md) |
 | 2026-12-17 | **Abattement de 10 % sur les pensions** | Supprimé dans le paquet complet : environ 5 Md€ par an, selon le chiffrage officiel. | C'est le volet fiscal de la réforme Équinoxe. CapiModel retenait 7 Md€, ce qui n'était pas un choix délibéré. | ce document |
 | 2026-12-17 | **Financement de la transition vers la capitalisation** | Emprunt par défaut. Pour la variante chilienne, le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG. | Une hausse d'impôt évite la dette de transition, mais à des taux jamais observés : environ 51 points de TVA la première année. La fin des taux réduits ne suffit pas, le reste est emprunté. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
@@ -152,6 +171,9 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-22 | **Allègements de cotisations et IA** | Aucun effet sur les gains de l'IA. Le poids de ce levier n'est donné à aucun autre. | Le mécanisme est plausible mais non chiffré, et son gain de productivité est déjà compté. | [AI_CAPTURE](AI_CAPTURE.md) |
 | 2026-12-23 | **Réformes et gains de l'IA** | Trois options affichées : sans effet, central, relevé. Le poids de l'assurance chômage passe à la protection de l'emploi. | Aucune source ne chiffre ce lien. La protection de l'emploi est la mieux étayée ; rien ne relie l'indemnisation du chômage à l'adoption de l'IA. | [AI_CAPTURE](AI_CAPTURE.md) |
 | 2026-12-23 | **Économies sur les pensions et le chômage** | Comptées après les impôts perdus : 20 % en moins en général, 38 % en moins sur les pensions élevées que vise Équinoxe. | Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an. | ce document |
+| 2026-12-23 | **Effets des réformes sur la croissance** | Un effet bas, central et haut par réforme, avec sa source. Les hausses de TVA, de CSG et d'impôt sur le revenu freinent la croissance. | Les anciennes valeurs n'étaient pas documentées, et seules les baisses d'impôt comptaient. Logement, énergie et immigration restent des hypothèses. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
+| 2026-12-23 | **Impôt sur les sociétés et croissance** | +0,10 % de PIB par point de baisse, au lieu de 0,20. L'Atlas montre aussi 0,04 et 0,20. | 0,20 est le haut de la fourchette des études : la baisse se paierait entièrement elle-même. | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) |
+| 2026-12-23 | **Scénario très pessimiste** | L'ancien « plancher prudent » compte maintenant le coût des hausses d'impôt pour la croissance, et change de nom. | Il ne retient aucun gain, tous les coûts et la moitié des économies : c'est un cas très défavorable, pas une hypothèse prudente. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-23 | **Part des gains de l'IA captée sans réforme** | Reste à 62 %. Laisser le lecteur la faire varier est reporté. | Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés. | [AI_CAPTURE](AI_CAPTURE.md) |
 <!-- /table:decisions -->
 
@@ -164,26 +186,26 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | Financement de la transition des retraites (variante chilienne) | Emprunt, TVA, fin des taux réduits, CSG | Emprunt |
 | Baisses de cotisations transmises aux salaires (paquets qui les baissent) | 25 %, 50 %, 75 % | 50 % |
 
-Le réglage des leviers eux-mêmes n'est pas modifiable. L'Atlas affiche aussi, sans qu'il faille choisir : le plancher prudent, le test sans économies, quatre primes de risque, trois effets des réformes sur les gains de l'IA et la trajectoire officielle du gouvernement.
+Le réglage des leviers eux-mêmes n'est pas modifiable. L'Atlas affiche aussi, sans qu'il faille choisir : le scénario très pessimiste, avec et sans économies, quatre primes de risque, trois effets des réformes sur les gains de l'IA, trois effets de l'impôt sur les sociétés sur le PIB et la trajectoire officielle du gouvernement.
 
 ## 6. Hypothèses non sourcées
 
-Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalogue ont une source, indiquée dans l'Atlas. Le catalogue est lui-même incomplet : il ne contient pas les effets sur la croissance décrits en section 7.
+Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalogue ont une source, indiquée dans l'Atlas.
 
 <!-- table:hypotheses -->
 | Hypothèse | Valeur | Bornes plausibles |
 |---|---|---|
 | Coût statique refonte pente RGDU | 2,14 Md€ | 1 à 3,2 |
-| Effet d'offre durable de la refonte RGDU (intensité 1) | 0,1 % du PIB | 0,03 à 0,2 |
 | Économies progressives Équinoxe | 20,5 Md€ | 14 à 24 |
 | Facteur de coût de transition Suède NDC+PPM | 0,45 part cotis. détournées | 0,25 à 0,7 |
 | Économie administrative T3 par unité (#20) | 4,2 Md€/unité | 2 à 5 |
 | Sensibilité ONDAM T3 (#21) | 6 Md€/pp | 4,5 à 7 |
 | Réallocation régalien / éducation T3 (#22) | 3,5 Md€/unité | 1,5 à 4,5 |
-| Taux de réalisation T3 au plancher prudent | 0,5 part réalisée | 0 à 1 |
-| Multiplicateur d'élasticités — bande Prudente | 0,65 × élasticité centrale | 0,5 à 0,75 |
-| Multiplicateur d'élasticités — bande Centrale | 1 × élasticité centrale | 1 à 1 |
-| Multiplicateur d'élasticités — bande Ambitieuse | 1,35 × élasticité centrale | 1,25 à 1,5 |
+| Part des économies supposées réalisée dans le scénario très pessimiste | 0,5 part réalisée | 0 à 1 |
+| Effet d'offre durable de la refonte RGDU (intensité 1) | 0,1 % du PIB | 0,03 à 0,2 |
+| Effet sur le PIB : permis de construire (intensité 1) | 0,4 % du PIB | 0,15 à 0,7 |
+| Effet sur le PIB : énergie et permis industriels, hors IA (intensité 1) | 0,1 % du PIB | 0 à 0,3 |
+| Effet sur le PIB : immigration plus qualifiée (intensité 1) | 0,2 % du PIB | 0 à 0,45 |
 | Captation des gains de l'IA sans réforme (Φ) | 0,62 part du gain frontière | 0,5 à 0,83 |
 | Plafond de captation des gains de l'IA (Φ) | 0,85 part du gain frontière | 0,83 à 0,95 |
 | Poids de l'énergie & des permis (#24) dans la captation de l'IA | 0,5 part de la hausse de Φ | 0 à 0,65 |
@@ -196,25 +218,10 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 7. Limites à connaître avant de citer un chiffre
 
-**1. Les effets des réformes sur la croissance sont mal documentés.** C'est la limite la plus importante. Ces coefficients sont fixés dans le code et absents du catalogue des paramètres (sauf celui des allègements autour du SMIC). Des études sont citées pour chaque levier, mais pas la façon d'en tirer la valeur. Sans eux, la dette du paquet complet en 2040 serait d'environ 85 % du PIB au lieu de 64 %. Le plancher prudent n'en compte aucun.
-
-| Effet sur le PIB, en % | France 2040 | `budget_fr_sim_test` : bas / central / haut |
-|---|---|---|
-| Cotisations patronales, −1 point | +0,22 | +0,11 / +0,18 / +0,29 |
-| Assurance chômage, −1 % | +0,03 | +0,02 / +0,03 / +0,05 |
-| Âge légal, +1 an | +0,38 | +0,30 / +0,50 / +0,70 |
-| Impôt sur les sociétés et de production, −1 point (2,6 Md€) | +0,20 | +0,02 / +0,04 / +0,09 |
-| TVA, +1 point | non compté | −0,07 / −0,12 / −0,19 |
-| CSG, +1 point | non compté | −0,14 / −0,24 / −0,38 |
-| Permis de construire, pleine intensité | +0,65 | pas d'équivalent |
-| Énergie, pleine intensité | +0,45 | pas d'équivalent |
-| Immigration, pleine intensité | +0,30 | pas d'équivalent |
-
-Dans les paquets, les hausses de TVA et de CSG ne freinent donc pas la croissance à long terme, alors que les baisses d'impôt la stimulent. (Ce coût est en revanche compté quand la TVA ou la CSG finance la transition chilienne.)
-
-Avec les valeurs centrales de `budget_fr_sim_test`, coût des hausses compris, la dette du paquet complet en 2040 augmenterait de 4 à 5 points de PIB, et de 11 à 12 points en retirant aussi les trois effets sans équivalent. Dans les deux cas, elle resterait stabilisée en bande centrale (calculs du 23 décembre 2026).
-
-Pour l'impôt sur les sociétés, une [revue des études](CORPORATE_TAX_EFFECT.md) ne retient aucune des deux valeurs : elle propose +0,10 par point, dans une fourchette de 0,04 à 0,20. Cette valeur n'est pas encore adoptée. Elle ajouterait environ 1 point de dette au paquet complet en 2040, sans changer de conclusion.
+**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 85 % du PIB au lieu de 71 %.
+- **Trois valeurs sont surtout des hypothèses** : permis de construire (transposé du Royaume-Uni), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 75 %.
+- Pour l'impôt sur les sociétés, les études vont de 0,04 à 0,20 % de PIB par point. L'Atlas montre trois valeurs : la dette de 2040 va de 70 à 72 %.
+- Rien n'est compté pour la fiscalité du capital (PFU), les impôts fonciers et les baisses de dépenses publiques, y compris d'éducation.
 
 **2. Après 2028, la trajectoire sans réforme est une extrapolation.** La croissance y est constante. La Commission prévoit moins à court terme.
 
@@ -234,7 +241,8 @@ Pour l'impôt sur les sociétés, une [revue des études](CORPORATE_TAX_EFFECT.m
 
 ## 8. Questions ouvertes
 
-- Remplacer les coefficients de croissance par des valeurs sourcées, et compter le coût des hausses d'impôt (limite 1). Piste pour les impôts sur le travail : les réactions de l'offre de travail de `policyengine-fr`, converties en PIB avec la méthode de `budget_fr_sim_test`.
+- Confirmer les trois effets de croissance les plus fragiles : logement, énergie, immigration (limite 1).
+- Pour les impôts sur le travail, comparer avec les réactions de l'offre de travail de `policyengine-fr`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
 - Ajouter les réductions de pensions d'Équinoxe au tableau des ménages.
 - Calibrer les revenus du capital, les loyers et l'IFI du panel sur les données fiscales (en cours).
@@ -251,6 +259,7 @@ En anglais, avec sources et exemples chiffrés :
 | [RISK_PREMIUM](RISK_PREMIUM.md) | Prime de risque et taux d'intérêt de base |
 | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) | Bascule chilienne, calage sur CapiModel |
 | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) | Financer la transition par la TVA ou la CSG |
+| [GROWTH_EFFECTS](GROWTH_EFFECTS.md) | Effets des réformes sur la croissance : valeurs, sources, exemple chiffré |
 | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) | Effet de l'impôt sur les sociétés et des impôts de production sur le PIB : revue des études |
 | [AI_CAPTURE](AI_CAPTURE.md) | Part des gains de l'IA captée par la France |
 | [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md) | Sources à vérifier avant publication |

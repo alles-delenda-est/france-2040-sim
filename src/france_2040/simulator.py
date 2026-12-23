@@ -29,6 +29,13 @@ from france_2040.macro.ai_productivity import (
     validate_ai_capture,
 )
 from france_2040.macro.apu_e1_e12 import YearlyApuRow, project_apu_e1_e12
+from france_2040.macro.growth_effects import (
+    EffectSize,
+    by_channel,
+    growth_effects_pct,
+    tax_cost_multiplier,
+    validate_corporate_effect,
+)
 from france_2040.macro.lvt_housing import (
     LvtIncrementalState,
     compute_incremental_lvt_state,
@@ -56,11 +63,9 @@ from france_2040.panel.generator import SyntheticPanel, build_synthetic_panel
 from france_2040.panel.transitions import step_panel_year
 from france_2040.parameters import (
     AGE_EROSION_SHARE,
-    BAND_MULTIPLIERS,
     BENEFIT_TAX_RETURN_SHARE,
     IR_BEHAVIOURAL_EROSION_SHARE,
     PFU_BEHAVIOURAL_EROSION_SHARE,
-    RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY,
     TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
     TIER3_ONDAM_MD_PER_PP,
     TIER3_REGALIEN_ED_MD_PER_UNIT,
@@ -88,6 +93,7 @@ class SimulationRequest:
     financement: dict[str, FinancementMode]
     band: EpistemicBand = "central"
     ai_enabled: bool = True
+    # Very pessimistic case: no AI, no growth gain from reforms, growth COST of tax rises kept
     sigma_zero_floor: bool = False
     tier3_haircut: float = 1.0  # realization share [0, 1] applied to positive Tier-3 savings
     lvt_capitalisation_rate: float = 1.0
@@ -102,6 +108,8 @@ class SimulationRequest:
     risk_premium: RiskPremiumPreset = DEFAULT_RISK_PREMIUM
     # How far reforms raise France's share of AI gains (macro/ai_productivity.py, docs/AI_CAPTURE.md)
     ai_capture: AiCapturePreset = DEFAULT_AI_CAPTURE
+    # Size of the corporate-tax effect on GDP; None = the band's own (macro/growth_effects.py)
+    corporate_effect: EffectSize | None = None
 
 
 @dataclass(frozen=True)
@@ -151,10 +159,6 @@ def reference_key(req: SimulationRequest) -> tuple[object, ...]:
     )
 
 
-def _band_multiplier(band: EpistemicBand) -> float:
-    return BAND_MULTIPLIERS[band]
-
-
 def _estimate_lever_impacts_2026_md(
     levers: dict[str, float],
     financement: dict[str, FinancementMode],
@@ -163,6 +167,7 @@ def _estimate_lever_impacts_2026_md(
     sigma_zero_floor: bool,
     cap_rate: float,
     tier3_haircut: float = 1.0,
+    corporate_effect: EffectSize | None = None,
 ) -> tuple[
     dict[str, float],
     dict[str, float],
@@ -172,8 +177,6 @@ def _estimate_lever_impacts_2026_md(
     dict[str, float],
 ]:
     """Compute annual full-ramp static (T1), macro elasticity (T2), and assumed savings (T3) flows."""
-    bm = 0.0 if sigma_zero_floor else _band_multiplier(band)
-
     # Full-ramp static fiscal deltas in Md EUR (+ improves primary balance, - costs revenue)
     static_by_lever: dict[str, float] = {
         "af_deplafonnement": -YIELD_AF_DEPLAFONNEMENT_MD * levers.get("af_deplafonnement", 0.0),
@@ -222,12 +225,11 @@ def _estimate_lever_impacts_2026_md(
         k: (v * haircut if v > 0.0 else v) for k, v in raw_tier3_by_lever.items()
     }
 
-    # Tier 2 behavioural & macro offsets. Pension FLOWS (age, indexation, Équinoxe, funded
-    # transition) come from the pension module only, year by year (see run_simulation).
-    age_shift = levers.get("age_legal", 64.0) - 64.0
+    # Pension FLOWS (age, indexation, Équinoxe, funded transition) come from the pension module
+    # only, year by year (see run_simulation).
 
     # Behavioural revenue leakage/recovery (E3) proportional to statutory tax shifts
-    # Symmetric IR behavioural offset (budget_fr_sim_test comp.recup.ir = 0.20)
+    # Income tax: symmetric, avoidance and timing only; lost activity is in growth_effects.py
     behav_leak = (
         -static_by_lever["ir_bareme_delta"] * IR_BEHAVIOURAL_EROSION_SHARE
         - max(0.0, static_by_lever["pfu_delta"]) * PFU_BEHAVIOURAL_EROSION_SHARE
@@ -236,21 +238,6 @@ def _estimate_lever_impacts_2026_md(
     # run_simulation from the pension module's age component, so it follows the same ramp.
     tier2_fiscal = {
         "behavioural_erosion": behav_leak,
-    }
-
-    # Supply GDP channels (permanent structural level % of GDP by channel, full ramp)
-    supply_channels = {
-        "labour_wedge": bm
-        * (
-            max(0.0, -levers.get("cotis_patronales_delta", 0.0)) * 0.22
-            + levers.get("smic_rgdu_slope", 0.0) * RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY
-            + max(0.0, -levers.get("travail_assurance_chomage", 0.0)) * 0.03
-        ),
-        "age_legal_participation": bm * max(-0.4, age_shift * 0.38),
-        "housing_plu_mobility": bm * levers.get("logement_offre_plu", 0.0) * 0.65,
-        "corporate_capital_is": bm * max(0.0, -levers.get("is_impots_prod", 0.0)) * 0.20,
-        "energy_industrial": bm * levers.get("energie_deregulation", 0.0) * 0.45,
-        "immigration_mix": bm * levers.get("immigration_selection", 0.0) * 0.30,
     }
 
     # Explicit financement rule for every tax cut
@@ -288,6 +275,18 @@ def _estimate_lever_impacts_2026_md(
         "depenses_covered_check": dep_fund_covered,
     }
 
+    # Lasting effects on the level of GDP (% of GDP, full ramp), by result channel
+    supply_channels = by_channel(
+        growth_effects_pct(
+            levers,
+            band,
+            vat_financing_md=tva_fund_needed,
+            csg_financing_md=csg_fund_needed,
+            very_pessimistic=sigma_zero_floor,
+            corporate_effect=corporate_effect,
+        )
+    )
+
     return (
         static_by_lever,
         tier2_fiscal,
@@ -313,6 +312,7 @@ def run_simulation(
     validate_variant(request.reference_variant)
     validate_preset(request.risk_premium)
     validate_ai_capture(request.ai_capture)
+    validate_corporate_effect(request.corporate_effect)
     if reference_result is not None:
         got, want = reference_key(reference_result.request), reference_key(request)
         if got != want:
@@ -338,6 +338,7 @@ def run_simulation(
         sigma_zero_floor=request.sigma_zero_floor,
         cap_rate=request.lvt_capitalisation_rate,
         tier3_haircut=request.tier3_haircut,
+        corporate_effect=request.corporate_effect,
     )
 
     ai_path = compute_ai_tfp_path(
@@ -391,6 +392,7 @@ def run_simulation(
     # up over time (macro/tax_financing.py).
     tax_kind = request.pension_transition_financement
     tax_years = None
+    supply_multiplier = 1.0  # growth cost of that tax, relative to its central value
     uncovered_debt = 0.0  # principal borrowed when a capped tax cannot cover the need
     repaid_series: list[float] = []  # spare levy capacity used to repay it, by year
     if tax_kind != "deficit":
@@ -402,7 +404,14 @@ def run_simulation(
         scales_2025 = [
             (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** (idx + 1) for idx in range(n_years)
         ]
-        tax_years = project_tax_financing(tax_kind, net_needs, scales_2025)
+        supply_multiplier = tax_cost_multiplier(
+            "csg_activite_delta" if tax_kind == "csg" else "tva_normal",
+            request.band,
+            very_pessimistic=request.sigma_zero_floor,
+        )
+        tax_years = project_tax_financing(
+            tax_kind, net_needs, scales_2025, supply_cost_multiplier=supply_multiplier
+        )
 
     for idx, _y in enumerate(years):
         # Equation E2: ex-ante fiscal measures are indexed to reference nominal GDP Yb(t)
@@ -622,11 +631,15 @@ def run_simulation(
         microsim=microsim,
         final_panel_summary=final_panel_summary,
         is_solvent_2056=is_solvent,
-        transition_tax=_transition_tax_summary(tax_kind, tax_years, years, repaid_series),
+        transition_tax=_transition_tax_summary(
+            tax_kind, tax_years, years, repaid_series, supply_multiplier
+        ),
     )
 
 
-def _transition_tax_summary(kind, tax_years, years, repaid) -> dict[str, object] | None:
+def _transition_tax_summary(
+    kind, tax_years, years, repaid, supply_multiplier
+) -> dict[str, object] | None:
     """What the user needs to judge a tax-financed transition: the rate, the burden by
     decile in the peak year and later, and whether the rate is beyond the validated range."""
     if tax_years is None:
@@ -655,7 +668,7 @@ def _transition_tax_summary(kind, tax_years, years, repaid) -> dict[str, object]
             "yield_md_per_pt_2025": p.yield_md_per_pt_2025,
             "leakage_share": p.leakage_share,
             "indexation_clawback_share": p.indexation_clawback_share,
-            "sigma_gdp_pct_per_pt": p.sigma_gdp_pct_per_pt,
+            "sigma_gdp_pct_per_pt": round(p.sigma_gdp_pct_per_pt * supply_multiplier, 5),
         },
         "years_beyond_validated_range": [
             y for y, pt in zip(years, points, strict=True) if pt > p.validated_max_pts
