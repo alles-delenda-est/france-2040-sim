@@ -41,8 +41,8 @@ export default function MethodSummary({ parameters, flagship }) {
               paie. Il n&apos;alimente pas les comptes publics.
             </li>
             <li>
-              <strong>Prudence :</strong> chaque résultat est aussi donné sans IA, sans effet des réformes sur la
-              croissance et avec la moitié des économies supposées.
+              <strong>Prudence :</strong> chaque résultat est aussi donné dans un « plancher prudent » : sans IA,
+              sans effet des réformes sur la croissance et avec la moitié des économies supposées.
             </li>
           </ul>
         </div>
@@ -51,7 +51,7 @@ export default function MethodSummary({ parameters, flagship }) {
           <ul>
             {floor && stress && (
               <li>
-                Dans ce plancher prudent, « {flagship.label} »{' '}
+                Dans le plancher prudent, « {flagship.label} »{' '}
                 {floor.is_solvent_2056 ? 'stabilise' : 'ne stabilise pas'} la dette. Dans ce même plancher, sans aucune
                 des économies supposées, il {stress.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'}.
               </li>

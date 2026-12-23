@@ -131,7 +131,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale proportionnellement les taux marginaux de l'IR (+ ETI & émigration fiscale T2).",
+        summary="Décale proportionnellement les taux marginaux de l'IR. Perte forfaitaire de 20 % pour les changements de comportement.",
         citation="DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
     ),
     LeverSpec(
@@ -148,7 +148,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026) avec élasticité épargne/émigration T2.",
+        summary="Décale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026). En cas de hausse, perte forfaitaire de 35 % pour les changements de comportement.",
         citation="CGI art. 200 A ; LFSS 2026 art. 12 ; policyengine_fr make_pfu_delta_reform",
     ),
     LeverSpec(
@@ -297,10 +297,10 @@ LEVERS: tuple[LeverSpec, ...] = (
     LeverSpec(
         id="indexation_pensions",
         num=15,
-        label="Indexation des pensions (uniforme ou ciblée D-P6)",
+        label="Indexation des pensions (uniforme)",
         family="pensions_capitalisation",
         tier=1,
-        secondary_tier=2,
+        secondary_tier=None,
         unit="points de %",
         min_val=-3.0,
         max_val=2.0,
@@ -308,8 +308,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Sous/sur-indexation des retraites (propagée RFR, CSG/CRDS/CASA, IR) avec décalage prestations 20 %.",
-        citation="IPP Note n° 129 ; policyengine_fr make_pension_indexation_reform & D-P6",
+        summary="Sous/sur-indexation uniforme des retraites. Rendement brut : le retour d'environ 20 % (IR, CSG, aides) n'est pas déduit.",
+        citation="IPP Note n° 129 ; policyengine_fr make_pension_indexation_reform",
     ),
     LeverSpec(
         id="hlm_cdc_transition",

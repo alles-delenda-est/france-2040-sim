@@ -70,7 +70,7 @@
     "date": "2026-12-19",
     "sujet": "Rendements budgétaires",
     "choix": "Alignés sur budget_fr_sim_test : 7,5 Md€ par point de TVA (au lieu de 5,6), 17 Md€ par point de CSG (au lieu de 11,2), 4,95 Md€ par année d'âge légal (au lieu de 9,5).",
-    "raison": "Ces valeurs sont sourcées (DG Trésor notamment) ; les anciennes ne l'étaient pas.",
+    "raison": "Les anciennes valeurs étaient fausses ou mal définies : 11,2 ne couvrait que les revenus d'activité, 9,5 comptait deux années.",
     "doc": "METHODOLOGIE.md",
     "parametres": {
       "tva_normal_yield": 7.5,

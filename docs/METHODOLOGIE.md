@@ -30,7 +30,7 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 Ce qu'il faut en retenir :
-- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (61 % du PIB en 2056).
+- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (61 % du PIB en 2056). Ce résultat repose alors sur les effets de croissance : sans eux non plus, la dette n'est plus stabilisée (environ 118 %).
 - Dans le plancher prudent, il ne la stabilise que si **environ 45 % au moins des économies supposées se réalisent**.
 - Si l'on ajoute la bascule chilienne à Équinoxe, il ne la stabilise plus dans le plancher.
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
@@ -142,7 +142,7 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-18 | **Prime de risque sur la dette** | 3 points de base par point de dette au-dessus du niveau de fin 2025, active par défaut et sans plafond. Options affichées : 0, 2 et 6. | Valeur centrale de l'étude de la Commission. Aucune source ne justifie l'ancien plafond de 400 points de base. | [RISK_PREMIUM](RISK_PREMIUM.md) |
 | 2026-12-18 | **Taux d'intérêt de base** | 3,75 % sur les nouveaux emprunts (3,5 % auparavant). | Taux moyen des émissions 2026 de l'Agence France Trésor : 3,71 %. Reproduit la charge d'intérêts 2027 du budget (environ 91 Md€). | [RISK_PREMIUM](RISK_PREMIUM.md) |
 | 2026-12-18 | **TVA ou CSG pour financer la transition** | Rendement, effet de long terme et répartition différents ; même effet à court terme. | Les études se contredisent sur l'écart à court terme : le modèle n'en invente pas. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
-| 2026-12-19 | **Rendements budgétaires** | Alignés sur budget_fr_sim_test : 7,5 Md€ par point de TVA (au lieu de 5,6), 17 Md€ par point de CSG (au lieu de 11,2), 4,95 Md€ par année d'âge légal (au lieu de 9,5). | Ces valeurs sont sourcées (DG Trésor notamment) ; les anciennes ne l'étaient pas. | ce document |
+| 2026-12-19 | **Rendements budgétaires** | Alignés sur budget_fr_sim_test : 7,5 Md€ par point de TVA (au lieu de 5,6), 17 Md€ par point de CSG (au lieu de 11,2), 4,95 Md€ par année d'âge légal (au lieu de 9,5). | Les anciennes valeurs étaient fausses ou mal définies : 11,2 ne couvrait que les revenus d'activité, 9,5 comptait deux années. | ce document |
 | 2026-12-19 | **Paramètres et niveaux de preuve** | Un catalogue public indique, pour chaque paramètre qu'il contient, s'il est sourcé ou supposé. Le niveau T1 s'appelle « chiffrage statutaire ». | Les effets budgétaires viennent de rendements unitaires, pas d'une microsimulation ; l'ancien libellé laissait croire l'inverse. | ce document |
 | 2026-12-19 | **Plafond de la taxe sur le sol** | Elle ne peut pas prélever plus de 92 % de la rente foncière. Tout manque à gagner est affiché. | Sans plafond, la formule donne des taux absurdes : environ 700 % de la valeur du sol par an à 99,5 % de la rente. | ce document |
 | 2026-12-21 | **Tableau des ménages** | Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee. Les baisses de pensions d'Équinoxe n'y sont pas. | L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement. | ce document |
@@ -188,7 +188,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Poids de l'énergie & des permis (#24) dans la captation de l'IA | 0,5 part de la hausse de Φ | 0 à 0,65 |
 | Poids de l'assurance chômage (#11) dans la captation de l'IA | 0 part de la hausse de Φ | 0 à 0,25 |
 | Poids de la protection de l'emploi (#10) dans la captation de l'IA | 0,325 part de la hausse de Φ | 0 à 0,5 |
-| Garde numérique d'absorption maximale de rente foncière | 0,92 part de r_land × V0 | 0,99 à 0,999 |
+| Garde numérique d'absorption maximale de rente foncière | 0,92 part de r_land × V0 | 0,8 à 0,95 |
 | Valeur déclarée à l'IFI en part de la valeur de marché du patrimoine immobilier | 0,345 part | 0,3 à 0,62 |
 | Transmission aux salaires d'une baisse de cotisations employeurs (long terme) | 0,5 part de l'économie employeur | 0 à 1 |
 <!-- /table:hypotheses -->
@@ -202,7 +202,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Cotisations patronales, −1 point | +0,22 | +0,11 / +0,18 / +0,29 |
 | Assurance chômage, −1 % | +0,03 | +0,02 / +0,03 / +0,05 |
 | Âge légal, +1 an | +0,38 | +0,30 / +0,50 / +0,70 |
-| Impôt sur les sociétés et de production, −1 point | +0,20 | +0,02 / +0,04 / +0,09 |
+| Impôt sur les sociétés et de production, −1 point (2,6 Md€) | +0,20 | +0,02 / +0,04 / +0,09 |
 | TVA, +1 point | non compté | −0,07 / −0,12 / −0,19 |
 | CSG, +1 point | non compté | −0,14 / −0,24 / −0,38 |
 | Permis de construire, pleine intensité | +0,65 | pas d'équivalent |
@@ -213,7 +213,7 @@ Dans les paquets, les hausses de TVA et de CSG ne freinent donc pas la croissanc
 
 Avec les valeurs centrales de `budget_fr_sim_test`, coût des hausses compris, la dette du paquet complet en 2040 passerait de 60 % à environ 65 % du PIB. Elle serait d'environ 72 % en retirant aussi les trois effets sans équivalent. Dans les deux cas, elle resterait stabilisée en bande centrale (calculs du 23 décembre 2026).
 
-L'écart sur l'impôt sur les sociétés fait l'objet d'une revue des études. Il pèse peu sur le résultat : environ 2 points de dette en 2040.
+Pour l'impôt sur les sociétés, une [revue des études](CORPORATE_TAX_EFFECT.md) ne retient aucune des deux valeurs : elle propose +0,10 par point, dans une fourchette de 0,04 à 0,20. Cette valeur n'est pas encore adoptée. Elle ajouterait environ 1 point de dette au paquet complet en 2040, sans changer de conclusion.
 
 **2. Après 2028, la trajectoire sans réforme est une extrapolation.** La croissance y est constante. La Commission prévoit moins à court terme.
 
@@ -225,14 +225,17 @@ L'écart sur l'impôt sur les sociétés fait l'objet d'une revue des études. I
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
-**7. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
+**7. L'économie sur l'indexation des pensions est comptée brute.** Environ 20 % reviendraient en moindres impôts et en aides. Le paquet complet s'en trouve amélioré d'environ 2,2 Md€ par an, soit moins de 1 point de dette en 2040.
 
-**8. La répartition entre État, Sécurité sociale et collectivités est fixe** (78 %, 14 % et 8 % du solde). Elle ne dit rien de l'effet réel d'une réforme sur chacun.
+**8. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
+
+**9. La répartition entre État, Sécurité sociale et collectivités est fixe** (78 %, 14 % et 8 % du solde). Elle ne dit rien de l'effet réel d'une réforme sur chacun.
 
 ## 8. Questions ouvertes
 
 - Remplacer les coefficients de croissance par des valeurs sourcées, et compter le coût des hausses d'impôt (limite 1). Piste pour les impôts sur le travail : les réactions de l'offre de travail de `policyengine-fr`, converties en PIB avec la méthode de `budget_fr_sim_test`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
+- Déduire les 20 % de retour sur l'indexation des pensions (limite 7).
 - Ajouter les réductions de pensions d'Équinoxe au tableau des ménages.
 - Calibrer les revenus du capital, les loyers et l'IFI du panel sur les données fiscales (en cours).
 - Ajouter les tests de résistance de la Commission sur les taux d'intérêt.
@@ -248,6 +251,7 @@ En anglais, avec sources et exemples chiffrés :
 | [RISK_PREMIUM](RISK_PREMIUM.md) | Prime de risque et taux d'intérêt de base |
 | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) | Bascule chilienne, calage sur CapiModel |
 | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) | Financer la transition par la TVA ou la CSG |
+| [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) | Effet de l'impôt sur les sociétés et des impôts de production sur le PIB : revue des études |
 | [AI_CAPTURE](AI_CAPTURE.md) | Part des gains de l'IA captée par la France |
 | [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md) | Sources à vérifier avant publication |
 | [SPEC_V1](SPEC_V1.md) | Spécification d'origine (17 décembre 2026) |

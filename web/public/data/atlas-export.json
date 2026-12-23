@@ -212,7 +212,7 @@
   },
   "tier_labels": {
     "1": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)",
-    "2": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)",
+    "2": "T2 \u00b7 Canal macro (effet estim\u00e9)",
     "3": "T3 \u00b7 Trajectoire d'\u00e9conomies suppos\u00e9e"
   },
   "parameters": [
@@ -606,7 +606,7 @@
         1.0
       ],
       "source": "Convention de fourchette France 2040",
-      "notes": "R\u00e9f\u00e9rence m\u00e9diane des \u00e9lasticit\u00e9s sourc\u00e9es."
+      "notes": "Valeurs centrales du mod\u00e8le, sans correction."
     },
     {
       "id": "band_multiplier_ambitieux",
@@ -728,11 +728,11 @@
       "unit": "part de r_land \u00d7 V0",
       "epistemic_status": "assumption",
       "bounds": [
-        0.99,
-        0.999
+        0.8,
+        0.95
       ],
-      "source": "macro/lvt_housing.py (remplace le plafond silencieux \u00e0 0,92)",
-      "notes": "Garde anti-singularit\u00e9 uniquement ; tout d\u00e9ficit de financement est rapport\u00e9 explicitement."
+      "source": "macro/lvt_housing.py (revue du 2026-12-19)",
+      "notes": "Garde num\u00e9rique, bornes conventionnelles : la taxe incr\u00e9mentale atteint 40 % de la valeur du sol par an \u00e0 0,92, et environ 700 % \u00e0 0,995. Tout manque \u00e0 gagner est affich\u00e9."
     },
     {
       "id": "vat_household_share",
@@ -816,7 +816,7 @@
       "label": "Extension AF d\u00e8s le 1er enfant (% BMAF)",
       "family": "family_demography",
       "tier": 1,
-      "secondary_tier": 2,
+      "secondary_tier": null,
       "unit": "% BMAF 1er enfant",
       "min_val": 0.0,
       "max_val": 0.32,
@@ -824,7 +824,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "\u00c9tend les AF au 1er enfant (co\u00fbt ~2,8\u20133,6 Md\u20ac/an \u00e0 16 % BMAF) ; canal natalit\u00e9 optionnel (0 en Prudent).",
+      "summary": "\u00c9tend les AF au 1er enfant (co\u00fbt ~2,8\u20133,6 Md\u20ac/an \u00e0 16 % BMAF). Aucun effet sur la natalit\u00e9 n'est mod\u00e9lis\u00e9.",
       "citation": "DSS / LexImpact ; Laroque & Salani\u00e9 (2014) ; policyengine_fr make_af_premier_enfant_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },
@@ -878,7 +878,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "D\u00e9cale proportionnellement les taux marginaux de l'IR (+ ETI & \u00e9migration fiscale T2).",
+      "summary": "D\u00e9cale proportionnellement les taux marginaux de l'IR. Perte forfaitaire de 20 % pour les changements de comportement.",
       "citation": "DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },
@@ -896,7 +896,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "D\u00e9cale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026) avec \u00e9lasticit\u00e9 \u00e9pargne/\u00e9migration T2.",
+      "summary": "D\u00e9cale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026). En cas de hausse, perte forfaitaire de 35 % pour les changements de comportement.",
       "citation": "CGI art. 200 A ; LFSS 2026 art. 12 ; policyengine_fr make_pfu_delta_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },
@@ -906,7 +906,7 @@
       "label": "Variation du taux normal de TVA (20 %)",
       "family": "tax_land_capital",
       "tier": 1,
-      "secondary_tier": 2,
+      "secondary_tier": null,
       "unit": "points de %",
       "min_val": -3.0,
       "max_val": 5.0,
@@ -914,7 +914,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "D\u00e9cale le taux normal de TVA (20 %), incidence m\u00e9nages pond\u00e9r\u00e9e sur BDF Insee.",
+      "summary": "D\u00e9cale le taux normal de TVA (20 %), incidence m\u00e9nages pond\u00e9r\u00e9e sur BDF Insee. Effet de long terme sur la croissance non compt\u00e9.",
       "citation": "Insee BDF ; policyengine_fr make_tva_delta_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },
@@ -942,7 +942,7 @@
       "label": "CSG activit\u00e9 / toutes bases",
       "family": "labour_wedge_market",
       "tier": 1,
-      "secondary_tier": 2,
+      "secondary_tier": null,
       "unit": "points de %",
       "min_val": -3.0,
       "max_val": 4.0,
@@ -950,7 +950,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "D\u00e9cale la CSG sur salaires ou toutes bases (avec marge extensive e_L \u2248 0,25).",
+      "summary": "D\u00e9cale la CSG sur toutes les assiettes. Effet de long terme sur l'offre de travail non compt\u00e9.",
       "citation": "policyengine_fr make_csg_all_bases_delta_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },
@@ -970,7 +970,7 @@
       "is_financing_only": false,
       "summary": "R\u00e9duit l'incertitude contentieuse (canal basse confiance : poids 0,325 dans la captation IA \u03a6, hypoth\u00e8se, sans double compte).",
       "citation": "Bartelsman et al. (2016) ; Cette, Lopez & Mairesse NBER WP 22603 ; France Strat\u00e9gie (2024)",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "travail_assurance_chomage",
@@ -1024,7 +1024,7 @@
       "is_financing_only": false,
       "summary": "0=Statu quo, 1=\u00c9quinoxe, 2=Su\u00e8de NDC+PPM, 3=Chili financ\u00e9 (conservation poche unique + queue 2075).",
       "citation": "CapiModel v2.1 (PR #69, #70, #71) ; COR juin 2026",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "age_legal",
@@ -1042,15 +1042,15 @@
       "is_financing_only": false,
       "summary": "Socle int\u00e8gre la suspension Loi 2025-1403 (1er sept. 2026 -> 1er janv. 2028) puis cible 64 ans (g\u00e9n\u00e9ration 1969+).",
       "citation": "Loi 2025-1403 ; COR 2026 ; budget_fr_sim_test comp.offset.age_legal",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "indexation_pensions",
       "num": 15,
-      "label": "Indexation des pensions (uniforme ou cibl\u00e9e D-P6)",
+      "label": "Indexation des pensions (uniforme)",
       "family": "pensions_capitalisation",
       "tier": 1,
-      "secondary_tier": 2,
+      "secondary_tier": null,
       "unit": "points de %",
       "min_val": -3.0,
       "max_val": 2.0,
@@ -1058,8 +1058,8 @@
       "default": 0.0,
       "supports_financement": false,
       "is_financing_only": false,
-      "summary": "Sous/sur-indexation des retraites (propag\u00e9e RFR, CSG/CRDS/CASA, IR) avec d\u00e9calage prestations 20 %.",
-      "citation": "IPP Note n\u00b0 129 ; policyengine_fr make_pension_indexation_reform & D-P6",
+      "summary": "Sous/sur-indexation uniforme des retraites. Rendement brut : le retour d'environ 20 % (IR, CSG, aides) n'est pas d\u00e9duit.",
+      "citation": "IPP Note n\u00b0 129 ; policyengine_fr make_pension_indexation_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },
     {
@@ -1078,7 +1078,7 @@
       "is_financing_only": true,
       "summary": "FINANCEMENT UNIQUEMENT (SEC 2010) : r\u00e9duit la dette brute de transition, jamais le d\u00e9ficit public.",
       "citation": "SEC 2010 / Eurostat ; CapiModel H_t_proceeds + CDC",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "logement_offre_plu",
@@ -1096,7 +1096,7 @@
       "is_financing_only": false,
       "summary": "Accro\u00eet l'\u00e9lasticit\u00e9 d'offre fonci\u00e8re, mod\u00e8re les loyers et r\u00e9duit \u03c0_sub dans absorption_loyers.",
       "citation": "Hsieh & Moretti (2019) ; LVTShift-FR FRANCE_2040_INTEGRATION.md \u00a73",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "logement_loyers",
@@ -1112,9 +1112,9 @@
       "default": 0.0,
       "supports_financement": false,
       "is_financing_only": false,
-      "summary": "L\u00e8ve l'encadrement prolong\u00e9 jusqu'au 24 nov. 2028 (Loi 2026-1072 ; 9 territoires / 68 communes, effet macro faible).",
+      "summary": "L\u00e8ve l'encadrement prolong\u00e9 jusqu'au 24 nov. 2028 (Loi 2026-1072 ; 9 territoires / 68 communes). Aucun effet chiffr\u00e9 dans le mod\u00e8le.",
       "citation": "Loi n\u00b0 2026-1072 ; review_notes_round2.md \u00a7B",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "dmto_reduction",
@@ -1122,7 +1122,7 @@
       "label": "Baisse / suppression autonome des DMTO",
       "family": "housing_mobility",
       "tier": 1,
-      "secondary_tier": 2,
+      "secondary_tier": null,
       "unit": "% baisse DMTO",
       "min_val": 0.0,
       "max_val": 100.0,
@@ -1176,7 +1176,7 @@
       "label": "R\u00e9allocation COFOG \u00c9ducation / D\u00e9fense / S\u00e9curit\u00e9",
       "family": "public_spending_growth",
       "tier": 3,
-      "secondary_tier": 2,
+      "secondary_tier": null,
       "unit": "% variation nette",
       "min_val": -5.0,
       "max_val": 5.0,
@@ -1184,7 +1184,7 @@
       "default": 0.0,
       "supports_financement": false,
       "is_financing_only": false,
-      "summary": "R\u00e9allocation cibl\u00e9e de d\u00e9penses primaires avec canal capital humain sur l'\u00e9ducation.",
+      "summary": "R\u00e9allocation cibl\u00e9e de d\u00e9penses primaires. L'effet de l'\u00e9ducation sur la productivit\u00e9 n'est pas mod\u00e9lis\u00e9.",
       "citation": "Eurostat COFOG 2024 ; budget_fr_sim_test",
       "tier_badge": "T3 \u00b7 Trajectoire d'\u00e9conomies suppos\u00e9e"
     },
@@ -1204,7 +1204,7 @@
       "is_financing_only": false,
       "summary": "R\u00e9duit le co\u00fbt d'usage du capital et la fiscalit\u00e9 de production (investissement productif T2).",
       "citation": "budget_fr_sim_test offre.sigma.is ; Devereux & Griffith",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "energie_deregulation",
@@ -1222,7 +1222,7 @@
       "is_financing_only": false,
       "summary": "Socle post-ARENH (LFI 2025 art. 17 : pr\u00e9l\u00e8vement > 78/110 \u20ac/MWh) ; acc\u00e9l\u00e8re raccordements & capture IA \u03a6.",
       "citation": "LFI 2025 art. 17 ; IMF WP/25/67 ; OECD IPM 48 (2025)",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "immigration_selection",
@@ -1240,7 +1240,7 @@
       "is_financing_only": false,
       "summary": "D\u00e9place la composition des flux non-UE vers l'emploi qualifi\u00e9 (volume fixe Insee ; born\u00e9 par UE/asile/CEDH art. 8).",
       "citation": "Insee projections ; Convention de Gen\u00e8ve / Directive 2003/86",
-      "tier_badge": "T2 \u00b7 Canal macro (\u00e9lasticit\u00e9 sourc\u00e9e)"
+      "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },
     {
       "id": "ir_abattement_pensions",
@@ -1256,7 +1256,7 @@
       "default": 0.0,
       "supports_financement": false,
       "is_financing_only": false,
-      "summary": "Volet fiscal du paquet \u00c9quinoxe : supprime tout ou partie de l'abattement de 10 % sur les pensions \u00e0 l'IR (\u2248 5,0 Md\u20ac en 2026 ; selon un amendement parlementaire, 90 % du co\u00fbt porte sur les d\u00e9ciles 6 \u00e0 10 \u2014 incidence par m\u00e9nage non encore mod\u00e9lis\u00e9e). Distinct des r\u00e9ductions progressives de pensions \u00c9quinoxe (20,5 Md\u20ac, pension_mode).",
+      "summary": "Volet fiscal du paquet \u00c9quinoxe : supprime tout ou partie de l'abattement de 10 % sur les pensions \u00e0 l'IR (\u2248 5,0 Md\u20ac en 2026 ; selon un amendement parlementaire, 90 % du co\u00fbt porte sur les d\u00e9ciles 6 \u00e0 10). Distinct des r\u00e9ductions progressives de pensions \u00c9quinoxe (20,5 Md\u20ac, pension_mode).",
       "citation": "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md\u20ac en 2025) ; CapiModel A0 = 7,0 Md\u20ac",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     }
@@ -3822,7 +3822,7 @@
             "employer_saving_engine_md": {},
             "employer_scale_to_budget": {},
             "ranking": "niveau_de_vie",
-            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
+            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : r\u00e9ductions de pensions \u00c9quinoxe et recul de l'\u00e2ge l\u00e9gal, \u00e9conomies de d\u00e9penses publiques, gains de croissance (r\u00e9formes et IA), imp\u00f4t sur les soci\u00e9t\u00e9s et imp\u00f4ts de production, cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
             "property_taxes_base_meur": {
               "ifi": 2391.5,
               "dmto": 13997.1,
@@ -8676,7 +8676,7 @@
     "consolidation_classique": {
       "id": "consolidation_classique",
       "label": "Consolidation classique",
-      "tagline": "Hausse TVA/CSG + sous-indexation pensions D-P6 et \u00e9conomies ONDAM/admin mod\u00e9r\u00e9es.",
+      "tagline": "Hausse TVA/CSG + sous-indexation uniforme des pensions et \u00e9conomies ONDAM/admin mod\u00e9r\u00e9es.",
       "levers": {
         "tva_normal": 1.5,
         "csg_activite_delta": 0.5,
@@ -11243,7 +11243,7 @@
             "employer_saving_engine_md": {},
             "employer_scale_to_budget": {},
             "ranking": "niveau_de_vie",
-            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
+            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : r\u00e9ductions de pensions \u00c9quinoxe et recul de l'\u00e2ge l\u00e9gal, \u00e9conomies de d\u00e9penses publiques, gains de croissance (r\u00e9formes et IA), imp\u00f4t sur les soci\u00e9t\u00e9s et imp\u00f4ts de production, cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
             "property_taxes_base_meur": {
               "ifi": 2391.5,
               "dmto": 13997.1,
@@ -18678,7 +18678,7 @@
               "cotis_patronales_delta": 1.1944
             },
             "ranking": "niveau_de_vie",
-            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
+            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : r\u00e9ductions de pensions \u00c9quinoxe et recul de l'\u00e2ge l\u00e9gal, \u00e9conomies de d\u00e9penses publiques, gains de croissance (r\u00e9formes et IA), imp\u00f4t sur les soci\u00e9t\u00e9s et imp\u00f4ts de production, cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
             "property_taxes_base_meur": {
               "ifi": 2391.5,
               "dmto": 13997.1,
@@ -26131,7 +26131,7 @@
               "cotis_patronales_delta": 1.2328
             },
             "ranking": "niveau_de_vie",
-            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
+            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : r\u00e9ductions de pensions \u00c9quinoxe et recul de l'\u00e2ge l\u00e9gal, \u00e9conomies de d\u00e9penses publiques, gains de croissance (r\u00e9formes et IA), imp\u00f4t sur les soci\u00e9t\u00e9s et imp\u00f4ts de production, cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
             "property_taxes_base_meur": {
               "ifi": 2391.5,
               "dmto": 13997.1,
@@ -33585,7 +33585,7 @@
               "cotis_patronales_delta": 1.2328
             },
             "ranking": "niveau_de_vie",
-            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
+            "coverage_note": "Effet statique annuel par m\u00e9nage, r\u00e9formes pleinement en place (l\u00e9gislation 2025). Inclus : imp\u00f4ts directs, cotisations et prestations calcul\u00e9s par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de financement : 65,1 % du rendement budg\u00e9taire, part pay\u00e9e par les m\u00e9nages selon la DG Tr\u00e9sor, r\u00e9partie par la table d'incidence par d\u00e9cile de niveau de vie) et la taxe sur la valeur du sol incr\u00e9mentale qui finance des baisses de cotisations (incidence statutaire : propri\u00e9taires du sol). Non inclus : r\u00e9ductions de pensions \u00c9quinoxe et recul de l'\u00e2ge l\u00e9gal, \u00e9conomies de d\u00e9penses publiques, gains de croissance (r\u00e9formes et IA), imp\u00f4t sur les soci\u00e9t\u00e9s et imp\u00f4ts de production, cotisations et all\u00e8gements employeurs (incidence sur l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et d'emploi, et taxe de transition retraites (panneau s\u00e9par\u00e9). La vue \u00ab long terme \u00bb ajoute la part estim\u00e9e des baisses de cotisations employeurs (hors refonte RGDU, qui d\u00e9place surtout les all\u00e8gements entre niveaux de salaire) transmise aux salaires nets (hypoth\u00e8se, voir le catalogue des param\u00e8tres). D\u00e9ciles de niveau de vie (revenu disponible par unit\u00e9 de consommation, seuils calcul\u00e9s sur les personnes ; classement et d\u00e9nominateurs des % sur le revenu disponible au sens de l'Insee, avant imp\u00f4ts fonciers et IFI, dont les variations restent incluses dans l'impact de la r\u00e9forme). L'IFI du panel reproduit le rendement (2,2 Md\u20ac) avec trop peu de redevables trop riches : l'effet de sa suppression est surestim\u00e9 en haut de la distribution.",
             "property_taxes_base_meur": {
               "ifi": 2391.5,
               "dmto": 13997.1,

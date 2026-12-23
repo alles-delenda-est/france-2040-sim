@@ -27,7 +27,7 @@ PRESETS: tuple[PresetSpec, ...] = (
     PresetSpec(
         id="consolidation_classique",
         label="Consolidation classique",
-        tagline="Hausse TVA/CSG + sous-indexation pensions D-P6 et économies ONDAM/admin modérées.",
+        tagline="Hausse TVA/CSG + sous-indexation uniforme des pensions et économies ONDAM/admin modérées.",
         levers={
             "tva_normal": 1.5,
             "csg_activite_delta": 0.5,

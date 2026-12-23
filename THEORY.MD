@@ -76,8 +76,8 @@ too small.
 ## Open questions
 
 - **Growth coefficients:** which source for each? Labour taxes can use policyengine-fr's labour-supply
-  responses with budget_fr_sim_test's conversion to GDP. The corporate-tax value (0.20 here, 0.04 there) is
-  under review. Housing, energy and immigration have no equivalent in the linked models.
+  responses with budget_fr_sim_test's conversion to GDP. For corporate tax
+  (0.20 here, 0.04 there) the evidence review recommends 0.10, not yet adopted. Housing, energy and immigration have no equivalent in the linked models.
 - **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
   gap to the status quo.
 - **Household table:** it leaves out the Équinoxe pension cuts (20.5 bn a year) and the higher retirement

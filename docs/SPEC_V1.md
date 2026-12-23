@@ -12,6 +12,7 @@
 > | Three-block public accounts | Fixed 78/14/8 split of one balance |
 > | Growth decomposed "with primary citations" | Studies cited per lever, but the coefficients are not derived from them (open item 10) |
 > | Optional fertility channel (#2) | Not implemented |
+> | Targeted pension indexation (`dp6`, #15) | Not implemented: all pensions are indexed alike |
 > | Flagship "must remain solvent" at the floor | Reported, never imposed |
 
 **Status on 17 December 2026:** Locked architecture & policy specification (post Round 1, Round 2, `weekend-review/worktree-france-2040-round2-review`, and `LVTShift/docs/france-2040-integration`).  
