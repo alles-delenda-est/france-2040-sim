@@ -59,41 +59,43 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
         s&apos;ajouterait au sien. Le tableau ci-dessous montre l&apos;écart.
       </p>
 
-      <table className="reference-table">
-        <caption>
-          En % du PIB · toutes les colonnes : plancher prudent, sans gain IA
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Trajectoire de référence</th>
-            <th scope="col">Déficit 2029, sans réforme</th>
-            <th scope="col">Déficit 2056, sans réforme</th>
-            <th scope="col">Dette 2056, sans réforme</th>
-            {floorByRef && <th scope="col">Solde 2056, {scenario.label}</th>}
-            {floorByRef && <th scope="col">Dette 2056, {scenario.label}</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {variants.map((v) => {
-            const ref29 = yearRow(referencePaths[v], 2029)
-            const ref56 = yearRow(referencePaths[v], 2056)
-            const sc56 = floorByRef ? yearRow(floorByRef[v], 2056) : null
-            return (
-              <tr key={v}>
-                <th scope="row">
-                  {LABELS[v] || v}
-                  {v === referenceDefault ? ' — par défaut' : ''}
-                </th>
-                <td>{fmt(ref29 && -ref29.balance_pct_gdp)}</td>
-                <td>{fmt(ref56 && -ref56.balance_pct_gdp)}</td>
-                <td>{fmt(ref56?.debt_pct_gdp, 0)}</td>
-                {floorByRef && <td>{fmt(sc56?.balance_pct_gdp)}</td>}
-                {floorByRef && <td>{fmt(sc56?.debt_pct_gdp, 0)}</td>}
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table className="reference-table">
+          <caption>
+            En % du PIB · toutes les colonnes : plancher prudent, sans gain IA
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Trajectoire de référence</th>
+              <th scope="col">Déficit 2029, sans réforme</th>
+              <th scope="col">Déficit 2056, sans réforme</th>
+              <th scope="col">Dette 2056, sans réforme</th>
+              {floorByRef && <th scope="col">Solde 2056, {scenario.label}</th>}
+              {floorByRef && <th scope="col">Dette 2056, {scenario.label}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {variants.map((v) => {
+              const ref29 = yearRow(referencePaths[v], 2029)
+              const ref56 = yearRow(referencePaths[v], 2056)
+              const sc56 = floorByRef ? yearRow(floorByRef[v], 2056) : null
+              return (
+                <tr key={v}>
+                  <th scope="row">
+                    {LABELS[v] || v}
+                    {v === referenceDefault ? ' — par défaut' : ''}
+                  </th>
+                  <td>{fmt(ref29 && -ref29.balance_pct_gdp)}</td>
+                  <td>{fmt(ref56 && -ref56.balance_pct_gdp)}</td>
+                  <td>{fmt(ref56?.debt_pct_gdp, 0)}</td>
+                  {floorByRef && <td>{fmt(sc56?.balance_pct_gdp)}</td>}
+                  {floorByRef && <td>{fmt(sc56?.debt_pct_gdp, 0)}</td>}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
       <p className="muted-note">
         Après les derniers chiffres publiés (2029 pour la trajectoire officielle, 2028 pour la
         Commission), ces trajectoires sont des extrapolations du modèle, pas des projections
