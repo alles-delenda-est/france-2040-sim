@@ -27,9 +27,10 @@ from dataclasses import dataclass
 from typing import Literal
 
 from france_2040.parameters import (
+    CSG_AVOIDANCE_SHARE,
     GROWTH_EFFECT_RANGES,
-    VAT_CSG_LEAKAGE_SHARE,
     VAT_INDEXATION_CLAWBACK_SHARE,
+    VAT_LEAKAGE_SHARE,
 )
 
 TaxKind = Literal["tva", "tva_assiette", "csg"]
@@ -56,13 +57,14 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
     # VAT, standard 20 % rate. Yield: DG Trésor via budget_fr_sim_test params (7.5 Md/pt).
     # That yield is already net of the VAT paid by public bodies (8.9 Md/pt gross).
     # Leakage: EU VAT compliance gap (EC DG TAXUD), 0.03. Clawback through pension and benefit
-    # revaluation: IPP (June 2025) finds 21 % of the same net yield at 0.80 pass-through.
+    # revaluation: IPP (June 2025) finds 21 % of the net yield of one point on all four rates at 0.80
+    # pass-through; its table A2.2 gives about 18 % for the standard rate alone (22 % at full).
     # Supply: -0.12 % GDP per point, lag 5 years (budget_fr_sim_test sigma-fiscal.md).
     # Incidence: policyengine-fr microsimulation, static (before the indexation offset).
     "tva": TaxFinancingParams(
         label="TVA (taux normal)",
         yield_md_per_pt_2025=7.5,
-        leakage_share=VAT_CSG_LEAKAGE_SHARE,
+        leakage_share=VAT_LEAKAGE_SHARE,
         indexation_clawback_share=VAT_INDEXATION_CLAWBACK_SHARE,
         sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1],
         sigma_lag_years=5.0,
@@ -77,8 +79,8 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
     # Exemptions (health, education, finance, rents) are NOT included: most are mandatory under
     # the EU VAT Directive (arts. 132 and 135), and rents are partly imputed.
     # Leakage 0.05 > standard rate: restaurants and renovation are cash-intensive (LOW).
-    # Clawback 0.20, as for the standard rate: the CPI effect per euro raised is about the same,
-    # and pass-through of VAT RISES is close to full (Benzarti et al. 2020) (LOW).
+    # Clawback 0.20, as for the standard rate, probably a little low: IPP's weights give about 28 %
+    # more CPI per euro raised, so 23 to 28 % (LOW).
     # Supply: same GDP cost per euro as the standard rate (-0.12 % per 7.5 Md); the Mirrlees
     # Review argues a uniform rate is more efficient, so this is conservative (LOW).
     # Incidence: BDF basket by decile, per euro raised relative to the standard rate
@@ -108,13 +110,13 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         unit_label="% d'alignement",
     ),
     # CSG, all bases (activity 67 %, replacement incomes 22 %, capital 11 % of a marginal
-    # point; CCSS Oct 2026). Yield: FIPECO 17 Md/pt. Leakage 0.03 (Neisser 2021), valid only
-    # because the labour-supply response is booked separately in sigma. Supply: -0.24 % GDP
+    # point; CCSS Oct 2026). Yield: FIPECO 17 Md/pt. Leakage 0.012: avoidance only, because the
+    # labour-supply response is booked separately in sigma. Supply: -0.24 % GDP
     # per point, lag 5 years. No CPI effect. Incidence: policyengine-fr, static.
     "csg": TaxFinancingParams(
         label="CSG (toutes assiettes)",
         yield_md_per_pt_2025=17.0,
-        leakage_share=VAT_CSG_LEAKAGE_SHARE,
+        leakage_share=CSG_AVOIDANCE_SHARE,
         indexation_clawback_share=0.0,
         sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["csg_activite_delta"][1],
         sigma_lag_years=5.0,
@@ -131,7 +133,7 @@ def params_for(kind: str) -> TaxFinancingParams:
 
 
 def net_share(kind: str) -> float:
-    """Share of the gross yield left after fraud and indexation, once both are in full effect."""
+    """Share of the gross yield left after leakage and indexation, once both are in full effect."""
     p = params_for(kind)
     return 1.0 - p.leakage_share - p.indexation_clawback_share
 

@@ -122,12 +122,12 @@ def test_effects_build_up_over_eight_years(panel):
 
 
 def test_a_cut_financed_by_csg_counts_both_effects(panel):
-    """2 points of employer contributions: +0.36. They cost 14.8 bn, so 14.8 / 0.97 bn of CSG,
-    or 0.90 point: -0.215."""
+    """2 points of employer contributions: +0.36. They cost 14.8 bn, so 14.8 / 0.988 bn of CSG,
+    or 0.88 point: -0.211."""
     res = _run(panel, {"cotis_patronales_delta": -2.0}, {"cotis_patronales_delta": "csg"})
     ch = res.gdp_channels_2040_pct
     assert ch["labour_wedge"] == pytest.approx(0.36)
-    assert ch["household_taxes"] == pytest.approx(-0.24 * 2 * 7.4 / 0.97 / 17.0, abs=1e-3)
+    assert ch["household_taxes"] == pytest.approx(-0.24 * 2 * 7.4 / 0.988 / 17.0, abs=1e-3)
 
 
 @pytest.mark.parametrize(

@@ -85,10 +85,13 @@ FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive 
 # in GROWTH_EFFECT_RANGES, minus the 20 % of the rest that other taxes recover (comp.recup.ir).
 IR_BEHAVIOURAL_EROSION_SHARE: float = 0.11
 PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
-# VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition): share of the
-# yield lost to extra fraud (budget_fr_sim_test comp.theta.tva), and share of the VAT yield paid
+# VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition).
+# VAT: share of the yield lost to extra fraud (budget_fr_sim_test comp.theta.tva), and share paid
 # back from the next year because pensions and benefits follow prices (IPP 2025, table A2.3).
-VAT_CSG_LEAKAGE_SHARE: float = 0.03
+# CSG (to confirm, 2026-12-24): total response 0.034 (Neisser 2021, at the rate after the rise) minus
+# 0.022 of lost work, already counted in GROWTH_EFFECT_RANGES. Same rule as income tax above.
+VAT_LEAKAGE_SHARE: float = 0.03
+CSG_AVOIDANCE_SHARE: float = 0.012
 VAT_INDEXATION_CLAWBACK_SHARE: float = 0.20
 REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
 AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
@@ -444,25 +447,42 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "Une hausse de TVA augmente les prix, donc les pensions et prestations indexées, avec "
             "un an de retard. IPP, pour un point sur tous les taux : 2,3 Md€ sur 10,8 Md€ nets de "
             "la TVA payée par les administrations (21 %) si 80 % de la hausse passe dans les prix, "
-            "25 % si elle y passe en entier, environ 15 % à 60 %. Le rendement de 7,5 Md€ par "
-            "point (DG Trésor) est lui aussi net de la TVA payée par les administrations."
+            "25 % si elle y passe en entier. Nos calculs à partir de ces tableaux : 18 à 22 % pour "
+            "le seul taux normal, et environ 16 % si 60 % de la hausse passe dans les prix. Le "
+            "rendement de 7,5 Md€ par point (DG Trésor) est lui aussi net de la TVA payée par les "
+            "administrations."
         ),
     ),
     ParameterEntry(
-        id="vat_csg_leakage",
+        id="vat_leakage",
         category="behavioural",
-        label="Rendement de la TVA et de la CSG perdu en fraude",
-        value=VAT_CSG_LEAKAGE_SHARE,
+        label="Rendement de la TVA perdu en fraude",
+        value=VAT_LEAKAGE_SHARE,
         unit="part du rendement",
         epistemic_status="sourced",
         bounds=(0.0, 0.08),
         source=(
             "Commission européenne (DG TAXUD), VAT Gap in the EU 2025 ; budget_fr_sim_test "
-            "comp.theta.tva ; CSG : Neisser (2021)"
+            "comp.theta.tva"
         ),
         notes=(
             "Fraude supplémentaire due à la hausse du taux. L'écart de TVA total est de 5,6 % en "
-            "2023. Le travail en moins est compté à part, dans les effets sur le PIB."
+            "2023."
+        ),
+    ),
+    ParameterEntry(
+        id="csg_avoidance",
+        category="behavioural",
+        label="Rendement de la CSG perdu en optimisation (à confirmer)",
+        value=CSG_AVOIDANCE_SHARE,
+        unit="part du rendement",
+        epistemic_status="sourced",
+        bounds=(0.0, 0.03),
+        source="Neisser (2021), tableau 8 ; budget_fr_sim_test comp.theta.csg (part non réelle)",
+        notes=(
+            "Réponse totale 0,034, moins 0,022 de travail en moins (compté dans les effets sur le "
+            "PIB) : 0,012. Remplace 0,03, qui comptait ce travail deux fois. Bornes : 0 si toute "
+            "la réponse vient du travail, environ 0,03 si aucune part n'en vient."
         ),
     ),
     ParameterEntry(
@@ -859,8 +879,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         ),
         notes=(
             "Le tableau ménages répartit 65,1 % du rendement budgétaire de la TVA (7,5 Md€/pt) "
-            "entre déciles selon la table d'incidence ; le reste pèse sur les APU, les "
-            "entreprises et les non-résidents."
+            "entre déciles selon la table d'incidence. Écart connu : ce rendement exclut déjà la "
+            "TVA payée par les APU, alors que la part de 65,1 % la compte. La TVA des ménages est "
+            "donc sous-estimée d'environ 14 %."
         ),
     ),
     ParameterEntry(

@@ -52,10 +52,10 @@ would have stopped at 7.75 %.
 <!-- table:risk-premium -->
 | Preset | Status quo | Flagship (Équinoxe) | Chile variant | Status quo passes 200 % of GDP |
 |---|---|---|---|---|
-| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −5.4 % / 135.0 % (max 0 bp) | −12.0 % / 196.1 % (max 0 bp) | 2049 |
-| `faible` | −19.2 % / 280.9 % (max 292 bp) | −5.7 % / 138.0 % (max 33 bp) | −16.4 % / 234.2 % (max 204 bp) | 2047 |
-| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −6.0 % / 139.8 % (max 54 bp) | −20.6 % / 264.3 % (max 384 bp) | 2046 |
-| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −7.0 % / 146.7 % (max 144 bp) | −68.0 % / 485.1 % (max 1,809 bp) | 2044 |
+| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −5.3 % / 134.5 % (max 0 bp) | −12.0 % / 195.6 % (max 0 bp) | 2049 |
+| `faible` | −19.2 % / 280.9 % (max 292 bp) | −5.7 % / 137.4 % (max 32 bp) | −16.3 % / 233.5 % (max 203 bp) | 2047 |
+| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −5.9 % / 139.1 % (max 52 bp) | −20.5 % / 263.4 % (max 382 bp) | 2046 |
+| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −6.9 % / 145.8 % (max 140 bp) | −67.2 % / 481.9 % (max 1,794 bp) | 2044 |
 <!-- /table:risk-premium -->
 
 Each cell: balance / debt in 2056, % of GDP, and the highest premium reached. The flagship uses
@@ -63,9 +63,9 @@ Each cell: balance / debt in 2056, % of GDP, and the highest premium reached. Th
 
 Reading:
 - **The premium mostly decides how badly the no-reform path explodes.** Even in this very pessimistic case the
-  flagship keeps debt within about 20 points of today's level, so it is little affected: 129–136 % of GDP across the presets.
+  flagship keeps debt within about 30 points of today's level under every preset, so it is little affected: 134–146 % of GDP.
 - **The Chile variant is exposed.** Its debt passes 200 % of GDP under the default preset, and the
-  premium adds about 63 points of debt by 2056 (190.1 % without it, 252.7 % with it).
+  premium adds about 68 points of debt by 2056 (195.6 % without it, 263.4 % with it).
 - The old +400 bp cap would now bind on the status quo, and on the Chile variant under `elevee`.
 - The Atlas shows this table for every scenario.
 

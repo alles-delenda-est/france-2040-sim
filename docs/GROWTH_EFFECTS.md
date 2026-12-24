@@ -93,7 +93,7 @@ the correction of benefit savings the same day. VAT and CSG have been counted ne
 | Share of the savings needed there to stabilise debt | about 56 % | about 74 % |
 | Chile variant, 2056 | 49.5 %, stabilised | 68.8 %, **not stabilised** (debt rises again, by 1.4 point in five years) |
 
-Corporate tax alone, full package, 2040 debt (current model): 73.8 % with 0.04, 73.2 % with 0.10, 72.2 % with 0.20. This does not
+Corporate tax alone, full package, 2040 debt (current model): 73.7 % with 0.04, 73.0 % with 0.10, 72.0 % with 0.20. This does not
 change the package's conclusion. One other result flips: in the ambitious band, the supply shock stabilises debt with 0.20
 (2056: −2.96 %, 102 %) but not with 0.10 (−3.21 %, 105 %) or 0.04. It is a near miss either way.
 

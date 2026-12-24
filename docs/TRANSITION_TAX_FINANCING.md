@@ -9,9 +9,9 @@ of VAT was worth more as a lever than as financing.
 | Per point | VAT | CSG |
 |---|---|---|
 | Yield | 7.50 Md€ | 17.00 Md€ |
-| Lost to fraud (3 %) | −0.23 | −0.51 |
+| Lost to fraud (VAT, 3 %) or avoidance (CSG, 1.2 %) | −0.23 | −0.20 |
 | Paid back through indexed pensions and benefits (20 %), from the next year | −1.50 | 0 |
-| **Net, full effect** | **5.78** | **16.49** |
+| **Net, full effect** | **5.78** | **16.80** |
 
 **Full package, 2026 euros a year, to check by hand:**
 
@@ -21,14 +21,21 @@ of VAT was worth more as a lever than as financing.
 | VAT that finances the minimum-wage relief, gross | 2.14 / (1 − 0.03 − 0.20) | 2.78 |
 | Fraud on VAT | 25.28 × 3 % | −0.76 |
 | Indexation | 25.28 × 20 % | −5.06 |
-| Fraud on CSG | 1.5 × 17 × 3 % | −0.77 |
-| **Change in the balance** | 2.78 − 2.14 − 0.76 − 5.06 − 0.77 | **−5.94** |
+| Avoidance on CSG | 1.5 × 17 × 1.2 % | −0.31 |
+| **Change in the balance** | 2.78 − 2.14 − 0.76 − 5.06 − 0.31 | **−5.48** |
 
 The rate that finances a tax cut is set so that what is left covers the whole cost: 0.37 point of VAT for the relief, instead of 0.29.
-Indexation follows the rise with a one-year lag: 25 % of the full amount in 2028, 100 % from 2031. A cut in VAT or CSG works the same
+Indexation follows the rise with a one-year lag: 25 % of the full amount in 2028, 100 % from 2031. The rate is set for full
+indexation, so it collects a little too much until then. A cut in VAT or CSG works the same
 way, with the opposite sign. Demand falls with the net tax only.
 
-**Why 20 %.** The Institut des politiques publiques ([June 2025](https://www.ipp.eu/wp-content/uploads/2025/06/chapitre_2_fiscalite_web.pdf),
+**Why 1.2 % for CSG (Patrick to confirm).** Neisser (2021) gives a total response of about 3.4 % at the rate after the rise. That includes
+people working less, and 2.2 points of it are already counted as lower growth (−0.24 % of GDP per point). What is left is avoidance: 1.2 %. The
+source model, `budget_fr_sim_test`, applies the same rule since 18 November. Until now this simulator used 3 % for the Chile transition, which
+counted the lost work twice. Range: 0 (all of it is lost work) to 3 % (none is). For the full package in 2040, that is 72.9 to 73.2 % of debt.
+VAT is different: its 3 % measures fraud only.
+
+**Why 20 % for indexation.** The Institut des politiques publiques ([June 2025](https://www.ipp.eu/wp-content/uploads/2025/06/chapitre_2_fiscalite_web.pdf),
 tables 2.1 and A2.3) simulates one more point on all VAT rates. Md€:
 
 | Share of the rise passed on to prices | 80 % | 100 % |
@@ -39,7 +46,8 @@ tables 2.1 and A2.3) simulates one more point on all VAT rates. Md€:
 | Pensions / other benefits indexed on prices | 1.8 + 0.5 | 2.2 + 0.6 |
 | **Share paid back** | **21 %** | **25 %** |
 
-The range is 15 % (60 % passed on) to 25 %. The Treasury's 7.5 Md€ is already net of the VAT paid by public bodies: the gross yield is
+These figures are for all four rates together. With IPP's price weights (table A2.2), our own calculation gives 18 to 22 % for the standard rate
+alone, and about 16 % for all rates if only 60 % of the rise reaches prices. So 20 % is central and the range is 15 to 25 %. The Treasury's 7.5 Md€ is already net of the VAT paid by public bodies: the gross yield is
 8.9 Md€ ([FIPECO](https://www.fipeco.fr/fiche/La-taxe-sur-la-valeur-ajout%C3%A9e), citing the Treasury's 2025 study). So that VAT must
 not be deducted again.
 
@@ -47,20 +55,23 @@ not be deducted again.
 
 | | Before | After |
 |---|---|---|
-| Full package, central, 2040 | +2.3 / 71.1 | +2.0 / 73.2 |
-| Full package, central, 2056 | +3.5 / 4.2, stabilised | +3.1 / 9.4, stabilised |
-| Full package, very pessimistic, 2056 | −5.3 / 131.8, not stabilised | −6.0 / 139.8, not stabilised |
+| Full package, central, 2040 | +2.3 / 71.1 | +2.1 / 73.0 |
+| Full package, central, 2056 | +3.5 / 4.2, stabilised | +3.2 / 9.0, stabilised |
+| Full package, very pessimistic, 2056 | −5.3 / 131.8, not stabilised | −5.9 / 139.1, not stabilised |
 | Share of the savings needed there | about 74 % | about 80 % |
-| Chile variant, borrowing, central, 2056 | −2.8 / 68.8, not stabilised | −3.2 / 74.6, not stabilised |
-| Conventional consolidation, central, 2056 | −10.8 / 190.1, not stabilised | −11.2 / 194.3, not stabilised |
+| Chile variant, borrowing, central, 2056 | −2.8 / 68.8, not stabilised | −3.1 / 74.2, not stabilised |
+| Conventional consolidation, central, 2056 | −10.8 / 190.1, not stabilised | −11.2 / 194.0, not stabilised |
 
-No conclusion changes. Full package, 2040 debt: 72.8 % with 15 % paid back, 73.6 % with 25 %.
+No conclusion changes. Full package, 2040 debt: 72.7 % with 15 % paid back, 73.4 % with 25 %.
 
 **Left out:**
 - income-tax thresholds also follow prices. IPP puts that loss at 0.4 Md€ per point if wages do not follow, about 4 % of the yield;
+- higher pensions also pay more income tax and CSG. At the 20 % used elsewhere in the model, that gives back about 3 % of the yield, so
+  these first two roughly cancel out;
 - inflation-linked government bonds and the minimum wage also follow prices;
 - in the other direction, higher prices raise nominal GDP, which lowers the debt ratio a little;
-- the household table shows what households pay in VAT, not the higher pensions and benefits that follow.
+- the household table shows what households pay in VAT, not the higher pensions and benefits that follow. That VAT is also about 14 % too
+  low ([OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md), item 12).
 
 # Financing the pension transition by VAT or by CSG
 
@@ -73,7 +84,7 @@ The two taxes now differ in five ways. Code: `src/france_2040/macro/tax_financin
 | | VAT (standard 20 % rate) | CSG (all bases) | Source | Confidence |
 |---|---|---|---|---|
 | Yield, 2025 € | 7.5 Md€ | 17.0 Md€ | DG Trésor via budget_fr_sim_test `params.js`; FIPECO | Medium |
-| Leakage (never collected) | 3 % | 3 % | EU VAT compliance gap (EC DG TAXUD); Neisser (2021). The CSG figure is valid only because the labour-supply response is booked separately, below | Medium |
+| Leakage (never collected) | 3 % | 1.2 % | EU VAT compliance gap (EC DG TAXUD); Neisser (2021), without the lost work, which is booked below | Medium |
 | Clawback through CPI indexation (from year 2) | 20 % of yield | 0 | IPP (June 2025): 21 % at a pass-through of 0.80, see above | Medium |
 | Long-run GDP level effect | −0.12 % | −0.24 % | budget_fr_sim_test `sigma-fiscal.md` (e_L = 0.25). Builds up over 5 years (partial adjustment) | Medium |
 | Short-run demand multiplier | 0.45 | 0.45 | Same for both on purpose. Mésange gives VAT 0.32 vs CSG 0.41; Coenen et al. give the opposite order. No stable difference | — |
@@ -92,12 +103,12 @@ demand impulse uses the net tax. The supply effect is added to the structural GD
 | VAT gross | 100 / 0.97 = 103.1 Md€ | 100 / (1 − 0.03 − 0.20) = 129.9 Md€ |
 | VAT points | 103.1 / 7.5 = 13.7 | 129.9 / 7.5 = 17.3 |
 | VAT supply effect | −0.12 × 13.7 / 5 = −0.33 % of GDP | −0.33 + (−0.12 × 17.3 + 0.33) / 5 = −0.68 % |
-| CSG gross | 103.1 Md€ | 103.1 Md€ |
-| CSG points | 103.1 / 17 = 6.1 | 6.1 |
-| CSG supply effect | −0.24 × 6.1 / 5 = −0.29 % | −0.29 + (−1.46 + 0.29) / 5 = −0.52 % |
+| CSG gross | 100 / 0.988 = 101.2 Md€ | 101.2 Md€ |
+| CSG points | 101.2 / 17 = 6.0 | 6.0 |
+| CSG supply effect | −0.24 × 5.95 / 5 = −0.29 % | −0.29 + (−1.43 + 0.29) / 5 = −0.51 % |
 
 Per **gross** euro raised, the long-run supply cost is similar: VAT −0.016 % of GDP per Md€, CSG −0.014 %. Per **net**
-euro VAT costs more from year 2, because the clawback means about 26 % more gross revenue (and points) for the same
+euro VAT costs more from year 2, because fraud and the clawback mean about 28 % more gross revenue than CSG for the same
 net need. The largest difference is **who pays**: VAT is regressive and reaches pensioners, while CSG spares the bottom
 two deciles.
 
@@ -121,10 +132,10 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −7.8 % / 169.4 % | −20.6 % / 264.3 % | — |
-| Standard VAT rate rise | −5.2 % / 135.6 % | −9.7 % / 172.8 % | 51.4 / 15.5 / 3.5 / 23.4 points |
-| Removing reduced VAT rates | −6.7 % / 158.2 % | −16.4 % / 228.9 % | 100.0 / 100.0 / 50.2 / 100.0 % aligned |
-| CSG rise | −4.7 % / 130.5 % | −8.4 % / 159.6 % | 22.7 / 5.4 / 1.2 / 8.2 points |
+| Borrowing | −7.7 % / 169.2 % | −20.5 % / 263.4 % | — |
+| Standard VAT rate rise | −5.1 % / 135.4 % | −9.6 % / 172.1 % | 51.4 / 15.5 / 3.5 / 23.4 points |
+| Removing reduced VAT rates | −6.6 % / 158.0 % | −16.3 % / 228.0 % | 100.0 / 100.0 / 50.2 / 100.0 % aligned |
+| CSG rise | −4.7 % / 130.0 % | −8.3 % / 158.2 % | 22.2 / 5.3 / 1.2 / 8.0 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
@@ -136,7 +147,7 @@ contributions from 2053, while the transition cost is still about 75 %.
 ## Limits, to read before quoting these numbers
 
 - **The rates in the first years, and again from 2053, are far outside any observed range.** About 51 VAT points or
-  23 CSG points in 2027.
+  22 CSG points in 2027.
   Leakage that rises with the rate, cross-border shopping and evasion at such rates are not modelled. The Atlas flags
   every year beyond the validated range. In practice a tax-financed switch would need to be phased in, or combined
   with borrowing.
@@ -176,7 +187,7 @@ because the levies are already absorbed by the transition cost.
 | Parameter | Standard rate +1 pt | Base broadening (per 7.5 Md€ raised) | Confidence |
 |---|---|---|---|
 | Leakage | 3 % | **5 %** (restaurants and renovation are cash-intensive) | Low |
-| CPI indexation clawback (year 2+) | 20 % | 20 % (about the same CPI effect per euro; pass-through of VAT *rises* is close to full: Benzarti et al. 2020) | Low |
+| CPI indexation clawback (year 2+) | 20 % | 20 %, probably a little low: with IPP's weights, removing the reduced rates raises prices about 28 % more per euro, which gives 23 to 28 % | Low |
 | Long-run GDP effect | −0.12 % | −0.12 % (conservative: the Mirrlees Review argues a uniform rate is *more* efficient) | Low |
 | Burden, D1 (% of disposable income) | 0.41 | **0.60** (×1.47) | Medium |
 | Burden, D10 (% of disposable income) | 0.21 | **0.16** (×0.76) | Medium |

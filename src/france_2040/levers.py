@@ -200,7 +200,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale la CSG sur toutes les assiettes. Compté à 97 % de son rendement (3 % de fraude). Une hausse d'un point abaisse le PIB de 0,24 % à long terme (valeur centrale).",
+        summary="Décale la CSG sur toutes les assiettes. Compté à 98,8 % de son rendement (1,2 % d'optimisation). Une hausse d'un point abaisse le PIB de 0,24 % à long terme (valeur centrale).",
         citation="policyengine_fr make_csg_all_bases_delta_reform",
     ),
     LeverSpec(

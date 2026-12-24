@@ -23,15 +23,15 @@ def test_worked_example_vat_and_csg():
     # Year 2: VAT indexation clawback starts -> gross = 100 / (1 - 0.03 - 0.20)
     assert vat[1].gross_md == pytest.approx(129.870, abs=1e-3)
     assert vat[1].points == pytest.approx(17.316, abs=1e-3)
-    # CSG: no clawback, 17 Md per point
-    assert csg[1].gross_md == pytest.approx(103.093, abs=1e-3)
-    assert csg[1].points == pytest.approx(6.064, abs=1e-3)
+    # CSG: 1.2 % of avoidance, no clawback, 17 Md per point
+    assert csg[1].gross_md == pytest.approx(101.215, abs=1e-3)
+    assert csg[1].points == pytest.approx(5.954, abs=1e-3)
     # Supply cost builds up over 5 years (partial adjustment): yr1 = sigma*points/5
     assert vat[0].supply_gdp_pct == pytest.approx(-0.12 * 13.746 / 5, abs=1e-3)
-    assert csg[0].supply_gdp_pct == pytest.approx(-0.24 * 6.064 / 5, abs=1e-3)
+    assert csg[0].supply_gdp_pct == pytest.approx(-0.24 * 5.954 / 5, abs=1e-3)
     # Year 2: the supply cost moves 1/5 of the way towards the new target
     assert vat[1].supply_gdp_pct == pytest.approx(-0.330 + (-0.12 * 17.316 + 0.330) / 5, abs=2e-3)
-    assert csg[1].supply_gdp_pct == pytest.approx(-0.291 + (-0.24 * 6.064 + 0.291) / 5, abs=2e-3)
+    assert csg[1].supply_gdp_pct == pytest.approx(-0.286 + (-0.24 * 5.954 + 0.286) / 5, abs=2e-3)
     # Net revenue always equals the need
     for t in vat + csg:
         assert t.gross_md - t.leakage_md - t.clawback_md == pytest.approx(100.0, abs=1e-9)

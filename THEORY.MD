@@ -23,7 +23,7 @@ too small.
   level is barely affected.
 - **Three assumptions carry the flagship.** Its central result (73 % of GDP of debt in 2040) rests on
   growth effects of the reforms (about 2.5 % of GDP, tax rises deducted), assumed spending savings, and AI
-  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (95 % of GDP in
+  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (94 % of GDP in
   2056). In the very pessimistic case it needs about 80 % of them: with half it fails. Growth and savings
   are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
@@ -31,7 +31,7 @@ too small.
   to Équinoxe and borrowed for, it no longer stabilises debt even in the central band.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
   the interest snowball. A tax pays as you go, but at rates never observed (about 51 VAT points or
-  23 CSG points in 2027).
+  22 CSG points in 2027).
 - **Who pays and how much are two different calculations.** Budget yields give *how much*;
   policyengine-fr gives *who pays*. The household table is only as good as the panel's top tail and its
   tax inputs. A revenue-neutral swap such as the land tax looks neutral only if *every* tax it abolishes

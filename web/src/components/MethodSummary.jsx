@@ -68,8 +68,9 @@ export default function MethodSummary({ parameters, flagship }) {
             <li>
               Le tableau des ménages surestime les pertes dues à l&apos;âge légal : il compte les pensions non
               versées, mais pas les salaires gagnés en travaillant plus longtemps. Avec Équinoxe, on ne sait pas
-              lequel des deux derniers dixièmes (D9 ou D10) perd le plus : cela dépend de la source retenue. La hausse
-              des pensions et prestations qui suit celle de la TVA n&apos;y est pas comptée.
+              lequel des deux derniers dixièmes (D9 ou D10) perd le plus : cela dépend de la source retenue. La TVA
+              payée par les ménages y est trop basse d&apos;environ 14 %, mais la hausse des pensions et prestations qui
+              suit celle des prix n&apos;est pas comptée non plus.
             </li>
             <li>
               Les gains de l&apos;IA et la part qu&apos;en capte la France sont des hypothèses, comme{' '}

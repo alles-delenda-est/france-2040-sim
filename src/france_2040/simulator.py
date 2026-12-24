@@ -273,7 +273,7 @@ def _estimate_lever_impacts_2026_md(
     dep_fund_covered = min(dep_fund_requested, max(0.0, total_dep_savings))
     lvt_state = compute_incremental_lvt_state(lvt_fund_needed, cap_rate=cap_rate)
 
-    # Gross VAT and CSG: the rate is set so that what is left after fraud and indexation covers
+    # Gross VAT and CSG: the rate is set so that what is left after leakage and indexation covers
     # the cost, as for the Chile transition (macro/tax_financing.py)
     vat_financing_md = tva_fund_needed / net_share("tva")
     csg_financing_md = csg_fund_needed / net_share("csg")

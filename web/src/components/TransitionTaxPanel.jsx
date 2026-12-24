@@ -43,7 +43,8 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
   const uncovered = tax.uncovered_md_by_year ?? []
   const uncoveredYears = tax.years.filter((y, i) => (uncovered[i] ?? 0) > 0)
   const uncoveredTotal = uncovered.reduce((a, v) => a + (v > 0 ? v : 0), 0)
-  const pct = (share) => fmt(100 * share, 0)
+  // One decimal only when it matters: 20 %, but 1,2 %
+  const pct = (share) => fmt(100 * share, Number.isInteger(Math.round(1000 * share) / 10) ? 0 : 1)
   return (
     <section className="transition-tax" aria-labelledby="transition-tax-title">
       <h3 id="transition-tax-title">Ce que l&apos;impôt de transition demande : {tax.label}</h3>
@@ -116,7 +117,7 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
       </div>
       <small className="muted-note">
         {isBase
-          ? `Fin des taux réduits : plus régressive, par euro prélevé, qu'une hausse du taux normal (alimentation, énergie et transports pèsent plus dans le budget des ménages modestes : D1 environ +47 %, D10 environ −24 % par rapport au taux normal). Les exonérations (santé, éducation, finance, loyers) ne sont pas incluses : ce sont pour la plupart des exonérations obligatoires selon la directive TVA. La revalorisation des pensions et prestations indexées reprend environ ${pct(p.indexation_clawback_share)} % du rendement à partir de la 2e année.`
+          ? `Fin des taux réduits : plus régressive, par euro prélevé, qu'une hausse du taux normal (alimentation, énergie et transports pèsent plus dans le budget des ménages modestes : D1 environ +47 %, D10 environ −24 % par rapport au taux normal). Les exonérations (santé, éducation, finance, loyers) ne sont pas incluses : ce sont pour la plupart des exonérations obligatoires selon la directive TVA. La revalorisation des pensions et prestations indexées reprend environ ${pct(p.indexation_clawback_share)} % du rendement à partir de la 2e année (confiance faible).`
           : isVat
           ? `TVA : régressive (les ménages modestes consomment une plus grande part de leur revenu) et payée aussi par les retraités. Elle fait monter les prix ; la revalorisation des pensions et prestations indexées en reprend environ ${pct(p.indexation_clawback_share)} % à partir de la 2e année (d'après l'IPP), ce qui exige un taux plus élevé et atténue l'effort des retraités et allocataires par rapport à ce tableau.`
           : "CSG (toutes assiettes : revenus d'activité, retraites et chômage, capital) : très faible pour les deux premiers déciles, croissante jusqu'au 4e, puis à peu près proportionnelle au revenu. Pas d'effet sur les prix."}{' '}

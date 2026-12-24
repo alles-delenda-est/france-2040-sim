@@ -1,17 +1,21 @@
 """VAT and CSG are counted net wherever they appear: as levers, as the financing of a tax cut and
 as the financing of the Chile transition (docs/TRANSITION_TAX_FINANCING.md).
 
-The gross yield loses 3 % to fraud. VAT also raises prices, and the pensions and benefits indexed
-on them take back 20 % of the yield from the following year.
+VAT loses 3 % of its yield to fraud, and CSG 1.2 % to avoidance: the work lost to CSG is in the growth
+effects, not here. VAT also raises prices, and the pensions and benefits indexed on them take back
+20 % of the yield from the following year.
 """
 
 from __future__ import annotations
 
 import pytest
 
+from france_2040 import simulator
+from france_2040.levers import LEVER_BY_ID
 from france_2040.macro.tax_financing import TAX_FINANCING, net_share
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.parameters import PARAMETER_BY_ID
+from france_2040.presets import PRESET_BY_ID
 from france_2040.simulator import (
     SimulationRequest,
     _estimate_lever_impacts_2026_md,
@@ -35,10 +39,10 @@ def test_vat_rise_worked_example():
     assert 22.5 + tier2["tax_leakage"] + tier2["vat_indexation"] == pytest.approx(17.325)
 
 
-def test_csg_rise_loses_only_fraud():
-    """+1.5 points: 25.5 bn gross, 0.765 lost to fraud; CSG does not raise prices."""
+def test_csg_rise_loses_only_avoidance():
+    """+1.5 points: 25.5 bn gross, 0.306 lost to avoidance; CSG does not raise prices."""
     _, tier2, _, _ = _flows({"csg_activite_delta": 1.5})
-    assert tier2["tax_leakage"] == pytest.approx(-0.765)
+    assert tier2["tax_leakage"] == pytest.approx(-0.306)
     assert tier2["vat_indexation"] == 0.0
 
 
@@ -50,7 +54,7 @@ def test_a_cut_mirrors_a_rise():
 
 @pytest.mark.parametrize("kind", ["tva", "csg"])
 def test_a_tax_that_finances_a_cut_covers_its_whole_cost(kind):
-    """The rate is set so that the revenue left after fraud and indexation equals the cost."""
+    """The rate is set so that the revenue left after losses and indexation equals the cost."""
     lever = {"cotis_patronales_delta": -1.0}
     static, tier2, _, fin = _flows(lever, {"cotis_patronales_delta": kind})
     cost = -static["cotis_patronales_delta"]
@@ -106,18 +110,90 @@ def test_demand_falls_with_the_net_tax_only(runs):
 
 
 def test_the_2040_breakdown_holds_the_net_tax(runs):
-    _, vat = runs
+    ref, vat = runs
     t = vat.tier_breakdown_2040_md
+    row = next(r for r in vat.apu_rows if r.year == 2040)
+    scale = row.yb_md / ref.apu_rows[0].yb_md
     assert t["tier1_statutory_md"] == pytest.approx(22.5, abs=0.01)
-    assert t["tier2_macro_md"] < -5.175
+    # 0.675 of fraud, 4.5 of indexation, and what lower growth costs the budget
+    assert row.cause_supply_vs_ref_md < 0.0
+    assert t["tier2_macro_md"] == pytest.approx(
+        -5.175 + row.cause_supply_vs_ref_md / scale, abs=0.02
+    )
+
+
+@pytest.mark.parametrize("kind", ["tva", "csg"])
+def test_the_losses_of_the_transition_tax_reach_the_accounts(kind):
+    """What the tax that finances the Chile switch loses is deducted from the balance."""
+    levers = {"pension_mode": 3.0, "hlm_cdc_transition": 20.0}
+    panel = build_synthetic_panel()
+    borrowed, taxed = (
+        run_simulation(
+            SimulationRequest(levers=levers, financement={}, pension_transition_financement=fin),
+            panel=panel,
+        )
+        for fin in ("deficit", kind)
+    )
+    tax = taxed.transition_tax
+    lost = [
+        a + b for a, b in zip(tax["leakage_md_by_year"], tax["clawback_md_by_year"], strict=True)
+    ]
+    assert max(lost) > 1.0
+    booked = [
+        t.behav_md - b.behav_md for t, b in zip(taxed.apu_rows, borrowed.apu_rows, strict=True)
+    ]
+    assert booked == pytest.approx([-x for x in lost], abs=0.03)
+
+
+def test_the_household_table_receives_the_gross_points(monkeypatch):
+    """Households pay the whole rise, including the part that finances a tax cut. Flagship: 3 points
+    of VAT plus 2.14 / 0.77 / 7.5 = 0.37 for the minimum-wage relief."""
+    seen = {}
+
+    def fake(panel, levers, **kwargs):
+        seen.update(kwargs, levers=dict(levers))
+        raise _Stop
+
+    class _Stop(Exception):
+        pass
+
+    monkeypatch.setattr(simulator, "compute_panel_incidence_with_policyengine", fake)
+
+    def call(levers, financement):
+        with pytest.raises(_Stop):
+            run_simulation(
+                SimulationRequest(
+                    levers=levers, financement=financement, run_policyengine_microsim=True
+                ),
+                panel=build_synthetic_panel(),
+            )
+
+    flagship = PRESET_BY_ID["paquet_complet_2040"]
+    call(flagship.levers, flagship.financement)
+    assert seen["vat_points"] == pytest.approx(3.0 + 2.1415 / 0.77 / 7.5, abs=1e-3)
+    call({"cotis_patronales_delta": -2.0}, {"cotis_patronales_delta": "csg"})
+    assert seen["levers"]["csg_activite_delta"] == pytest.approx(2 * 7.4 / 0.988 / 17.0, abs=1e-3)
 
 
 def test_one_value_in_the_catalogue_and_in_the_model():
     assert PARAMETER_BY_ID["vat_indexation_clawback"].value == (
         TAX_FINANCING["tva"].indexation_clawback_share
     )
-    assert PARAMETER_BY_ID["vat_csg_leakage"].value == TAX_FINANCING["tva"].leakage_share
-    assert TAX_FINANCING["csg"].leakage_share == TAX_FINANCING["tva"].leakage_share
+    assert PARAMETER_BY_ID["vat_leakage"].value == TAX_FINANCING["tva"].leakage_share
+    assert PARAMETER_BY_ID["csg_avoidance"].value == TAX_FINANCING["csg"].leakage_share
     # IPP (2025), 80 % pass-through: 1.8 + 0.5 bn out of 12.7 - 1.9 bn
     lo, hi = PARAMETER_BY_ID["vat_indexation_clawback"].bounds
     assert lo < (1.8 + 0.5) / (12.7 - 1.9) < hi
+
+
+def test_csg_avoidance_leaves_out_the_work_already_counted_in_growth():
+    """Total response after a one-point rise, minus the CSG lost with the lower GDP."""
+    total = 0.296 * 0.102 / (1.0 - 0.102)  # Neisser (2021), rate 9.2 + 1 = 10.2 %
+    lost_with_gdp = 0.24 * (17.0 * 9.2) / (100.0 * 17.0)  # 0.24 % of GDP per point
+    assert TAX_FINANCING["csg"].leakage_share == pytest.approx(total - lost_with_gdp, abs=1e-3)
+
+
+@pytest.mark.parametrize(("lever", "kind"), [("tva_normal", "tva"), ("csg_activite_delta", "csg")])
+def test_the_lever_cards_quote_the_model(lever, kind):
+    kept = f"{100 * net_share(kind):.1f}".rstrip("0").rstrip(".").replace(".", ",")
+    assert f"Compté à {kept} % de son rendement" in LEVER_BY_ID[lever].summary
