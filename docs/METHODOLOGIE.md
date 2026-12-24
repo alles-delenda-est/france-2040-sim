@@ -158,7 +158,7 @@ Les deux modèles calculent les mêmes réformes simples. Résultats en 2056, un
 
 Deux remarques :
 - **Impôt sur le revenu : les deux modèles ne disent pas la même chose.** Une hausse de 10 % n'améliore pas le budget à long terme là-bas, et rapporte 0,11 point de PIB ici.
-- **Avant toute réaction, les montants sont ici 4 à 5 % plus petits.** Les rendements sont exprimés pour le PIB de 2025, mais appliqués ici à celui de 2026 ; et l'IA augmente le PIB auquel ils sont rapportés.
+- **Avant toute réaction, les montants des impôts sont ici 4 à 5 % plus petits.** Les rendements sont exprimés pour le PIB de 2025, mais appliqués ici à celui de 2026 ; et l'IA augmente le PIB auquel ils sont rapportés.
 
 <!-- table:comparaison-moteurs -->
 | Réforme | PIB (%) | Solde primaire (points de PIB) | Écart |

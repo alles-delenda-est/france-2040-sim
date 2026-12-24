@@ -54,13 +54,22 @@ def validate_used_values(data: Any) -> None:
     the import tool included.
     """
     parameters, effects = used_names()
-    bad = [n for n in parameters if not _is_number(data["parametres"].get(n, {}).get("value"))]
+
+    def read(*path: str) -> Any:
+        value = data
+        for key in path:
+            value = value.get(key) if isinstance(value, dict) else None
+        return value
+
+    bad = [n for n in parameters if not _is_number(read("parametres", n, "value"))]
+    # The model divides by the yields
+    bad += [n for n in parameters if n.startswith("rend.") and read("parametres", n, "value") == 0]
     for lever in effects:
-        sizes = (data["effets_pib"].get(lever) or {}).get("offre") or {}
-        if not all(_is_number(sizes.get(size)) for size in ("low", "value", "high")):
+        sizes = [read("effets_pib", lever, "offre", size) for size in ("low", "value", "high")]
+        if not all(map(_is_number, sizes)):
             bad.append(lever)
     if bad:
-        raise ValueError(f"economic-assumptions.json: missing or not a number: {sorted(bad)}")
+        raise ValueError(f"economic-assumptions.json: missing, zero or not a number: {sorted(bad)}")
 
 
 @cache

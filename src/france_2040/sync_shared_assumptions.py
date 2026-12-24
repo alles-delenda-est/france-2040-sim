@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     source = json.loads(SOURCE_FILE.read_text("utf-8"))
     try:
         content, commit, day = fetch(source["repo"], source["path"], args.ref or source["commit"])
-        data = json.loads(content)
+        data = json.loads(content.decode("utf-8"))  # as the model reads it: no other encoding
         validate(data)
         validate_used_values(data)
     except subprocess.CalledProcessError as error:

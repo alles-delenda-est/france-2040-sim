@@ -72,7 +72,7 @@ def test_values_read_from_the_shared_file():
         ("rend.age_legal.hausse", "Md€ 2025"),
         ("rend.age_legal.baisse", "Md€ 2025"),
         ("dette.beta", "pb par point"),
-        ("dem.lambda", ""),
+        ("base.dette.ratio_2025", "% du PIB"),
     ],
 )
 def test_the_units_are_the_expected_ones(name, unit):
@@ -97,23 +97,60 @@ def test_an_incomplete_file_is_refused(key):
         validate(data)
 
 
-def test_an_import_that_would_stop_the_model_is_not_written(monkeypatch, capsys):
-    """A parameter renamed upstream: the tool refuses, and the current file still works."""
+def _set(*path, value):
+    def change(data):
+        for key in path[:-1]:
+            data = data[key]
+        data[path[-1]] = value
+
+    return change
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda data: data["parametres"].pop("rend.csg"),  # renamed or removed upstream
+        _set("parametres", "rend.csg", value=None),
+        _set("parametres", "rend.csg", value=17),
+        _set("parametres", "rend.csg", "value", value=0),
+        _set("parametres", "rend.csg", "value", value="17"),
+        _set("effets_pib", "csg", value=None),
+        _set("effets_pib", "csg", "offre", value=-0.24),
+    ],
+)
+def test_an_import_that_would_stop_the_model_is_not_written(monkeypatch, capsys, change):
+    """The tool refuses, and the current file still works."""
     before = DATA_FILE.read_bytes()
-    renamed = before.replace(b'"rend.csg":', b'"rend.csg_activite":', 1)
-    assert renamed != before
+    data = deepcopy(shared_assumptions())
+    change(data)
+    content = json.dumps(data).encode()
     monkeypatch.setattr(
-        sync_shared_assumptions, "fetch", lambda *_: (renamed, "0" * 40, "2027-01-01")
+        sync_shared_assumptions, "fetch", lambda *_: (content, "0" * 40, "2027-01-01")
     )
     assert sync_shared_assumptions.main(["main"]) == 2
-    assert "rend.csg" in capsys.readouterr().err
+    assert "csg" in capsys.readouterr().err
     assert DATA_FILE.read_bytes() == before
+
+
+@pytest.mark.parametrize("encoding", ["utf-8-sig", "utf-16"])
+def test_an_import_in_another_encoding_is_refused(monkeypatch, encoding):
+    content = DATA_FILE.read_text("utf-8").encode(encoding)
+    monkeypatch.setattr(
+        sync_shared_assumptions, "fetch", lambda *_: (content, "0" * 40, "2027-01-01")
+    )
+    assert sync_shared_assumptions.main(["main", "--check"]) == 2
 
 
 def test_the_tool_knows_every_value_the_model_reads():
     names, effects = used_names()
     assert {"rend.csg", "comp.theta.tva", "dette.beta", "fisc.eps_offre"} <= names
     assert {"csg", "ir", "tva_normal", "cotis_patronales", "age_legal"} <= effects
+    # The names are found in the source: every call must give its name as plain text
+    package = DATA_FILE.parents[1]
+    code = "\n".join(p.read_text("utf-8") for p in package.rglob("*.py"))
+    calls = re.findall(r"(?<!def )\bshared_(?:value|growth_effect)\((?!\.\.\.)\s*(.)", code)
+    assert len(calls) > 20
+    assert set(calls) == {'"'}
 
 
 @pytest.mark.parametrize("error", [FileNotFoundError("git"), TimeoutExpired("git", 60)])
