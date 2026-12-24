@@ -52,10 +52,10 @@ would have stopped at 7.75 %.
 <!-- table:risk-premium -->
 | Preset | Status quo | Flagship (Équinoxe) | Chile variant | Status quo passes 200 % of GDP |
 |---|---|---|---|---|
-| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −6.3 % / 148.8 % (max 0 bp) | −12.8 % / 207.8 % (max 0 bp) | 2049 |
-| `faible` | −19.2 % / 280.9 % (max 292 bp) | −7.2 % / 155.6 % (max 66 bp) | −18.2 % / 253.1 % (max 238 bp) | 2047 |
-| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −7.8 % / 159.8 % (max 109 bp) | −23.7 % / 290.1 % (max 452 bp) | 2046 |
-| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −10.4 % / 176.5 % (max 303 bp) | −93.7 % / 588.4 % (max 2,125 bp) | 2044 |
+| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −6.3 % / 148.8 % (max 0 bp) | −13.3 % / 215.9 % (max 0 bp) | 2049 |
+| `faible` | −19.2 % / 280.9 % (max 292 bp) | −7.2 % / 155.6 % (max 66 bp) | −19.1 % / 262.1 % (max 255 bp) | 2047 |
+| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −7.8 % / 159.8 % (max 109 bp) | −24.9 % / 299.9 % (max 478 bp) | 2046 |
+| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −10.4 % / 176.5 % (max 303 bp) | −98.3 % / 605.8 % (max 2,125 bp) | 2044 |
 <!-- /table:risk-premium -->
 
 Each cell: balance / debt in 2056, % of GDP, and the highest premium reached. The flagship uses

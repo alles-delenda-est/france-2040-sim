@@ -21,7 +21,7 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Consolidation classique | −6,1 % / 139,0 % | −11,4 % / 196,5 % | −19,9 % / 272,0 % | −22,9 % / 296,6 % | non / non |
 | Choc d'offre + Réforme de l'État | −4,8 % / 128,2 % | −7,8 % / 159,3 % | −21,0 % / 281,1 % | −25,8 % / 318,9 % | non / non |
 | Paquet complet France 2040 | +2,0 % / 73,8 % | +3,1 % / 10,7 % | −7,8 % / 159,8 % | −15,5 % / 235,3 % | oui / non |
-| Paquet complet — variante bascule chilienne | −0,5 % / 111,8 % | −3,1 % / 73,7 % | −23,7 % / 290,1 % | −39,2 % / 402,9 % | non / non |
+| Paquet complet — variante bascule chilienne | −0,5 % / 111,7 % | −3,5 % / 81,2 % | −24,9 % / 299,9 % | −40,8 % / 413,7 % | non / non |
 <!-- /table:resultats -->
 
 - **Central** : hypothèses centrales, avec les gains de l'IA.
@@ -33,7 +33,7 @@ Ce qu'il faut en retenir :
 - En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (96 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 139 % ou 131 %).
 - En bande prudente, il la stabilise aussi, à condition qu'environ 57 % des économies supposées se réalisent.
 - Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 95 % de ces économies se réalisent.
-- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+2,2 points en cinq ans), et le déficit dépasse de peu la limite (3,09 % du PIB).
+- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (près de 10 points en cinq ans), et le déficit atteint 3,5 % du PIB.
 - Le choc d'offre ne la stabilise qu'en bande ambitieuse (90 % du PIB en 2056).
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
 

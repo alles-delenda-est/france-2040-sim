@@ -314,7 +314,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="sourced",
         bounds=(4.5, 7.0),
         source="DGFiP Voies et moyens Tome II (~4,96 Md€ 2025, ~5,3 Md€ 2026)",
-        notes="CapiModel retient A0 = 7,0 Md€ ; France 2040 retient l'évaluation officielle ~5,0 Md€.",
+        notes="Évaluation officielle. Ne tient pas compte du plafond de 1 000 € par foyer voté en décembre 2026.",
     ),
     ParameterEntry(
         id="are_yield",

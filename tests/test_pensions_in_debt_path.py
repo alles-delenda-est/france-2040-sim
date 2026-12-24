@@ -184,17 +184,18 @@ def test_hlm_proceeds_cut_debt_but_not_the_deficit(panel, reference):
 
 
 def test_chile_transition_reproduces_capimodel():
-    """CapiModel `chili_finance` (GitHub main + the repayment-fund double-count fix, PR #69),
-    consolidated basis (no intra-APU State transfer). At CapiModel's own borrowing rate over
-    2030-2066 (4.3 %) and the preset's HLM proceeds (20 Md EUR/yr), the reduced form tracks the
-    engine's transition debt within 12 %; neither repays it by 2075."""
-    engine = {2030: 905, 2040: 1250, 2050: 1591, 2056: 3375, 2060: 4973, 2066: 6882}
+    """CapiModel `chili_finance` (GitHub main b4ca178, PR #78), without the end of the 10 % pension
+    allowance, consolidated basis (no intra-APU State transfer). At CapiModel's own borrowing rate
+    until 2062 (4.4 %) and the preset's HLM proceeds (20 Md EUR/yr), the reduced form tracks the
+    engine's transition debt within 12 %; neither repays it by 2075. After 2062 CapiModel's risk
+    premium takes its rate to 6.6 % and more, which this module leaves to the public accounts."""
+    engine = {2030: 907, 2040: 1281, 2050: 1669, 2056: 4104, 2060: 5944, 2062: 6796}
     s = project_pension_module(
         pension_mode=3,
         age_legal=64.0,
         indexation_pensions_pp=0.0,
         hlm_cdc_annual_md=20.0,
-        rate_d=0.043,
+        rate_d=0.044,
     )
     debt = {r.year: r.transition_debt_md for r in s.rows}
     for year, target in engine.items():
@@ -205,9 +206,19 @@ def test_chile_transition_reproduces_capimodel():
     assert -r2027.transition_cost_md == pytest.approx(1.12 * 0.81 * 440.0 * 1.027, rel=0.01)
 
 
+def test_the_end_of_the_pension_allowance_is_counted_once():
+    """It is a lever of its own (5.0 Md EUR a year), so the cost of the switch must not contain it.
+    By hand, 2040: CapiModel needs 550 Md EUR without it and 543 with it, and this module's
+    Équinoxe saves 17.7 x 1.031^14 = 27.1. The switch must therefore cost 550 + 27.1 = 577."""
+    kw = {"pension_mode": 3, "age_legal": 64.0, "indexation_pensions_pp": 0.0}
+    rows = project_pension_module(hlm_cdc_annual_md=0.0, **kw).rows
+    r2040 = next(r for r in rows if r.year == 2040)
+    assert -r2040.transition_cost_md == pytest.approx(577.0, abs=2.0)
+
+
 def test_chile_total_does_not_depend_on_the_equinoxe_value(monkeypatch):
-    """The fit covers the switch and Équinoxe together. 2040, in 2026 Md EUR: Équinoxe 17.7 instead
-    of 20.5, so 2.8 less from Équinoxe and 2.8 less to pay for the switch."""
+    """The fit covers the switch and Équinoxe together. 2040, in 2026 Md EUR: with Équinoxe at 20.5
+    instead of 17.7, 2.8 more from Équinoxe and 2.8 more to pay for the switch."""
     kw = {"pension_mode": 3, "age_legal": 64.0, "indexation_pensions_pp": 0.0}
     now = project_pension_module(hlm_cdc_annual_md=20.0, **kw).rows
     monkeypatch.setattr(pensions, "EQUINOXE_SAVINGS_MD", 20.5)

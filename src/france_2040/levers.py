@@ -504,8 +504,7 @@ LEVERS: tuple[LeverSpec, ...] = (
             "Distinct des réductions progressives de pensions Équinoxe (17,7 Md€, pension_mode)."
         ),
         citation=(
-            "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025) ; "
-            "CapiModel A0 = 7,0 Md€"
+            "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025)"
         ),
     ),
 )

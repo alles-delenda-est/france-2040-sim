@@ -262,5 +262,12 @@
     "raison": "Le modèle ne comptait que les heures travaillées. Ces valeurs, tirées d'une étude de l'OCDE, ont été retenues pour notre autre simulateur le 23 décembre.",
     "doc": "GROWTH_EFFECTS.md",
     "parametres": { "jobs_cotis": 0.12, "jobs_csg": 0.16 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Bascule chilienne : abattement de 10 % compté une fois",
+    "choix": "Le coût de la bascule est recalé sur la version corrigée de CapiModel, sans la fin de l'abattement de 10 % des retraités, déjà comptée par ailleurs.",
+    "raison": "Cette mesure de 5 Md€ était comptée trois fois : deux fois dans CapiModel, corrigé depuis, et une fois ici. La dette de la variante augmente en 2056 ; sa conclusion ne change pas.",
+    "doc": "PENSION_TRANSITION_CALIBRATION.md"
   }
 ]
