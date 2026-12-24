@@ -144,7 +144,7 @@ def test_export_shows_every_band_and_option():
     flips = {b: [o["is_solvent_2056"] for o in sens[b].values()] for b in sens}
     assert flips["ambitieux"] == [False, False, True]
     # The central option misses the 3 % deficit limit by a hair, with debt still falling
-    central = sens["ambitieux"]["centrale"]["years"]
-    assert -3.1 < central[-1]["balance_pct_gdp"] < -3.0
-    assert central[-1]["debt_pct_gdp"] < central[-6]["debt_pct_gdp"]
+    rows = {r["year"]: r for r in sc["bands"]["ambitieux"]["apu_rows"]}
+    assert -3.1 < rows[2056]["maastricht_balance_pct_gdp"] < -3.0
+    assert rows[2056]["debt_pct_gdp"] < rows[2051]["debt_pct_gdp"]
     assert flips["central"] == flips["prudent"] == [False, False, False]
