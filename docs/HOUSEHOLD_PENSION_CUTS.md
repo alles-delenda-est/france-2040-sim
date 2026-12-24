@@ -37,8 +37,8 @@ every cut is multiplied by 0.63: **2,640 €** before tax.
 
 **This 38 % is an upper estimate; the budget uses 32 %** (`high_pension_tax_return_share`, decision of 2026-12-24). The panel has
 too many high pensions, which are taxed more. Under today's tax law, without the rest of the package, it also gives about
-38 %. IPP Note 129, on administrative pension records, gives less: 25.5 % for pensioners above 2,000 € a month and 31.6 % above
-3,000 € (read from its figure 1). Équinoxe takes mostly from pensions above 3,000 €, hence 32 %. `budget_fr_sim_test` chose 26 %
+38 %. IPP Note 129, which simulates taxes on administrative pension records, gives less: 25.5 % for pensioners above 2,000 € a
+month and 31.6 % above 3,000 € (both read from the bars of its figure 1). Équinoxe takes mostly from pensions above 3,000 €, hence 32 %. `budget_fr_sim_test` chose 26 %
 for its own lever, which starts at 2,000 €. So the public accounts keep 13.9 Md€ of the 20.5 saved, while households lose 12.7
 in this table: the gap of 1.2 Md€ is the difference between the two rates.
 

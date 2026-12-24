@@ -151,7 +151,7 @@
     "date": "2026-12-23",
     "sujet": "Économies sur les pensions et le chômage",
     "choix": "Comptées après les impôts perdus, au lieu du montant brut. Les taux ont été revus le 24 décembre (voir plus bas).",
-    "raison": "Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an.",
+    "raison": "Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an, aux taux d'alors (20 % et 38 %).",
     "doc": "METHODOLOGIE.md"
   },
   {
@@ -220,7 +220,7 @@
     "date": "2026-12-24",
     "sujet": "Impôts perdus quand les pensions baissent",
     "choix": "21 % de l'économie en général, et 32 % pour Équinoxe, au lieu de 20 % et 38 %.",
-    "raison": "L'Institut des politiques publiques le mesure sur les retraités eux-mêmes : 21 % pour l'ensemble, 32 % au-dessus de 3 000 € par mois. Les 38 % venaient du barème de l'impôt : c'était une estimation haute.",
+    "raison": "L'Institut des politiques publiques le calcule à partir des pensions réelles (données administratives) : 21 % pour l'ensemble, 32 % au-dessus de 3 000 € par mois. Les 38 % venaient du barème de l'impôt : c'était une estimation haute.",
     "doc": "HOUSEHOLD_PENSION_CUTS.md",
     "parametres": { "benefit_tax_return_share": 0.21, "high_pension_tax_return_share": 0.32 }
   },

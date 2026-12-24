@@ -20,11 +20,11 @@ Items carried over from `weekend-review/france-2040/review_notes_round2.md` §I 
     - no growth effect for the land tax, the pension allowance, the flat tax on capital income or spending cuts.
     Also uncatalogued: the output responses of the balance (0.436 / 0.60), the demand multiplier (0.45) and its persistence (0.70), growth (1.1 %), the rent-recapture factor (0.08) and the land constants.
 11. **Benefit savings net of the tax they lose (fixed 2026-12-23, values confirmed 2026-12-24):** 21 % in general (pension indexation, unemployment insurance, Swedish automatic cuts) and 32 % for Équinoxe, from IPP Note 129. They replace 20 % and 38 %. Each 5 points on Équinoxe is about 1 Md€ a year ([HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md)). Remaining:
-    - 32 % was read from a chart in IPP Note 129 (bar height); the exact figure is worth asking IPP for;
-    - for unemployment insurance, policyengine-fr measures about 35 % rather than 21 % (about 0.8 Md€ a year);
+    - 21.3, 25.5 and 31.6 % were read from the bars of figure 1 in IPP Note 129; the published net yields (6.6 Md€ gross, 5.2 net) confirm the first. The exact figures are worth asking IPP for;
+    - 32 % is IPP's figure for everyone above 3,000 € a month. Between 48 and 79 % of the Équinoxe cut falls above 4,000 €, depending on the source, where tax is higher, so 32 % may be a little low;
     - the household panel holds too many pensions above 4,000 € a month (119 Md€ against 49 to 70 in CapiModel), so the split of the Équinoxe cuts between the top two tenths is uncertain;
-    - **unemployment insurance:** policyengine-fr measures a return of about 35 %, not 20 % (about 0.8 Md€ a year in the flagship);
-    - **legal age:** pensions not paid also lose tax (about 2.5 Md€ a year in the flagship at 20 %). Not deducted: budget_fr_sim_test calibrated the total effect, growth included, on the COR (+0.35 % of GDP per year of age, COR +0.3 to +0.6). In the very pessimistic case, which has no growth gain, the taxes on the extra wages are left out too;
+    - **unemployment insurance:** policyengine-fr measures a return of about 35 %, not 21 % (about 0.8 Md€ a year in the flagship);
+    - **legal age:** pensions not paid also lose tax (about 2.6 Md€ a year in the flagship at 21 %). Not deducted: budget_fr_sim_test calibrated the total effect, growth included, on the COR (+0.35 % of GDP per year of age, COR +0.3 to +0.6). In the very pessimistic case, which has no growth gain, the taxes on the extra wages are left out too;
     - demand uses the legal-age saving before its 20 % spill-over to other benefits, and the tier breakdown omits the small land-value recapture (0.11 Md€): both older than this change;
     - `transition_debt_md` (memo of the pension system alone) still uses gross savings, as CapiModel does;
 12. **VAT and CSG net of what they lose (fixed 2026-12-24):** VAT loses 3 % to fraud and 20 % through indexed pensions and benefits, CSG 1.2 % to avoidance, for the levers and for the taxes that finance tax cuts, as already for the Chile transition ([TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md)). Remaining:

@@ -82,8 +82,9 @@ too small.
 
 ## Open questions
 
-- **Growth coefficients:** housing (0.40), energy (0.10) and immigration (0.20) are mostly assumptions. Patrick
-  confirmed the last two; housing needs a unit first (how many homes a year is "full"?). policyengine-fr's labour-supply responses could check the labour-tax values.
+- **Growth coefficients:** housing (0.40), energy (0.10) and immigration (0.20) are mostly assumptions.
+  Patrick confirmed the last two; housing needs a unit first (how many homes a year is "full"?).
+  policyengine-fr's labour-supply responses could check the labour-tax values.
 - **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
   gap to the status quo.
 - **Household table:** it counts the pensions lost to a later legal age but not the wages earned instead, and

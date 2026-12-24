@@ -378,7 +378,10 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         unit="part de l'économie",
         epistemic_status="sourced",
         bounds=(0.0, 0.30),
-        source="IPP, Note n° 129 (sept. 2026), figure 1 : 21,3 % pour l'ensemble des retraités",
+        source=(
+            "IPP, Note n° 129 (sept. 2026), figure 1 : 21,3 % pour l'ensemble des retraités "
+            "(valeur lue sur le graphique)"
+        ),
         notes=(
             "Remplace 20 %. Un gel des pensions de base économise 6,6 Md€ bruts mais 5,2 Md€ nets (−21,2 %) : "
             "moins d'IR et de CSG, plus d'aides sous conditions de ressources. Appliqué à "
@@ -401,8 +404,8 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes=(
             "La réforme Équinoxe prend l'essentiel sur les pensions de plus de 3 000 € par mois. "
             "Plus forte que le retour moyen (21 %), car ces pensions sont plus imposées. Remplace "
-            "38 %, une estimation haute tirée du barème de l'impôt ; l'IPP observe les "
-            "retraités eux-mêmes (26 % au-dessus de 2 000 € par mois)."
+            "38 %, une estimation haute tirée du barème de l'impôt ; l'IPP part des pensions "
+            "réelles (26 % au-dessus de 2 000 € par mois)."
         ),
     ),
     ParameterEntry(
