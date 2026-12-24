@@ -103,8 +103,8 @@ higher rate applies to **all** public debt, not only the transition's. Chile mod
 
 | Reference | Extra public debt, 2040 | Extra public debt, 2056 | Average rate on all debt, 2056 (Chile vs Équinoxe) |
 |---|---|---|---|
-| commission | +2.2 tn€ (+48 pts of GDP) | **+15.4 tn€ (+201 pts)** | 11.0 % vs 7.2 % |
-| officiel | +2.1 tn€ (+44 pts) | +8.6 tn€ (+112 pts) | 6.0 % vs 3.8 % |
+| commission | +2.2 tn€ (+47 pts of GDP) | **+14.9 tn€ (+194 pts)** | 10.9 % vs 7.2 % |
+| officiel | +2.0 tn€ (+43 pts) | +8.3 tn€ (+108 pts) | 6.0 % vs 3.8 % |
 
 **The risk-premium assumption is one of the most important parameters in the model.** Its
 sourced presets and sensitivity are in RISK_PREMIUM.md.
@@ -165,6 +165,8 @@ There are two humps:
 - **Équinoxe is 17.7 Md€ since 2026-12-24.** CapiModel's run contains its own Équinoxe cuts, so the total must not move.
   The 2.8 Md€ that Équinoxe no longer saves (2026 euros, reached in ten years) are taken off the cost of the switch
   (`CHILE_FIT_EQUINOXE_MD`). In 2040: 566 − 2.8 × 1.031¹⁴ = **561 Md€** instead of 566. The memo debt does not change.
+  The Chile variant therefore improves slightly when Équinoxe saves less (2040 debt 113.1 % instead of 113.5): the total is the
+  same, but less of it is a pension cut, so less tax is lost and demand falls less.
 - **The levies are the whole story.** CapiModel's debt stays moderate until the 2050s only
   because the State takes back 90–100 % of the diverted contributions through levies. The
   "funded accounts" are therefore much smaller than "100 % diversion" suggests. This needs

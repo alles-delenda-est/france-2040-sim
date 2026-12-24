@@ -81,7 +81,7 @@ too small.
   growth of the flagship from 4.0 % to 2.6 % of GDP. Its conclusion holds; the Chile variant's does not.
 - **An "intensity" hides what is being assumed (2026-12-24).** "Full intensity" of housing reform added 0.40 % to GDP. Put in
   homes, at the value now used, that would take about 500,000 more a year, on top of 320,000. A lever needs a unit someone can check.
-- **Check a borrowed figure against its source's own code (2026-12-24).** Équinoxe's 20.5 Md€ came from a CapiModel note; CapiModel's
+- **Check a borrowed figure against its source's own code (2026-12-24).** Équinoxe's 20.5 Md€ came from a CapiModel note, since corrected; CapiModel's
   code and the DREES pension distribution both give about 17.7. And a fitted module hides its inputs: the Chile switch had been
   fitted with the 20.5 inside, so the two have to move together.
 - **Name a scenario for what it assumes.** The "prudent floor" removed every gain; once it also counted

@@ -30,10 +30,13 @@ The rate applies to the whole pension. Saving = rate × pensions paid in the bra
 
 - **Rates:** CapiModel (`equinoxeRate`).
 - **Pensions:** DREES, *Les retraités et les retraites*, [2026 edition](https://www.vie-publique.fr/files/rapport/pdf/305111.pdf), chart 4a:
-  retirees by 100 € bracket of gross direct pension, end 2020. We read the bars, then assumed that the top 1 % starts at 5,150 € and
-  averages 6,470 €. The mean comes to 1,535 € (DREES: 1,532 €). Every pension is then raised by 16.5 %, to 2026.
+  retirees by 100 € bracket of gross direct pension, end 2020. We read the bars, and used
+  two figures DREES prints: the top 1 % starts at 5,150 € and averages 6,470 €. Every pension is then raised by 16.5 %, to 2026.
+- **Check against the text of the same page:** mean 1,535 € (DREES: 1,532 €); 33.4 % of retirees at 1,000 € or less (DREES: 34 %);
+  but only 7.2 % above 3,000 € (DREES: 8 %). We found no explanation for this last gap. Raising our share to 7.5 or 8.0 % would give
+  18.1 or 18.8 Md€ instead of 17.7, with about the same split (56 to 57 % above 4,000 €).
 - **Range: 16.6 to 20.5 Md€.** Low: pensions raised to the end of 2024 only. High: the former value, from a CapiModel note
-  (`critique.md`). CapiModel's code gives 16.7 with 17 million retirees and 17.7 with 18 million.
+  since corrected to 17.7; kept as the top of the range because of the next point and the gap above. CapiModel's code gives 16.7 with 17 million retirees and 17.7 with 18 million.
 - **Survivors' pensions are left out**, so the true saving may be higher.
 
 ## Worked example
@@ -48,8 +51,8 @@ The panel pays more in each bracket than DREES reports, so each cut is reduced t
 | 3,000 to 4,000 € | 61.5 | 54.3 | 0.88 |
 | above 4,000 € | 118.7 | 49.3 | 0.42 |
 
-- 3,500 € a month: 3,500 × 12 × 10 % × 0.88 = **3,710 €** a year before tax, instead of 4,200 €.
-- 5,000 € a month: 5,000 × 12 × 20 % × 0.42 = **4,990 €**, instead of 12,000 €.
+- 3,500 € a month: 3,500 × 12 × 10 % × 0.884 = **3,710 €** a year before tax, instead of 4,200 €.
+- 5,000 € a month: 5,000 × 12 × 20 % × 0.416 = **4,990 €**, instead of 12,000 €.
 
 | Full package, Md€ a year | Équinoxe | Legal age |
 |---|---|---|
@@ -72,13 +75,15 @@ gap of 0.9 Md€ is the difference between the two rates.
   nothing. The table spreads the loss, about 12 % of the pensions paid at those ages.
 - **The panel has too many high pensions:** 119 Md€ a year above 4,000 € a month, against 49 in DREES. Bracket totals are
   right, but above 4,000 € each cut is spread over too many people and is less than half its real size for each.
+- **Inside the panel, a pension just above 4,000 € is cut slightly less than one just below:** 20 % × 0.42 = 8.3 %, against
+  10 % × 0.88 = 8.8 %. The real rates are 20 and 10 %. Use the table for groups, never for one person.
 - **The ninth tenth loses slightly more than the top tenth, as a share of income.** The top tenth has more income from other
   sources. In euros it still loses far more from Équinoxe (about 2,490 € a year per household, against 680 €). The order depends on
   how much of the cut falls on pensions above 4,000 €. Same total (17.7 Md€), other splits:
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
 |---|---|---|---|
-| 48 % (CapiModel, `critique.md`) | −8.5 % | −7.4 % | −5.5 % |
+| 48 % (CapiModel's note, before its correction) | −8.5 % | −7.4 % | −5.5 % |
 | **56 % (DREES, this table)** | **−8.3 %** | **−7.6 %** | **−5.7 %** |
 | 73 % (the panel's own pensions, used until 2026-12-24) | −7.8 % | −7.8 % | −6.1 % |
 | 79 % (CapiModel, code) | −7.7 % | −7.9 % | −6.2 % |

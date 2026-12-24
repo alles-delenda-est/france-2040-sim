@@ -457,7 +457,7 @@
         20.5
       ],
       "source": "Taux de CapiModel appliqu\u00e9s \u00e0 la distribution des pensions de la DREES (Les retrait\u00e9s et les retraites, \u00e9dition 2026, graphique 4a)",
-      "notes": "Distribution lue sur le graphique (fin 2020) et port\u00e9e \u00e0 2026. Le code de CapiModel donne aussi 16,7 \u00e0 17,7 Md\u20ac, selon le nombre de retrait\u00e9s. Les pensions de r\u00e9version ne sont pas compt\u00e9es : le vrai montant est peut-\u00eatre plus \u00e9lev\u00e9. Bas : sans la hausse de 2025-2026 ; haut : ancienne valeur (note critique.md de CapiModel). Montant brut (baisse des pensions vers\u00e9es) ; le retour en imp\u00f4ts (32 %) est d\u00e9duit \u00e0 part."
+      "notes": "Distribution lue sur le graphique (fin 2020) et port\u00e9e \u00e0 2026. Le code de CapiModel donne aussi 16,7 \u00e0 17,7 Md\u20ac, selon le nombre de retrait\u00e9s. Les pensions de r\u00e9version ne sont pas compt\u00e9es, et le graphique donne 7,2 % de pensions au-dessus de 3 000 \u20ac, contre 8 % dans le texte de la DREES : le vrai montant est peut-\u00eatre plus \u00e9lev\u00e9 (18,1 \u00e0 18,8 Md\u20ac avec 7,5 \u00e0 8 %). Bas : sans la hausse de 2025-2026 ; haut : ancienne valeur (note de CapiModel, corrig\u00e9e depuis). Montant brut (baisse des pensions vers\u00e9es) ; le retour en imp\u00f4ts (32 %) est d\u00e9duit \u00e0 part."
     },
     {
       "id": "benefit_tax_return_share",

@@ -382,8 +382,10 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes=(
             "Distribution lue sur le graphique (fin 2020) et portée à 2026. Le code de CapiModel "
             "donne aussi 16,7 à 17,7 Md€, selon le nombre de retraités. Les pensions de réversion "
-            "ne sont pas comptées : le vrai montant est peut-être plus élevé. Bas : sans la hausse "
-            "de 2025-2026 ; haut : ancienne valeur (note critique.md de CapiModel). Montant brut "
+            "ne sont pas comptées, et le graphique donne 7,2 % de pensions au-dessus de 3 000 €, "
+            "contre 8 % dans le texte de la DREES : le vrai montant est peut-être plus élevé (18,1 à "
+            "18,8 Md€ avec 7,5 à 8 %). Bas : sans la hausse de 2025-2026 ; haut : ancienne valeur "
+            "(note de CapiModel, corrigée depuis). Montant brut "
             "(baisse des pensions versées) ; le retour en impôts (32 %) est déduit à part."
         ),
     ),
