@@ -1175,7 +1175,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "Baisse ou hausse des cotisations patronales. Une baisse d'un point \u00e9l\u00e8ve le PIB de 0,18 % \u00e0 long terme (valeur centrale).",
+      "summary": "Baisse ou hausse des cotisations patronales. Une baisse d'un point \u00e9l\u00e8ve le PIB de 0,30 % \u00e0 long terme (valeur centrale), dont 0,12 par les emplois cr\u00e9\u00e9s.",
       "citation": "budget_fr_sim_test (sigma-fiscal) ; Haut Conseil des r\u00e9mun\u00e9rations (2024) ; CAE Focus (2026) ; make_cotisations_patronales_delta_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },
@@ -1193,7 +1193,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "D\u00e9cale la CSG sur toutes les assiettes. Compt\u00e9 \u00e0 98,8 % de son rendement (1,2 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,24 % \u00e0 long terme (valeur centrale).",
+      "summary": "D\u00e9cale la CSG sur toutes les assiettes. Compt\u00e9 \u00e0 98,8 % de son rendement (1,2 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,40 % \u00e0 long terme (valeur centrale), dont 0,16 par les emplois perdus.",
       "citation": "policyengine_fr make_csg_all_bases_delta_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },

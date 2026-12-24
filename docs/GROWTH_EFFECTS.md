@@ -36,6 +36,25 @@ unlikely: it is a stress test, not a cautious forecast.
 | **Energy and industrial permits, AI excluded** | 0 / 0.10 / 0.30 | 0.45 | Assumption, see below |
 | **Skilled immigration** | 0 / 0.20 / 0.45 | 0.30 | Assumption, see below |
 
+### Jobs that depend on taxes on labour
+
+*Added on 2026-12-24. Same values as `budget_fr_sim_test`, where Patrick chose them on 2026-12-23. The values above are about
+hours worked; these are about how many people have a job. The two add up.*
+
+| Lever | Low / central / high, % of GDP | Unit |
+|---|---|---|
+| Employer contributions | 0.06 / 0.12 / 0.25 | per point |
+| CSG | 0.08 / 0.16 / 0.32 | per point |
+| Standard VAT rate | 0 / 0 / 0.08 | per point |
+| Income tax | 0.006 / 0.012 / 0.024 | per % of the schedule |
+
+- **Source.** Bassanini and Duval (OECD, 2006): one more point of tax wedge raises lasting unemployment by 0.28 point (0.14 to 0.56 here).
+- **Benefits.** Each job created also saves unemployment benefits, net of the tax they pay: 0.13 % of GDP for each 1 % of GDP
+  gained through jobs. The model books the saving in the budget.
+- **VAT has no central effect**, because it is not part of the wedge on wages; the high value assumes that part of it ends up there.
+- **Unemployment insurance and the legal age are not in this table:** their values above are already jobs effects.
+- **Timing.** The levers reach full effect in 8 years, like the others. For the CSG that finances the Chile transition: about 10 years.
+
 ### The three weakest values
 
 Patrick decided all three on 2026-12-24: housing with a new unit and value, energy and immigration unchanged.
@@ -103,10 +122,22 @@ Central band. % of GDP.
 | Housing, corporate, energy, immigration | 0.08 + 2 × 0.10 + 0.10 + 0.75 × 0.20 | +0.53 |
 | VAT | (3 points + 0.37 to finance the relief) × −0.12 | −0.40 |
 | CSG | 1.5 points × −0.24 | −0.36 |
-| **Total** | | **+2.23** (+4.00 before 2026-12-23) |
+| **Hours worked and investment** | | **+2.23** (+4.00 before 2026-12-23) |
+| Jobs, employer contributions | 3.5 points × 0.12 | +0.42 |
+| Jobs, CSG | 1.5 points × −0.16 | −0.24 |
+| **Total** | | **+2.41** |
 
-Prudent band: +1.55 of gains and −1.21 of costs, so +0.34. Ambitious band: +5.34 and −0.45, so +4.89. Very pessimistic
-case: −1.21.
+The 0.18 % of GDP gained through jobs also saves 0.18 × 0.13 = 0.02 % of GDP in unemployment benefits.
+
+| Band | Gains | Costs | Jobs | Total |
+|---|---|---|---|---|
+| Prudent | +1.55 | −1.21 | −0.54 | −0.20 |
+| Central | +2.99 | −0.76 | +0.18 | +2.41 |
+| Ambitious | +5.34 | −0.45 | +0.76 | +5.65 |
+| Very pessimistic case | 0 | −1.21 | −0.75 | −1.96 |
+
+**In the prudent band the package no longer raises GDP.** Jobs count for less when contributions are cut (low value) than when
+CSG and VAT rise (high value).
 
 ## Effect on the results
 
@@ -138,7 +169,21 @@ Only the last line changes conclusion, and by little: debt still falls (104.3 % 
 0.06 point. The top of the range causes it (0.60 instead of 0.70), not the central value. The very pessimistic case does not
 move: it counts no growth gain.
 
-Corporate tax alone, full package, 2040 debt (current model): 75.6 % with 0.04, 75.0 % with 0.10, 73.9 % with 0.20. No option
+**Jobs effect alone, on 2026-12-24** (balance / debt, % of GDP):
+
+| | Before | After |
+|---|---|---|
+| Full package, 2040 debt | 75.0 % | 73.8 % |
+| Full package, 2056 | +2.9 / 13.4, stabilised | +3.1 / 10.7, stabilised |
+| Full package, prudent band, 2056 debt | 53.3 %, stabilised | 62.3 %, stabilised |
+| Full package, very pessimistic case, 2056 debt | 140.2 %, not stabilised | 159.8 %, not stabilised |
+| Share of the savings needed there to stabilise debt | about 80 % | about 95 % |
+| Chile variant, 2056 | −3.3 / 76.9, not stabilised | −3.1 / 73.7, not stabilised |
+| Supply shock, ambitious band, 2056 | −3.06 / 103.5, not stabilised | **−2.17 / 89.8, stabilised** |
+
+The last line changes conclusion again, this time clearly.
+
+Corporate tax alone, full package, 2040 debt (current model): 74.4 % with 0.04, 73.8 % with 0.10, 72.7 % with 0.20. No option
 changes a conclusion.
 
 ## Choices and limits
@@ -154,6 +199,7 @@ changes a conclusion.
   pessimistic case leaves out about 31 Md€ of rises.
 - **Not counted:** any growth effect of the flat tax on capital income, spending cuts (education and health included) or
   employment protection. Employment protection only acts through AI capture.
+- **Jobs and hours may overlap a little.** Both start from what a worker keeps after tax. `budget_fr_sim_test` adds them too.
 - Effects add up; interactions between reforms are ignored. All reach full strength after 8 years.
 
 ## Sources

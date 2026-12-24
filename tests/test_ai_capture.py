@@ -140,11 +140,7 @@ def test_export_shows_every_band_and_option():
         # The central option is the scenario shown everywhere else in the Atlas
         shown = sc["bands"][band]["apu_rows"][-1]
         assert options["centrale"]["years"][-1]["debt_pct_gdp"] == shown["debt_pct_gdp"]
-    # docs/AI_CAPTURE.md: the one conclusion that depends on this assumption
+    # docs/AI_CAPTURE.md: no conclusion depends on this assumption
     flips = {b: [o["is_solvent_2056"] for o in sens[b].values()] for b in sens}
-    assert flips["ambitieux"] == [False, False, True]
-    # The central option misses the 3 % deficit limit by a hair, with debt still falling
-    rows = {r["year"]: r for r in sc["bands"]["ambitieux"]["apu_rows"]}
-    assert -3.1 < rows[2056]["maastricht_balance_pct_gdp"] < -3.0
-    assert rows[2056]["debt_pct_gdp"] < rows[2051]["debt_pct_gdp"]
+    assert flips["ambitieux"] == [True, True, True]
     assert flips["central"] == flips["prudent"] == [False, False, False]

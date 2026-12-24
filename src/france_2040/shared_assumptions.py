@@ -11,7 +11,9 @@ newer version with ``python -m france_2040.sync_shared_assumptions <commit>``. V
 from __future__ import annotations
 
 import json
+import re
 from functools import cache
+from math import isfinite
 from pathlib import Path
 from typing import Any, Literal
 
@@ -34,6 +36,44 @@ def validate(data: Any) -> None:
             raise ValueError(f"economic-assumptions.json: '{key}' is missing or empty")
 
 
+def _is_number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool) and isfinite(value)
+
+
+def used_names() -> tuple[set[str], set[tuple[str, str]]]:
+    """Parameters, and growth effects as (lever, part), that this package reads: found in its own
+    source code."""
+    code = "\n".join(p.read_text("utf-8") for p in Path(__file__).parent.rglob("*.py"))
+    parameters = set(re.findall(r'\bshared_value\(\s*"([^"]+)"', code))
+    effects = re.findall(r'\bshared_growth_effect\(\s*"([^"]+)"([^)]*)\)', code)
+    return parameters, {(x, "emploi" if '"emploi"' in rest else "offre") for x, rest in effects}
+
+
+def validate_used_values(data: Any) -> None:
+    """Raise ``ValueError`` when a value this package reads is missing or is not a number.
+
+    Run before an import is written: otherwise a renamed parameter would stop every command,
+    the import tool included.
+    """
+    parameters, effects = used_names()
+
+    def read(*path: str) -> Any:
+        value = data
+        for key in path:
+            value = value.get(key) if isinstance(value, dict) else None
+        return value
+
+    bad = [n for n in parameters if not _is_number(read("parametres", n, "value"))]
+    # The model divides by the yields
+    bad += [n for n in parameters if n.startswith("rend.") and read("parametres", n, "value") == 0]
+    for lever, part in effects:
+        sizes = [read("effets_pib", lever, part, size) for size in ("low", "value", "high")]
+        if not all(map(_is_number, sizes)):
+            bad.append(f"{lever} ({part})")
+    if bad:
+        raise ValueError(f"economic-assumptions.json: missing, zero or not a number: {sorted(bad)}")
+
+
 @cache
 def shared_assumptions() -> dict[str, Any]:
     data = json.loads(DATA_FILE.read_text("utf-8"))
@@ -53,8 +93,8 @@ def shared_growth_effect(
 ) -> tuple[float, float, float]:
     """Low, central and high size of the effect on GDP, in % per unit of the lever, without sign.
 
-    ``part``: "offre" = through hours worked and investment; "emploi" = through the jobs that depend
-    on the cost of labour. The two add up. Rounded, because the estimates are not known to more than
+    ``part``: "offre" = through hours worked and investment (or jobs, for unemployment insurance and
+    the legal age); "emploi" = through the jobs that depend on the cost of labour. They add up. Rounded, because the estimates are not known to more than
     one or two significant figures.
     """
     effect = shared_assumptions()["effets_pib"][lever][part]

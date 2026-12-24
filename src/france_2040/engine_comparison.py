@@ -2,9 +2,10 @@
 
 ``budget_fr_sim_test`` publishes its results for ten standard reforms in the shared file
 (``shared_assumptions.py``). They are run here too and compared in 2056, once both models have the
-reform fully in place: this one phases reforms in over 8 years, the other over 1. The table is in
-docs/METHODOLOGIE.md. ``tests/test_shared_assumptions.py`` fails when a difference appears that is
-not in ``KNOWN_GAPS``, or when one listed there has gone.
+reform fully in place. Before that they differ in timing: here taxes phase in over 4 years and
+growth effects over 8; there taxes apply in full from the first year, and growth effects take 3 to 10
+years. The table is in docs/METHODOLOGIE.md. ``tests/test_shared_assumptions.py`` fails when a
+difference appears that is not in ``KNOWN_GAPS``, or when one listed there changes size or goes.
 """
 
 from __future__ import annotations
@@ -45,9 +46,16 @@ REFORMS: dict[str, tuple[str, dict[str, float]]] = {
     ),
 }
 
-KNOWN_GAPS: dict[str, str] = {
-    "ir_plus_10": "l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici",
-    "is_plus_5": "les bénéfices déplacés à l'étranger ne sont comptés que là-bas",
+# Reform -> size of the gap (here minus there: GDP in %, primary balance in points of GDP), and cause.
+# On top of these causes, amounts are 4 to 5 % smaller here before any reaction: same amount in euros
+# on a GDP one year later, and GDP raised by AI.
+KNOWN_GAPS: dict[str, tuple[float, float, str]] = {
+    "ir_plus_10": (
+        0.00,
+        0.05,
+        "l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici",
+    ),
+    "is_plus_5": (0.01, 0.10, "les bénéfices déplacés à l'étranger ne sont comptés que là-bas"),
 }
 
 

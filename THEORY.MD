@@ -21,10 +21,10 @@ too small.
 - **Interest is the amplifier.** Deficit → debt → premium → higher rate on all refinanced debt. The
   premium mainly decides how badly the *status quo* explodes; a package that keeps debt near today's
   level is barely affected.
-- **Three assumptions carry the flagship.** Its central result (75 % of GDP of debt in 2040) rests on
-  growth effects of the reforms (about 2.2 % of GDP, tax rises deducted), assumed spending savings, and AI
-  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (100 % of GDP in
-  2056). In the very pessimistic case it needs about 80 % of them: with half it fails. Growth and savings
+- **Three assumptions carry the flagship.** Its central result (74 % of GDP of debt in 2040) rests on
+  growth effects of the reforms (about 2.4 % of GDP, tax rises deducted), assumed spending savings, and AI
+  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (96 % of GDP in
+  2056). In the very pessimistic case it needs about 95 % of them: with half it fails. Growth and savings
   are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
   keeps paying legacy pensions. The transition debt is never repaid within the horizon. Added
@@ -36,9 +36,8 @@ too small.
   policyengine-fr gives *who pays*. The household table is only as good as the panel's top tail and its
   tax inputs. A revenue-neutral swap such as the land tax looks neutral only if *every* tax it abolishes
   is in the panel.
-- **Copied numbers drift.** Two models of the same taxes disagreed on five reforms out of ten without anybody
-  noticing, partly because this one had copied values the other did not use on its site. Common values are now
-  read from `budget_fr_sim_test`, and both models run the same reforms in a test that names every difference.
+- **Copied numbers drift.** Two models of the same taxes disagreed on six standard reforms out of ten (five
+  taxes) without anybody noticing. Two differences are left, both about tax avoidance. Common values are now read from `budget_fr_sim_test`, and both models run the same reforms in a test that names every difference.
 - **Reduced forms are curve fits.** The pension module replays CapiModel's own flows and must be refitted
   whenever CapiModel changes.
 

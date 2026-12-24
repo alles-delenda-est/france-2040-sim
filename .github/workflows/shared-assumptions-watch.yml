@@ -1,7 +1,7 @@
 name: Watch the assumptions shared by budget_fr_sim_test
 
 # Compares economic-assumptions.json on budget_fr_sim_test's main branch with the copy stored here.
-# When it has changed, the job fails and opens an issue (one at a time). Nothing is imported
+# When it has changed, the job fails and opens an issue (one at a time for each cause). Nothing is imported
 # automatically: an update stays a reviewed pull request.
 
 on:
@@ -42,13 +42,19 @@ jobs:
         if: steps.check.outputs.code != '0'
         env:
           GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title="budget_fr_sim_test: economic-assumptions.json differs from the copy stored here"
+          # Two titles: an open issue about a failed read must not hide a later real change
+          if [ "$CODE" = "1" ]; then
+            title="budget_fr_sim_test: economic-assumptions.json differs from the copy stored here"
+          else
+            title="budget_fr_sim_test: economic-assumptions.json cannot be read"
+          fi
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq 'length')
           if [ "$open" = "0" ]; then
             {
-              echo "The daily check found a difference, or could not read the file:"
+              echo "Result of the daily check:"
               echo
               echo '````text'
               sed 's/```/``\\`/g' check.txt
