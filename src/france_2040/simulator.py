@@ -44,6 +44,7 @@ from france_2040.macro.lvt_housing import (
     compute_rent_absorption_share,
 )
 from france_2040.macro.pensions import PensionTailSummary, project_pension_module
+from france_2040.macro.profit_shifting import profit_shifting_share
 from france_2040.macro.reference_path import (
     DEFAULT_REFERENCE_VARIANT,
     ReferenceVariant,
@@ -241,10 +242,15 @@ def _estimate_lever_impacts_2026_md(
     # only, year by year (see run_simulation).
 
     # Behavioural revenue leakage/recovery (E3) proportional to statutory tax shifts
+    # Corporate tax: profits moved abroad by a rise, partly brought back by a cut
+    is_shifting_share = profit_shifting_share(
+        levers.get("is_impots_prod", 0.0), very_pessimistic=sigma_zero_floor
+    )
     # Income tax: symmetric, avoidance and timing only; lost activity is in growth_effects.py
     behav_leak = (
         -static_by_lever["ir_bareme_delta"] * IR_BEHAVIOURAL_EROSION_SHARE
         - max(0.0, static_by_lever["pfu_delta"]) * PFU_BEHAVIOURAL_EROSION_SHARE
+        - static_by_lever["is_impots_prod"] * is_shifting_share
     )
     # Behavioural erosion on the age lever (-20% of its savings) is applied year by year in
     # run_simulation from the pension module's age component, so it follows the same ramp.
@@ -263,6 +269,8 @@ def _estimate_lever_impacts_2026_md(
             continue
         if lid in _TAX_KIND_OF_LEVER:  # a VAT or CSG cut costs less than its gross yield
             cost *= net_share(_TAX_KIND_OF_LEVER[lid])
+        elif lid == "is_impots_prod":  # so does a corporate tax cut: some profits come back
+            cost *= 1.0 - is_shifting_share
         mode = financement.get(lid, "deficit")
         if mode == "tva":
             tva_fund_needed += cost
