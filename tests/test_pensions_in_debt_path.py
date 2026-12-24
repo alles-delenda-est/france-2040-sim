@@ -256,7 +256,12 @@ def test_levies_never_exceed_outstanding_transition_debt():
 
 def test_tiers_and_demand_use_the_net_saving(panel, reference):
     """The 2040 tiers equal the balance causes, and demand falls by the net cut, not the gross."""
-    levers = {"indexation_pensions": -2.5, "pension_mode": 1.0, "travail_assurance_chomage": -15.0}
+    levers = {
+        "indexation_pensions": -2.5,
+        "pension_mode": 1.0,
+        "travail_assurance_chomage": -15.0,
+        "cotis_patronales_delta": -3.5,  # its jobs save unemployment benefits
+    }
     res = _run(panel, reference, levers)
     row = res.apu_rows[14]
     scale = (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** 14

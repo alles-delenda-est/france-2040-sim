@@ -37,7 +37,7 @@ too small.
   tax inputs. A revenue-neutral swap such as the land tax looks neutral only if *every* tax it abolishes
   is in the panel.
 - **Copied numbers drift.** Two models of the same taxes disagreed on six standard reforms out of ten (five
-  taxes) without anybody noticing. Two differences are left, both about tax avoidance. Common values are now read from `budget_fr_sim_test`, and both models run the same reforms in a test that names every difference.
+  taxes) without anybody noticing. Three differences are left, all about tax avoidance. Common values are now read from `budget_fr_sim_test`, and both models run the same reforms in a test that names every difference.
 - **Reduced forms are curve fits.** The pension module replays CapiModel's own flows and must be refitted
   whenever CapiModel changes.
 

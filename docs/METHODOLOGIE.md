@@ -121,7 +121,7 @@ Effet sur le PIB en 2040, en %, bande centrale :
 | Impôt sur les sociétés et de production | % du PIB par point (2,6 Md€) | 0,04 | 0,1 | 0,2 | sourcé |
 | Cotisations patronales (emplois) | % du PIB par point | 0,06 | 0,12 | 0,25 | sourcé |
 | CSG (emplois) | % du PIB par point | 0,08 | 0,16 | 0,32 | sourcé |
-| TVA, taux normal (emplois) | % du PIB par point | 0 | 0 | 0,08 | sourcé |
+| TVA, taux normal (emplois) | % du PIB par point | 0 | 0 | 0,08 | hypothèse |
 | Barème de l'impôt sur le revenu (emplois) | % du PIB par % du barème | 0,006 | 0,012 | 0,024 | sourcé |
 | Assurance chômage | % du PIB par % de générosité | 0,017 | 0,032 | 0,049 | sourcé |
 | Âge légal | % du PIB par année | 0,3 | 0,5 | 0,7 | sourcé |
@@ -170,7 +170,7 @@ Deux remarques :
 | TVA, taux normal : +1 point | −0,12 / −0,12 | +0,13 / +0,13 | non |
 | CSG : +1 point | −0,39 / −0,39 | +0,32 / +0,33 | non |
 | Impôt sur le revenu : +10 % | −0,49 / −0,49 | −0,01 / +0,04 | oui : l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici |
-| Impôt sur les sociétés : −5 points | +0,50 / +0,49 | −0,15 / −0,18 | non |
+| Impôt sur les sociétés : −5 points | +0,50 / +0,49 | −0,15 / −0,18 | oui : les bénéfices ramenés en France ne sont comptés que là-bas |
 | Impôt sur les sociétés : +5 points | −0,50 / −0,49 | +0,09 / +0,19 | oui : les bénéfices déplacés à l'étranger ne sont comptés que là-bas |
 | Cotisations patronales : −1 point | +0,31 / +0,29 | −0,07 / −0,08 | non |
 | Assurance chômage : −10 % | +0,32 / +0,31 | +0,26 / +0,24 | non |
@@ -257,6 +257,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Sensibilité ONDAM T3 (#21) | 6 Md€/pp | 4,5 à 7 |
 | Réallocation régalien / éducation T3 (#22) | 3,5 Md€/unité | 1,5 à 4,5 |
 | Part des économies supposées réalisée dans le scénario très pessimiste | 0,5 part réalisée | 0 à 1 |
+| Effet sur le PIB par l'emploi : TVA, taux normal | 0 % du PIB par point | 0 à 0,08 |
 | Effet d'offre durable de la refonte RGDU (intensité 1) | 0,1 % du PIB | 0,03 à 0,2 |
 | Effet sur le PIB : 100 000 logements de plus par an (intensité 1) | 0,08 % du PIB | 0,05 à 0,6 |
 | Effet sur le PIB : énergie et permis industriels, hors IA (intensité 1) | 0,1 % du PIB | 0 à 0,3 |

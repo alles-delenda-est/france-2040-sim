@@ -202,8 +202,9 @@ NET_WAGE_SHARE_OF_GROSS: float = 0.78
 
 
 _JOBS_SOURCE = (
-    "Bassanini et Duval (OCDE, 2006) : 0,28 point de chômage durable par point de coin fiscal (0,14 à "
-    "0,56) ; budget_fr_sim_test, emploi.u.coin"
+    "Bassanini et Duval (OCDE, 2006) : 0,28 point de chômage durable par point de coin fiscal. Bornes "
+    "(moitié et double) et productivité de ces emplois (85 % de la moyenne) : choix de "
+    "budget_fr_sim_test, sans source directe"
 )
 PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
@@ -716,7 +717,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         label="Effet sur le PIB par l'emploi : TVA, taux normal",
         value=JOBS_EFFECT_RANGES["tva_normal"][1],
         unit="% du PIB par point",
-        epistemic_status="sourced",
+        epistemic_status="assumption",
         bounds=JOBS_EFFECT_RANGES["tva_normal"][::2],
         source=_JOBS_SOURCE,
         notes=(

@@ -722,7 +722,7 @@
         0.06,
         0.25
       ],
-      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal (0,14 \u00e0 0,56) ; budget_fr_sim_test, emploi.u.coin",
+      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal. Bornes (moiti\u00e9 et double) et productivit\u00e9 de ces emplois (85 % de la moyenne) : choix de budget_fr_sim_test, sans source directe",
       "notes": "S'ajoute \u00e0 l'effet sur les heures travaill\u00e9es. Une hausse d\u00e9truit autant d'emplois qu'une baisse en cr\u00e9e. Chaque emploi cr\u00e9\u00e9 fait aussi \u00e9conomiser des allocations ch\u00f4mage."
     },
     {
@@ -736,7 +736,7 @@
         0.08,
         0.32
       ],
-      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal (0,14 \u00e0 0,56) ; budget_fr_sim_test, emploi.u.coin",
+      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal. Bornes (moiti\u00e9 et double) et productivit\u00e9 de ces emplois (85 % de la moyenne) : choix de budget_fr_sim_test, sans source directe",
       "notes": "S'ajoute \u00e0 l'effet sur les heures travaill\u00e9es, y compris quand la CSG finance une baisse d'imp\u00f4t ou la transition des retraites."
     },
     {
@@ -745,12 +745,12 @@
       "label": "Effet sur le PIB par l'emploi : TVA, taux normal",
       "value": 0,
       "unit": "% du PIB par point",
-      "epistemic_status": "sourced",
+      "epistemic_status": "assumption",
       "bounds": [
         0,
         0.08
       ],
-      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal (0,14 \u00e0 0,56) ; budget_fr_sim_test, emploi.u.coin",
+      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal. Bornes (moiti\u00e9 et double) et productivit\u00e9 de ces emplois (85 % de la moyenne) : choix de budget_fr_sim_test, sans source directe",
       "notes": "Nul au centre : la mesure de l'OCDE exclut les imp\u00f4ts sur la consommation. Le haut suppose que 30 % de la hausse p\u00e8se sur les revenus du travail."
     },
     {
@@ -764,7 +764,7 @@
         0.006,
         0.024
       ],
-      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal (0,14 \u00e0 0,56) ; budget_fr_sim_test, emploi.u.coin",
+      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal. Bornes (moiti\u00e9 et double) et productivit\u00e9 de ces emplois (85 % de la moyenne) : choix de budget_fr_sim_test, sans source directe",
       "notes": "S'ajoute \u00e0 l'effet sur les heures travaill\u00e9es. Aucun paquet publi\u00e9 n'utilise ce levier."
     },
     {

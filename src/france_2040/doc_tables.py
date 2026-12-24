@@ -214,7 +214,7 @@ def _comparaison_moteurs() -> str:
         return f"{_num(there, 2, sign=True, fr=True)} / {_num(here, 2, sign=True, fr=True)}"
 
     def cause(c: Comparison) -> str:
-        if c.agrees:
+        if c.agrees and c.reform not in KNOWN_GAPS:
             return "non"
         return f"oui : {KNOWN_GAPS[c.reform][2] if c.reform in KNOWN_GAPS else 'inexpliqué'}"
 

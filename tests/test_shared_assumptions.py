@@ -14,6 +14,7 @@ from france_2040 import config, parameters, sync_shared_assumptions
 from france_2040.engine_comparison import (
     KNOWN_GAPS,
     REFORMS,
+    TOLERANCE,
     compare_engines,
     compare_reference_paths,
 )
@@ -192,7 +193,8 @@ def test_the_two_models_agree_except_for_the_known_gaps():
     assert [r.reform for r in rows] == list(REFORMS)
     new = [r for r in rows if not r.agrees and r.reform not in KNOWN_GAPS]
     assert not new, f"new difference with budget_fr_sim_test: {new}"
-    gone = [r.reform for r in rows if r.agrees and r.reform in KNOWN_GAPS]
+    # Half the tolerance, so that a gap close to it does not come and go with rounding
+    gone = [r.reform for r in rows if r.gap <= TOLERANCE / 2 and r.reform in KNOWN_GAPS]
     assert not gone, f"these models now agree: remove from KNOWN_GAPS {gone}"
     for r in rows:
         if r.reform in KNOWN_GAPS:

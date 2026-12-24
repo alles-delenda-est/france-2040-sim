@@ -48,12 +48,16 @@ hours worked; these are about how many people have a job. The two add up.*
 | Standard VAT rate | 0 / 0 / 0.08 | per point |
 | Income tax | 0.006 / 0.012 / 0.024 | per % of the schedule |
 
-- **Source.** Bassanini and Duval (OECD, 2006): one more point of tax wedge raises lasting unemployment by 0.28 point (0.14 to 0.56 here).
+- **Source.** Bassanini and Duval (OECD, 2006): one more point of tax wedge raises lasting unemployment by 0.28 point.
+- **Not sourced:** the range (half and double), and the output of the people concerned (85 % of the average). Both are choices of
+  `budget_fr_sim_test`.
 - **Benefits.** Each job created also saves unemployment benefits, net of the tax they pay: 0.13 % of GDP for each 1 % of GDP
   gained through jobs. The model books the saving in the budget.
-- **VAT has no central effect**, because it is not part of the wedge on wages; the high value assumes that part of it ends up there.
+- **VAT has no central effect**, because the OECD's wedge leaves out taxes on consumption. The high value assumes, without a source, that 30 %
+  of a rise falls on wages. It matters in the very pessimistic case: without it, the full package's 2056 debt would be 7 points lower.
 - **Unemployment insurance and the legal age are not in this table:** their values above are already jobs effects.
-- **Timing.** The levers reach full effect in 8 years, like the others. For the CSG that finances the Chile transition: about 10 years.
+- **Timing.** The levers reach full effect in 8 years, like the others. The CSG that finances the Chile transition is
+  slower: two thirds of the effect after 10 years.
 
 ### The three weakest values
 

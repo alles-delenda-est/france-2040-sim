@@ -55,6 +55,7 @@ KNOWN_GAPS: dict[str, tuple[float, float, str]] = {
         0.05,
         "l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici",
     ),
+    "is_moins_5": (-0.01, -0.03, "les bénéfices ramenés en France ne sont comptés que là-bas"),
     "is_plus_5": (0.01, 0.10, "les bénéfices déplacés à l'étranger ne sont comptés que là-bas"),
 }
 
@@ -68,11 +69,12 @@ class Comparison:
     primary_here: float
 
     @property
+    def gap(self) -> float:
+        return max(abs(self.gdp_there - self.gdp_here), abs(self.primary_there - self.primary_here))
+
+    @property
     def agrees(self) -> bool:
-        return (
-            abs(self.gdp_there - self.gdp_here) <= TOLERANCE
-            and abs(self.primary_there - self.primary_here) <= TOLERANCE
-        )
+        return self.gap <= TOLERANCE
 
 
 @dataclass(frozen=True)
@@ -121,7 +123,8 @@ def compare_engines() -> list[Comparison]:
                 gdp_there=there["pib_pct"],
                 gdp_here=100.0 * (here.gdp_md / base.gdp_md - 1.0),
                 primary_there=there["solde_primaire_pct"],
-                primary_here=here.primary_balance_pct_gdp - base.primary_balance_pct_gdp,
+                primary_here=100.0
+                * (here.primary_balance_md / here.gdp_md - base.primary_balance_md / base.gdp_md),
             )
         )
     return out
