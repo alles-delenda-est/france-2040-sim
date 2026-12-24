@@ -113,9 +113,10 @@ studies disagree:
 - Jaumotte et al. (IMF 2016): migrants raise GDP per person, but skilled and low-skilled migrants do so equally. A shift
   at a fixed total then brings nothing: our low value.
 
-## Worked example: full package, 2040
+## Worked example: full package
 
-Central band. % of GDP.
+Central band. % of GDP, once every effect is complete. In 2040 only the corporate tax is not: 80 % of its +0.20 is there, so the total
+is +2.37 that year.
 
 | Effect | Calculation | Result |
 |---|---|---|

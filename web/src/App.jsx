@@ -213,6 +213,7 @@ export default function App() {
         labels={data.corporate_effect_labels}
         defaultOption={data.corporate_effect_default?.[band]}
         parameter={data.parameters?.find((p) => p.id === 'growth_corporate')}
+        buildUp={data.parameters?.find((p) => p.id === 'corporate_build_up')}
       />
 
       <MethodSummary parameters={data.parameters} flagship={data.scenarios.paquet_complet_2040} />

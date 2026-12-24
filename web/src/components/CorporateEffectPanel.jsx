@@ -4,7 +4,7 @@
 import DocLink from './DocLink.jsx'
 import { BAND_LABELS, fmt, fmtDebt, yearOf } from '../format.js'
 
-export default function CorporateEffectPanel({ sensitivity, labels, defaultOption, parameter, band }) {
+export default function CorporateEffectPanel({ sensitivity, labels, defaultOption, parameter, buildUp, band }) {
   if (!sensitivity || !labels) return null
   const ids = Object.keys(labels).filter((id) => sensitivity[id])
   if (ids.length < 2) return null
@@ -56,7 +56,10 @@ export default function CorporateEffectPanel({ sensitivity, labels, defaultOptio
         </table>
       </div>
       <small className="muted-note">
-        L&apos;effet met 16 ans à être complet : 80 % est là en 2040. Une hausse coûterait autant de croissance qu&apos;une baisse en rapporte. Le modèle ne distingue pas
+        {buildUp?.value && (
+          <>L&apos;effet met {buildUp.value} ans à être complet ; le tableau montre ce qui est atteint en 2040. </>
+        )}
+        Une hausse coûterait autant de croissance qu&apos;une baisse en rapporte. Le modèle ne distingue pas
         l&apos;impôt sur les sociétés des impôts de production, dont l&apos;effet est encore moins bien connu.
         Études et calcul : <DocLink file="CORPORATE_TAX_EFFECT.md" />.
       </small>
