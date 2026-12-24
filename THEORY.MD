@@ -58,7 +58,9 @@ too small.
   every euro saved: what does the State stop collecting?
 - **A gross tax is not a tax either (2026-12-24).** VAT raises prices, and indexed pensions and benefits take back
   20 % of it a year later. The model knew this for the Chile switch but not for its own VAT lever: the same tax was
-  worth more in one place than in the other. One rule per tax, applied wherever it is used.
+  worth more in one place than in the other. One rule per tax, applied wherever it is used. And what the State
+  pays back is someone's income: the household table had left it out. A share also holds only on its own base:
+  households pay 65 % of all VAT, but 76 % of a yield that already leaves out public bodies.
 - **The first reference explosion came from interest** (rate 4.38 % on 3,620 Md€), not from policy. It
   still explodes today, but for a documented reason: r > g with an ageing drift and a debt premium.
 - **The government plan contains about 3 points of GDP of unvoted effort.** Measuring a package against it
