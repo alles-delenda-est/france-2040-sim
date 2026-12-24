@@ -324,6 +324,7 @@ En anglais, avec sources et exemples chiffrés :
 | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) | Effets des réformes sur la croissance : valeurs, sources, exemple chiffré |
 | [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) | Baisses de pensions dans le tableau des ménages : méthode, exemple chiffré |
 | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) | Effet de l'impôt sur les sociétés et des impôts de production sur le PIB : revue des études |
+| [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md) | Part d'une hausse de l'impôt sur le revenu perdue en optimisation : revue des études et proposition (10 %), à trancher |
 | [AI_CAPTURE](AI_CAPTURE.md) | Part des gains de l'IA captée par la France |
 | [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md) | Sources à vérifier avant publication |
 | [SPEC_V1](SPEC_V1.md) | Spécification d'origine (17 décembre 2026) |

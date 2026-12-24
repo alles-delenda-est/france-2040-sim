@@ -13,7 +13,7 @@ Items carried over from `weekend-review/france-2040/review_notes_round2.md` §I 
 10. **Growth effects of the reforms (values set 2026-12-23, [GROWTH_EFFECTS](GROWTH_EFFECTS.md)).** Remaining:
     - housing (0.08 % for 100,000 more starts a year), energy and industrial permits (0.10) and skilled immigration (0.20): decided on 2026-12-24. For housing, the share of new homes taken by people who move for a job has no source, and the rents of the new homes are not counted;
     - housing reaches full effect after 8 years here; the research note says 15, with 2 years of waiting;
-    - **Patrick to confirm** the income-tax avoidance share, 11 % instead of 20 % (no published package uses it);
+    - **Patrick to confirm** the income-tax avoidance share, 11 % instead of 20 % (no published package uses it). A review proposes 10 % in both simulators: [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md);
     - the growth gain of a later legal age starts in 2027, one year before the reform and its savings (older than this change);
     - corporate and production taxes share one coefficient; the evidence review recommends two;
     - whether the reference already contains the CVAE phase-out (then lever #23 would count it twice);
