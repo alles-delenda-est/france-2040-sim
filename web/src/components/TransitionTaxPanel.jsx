@@ -43,6 +43,7 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
   const uncovered = tax.uncovered_md_by_year ?? []
   const uncoveredYears = tax.years.filter((y, i) => (uncovered[i] ?? 0) > 0)
   const uncoveredTotal = uncovered.reduce((a, v) => a + (v > 0 ? v : 0), 0)
+  const repaidTotal = (tax.uncovered_repaid_md_by_year ?? []).reduce((a, v) => a + v, 0)
   // One decimal only when it matters: 20 %, but 1,2 %
   const pct = (share) => fmt(100 * share, Number.isInteger(Math.round(1000 * share) / 10) ? 0 : 1)
   return (
@@ -72,8 +73,8 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
           <span aria-hidden="true">⚠️ </span>
           Années {yearRanges(uncoveredYears)} : même l&apos;alignement complet ne suffit pas. Le
           reste ({fmt(uncoveredTotal, 0)} Md€ courants au total) est emprunté. Les prélèvements
-          sur les fonds capitalisés, déjà absorbés par le coût de la transition, n&apos;en remboursent
-          presque rien.
+          sur les fonds capitalisés en remboursent ensuite {fmt(repaidTotal, 0)} Md€, une fois le coût de la
+          transition couvert.
         </p>
       )}
       {beyond.length > 0 && (

@@ -267,7 +267,7 @@
     "date": "2026-12-24",
     "sujet": "Bascule chilienne : coût compté une seule fois (à confirmer)",
     "choix": "Seul ce que la bascule change est compté. Deux doublons disparaissent : la part des retraites que l'État paie déjà, et la fin de l'abattement de 10 %. La variante stabilise maintenant la dette en bande centrale.",
-    "raison": "La trajectoire sans réforme contient déjà les 56 Md€ que l'État ajoute aux cotisations en 2027. La variante garde une dette plus élevée que le paquet complet, qui reste le paquet principal tant que Patrick n'en décide pas autrement.",
+    "raison": "La trajectoire sans réforme contient déjà les 56 Md€ que l'État ajoute aux cotisations en 2027. La variante garde une dette plus élevée que le paquet complet, qui reste le paquet principal tant que ce choix n'est pas revu.",
     "doc": "PENSION_TRANSITION_CALIBRATION.md"
   }
 ]

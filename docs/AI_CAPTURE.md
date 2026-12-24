@@ -77,7 +77,7 @@ in the central band, in points of GDP:
 | Supply shock, 2056 debt gap to status quo | 16.2 (110.3 to 94.1) | 7.9 |
 | Supply shock, own 2056 debt | 7.9 | 7.9 |
 | Full package, own 2040 debt | 1.0 | 2.5 |
-| Chile variant, own 2056 debt | 3.1 | 7.6 |
+| Chile variant, own 2056 debt | 2.9 | 7.2 |
 
 The Atlas says this but does not offer the starting value as an option yet.
 
