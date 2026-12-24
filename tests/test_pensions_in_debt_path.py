@@ -183,37 +183,46 @@ def test_hlm_proceeds_cut_debt_but_not_the_deficit(panel, reference):
     assert gap == pytest.approx(hlm.pension_summary.rows[first].hlm_financing_md, abs=1e-2)
 
 
+def _chile_rows(**kw):
+    settings = {"age_legal": 64.0, "indexation_pensions_pp": 0.0, "hlm_cdc_annual_md": 20.0} | kw
+    return {r.year: r for r in project_pension_module(pension_mode=3, **settings).rows}
+
+
 def test_chile_transition_reproduces_capimodel():
-    """CapiModel `chili_finance` (GitHub main b4ca178, PR #78), without the end of the 10 % pension
-    allowance, consolidated basis (no intra-APU State transfer). At CapiModel's own borrowing rate
-    until 2062 (4.4 %) and the preset's HLM proceeds (20 Md EUR/yr), the reduced form tracks the
-    engine's transition debt within 12 %; neither repays it by 2075. From 2062 CapiModel's risk
-    premium takes its rate to 6.5 % and more, which this module leaves to the public accounts."""
-    engine = {2030: 907, 2040: 1281, 2050: 1669, 2056: 4104, 2060: 5944, 2062: 6900}
-    s = project_pension_module(
-        pension_mode=3,
-        age_legal=64.0,
-        indexation_pensions_pp=0.0,
-        hlm_cdc_annual_md=20.0,
-        rate_d=0.044,
-    )
-    debt = {r.year: r.transition_debt_md for r in s.rows}
-    for year, target in engine.items():
-        assert debt[year] == pytest.approx(target, rel=0.12), year
-    assert s.debt_free_year is None
-    # 100 % of contributions diverted from 2027 (scope-adjusted to CapiModel's 367 Md base)
-    r2027 = next(r for r in s.rows if r.year == 2027)
-    assert -r2027.transition_cost_md == pytest.approx(1.12 * 0.81 * 440.0 * 1.027, rel=0.01)
+    """Flows of CapiModel `chili_finance` (GitHub main b4ca178, PR #78) against its no-reform run:
+    cost of the switch, and levies on the funds (tools/fit_chile_transition.mjs). At about CapiModel's
+    own borrowing rate, the debt follows too, although the sales of social housing differ a little."""
+    engine = {  # year: cost, levies, debt (Md EUR)
+        2030: (376, 284, 833),
+        2040: (460, 469, 1114),
+        2050: (510, 571, 1202),
+        2056: (403, 549, 914),
+        2058: (344, 519, 629),
+        2060: (278, 269, 744),
+    }
+    rows = _chile_rows(rate_d=0.045)
+    for year, (cost, levies, debt) in engine.items():
+        # Équinoxe is booked apart here, and is inside CapiModel's cost
+        ramp = min((year - 2026) / 10, 1.0)
+        equinoxe = (
+            EQUINOXE_SAVINGS_MD * ramp * (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** (year - 2026)
+        )
+        assert -rows[year].transition_cost_md - equinoxe == pytest.approx(cost, abs=8.0), year
+        assert rows[year].levy_capacity_md == pytest.approx(levies, abs=6.0), year
+        if year != 2058:  # one year before the levies drop, the debts are not at the same point
+            assert rows[year].transition_debt_md == pytest.approx(debt, rel=0.06), year
 
 
-def test_the_end_of_the_pension_allowance_is_counted_once():
-    """It is a lever of its own (5.0 Md EUR a year), so the cost of the switch must not contain it.
-    By hand, 2040: CapiModel needs 550 Md EUR without it and 543 with it, and this module's
-    Équinoxe saves 17.7 x 1.031^14 = 27.1. The switch must therefore cost 550 + 27.1 = 577."""
-    kw = {"pension_mode": 3, "age_legal": 64.0, "indexation_pensions_pp": 0.0}
-    rows = project_pension_module(hlm_cdc_annual_md=0.0, **kw).rows
-    r2040 = next(r for r in rows if r.year == 2040)
-    assert -r2040.transition_cost_md == pytest.approx(577.0, abs=2.0)
+def test_the_switch_is_charged_only_for_what_it_changes():
+    """2027, by hand: nobody has left the old system, so the State only loses the contributions
+    (367 Md EUR), less the return on the existing funds (15). What it already pays towards pensions
+    (56) is in the no-reform deficit. Équinoxe, 1.8 that year, is booked apart.
+
+    2040, by hand: CapiModel's whole bill is 550 without the end of the 10 % pension allowance, a lever
+    of its own here (543 with it). Less 90 already paid today, plus 27.1 of Équinoxe: 487."""
+    rows = _chile_rows()
+    assert -rows[2027].transition_cost_md == pytest.approx(367 - 15 + 1.8, abs=1.5)
+    assert -rows[2040].transition_cost_md == pytest.approx(550 - 90 + 27.1, abs=2.0)
 
 
 def test_chile_total_does_not_depend_on_the_equinoxe_value(monkeypatch):

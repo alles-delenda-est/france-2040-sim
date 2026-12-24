@@ -275,7 +275,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         supports_financement=False,
         is_financing_only=False,
         summary="0=Statu quo, 1=Équinoxe, 2=Suède NDC+PPM, 3=Chili financé (conservation poche unique + queue 2075).",
-        citation="CapiModel v2.1 (PR #69, #70, #71) ; COR juin 2026",
+        citation="CapiModel (jusqu'à la PR #78) ; COR juin 2026",
     ),
     LeverSpec(
         id="age_legal",

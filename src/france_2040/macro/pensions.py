@@ -24,39 +24,41 @@ from france_2040.parameters import (
 )
 
 # ---------------------------------------------------------------------------------------------
-# Chile-mode (pension_mode 3) calibration to CapiModel `chili_finance`, consolidated basis
-# (fiscalTransferMode 'none': the State transfer is intra-APU and nets to zero), CapiModel
-# GitHub main b4ca178 (PR #78), simplified-view base, WITHOUT the end of the 10 % pension allowance
-# (S0_irDeduction 0): it is a lever of its own here (ir_abattement_pensions). Engine result:
-# transition debt 4,104 Md EUR in 2056, still rising in 2096. Ratios are expressed against THIS
-# module's diverted base. Fitted year by year to the engine's own flows with
-# tools/fit_chile_transition.mjs (see docs/PENSION_TRANSITION_CALIBRATION.md). A different
-# demography, return or employment assumption needs a refit.
+# Chile-mode (pension_mode 3) calibration to CapiModel `chili_finance`, GitHub main b4ca178 (PR #78),
+# simplified-view base, against ITS OWN no-reform run, so that the switch is charged only for what it
+# changes. Two things are left out because they are counted elsewhere here:
+# - what the State already pays towards pensions (56 Md EUR in 2027, 157 in 2056): it is in the
+#   no-reform deficit;
+# - the end of the 10 % pension allowance (S0_irDeduction 0): a lever of its own (ir_abattement_pensions).
+# Engine result: transition debt 1,207 Md EUR at its highest (2049), 914 in 2056, repaid around 2070.
+# Ratios are expressed against THIS module's diverted base. Fitted year by year to the engine's own
+# flows with tools/fit_chile_transition.mjs (see docs/PENSION_TRANSITION_CALIBRATION.md). A
+# different demography, return or employment assumption needs a refit.
 #
 # 100 % of payroll pension contributions are diverted to funded accounts from 2027; the
 # engine's base is 367 Md EUR in 2027 vs this module's 452 Md EUR, hence the scope factor.
 CHILE_SCOPE: float = 0.81
-# Gross financing need of the switch (legacy PAYG pensions still paid + recognition-bond
-# redemptions, net of the PAYG run-off), as a share of diverted contributions. HLM sale
+# Cost of the switch to the public accounts, against no reform (contributions lost, plus
+# recognition-bond redemptions, less the run-off of PAYG pensions), as a share of diverted contributions. HLM sale
 # proceeds are EXCLUDED here (they are ESA 2010 financing, lever #16, debt only).
 CHILE_COST_RATIO_KNOTS: dict[int, float] = {
-    2027: 1.119,
-    2029: 1.119,
-    2031: 1.115,
-    2033: 1.110,
-    2035: 1.108,
-    2040: 1.116,
-    2044: 1.115,
-    2047: 1.079,
-    2050: 1.005,
-    2053: 0.897,
-    2056: 0.762,
-    2059: 0.617,
-    2062: 0.478,
-    2065: 0.363,
-    2068: 0.287,
-    2071: 0.263,
-    2075: 0.215,
+    2027: 0.966,
+    2029: 0.971,
+    2032: 0.962,
+    2035: 0.952,
+    2038: 0.946,
+    2041: 0.940,
+    2043: 0.934,
+    2045: 0.916,
+    2047: 0.884,
+    2050: 0.810,
+    2053: 0.701,
+    2056: 0.565,
+    2060: 0.372,
+    2063: 0.238,
+    2065: 0.163,
+    2068: 0.083,
+    2075: 0.045,
 }
 # The ratios above were fitted with Équinoxe savings of 17.7 Md EUR a year in this module, so that
 # the switch AND Équinoxe together match CapiModel, whose run includes its own Équinoxe cuts. If
@@ -64,26 +66,27 @@ CHILE_COST_RATIO_KNOTS: dict[int, float] = {
 CHILE_FIT_EQUINOXE_MD: float = 17.7
 # Levies on funded capital that repay the transition debt (30 % lambda levy on inflows,
 # tauK 2.5 % of the fund, levy on fund growth above 1 %/yr), as a share of diverted
-# contributions. They apply only while transition debt is outstanding. The last two stop in 2052:
-# the fund would otherwise fall below what it owes to pensioners.
+# contributions. They apply only while transition debt is outstanding. The last two stop in 2059, when
+# the fund reaches what it owes to pensioners. Constant after 2064: the debt itself is then the limit.
 CHILE_LEVY_RATIO_KNOTS: dict[int, float] = {
-    2027: 0.035,
-    2028: 0.345,
-    2029: 0.682,
-    2030: 0.853,
-    2032: 0.981,
-    2035: 1.034,
-    2041: 1.065,
-    2042: 1.041,
-    2046: 1.071,
-    2048: 1.052,
-    2051: 0.977,
-    2052: 0.314,
-    2056: 0.309,
-    2060: 0.305,
-    2065: 0.298,
-    2070: 0.291,
-    2075: 0.291,
+    2027: 0.025,
+    2028: 0.228,
+    2029: 0.530,
+    2030: 0.716,
+    2031: 0.808,
+    2032: 0.854,
+    2034: 0.888,
+    2038: 0.906,
+    2042: 0.900,
+    2043: 0.922,
+    2046: 0.911,
+    2048: 0.887,
+    2051: 0.819,
+    2056: 0.693,
+    2057: 0.686,
+    2058: 0.621,
+    2059: 0.306,
+    2064: 0.300,
 }
 
 
