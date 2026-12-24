@@ -65,7 +65,7 @@ debt moves by about 2 points and 2056 debt by up to 8. The full package brings i
 under all three options.
 
 **No conclusion depends on it any more.** Until jobs lost and created by labour taxes were counted (2026-12-24), the supply
-shock's debt was *stabilised* in the optimistic band under the high option only. It now is under all three (89 to 101 % of GDP
+shock's debt was *stabilised* in the optimistic band under the high option only. It now is under all three (89 to 100 % of GDP
 in 2056). There is no such flip in the prudent or central bands. The Atlas table follows the band the reader selects.
 
 **The starting value matters most for comparisons with the status quo**, because it moves the status
@@ -74,7 +74,7 @@ in the central band, in points of GDP:
 
 | Result | Starting value, 0.50 to 0.83 | Options, no effect to high |
 |---|---|---|
-| Supply shock, 2056 debt gap to status quo | 16.3 (109.9 to 93.7) | 7.9 |
+| Supply shock, 2056 debt gap to status quo | 16.3 (110.0 to 93.7) | 7.9 |
 | Supply shock, own 2056 debt | 8.0 | 7.9 |
 | Full package, own 2040 debt | 1.0 | 2.5 |
 | Chile variant, own 2056 debt | 2.9 | 7.2 |

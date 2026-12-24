@@ -139,9 +139,10 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- /table:pension-headline -->
 
 **In this case the Chile switch adds 35 to 39 points of GDP of debt by 2040.** In the central band it adds 32 points in 2040 and
-28 in 2056, and the package now stabilises debt. The flagship uses Équinoxe 2025 alone since 2026-12-18. That choice rested on a debt
-that was never repaid, which came from counting the State's share twice. **Patrick confirmed it on 2026-12-24.** The reason that still holds:
-the switch means a deficit of about 15 % of GDP in 2027, and more debt than Équinoxe 2025 alone until 2056 in the central and prudent bands.
+28 in 2056, and the package now stabilises debt. The flagship uses Équinoxe 2025 alone since 2026-12-18,
+and **Patrick confirmed that choice on 2026-12-24**. The first reason given, a debt never repaid, came from counting the State's share
+twice and no longer holds. This one does: the switch means a deficit of about 15 % of GDP in 2027, and more debt than Équinoxe 2025
+alone until 2056 in the central and prudent bands.
 
 ## Tax-financed option
 

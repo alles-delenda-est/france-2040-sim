@@ -215,6 +215,27 @@ def test_effects_build_up_over_eight_years(panel):
     assert path[2034] == path[2056] == pytest.approx(-0.120, abs=1e-4)
 
 
+@pytest.mark.parametrize(
+    ("levers", "channel"),
+    [
+        ({"logement_offre_plu": 1.0}, "housing_plu_mobility"),
+        ({"cotis_patronales_delta": -2.0}, "labour_wedge"),
+        ({"travail_assurance_chomage": -10.0}, "labour_wedge"),
+        ({"energie_deregulation": 1.0}, "energy_industrial"),
+        ({"immigration_selection": 1.0}, "immigration_mix"),
+        ({"age_legal": 66.0}, "age_legal_participation"),
+    ],
+)
+def test_the_other_reforms_also_take_eight_years(panel, levers, channel):
+    res = _run(panel, levers, ai_enabled=False)
+    path = {r.year: r.ys_pct for r in res.apu_rows}
+    lasting = res.gdp_channels_2040_pct[channel] + res.gdp_channels_2040_pct[JOBS_CHANNEL]
+    assert lasting > 0
+    assert path[2030] == pytest.approx(lasting / 2, abs=2e-3)
+    assert path[2033] < path[2034]
+    assert path[2034] == path[2056] == pytest.approx(lasting, abs=2e-3)
+
+
 def test_the_corporate_effect_takes_sixteen_years(panel):
     """Nothing for a year, then a straight line: 60 % after ten years (Mésange: 62 %), all in 2043."""
     levers = {"is_impots_prod": -2.0}

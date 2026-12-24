@@ -105,9 +105,8 @@ class PensionYearRow:
     # when the transition is tax-financed, so the tax covers only the NET cost
     levy_capacity_md: float
     # Flows into the consolidated APU accounts, vs the status-quo pension system (nominal Md):
-    reform_effect_md: (
-        float  # savings from age / indexation / Équinoxe 2025 / ABM (+ = better balance)
-    )
+    # savings from age, indexation, Équinoxe 2025 and ABM (+ = better balance)
+    reform_effect_md: float
     # Income tax and CSG lost (and means-tested benefits added) because pensions are lower.
     # A cost of the APU as a whole, not of the pension system: reform_effect_md stays gross.
     # The legal-age saving is NOT reduced here: its total, growth included, was calibrated on the

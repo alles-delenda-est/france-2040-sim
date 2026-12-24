@@ -60,8 +60,62 @@ is closer to it today (142), partly thanks to AI gains the Commission does not c
 **The point to weigh:** today the site can say that the full package stabilises debt even if none of the assumed savings happen. With the
 proposal it needs about half of them. That is a less comfortable message, and I think a more honest one.
 
+*These runs predate the slower corporate-tax effect (16 years instead of 8). Run again with it at each rate and with AI, the packages end 2056 with
+0 to 3 more points of debt, the 47 % becomes 48 %, and no verdict or crisis year changes.*
+
 If choice 5 is left out of both simulators instead: no-reform debt in 2056 is 345 and 349, the full package 37, and it needs 30 % of the savings
 (71 % in the prudent band). The Chile variant is then stabilised in the prudent band at 4.0 %, but not at 4.4 %.
+
+## Is the 4 % a rate or a margin?
+
+**A rate.** It is what France pays on new debt before any extra charge for risk. The margin comes on top: 0.03 point for each point of
+debt above its starting level. Without reform, new debt then costs 5.4 % in 2040.
+
+CapiModel uses the same 4 % and the same margin, so choice 2 already agrees with it. Another "4 %" existed there until 24 December:
+a flat extra 4 % a year once debt passed 150 % of GDP. CapiModel `#79` removed it, because it counted the risk twice.
+
+| | France 2040 | Budget simulator | CapiModel (after `#79`) |
+|---|---|---|---|
+| Rate before the margin | 3.75 %, proposed 4.0 % | 4.39 %, proposed 4.0 % | 4.0 % |
+| Margin, per point of debt | 0.03 point | 0.03 point | 0.03 point; 0.01 for a credible reform |
+| Debt level where the margin starts | 116 % | 118 % | 119 % |
+| When debt falls below that level | Down to 0.5 point under the 4.0 % | Below the 4.0 %, without a set limit | Stays at 4.0 % |
+| Highest margin | No limit | 4 points | 11 points (15 % in total) |
+| If markets panic | Not modelled | Not modelled | Above 150 %: 0.25 point per point of debt; 0.05 for a credible reform |
+| Forced restructuring | Not modelled | Not modelled | Debt at 250 % of GDP, or new debt at 14.5 % |
+
+## Does it match CapiModel's crisis analysis?
+
+**The rate and the margin do. The date does not.** Year of forced restructuring without reform, by CapiModel's rules:
+
+| | Normal markets | If markets panic |
+|---|---|---|
+| CapiModel, neutral case | 2077 | 2067 |
+| France 2040, with the proposal | **2050** | **2045** |
+| Budget simulator, with the proposal | **2049** | **2044** |
+
+In normal markets the 250 % limit comes first. In a panic it is the 14.5 % rate, with debt at about 220 % of GDP.
+
+The models answer different questions. CapiModel adds only the pension deficit, and assumes the rest of public debt stays at 119 % of
+GDP for ever. In 2040 its debt grows by 0.9 % of GDP; here the whole deficit is 10.5 %. To hold the rest at 119 %, the State would
+have to find close to 4 points of GDP in 2040 (about 110 Md€ at today's size of the economy) that nobody has announced. So 2077
+means "if only pensions are left alone", and 2050 means "if nothing changes".
+
+The packages in France 2040, with the proposal and CapiModel's rules (central band, until 2056):
+
+| | Highest debt | Restructuring | If markets panic |
+|---|---|---|---|
+| Classic consolidation | still rising in 2056 | 2055 | 2049 |
+| Supply shock and State reform | still rising in 2056 | not by 2056 | 2052 |
+| **Full package** | 120 % in 2028 | not by 2056 | not by 2056 |
+| Chile variant | 144 % in 2030 | not by 2056 | not by 2056 |
+
+The last two stay below 150 %, so a panic never starts. The Chile variant is only 6 points away from it.
+
+**A sixth choice, which I recommend:** use CapiModel's crisis rule in all three models. The sites would then say "forced restructuring around
+2050, or 2045 if markets panic" instead of showing a debt of 370 % of GDP in 2056, which no lender would allow. CapiModel should
+also say next to its 2077 that it leaves the other deficits out. One effect to know: with CapiModel's rule a falling debt no longer
+brings the rate under 4.0 %, so the full package ends at 56 % of GDP in 2056 instead of 50 %.
 
 ## What I am less sure of
 
@@ -74,6 +128,7 @@ If choice 5 is left out of both simulators instead: no-reform debt in 2056 is 34
 - **Rate columns:** the primary balance is the one that gives the Commission's deficits at 4.0 %. Only the rate moves.
 - These are test runs of France 2040 with the new values, not a finished change: growth is 1.05 % from the first year, without the 2026–27
   forecasts. For the budget simulator only the no-reform path was tested, not its packages.
+- **Crisis dates for the budget simulator** come from a copy of its debt equations, which gives back the engine's own figures, not from the engine itself.
 
 ## If the answer is yes
 

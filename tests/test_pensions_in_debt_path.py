@@ -79,7 +79,7 @@ def test_benefit_cuts_are_booked_net_of_the_tax_they_lose(panel, reference):
     """Worked example, 2026 Md EUR at full ramp (2040):
     | lever                        | gross | return | net   |
     | indexation, -2.5 points      | 10.88 | 21 %   |  8.59 |
-    | Équinoxe 2025                     | 17.70 | 32 %   | 12.04 |
+    | Équinoxe 2025                | 17.70 | 32 %   | 12.04 |
     | unemployment benefits, -15 % |  5.55 | 21 %   |  4.38 |
     A rise in a benefit is symmetric: part of its cost comes back as tax."""
     scale = (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** Y2040
