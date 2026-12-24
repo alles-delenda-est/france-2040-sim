@@ -76,6 +76,13 @@ def test_a_cut_and_a_rise_mirror_each_other(lever):
     assert [k for k, v in up.items() if v] == [lever]
 
 
+def test_age_legal_growth_effect_floors_at_two_years_below_64():
+    """Matches the two-year floor in macro/pensions.py and simulator.py."""
+    at_60 = growth_effects_pct({"age_legal": 60.0}, "central")["age_legal"]
+    at_62 = growth_effects_pct({"age_legal": 62.0}, "central")["age_legal"]
+    assert at_60 == at_62 == pytest.approx(-2.0 * GROWTH_EFFECT_RANGES["age_legal"][1])
+
+
 @pytest.mark.parametrize(
     "lever", ["tva_normal", "csg_activite_delta", "ir_bareme_delta", "is_impots_prod"]
 )
