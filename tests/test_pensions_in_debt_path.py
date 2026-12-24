@@ -1,7 +1,7 @@
 """The pension module feeds the debt path (docs/REVIEW_2026-12-17.md, finding 2).
 
 Accounting facts encoded here: a funded transition costs the public accounts until legacy
-pensions shrink; Équinoxe has ONE value everywhere; every euro the pension module books
+pensions shrink; Équinoxe 2025 has ONE value everywhere; every euro the pension module books
 reaches the consolidated balance (no payer-less transfers); asset sales cut debt, not the
 deficit (ESA 2010).
 """
@@ -56,8 +56,8 @@ def test_status_quo_pension_settings_match_reference(panel, reference):
 
 
 def test_funded_transition_costs_more_debt_than_equinoxe_alone(panel, reference):
-    """Chile mode = Équinoxe + diverted contributions, so it must add debt relative to
-    Équinoxe alone while the funded accounts build up."""
+    """Chile mode = Équinoxe 2025 + diverted contributions, so it must add debt relative to
+    Équinoxe 2025 alone while the funded accounts build up."""
     eq = _run(panel, reference, {"pension_mode": EQUINOXE})
     chile = _run(panel, reference, {"pension_mode": CHILE})
     assert chile.apu_rows[Y2035].debt_md > eq.apu_rows[Y2035].debt_md
@@ -79,7 +79,7 @@ def test_benefit_cuts_are_booked_net_of_the_tax_they_lose(panel, reference):
     """Worked example, 2026 Md EUR at full ramp (2040):
     | lever                        | gross | return | net   |
     | indexation, -2.5 points      | 10.88 | 21 %   |  8.59 |
-    | Equinoxe                     | 17.70 | 32 %   | 12.04 |
+    | Équinoxe 2025                     | 17.70 | 32 %   | 12.04 |
     | unemployment benefits, -15 % |  5.55 | 21 %   |  4.38 |
     A rise in a benefit is symmetric: part of its cost comes back as tax."""
     scale = (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** Y2040
@@ -146,7 +146,7 @@ def test_unknown_transition_financing_is_rejected(panel, reference):
 
 
 def test_transition_cost_has_no_demand_effect(panel, reference):
-    """Chile = Équinoxe + transition; the transition must not move demand, so under deficit
+    """Chile = Équinoxe 2025 + transition; the transition must not move demand, so under deficit
     financing both modes have the same demand-side output."""
     eq = _run(panel, reference, {"pension_mode": EQUINOXE})
     chile = _run(panel, reference, {"pension_mode": CHILE})
@@ -202,7 +202,7 @@ def test_chile_transition_reproduces_capimodel():
     }
     rows = _chile_rows(rate_d=0.045)
     for year, (cost, levies, debt) in engine.items():
-        # Équinoxe is booked apart here, and is inside CapiModel's cost
+        # Équinoxe 2025 is booked apart here, and is inside CapiModel's cost
         ramp = min((year - 2026) / 10, 1.0)
         equinoxe = (
             EQUINOXE_SAVINGS_MD * ramp * (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** (year - 2026)
@@ -216,18 +216,18 @@ def test_chile_transition_reproduces_capimodel():
 def test_the_switch_is_charged_only_for_what_it_changes():
     """2027, by hand: nobody has left the old system, so the State only loses the contributions
     (367 Md EUR), less the return on the existing funds (15). What it already pays towards pensions
-    (56) is in the no-reform deficit. Équinoxe, 1.8 that year, is booked apart.
+    (56) is in the no-reform deficit. Équinoxe 2025, 1.8 that year, is booked apart.
 
     2040, by hand: CapiModel's whole bill is 550 without the end of the 10 % pension allowance, a lever
-    of its own here (543 with it). Less 90 already paid today, plus 27.1 of Équinoxe: 487."""
+    of its own here (543 with it). Less 90 already paid today, plus 27.1 of Équinoxe 2025: 487."""
     rows = _chile_rows()
     assert -rows[2027].transition_cost_md == pytest.approx(367 - 15 + 1.8, abs=1.5)
     assert -rows[2040].transition_cost_md == pytest.approx(550 - 90 + 27.1, abs=2.0)
 
 
 def test_chile_total_does_not_depend_on_the_equinoxe_value(monkeypatch):
-    """The fit covers the switch and Équinoxe together. 2040, in 2026 Md EUR: with Équinoxe at 20.5
-    instead of 17.7, 2.8 more from Équinoxe and 2.8 more to pay for the switch."""
+    """The fit covers the switch and Équinoxe 2025 together. 2040, in 2026 Md EUR: with Équinoxe 2025 at 20.5
+    instead of 17.7, 2.8 more from Équinoxe 2025 and 2.8 more to pay for the switch."""
     kw = {"pension_mode": 3, "age_legal": 64.0, "indexation_pensions_pp": 0.0}
     now = project_pension_module(hlm_cdc_annual_md=20.0, **kw).rows
     monkeypatch.setattr(pensions, "EQUINOXE_SAVINGS_MD", 20.5)
@@ -242,7 +242,7 @@ def test_chile_total_does_not_depend_on_the_equinoxe_value(monkeypatch):
 
 def test_tax_financed_chile_has_the_same_net_balance_effect_as_equinoxe(panel, reference):
     """Under tax financing the switch itself is balance-neutral (tax + levies = cost), so the
-    only net balance effect left is the Équinoxe cuts, as in Équinoxe-only mode."""
+    only net balance effect left is the Équinoxe 2025 cuts, as with Équinoxe 2025 alone."""
     eq = _run(panel, reference, {"pension_mode": EQUINOXE})
     chile = _run(panel, reference, {"pension_mode": CHILE}, pension_transition_financement="tva")
     tt = chile.transition_tax

@@ -1,6 +1,6 @@
 // Recomputes the Chile-mode ratios of src/france_2040/macro/pensions.py from CapiModel.
 // Usage (Node 22.15 or later):
-//   node tools/fit_chile_transition.mjs <CapiModel folder> <Équinoxe savings here, bn €>
+//   node tools/fit_chile_transition.mjs <CapiModel folder> <Équinoxe 2025 savings here, bn €>
 // It runs the code in that folder: use only a CapiModel checkout you trust.
 // Method: docs/PENSION_TRANSITION_CALIBRATION.md. Prints one line per year.
 import { registerHooks } from 'node:module'
@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 const [folder, equinoxeArg] = process.argv.slice(2)
 const equinoxe = equinoxeArg ? Number(equinoxeArg) : NaN
 if (!folder || !(equinoxe >= 0)) {
-  console.error('Usage: node tools/fit_chile_transition.mjs <CapiModel folder> <Équinoxe savings, bn €>')
+  console.error('Usage: node tools/fit_chile_transition.mjs <CapiModel folder> <Équinoxe 2025 savings, bn €>')
   process.exit(2)
 }
 const stop = (message) => { console.error(message); process.exit(1) }

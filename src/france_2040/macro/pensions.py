@@ -60,8 +60,8 @@ CHILE_COST_RATIO_KNOTS: dict[int, float] = {
     2068: 0.083,
     2075: 0.045,
 }
-# The ratios above were fitted with Équinoxe savings of 17.7 Md EUR a year in this module, so that
-# the switch AND Équinoxe together match CapiModel, whose run includes its own Équinoxe cuts. If
+# The ratios above were fitted with Équinoxe 2025 savings of 17.7 Md EUR a year in this module, so that
+# the switch AND Équinoxe 2025 together match CapiModel, whose run includes its own Équinoxe 2025 cuts. If
 # EQUINOXE_SAVINGS_MD changes, the difference is taken off the cost of the switch and the total stays.
 CHILE_FIT_EQUINOXE_MD: float = 17.7
 # Levies on funded capital that repay the transition debt (30 % lambda levy on inflows,
@@ -105,7 +105,9 @@ class PensionYearRow:
     # when the transition is tax-financed, so the tax covers only the NET cost
     levy_capacity_md: float
     # Flows into the consolidated APU accounts, vs the status-quo pension system (nominal Md):
-    reform_effect_md: float  # savings from age / indexation / Équinoxe / ABM (+ = better balance)
+    reform_effect_md: (
+        float  # savings from age / indexation / Équinoxe 2025 / ABM (+ = better balance)
+    )
     # Income tax and CSG lost (and means-tested benefits added) because pensions are lower.
     # A cost of the APU as a whole, not of the pension system: reform_effect_md stays gross.
     # The legal-age saving is NOT reduced here: its total, growth included, was calibrated on the
@@ -142,11 +144,11 @@ def project_pension_module(
 
     The module is the single source of pension flows for the debt path. Each row reports, vs
     the status-quo system: ``reform_effect_md`` (changes to pensions paid: age, indexation,
-    Équinoxe, Swedish ABM cuts; these move household income, hence demand) and
+    Équinoxe 2025, Swedish ABM cuts; these move household income, hence demand) and
     ``transition_cost_md`` (contributions diverted to funded accounts outside general
     government, net of the later PAYG phase-out; no demand effect). ``transition_debt_md``
     is a memo of the pension system alone, before ``tax_return_md`` (tax lost on the pensions cut,
-    deducted by the simulator): the cumulative debt of the switch alone (Équinoxe or ABM savings
+    deducted by the simulator): the cumulative debt of the switch alone (Équinoxe 2025 or ABM savings
     plus the funded transition cost, excluding the separate age and indexation levers), at
     ``rate_d``.
 
@@ -156,7 +158,7 @@ def project_pension_module(
 
     Modes:
       0 = Status quo PAYG
-      1 = Équinoxe balanced PAYG
+      1 = Équinoxe 2025 balanced PAYG
       2 = Sweden NDC + 4% PPM funded pillar + ABM
       3 = Chile financed capitalisation, calibrated to CapiModel chili_finance (levies on
           funded capital repay the transition debt; see docs/PENSION_TRANSITION_CALIBRATION.md)
@@ -235,7 +237,7 @@ def project_pension_module(
             tax_return_md += BENEFIT_TAX_RETURN_SHARE * (capped - payg_net_flow)
             payg_net_flow = capped
 
-        # Memo: cumulative debt of the pension-system SWITCH (Équinoxe/ABM savings + funded
+        # Memo: cumulative debt of the pension-system SWITCH (Équinoxe 2025/ABM savings + funded
         # transition cost), excluding the separate age and indexation levers; single pocket.
         # HLM/CDC proceeds (#16) are financing (ESA 2010): they repay debt, never the deficit.
         reform_flow = mode_effect_md + transition_cost_md

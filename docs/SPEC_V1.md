@@ -34,7 +34,7 @@
 3. **Growth Credibility & Epistemic Framing:**
    - Neutral engine with advocacy presets on top (`statu_quo`, `consolidation_classique`, `choc_offre_etat`, `paquet_complet_2040`).
    - Full **3-band epistemic slider (`Prudent / Central / Ambitieux`)** decomposing 2040 & 2056 real GDP euro-for-euro by channel with primary citations.
-   - Every headline result displays its **`Prudent / AI = 0`** floor counterpart side by side; **`paquet_complet_2040` must remain solvent under `AI = 0`**. *(Superseded Dec 2026: solvency is a reported result, never asserted; since 2026-12-18 the flagship uses Équinoxe, and the Chile switch is `paquet_complet_variante_chili`.)*
+   - Every headline result displays its **`Prudent / AI = 0`** floor counterpart side by side; **`paquet_complet_2040` must remain solvent under `AI = 0`**. *(Superseded Dec 2026: solvency is a reported result, never asserted; since 2026-12-18 the flagship uses Équinoxe 2025, and the Chile switch is `paquet_complet_variante_chili`.)*
 4. **Canonical `policyengine-fr` Baseline (Corrected Dec 2026 State):**
    - `policyengine-fr` `main` (plus PRs #60, #61, and the Phase 0 2026 RGDU PR) already implements full 2024–2025 statutory rules (including RSA, Prime d'activité, ASPA, APL, PFU, TVA/BDF consumption, employer `cotisations_patronales`, ARE, D-P6, annualised DMTO, and LVT S1–S3_IFI), plus **2026 RGDU** (Loi 2025-199 / Décret 2026-509), **2026 enacted URSSAF/CAF parameters**, and family/RGDU reform factories.
 
@@ -62,7 +62,7 @@ Every slider displays a visible tier badge; Tier 1 levers that also induce a mac
 | | 10 | `travail_licenciement` | **T2** | EPL / CDI predictability reform (low-confidence channel; weight 0.325 in $\Phi$, second to #24, an assumption) |
 | | 11 | `travail_assurance_chomage` | **T1** (+T2) | ARE replacement/duration/degressivity (2026 baseline: 57%, 18/22.5/27m, 30% deg. > €92.57/day, RC cap) |
 | | 12 | `smic_rgdu_slope` | **T1** (+T2) | Move the **2026 RGDU** (`P = 1.75`, `Tmin = 2%`, exit `3 SMIC`, frozen SMIC ref `1,823.03 €`) towards a linear relief to `2.5 SMIC` (`P = 1`, `Tmin = 0`, SMIC rate −4.05 pts); static cost from `macro/rgdu_cost.py` (~2.1 Md€ at intensity 1) |
-| **D. Pensions & Capitalisation** | 13 | `pension_mode` | **T2** | PAYG / Équinoxe / Sweden NDC+PPM / Chile funded (`CapiModel` single-pocket + CPI-indexed transfers + 2057–2075 tail) |
+| **D. Pensions & Capitalisation** | 13 | `pension_mode` | **T2** | PAYG / Équinoxe 2025 / Sweden NDC+PPM / Chile funded (`CapiModel` single-pocket + CPI-indexed transfers + 2057–2075 tail) |
 | | 14 | `age_legal` | **T2** | Legal retirement age (`62–67` or indexed); baseline includes **Loi 2025-1403 suspension** (1 Sept 2026 → 1 Jan 2028; 1964 cohort 62y9m/170q; 64 from 1969 cohort) |
 | | 15 | `indexation_pensions` / `dp6` | **T1** (+T2 offset) | Uniform or targeted above-threshold (`24 k€`) pension indexation |
 | | 16 | `hlm_cdc_transition` | **T2 (Financing)** | HLM sales + CDC equity endowment — **ESA 2010 financing / gross-debt reduction only, never deficit reduction** |

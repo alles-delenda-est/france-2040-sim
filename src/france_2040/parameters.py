@@ -66,7 +66,7 @@ PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et 
 # ---------------------------------------------------------------------------------------------
 # 2. Pension & age parameters (2026 EUR Md/yr)
 # ---------------------------------------------------------------------------------------------
-# Équinoxe: rates by pension bracket x pensions paid in each bracket (decision of 2026-12-24).
+# Équinoxe 2025: rates by pension bracket x pensions paid in each bracket (decision of 2026-12-24).
 EQUINOXE_SAVINGS_MD: float = 17.7
 # Gross direct pensions paid a year by monthly pension: up to 1,800 EUR, 2,000, 2,500, 3,000, 4,000
 # and above. DREES 2026 edition, chart 4a (end 2020), raised to 2026: docs/HOUSEHOLD_PENSION_CUTS.md
@@ -406,7 +406,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="equinoxe_savings",
         category="pensions",
-        label="Économies progressives Équinoxe",
+        label="Économies progressives Équinoxe 2025",
         value=EQUINOXE_SAVINGS_MD,
         unit="Md€",
         epistemic_status="assumption",
@@ -457,7 +457,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "3 000 € par mois (valeur lue sur le graphique)"
         ),
         notes=(
-            "La réforme Équinoxe prend l'essentiel sur les pensions de plus de 3 000 € par mois. "
+            "La réforme Équinoxe 2025 prend l'essentiel sur les pensions de plus de 3 000 € par mois. "
             "Plus forte que le retour moyen (21 %), car ces pensions sont plus imposées. Remplace "
             "38 %, une estimation haute tirée du barème de l'impôt ; l'IPP part des pensions "
             "réelles (26 % au-dessus de 2 000 € par mois)."

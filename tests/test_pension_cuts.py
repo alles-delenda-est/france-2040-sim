@@ -1,4 +1,4 @@
-"""Équinoxe cuts and the later legal age in the household table.
+"""Équinoxe 2025 cuts and the later legal age in the household table.
 
 The total and its split between brackets come from DREES; the panel gives the split inside each
 bracket (docs/HOUSEHOLD_PENSION_CUTS.md). Md EUR a year:
@@ -209,7 +209,7 @@ def test_household_table_carries_the_pension_cuts():
         assert new["eur_yr_equinoxe"] <= 0.0
     assert 0.0 < after.r_equinoxe_meur < 1e3 * EQUINOXE_SAVINGS_MD
     assert 0.0 < after.r_legal_age_meur < 9_900.0
-    # Équinoxe spares small pensions: the top tenth loses most, the bottom half almost nothing
+    # Équinoxe 2025 spares small pensions: the top tenth loses most, the bottom half almost nothing
     equinoxe = [d["eur_yr_equinoxe"] for d in after.deciles]
     assert min(equinoxe) == equinoxe[-1]
     assert sum(equinoxe[:5]) > 0.05 * sum(equinoxe)

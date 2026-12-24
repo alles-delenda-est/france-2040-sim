@@ -175,7 +175,7 @@ def _risk_premium(export: dict[str, Any]) -> str:
         sq = export["scenarios"]["statu_quo"]["risk_premium_sensitivity"][preset]
         rows.append([*cells, str(sq["first_year_beyond_empirical_range"] or "never")])
     return _table(
-        ["Preset", "Status quo", "Flagship (Équinoxe)", "Chile variant"]
+        ["Preset", "Status quo", "Flagship (Équinoxe 2025)", "Chile variant"]
         + ["Status quo passes 200 % of GDP"],
         rows,
     )
@@ -203,7 +203,10 @@ def _transition(export: dict[str, Any]) -> str:
 def _pension_headline(export: dict[str, Any]) -> str:
     rows = []
     for ref in ("commission", "officiel"):
-        for sid, name in ((FLAGSHIP, "Équinoxe (flagship)"), (CHILE, "Chile switch (variant)")):
+        for sid, name in (
+            (FLAGSHIP, "Équinoxe 2025 (flagship)"),
+            (CHILE, "Chile switch (variant)"),
+        ):
             y = export["scenarios"][sid]["prudent_floor_by_reference"][ref]["years"]
             rows.append([ref, name, _pair(y, 2040), _pair(y, 2056)])
     return _table(["Reference", "Pension reform", "2040", "2056"], rows)
