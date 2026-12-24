@@ -150,10 +150,9 @@
   {
     "date": "2026-12-23",
     "sujet": "Économies sur les pensions et le chômage",
-    "choix": "Comptées après les impôts perdus : 20 % en moins en général, 38 % en moins sur les pensions élevées que vise Équinoxe.",
+    "choix": "Comptées après les impôts perdus, au lieu du montant brut. Les taux ont été revus le 24 décembre (voir plus bas).",
     "raison": "Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an.",
-    "doc": "METHODOLOGIE.md",
-    "parametres": { "benefit_tax_return_share": 0.2, "high_pension_tax_return_share": 0.38 }
+    "doc": "METHODOLOGIE.md"
   },
   {
     "date": "2026-12-23",
@@ -212,9 +211,25 @@
   {
     "date": "2026-12-24",
     "sujet": "Rendement net de la TVA et de la CSG",
-    "choix": "Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation fiscale, au lieu de 3 % (à confirmer).",
+    "choix": "Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation fiscale, au lieu de 3 %.",
     "raison": "Le modèle déduisait déjà ces pertes pour la bascule chilienne, mais pas pour les autres hausses. L'Institut des politiques publiques trouve 21 % pour l'indexation. Pour la CSG, l'ancienne valeur comptait deux fois le travail en moins.",
     "doc": "TRANSITION_TAX_FINANCING.md",
     "parametres": { "vat_indexation_clawback": 0.2, "vat_leakage": 0.03, "csg_avoidance": 0.012 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Impôts perdus quand les pensions baissent",
+    "choix": "21 % de l'économie en général, et 32 % pour Équinoxe, au lieu de 20 % et 38 %.",
+    "raison": "L'Institut des politiques publiques le mesure sur les retraités eux-mêmes : 21 % pour l'ensemble, 32 % au-dessus de 3 000 € par mois. Les 38 % venaient du barème de l'impôt : c'était une estimation haute.",
+    "doc": "HOUSEHOLD_PENSION_CUTS.md",
+    "parametres": { "benefit_tax_return_share": 0.21, "high_pension_tax_return_share": 0.32 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Croissance : énergie et immigration",
+    "choix": "Valeurs confirmées : +0,10 % de PIB pour l'énergie et les permis industriels, +0,20 % pour une immigration plus qualifiée, à pleine intensité.",
+    "raison": "Aucune étude ne tranche : ce sont des hypothèses, placées dans la partie basse ou au milieu des repères disponibles. L'effet du logement reste à décider.",
+    "doc": "GROWTH_EFFECTS.md",
+    "parametres": { "growth_energy": 0.1, "growth_immigration": 0.2 }
   }
 ]

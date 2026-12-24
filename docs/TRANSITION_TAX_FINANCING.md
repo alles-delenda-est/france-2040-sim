@@ -29,10 +29,10 @@ Indexation follows the rise with a one-year lag: 25 % of the full amount in 2028
 indexation, so it collects a little too much until then. A cut in VAT or CSG works the same
 way, with the opposite sign. Demand falls with the net tax only.
 
-**Why 1.2 % for CSG (Patrick to confirm).** The total response is about 3.4 % at the rate after the rise: our calculation from the mean
+**Why 1.2 % for CSG (confirmed by Patrick on 2026-12-24).** The total response is about 3.4 % at the rate after the rise: our calculation from the mean
 elasticity in Neisser (2021), 0.296. That includes people working less, and 2.2 points of it are already counted as lower growth (−0.24 % of GDP per point). What is left is avoidance: 1.2 %. The
 source model, `budget_fr_sim_test`, has applied the same rule since 18 November. Until now this simulator used 3 % for the Chile transition, which
-counted the lost work twice. Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is 72.9 to 73.2 % of debt.
+counted the lost work twice. Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is 72.7 to 72.9 % of debt.
 Three reasons why the true value may be lower: the median elasticity (0.203) leaves only about 0.1 %; the prudent band and the very pessimistic
 case use a higher growth cost (−0.38), which leaves 0, but we keep 1.2 % there too; and `budget_fr_sim_test` decided on 23 December to count
 more of the jobs lost to labour taxes in growth.
@@ -54,7 +54,7 @@ alone, and about 16 % for all rates if only 60 % of the rise reaches prices. So 
 8.9 Md€ ([FIPECO](https://www.fipeco.fr/fiche/La-taxe-sur-la-valeur-ajout%C3%A9e), citing the Treasury's 2025 study). So that VAT must
 not be deducted again.
 
-**Effect of this change** (Commission reference; balance / debt, % of GDP):
+**Effect of this change alone**, on 2026-12-24 (Commission reference; balance / debt, % of GDP). Current results are in [METHODOLOGIE](METHODOLOGIE.md):
 
 | | Before | After |
 |---|---|---|
@@ -65,11 +65,11 @@ not be deducted again.
 | Chile variant, borrowing, central, 2056 | −2.8 / 68.8, not stabilised | −3.1 / 74.2, not stabilised |
 | Conventional consolidation, central, 2056 | −10.8 / 190.1, not stabilised | −11.2 / 194.0, not stabilised |
 
-No conclusion changes. Full package, 2040 debt: 72.7 % with 15 % paid back, 73.4 % with 25 %.
+No conclusion changes. Full package, 2040 debt in the current model: 72.4 % with 15 % paid back, 73.2 % with 25 %.
 
 **Left out:**
 - income-tax thresholds also follow prices. IPP puts that loss at 0.4 Md€ per point if wages do not follow, about 4 % of the yield;
-- higher pensions also pay more income tax and CSG. At the 20 % used elsewhere in the model, that gives back about 3 % of the yield, so
+- higher pensions also pay more income tax and CSG. At the 21 % used elsewhere in the model, that gives back about 3 % of the yield, so
   these first two roughly cancel out;
 - inflation-linked government bonds and the minimum wage also follow prices;
 - in the other direction, higher prices raise nominal GDP, which lowers the debt ratio a little;

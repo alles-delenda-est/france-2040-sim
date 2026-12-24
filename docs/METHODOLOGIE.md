@@ -30,10 +30,10 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 Ce qu'il faut en retenir :
-- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (94 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 138 % ou 128 %).
-- En bande prudente, il la stabilise aussi, à condition qu'environ 45 % des économies supposées se réalisent.
-- Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 80 % de ces économies se réalisent.
-- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+2,3 points en cinq ans).
+- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (93 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 137 % ou 127 %).
+- En bande prudente, il la stabilise aussi, à condition qu'environ 44 % des économies supposées se réalisent.
+- Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 78 % de ces économies se réalisent.
+- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+2,1 points en cinq ans).
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
 
 *(Seuils calculés le 24 décembre 2026.)*
@@ -224,8 +224,8 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 ## 7. Limites à connaître avant de citer un chiffre
 
 **1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 87 % du PIB au lieu de 73 %.
-- **Trois valeurs sont surtout des hypothèses** : permis de construire (transposé du Royaume-Uni), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 77 %.
-- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 72 à 74 %.
+- **Trois valeurs sont surtout des hypothèses** : permis de construire (transposé du Royaume-Uni), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 76 %.
+- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 72 à 73 %.
 - **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 31 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
@@ -239,7 +239,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
-**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 20 % en général, 38 % pour les pensions élevées que vise Équinoxe. Pour Équinoxe, le calcul par ménage de `policyengine-fr` donne aussi 38 %, mais c'est une estimation haute, fondée sur le même barème. L'Institut des politiques publiques trouve environ 26 % pour les retraités au-dessus de 2 000 € par mois et 32 % au-dessus de 3 000 €. La valeur centrale reste à confirmer. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
+**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 21 % en général, 32 % pour Équinoxe. Ces valeurs viennent des mesures de l'Institut des politiques publiques sur les retraités eux-mêmes : 21 % pour l'ensemble, environ 26 % au-dessus de 2 000 € par mois et 32 % au-dessus de 3 000 €. Pour Équinoxe, le calcul par ménage de `policyengine-fr` donne 38 %, mais c'est une estimation haute, car le panel compte trop de pensions élevées. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
 
 **8. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
 
@@ -247,7 +247,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 8. Questions ouvertes
 
-- Confirmer les trois effets de croissance les plus fragiles : logement, énergie, immigration (limite 1).
+- Choisir l'effet du logement sur la croissance, et le nombre de logements par an qu'il suppose (limite 1). Ceux de l'énergie et de l'immigration sont confirmés.
 - Pour les impôts sur le travail, comparer avec les réactions de l'offre de travail de `policyengine-fr`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
 - Calibrer les revenus du capital, les loyers et l'IFI du panel sur les données fiscales (en cours).

@@ -88,7 +88,7 @@ PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
 # VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition).
 # VAT: share of the yield lost to extra fraud (budget_fr_sim_test comp.theta.tva), and share paid
 # back from the next year because pensions and benefits follow prices (IPP 2025, table A2.3).
-# CSG (to confirm, 2026-12-24): total response 0.034 (Neisser 2021, at the rate after the rise) minus
+# CSG (decision 2026-12-24): total response 0.034 (Neisser 2021, at the rate after the rise) minus
 # 0.022 of lost work, already counted in GROWTH_EFFECT_RANGES. Same rule as income tax above.
 VAT_LEAKAGE_SHARE: float = 0.03
 CSG_AVOIDANCE_SHARE: float = 0.012
@@ -96,9 +96,9 @@ VAT_INDEXATION_CLAWBACK_SHARE: float = 0.20
 REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
 AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
-# Share of the gross saving lost that way (decision 2026-12-23, values of budget_fr_sim_test):
-BENEFIT_TAX_RETURN_SHARE: float = 0.20  # comp.offset.prestations: uniform pension or ARE cut
-HIGH_PENSION_TAX_RETURN_SHARE: float = 0.38  # comp.offset.pensions_hautes: pensions > 2,000 EUR
+# Share of the gross saving lost that way (decision 2026-12-24, IPP Note 129, figure 1):
+BENEFIT_TAX_RETURN_SHARE: float = 0.21  # all pensions 21.3 %; also applied to an ARE cut
+HIGH_PENSION_TAX_RETURN_SHARE: float = 0.32  # pensions above 3,000 EUR a month: 31.6 %
 
 # ---------------------------------------------------------------------------------------------
 # 5. Long-run effects of the reforms on GDP (macro/growth_effects.py, docs/GROWTH_EFFECTS.md)
@@ -286,7 +286,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="sourced",
         bounds=(0.30, 0.42),
         source="Unédic 2026 (masse ARE ~37 Md€)",
-        notes="Montant brut ; le retour en impôts et en aides (20 %) est déduit à part.",
+        notes="Montant brut ; le retour en impôts et en aides (21 %) est déduit à part.",
     ),
     ParameterEntry(
         id="smic_rgdu_slope_cost",
@@ -353,7 +353,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         source="COR / DREES 2026 (1 pp sur ~435 Md€ de pensions totales)",
         notes=(
             "Réconcilié depuis 8,2 Md€/pp (cumul 2 ans) vers l'effet 1 pp plein régime. Montant "
-            "brut ; le retour en impôts et en aides (20 %) est déduit à part."
+            "brut ; le retour en impôts et en aides (21 %) est déduit à part."
         ),
     ),
     ParameterEntry(
@@ -367,7 +367,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         source="CapiModel equinoxeSavings (critique.md)",
         notes=(
             "Hypothèse paramétrique sur la réduction progressive des hautes pensions. Montant "
-            "brut (baisse des pensions versées) ; le retour en impôts (38 %) est déduit à part."
+            "brut (baisse des pensions versées) ; le retour en impôts (32 %) est déduit à part."
         ),
     ),
     ParameterEntry(
@@ -378,9 +378,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         unit="part de l'économie",
         epistemic_status="sourced",
         bounds=(0.0, 0.30),
-        source="IPP, Note n° 129 (sept. 2026) ; budget_fr_sim_test comp.offset.prestations",
+        source="IPP, Note n° 129 (sept. 2026), figure 1 : 21,3 % pour l'ensemble des retraités",
         notes=(
-            "Un gel des pensions de base économise 6,6 Md€ bruts mais 5,2 Md€ nets (−21,2 %) : "
+            "Remplace 20 %. Un gel des pensions de base économise 6,6 Md€ bruts mais 5,2 Md€ nets (−21,2 %) : "
             "moins d'IR et de CSG, plus d'aides sous conditions de ressources. Appliqué à "
             "l'indexation des pensions, aux baisses automatiques du mode suédois et, par "
             "extension, à l'assurance chômage (policyengine-fr y mesure plutôt 35 %)."
@@ -395,14 +395,14 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="sourced",
         bounds=(0.23, 0.45),
         source=(
-            "budget_fr_sim_test comp.offset.pensions_hautes : barème de l'IR (tranches à 30 et "
-            "41 %) et CSG-CRDS-CASA à 9,1 % ; DREES ; IPP, Note n° 129"
+            "IPP, Note n° 129 (sept. 2026), figure 1 : 31,6 % pour les retraités au-dessus de "
+            "3 000 € par mois (valeur lue sur le graphique)"
         ),
         notes=(
-            "Pensions de plus de 2 000 € bruts par mois, celles que vise la réforme Équinoxe. "
-            "Plus forte que le retour moyen (20 %), car ces pensions sont plus imposées. Valeur "
-            "centrale à confirmer : l'IPP trouve moins, environ 26 % pour les retraités au-dessus "
-            "de 2 000 € par mois et 32 % au-dessus de 3 000 €."
+            "La réforme Équinoxe prend l'essentiel sur les pensions de plus de 3 000 € par mois. "
+            "Plus forte que le retour moyen (21 %), car ces pensions sont plus imposées. Remplace "
+            "38 %, une estimation haute tirée du barème de l'impôt ; l'IPP observe les "
+            "retraités eux-mêmes (26 % au-dessus de 2 000 € par mois)."
         ),
     ),
     ParameterEntry(
@@ -473,7 +473,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="csg_avoidance",
         category="behavioural",
-        label="Rendement de la CSG perdu en optimisation fiscale (à confirmer)",
+        label="Rendement de la CSG perdu en optimisation fiscale",
         value=CSG_AVOIDANCE_SHARE,
         unit="part du rendement",
         epistemic_status="sourced",
@@ -714,7 +714,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "WP/25/104"
         ),
         notes=(
-            "Valeur choisie par le modèle, à confirmer. Remplace 0,45, dont la source citée (FMI,"
+            "Valeur choisie par le modèle (décision du 24 décembre 2026). Remplace 0,45, dont la source citée (FMI,"
             " WP/25/67) porte sur l'IA, comptée à part. Avec le logement, le total central (0,5 "
             "%) reste sous le maximum du FMI (0,7 %)."
         ),
@@ -735,7 +735,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes=(
             "Bas : 0, si la qualification ne compte pas (FMI). Haut : 0,45, si 20 000 arrivées "
             "par an deviennent qualifiées pendant 8 ans (hypothèse : 0,3 % des adultes). Central "
-            ": à mi-chemin, à confirmer. Remplace 0,30."
+            ": à mi-chemin (décision du 24 décembre 2026). Remplace 0,30."
         ),
     ),
     ParameterEntry(

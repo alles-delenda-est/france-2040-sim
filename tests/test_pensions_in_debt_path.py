@@ -77,17 +77,17 @@ def test_equinoxe_has_a_single_value(panel, reference):
 def test_benefit_cuts_are_booked_net_of_the_tax_they_lose(panel, reference):
     """Worked example, 2026 Md EUR at full ramp (2040):
     | lever                        | gross | return | net   |
-    | indexation, -2.5 points      | 10.88 | 20 %   |  8.70 |
-    | Equinoxe                     | 20.50 | 38 %   | 12.71 |
-    | unemployment benefits, -15 % |  5.55 | 20 %   |  4.44 |
+    | indexation, -2.5 points      | 10.88 | 21 %   |  8.59 |
+    | Equinoxe                     | 20.50 | 32 %   | 13.94 |
+    | unemployment benefits, -15 % |  5.55 | 21 %   |  4.38 |
     A rise in a benefit is symmetric: part of its cost comes back as tax."""
     scale = (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** Y2040
     net = 1.0 - BENEFIT_TAX_RETURN_SHARE
     cases = [
-        ({"indexation_pensions": -2.5}, 2.5 * PENSION_INDEXATION_MD_PER_PP * net, 8.70),
-        ({"indexation_pensions": 1.0}, -PENSION_INDEXATION_MD_PER_PP * net, -3.48),
-        ({"pension_mode": EQUINOXE}, 20.5 * (1.0 - HIGH_PENSION_TAX_RETURN_SHARE), 12.71),
-        ({"travail_assurance_chomage": -15.0}, 15.0 * YIELD_ARE_MD_PER_PCT * net, 4.44),
+        ({"indexation_pensions": -2.5}, 2.5 * PENSION_INDEXATION_MD_PER_PP * net, 8.59),
+        ({"indexation_pensions": 1.0}, -PENSION_INDEXATION_MD_PER_PP * net, -3.44),
+        ({"pension_mode": EQUINOXE}, 20.5 * (1.0 - HIGH_PENSION_TAX_RETURN_SHARE), 13.94),
+        ({"travail_assurance_chomage": -15.0}, 15.0 * YIELD_ARE_MD_PER_PCT * net, 4.38),
     ]
     for levers, formula, by_hand in cases:
         assert formula == pytest.approx(by_hand, abs=0.01)
