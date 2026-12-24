@@ -187,9 +187,9 @@ def test_chile_transition_reproduces_capimodel():
     """CapiModel `chili_finance` (GitHub main b4ca178, PR #78), without the end of the 10 % pension
     allowance, consolidated basis (no intra-APU State transfer). At CapiModel's own borrowing rate
     until 2062 (4.4 %) and the preset's HLM proceeds (20 Md EUR/yr), the reduced form tracks the
-    engine's transition debt within 12 %; neither repays it by 2075. After 2062 CapiModel's risk
-    premium takes its rate to 6.6 % and more, which this module leaves to the public accounts."""
-    engine = {2030: 907, 2040: 1281, 2050: 1669, 2056: 4104, 2060: 5944, 2062: 6796}
+    engine's transition debt within 12 %; neither repays it by 2075. From 2062 CapiModel's risk
+    premium takes its rate to 6.5 % and more, which this module leaves to the public accounts."""
+    engine = {2030: 907, 2040: 1281, 2050: 1669, 2056: 4104, 2060: 5944, 2062: 6900}
     s = project_pension_module(
         pension_mode=3,
         age_legal=64.0,
@@ -267,7 +267,12 @@ def test_levies_never_exceed_outstanding_transition_debt():
 
 def test_tiers_and_demand_use_the_net_saving(panel, reference):
     """The 2040 tiers equal the balance causes, and demand falls by the net cut, not the gross."""
-    levers = {"indexation_pensions": -2.5, "pension_mode": 1.0, "travail_assurance_chomage": -15.0}
+    levers = {
+        "indexation_pensions": -2.5,
+        "pension_mode": 1.0,
+        "travail_assurance_chomage": -15.0,
+        "cotis_patronales_delta": -3.5,  # its jobs save unemployment benefits
+    }
     res = _run(panel, reference, levers)
     row = res.apu_rows[14]
     scale = (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** 14

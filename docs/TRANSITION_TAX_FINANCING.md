@@ -33,10 +33,10 @@ way, with the opposite sign. Demand falls with the net tax only.
 elasticity in Neisser (2021), 0.296. That includes people working less, and 2.2 points of it are already counted as lower growth (−0.24 % of GDP per point). What is left is avoidance: 1.2 %. The
 source model, `budget_fr_sim_test`, has applied the same rule since 18 November. Until now this simulator used 3 % for the Chile transition, which
 counted the lost work twice. Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is 73.7 to 74.0 % of debt.
-Three reasons why the true value may be lower: the median elasticity (0.203) leaves only about 0.1 %; the prudent band and the very pessimistic
-case use a higher growth cost (−0.38), which leaves 0, but we keep 1.2 % there too; and jobs lost to labour taxes
-are now counted in growth too (−0.16 % of GDP per point), which would leave nothing for avoidance under this rule. Against that, the household
-simulation of `budget_fr_sim_test` finds about 6 %.
+Two reasons why the true value may be lower: the median elasticity (0.203) leaves only about 0.1 %; the prudent band and the very pessimistic
+case use a higher growth cost (−0.38), which leaves 0, but we keep 1.2 % there too. In the other
+direction, the household simulation of `budget_fr_sim_test` finds about 6 %. Jobs lost to the tax are counted on top (−0.16 % of GDP per
+point) and change nothing here: the studies behind the 3.4 % cover people who have a job. `budget_fr_sim_test` does the same.
 VAT is different: its 3 % measures fraud only.
 
 **Why 20 % for indexation.** The Institut des politiques publiques ([June 2025](https://www.ipp.eu/wp-content/uploads/2025/06/chapitre_2_fiscalite_web.pdf),
@@ -66,7 +66,7 @@ not be deducted again.
 | Chile variant, borrowing, central, 2056 | −2.8 / 68.8, not stabilised | −3.1 / 74.2, not stabilised |
 | Conventional consolidation, central, 2056 | −10.8 / 190.1, not stabilised | −11.2 / 194.0, not stabilised |
 
-No conclusion changes. Full package, 2040 debt in the current model: 74.6 % with 15 % paid back, 75.4 % with 25 %.
+No conclusion changes. Full package, 2040 debt in the current model: 73.4 % with 15 % paid back, 74.2 % with 25 %.
 
 **Left out:**
 - income-tax thresholds also follow prices. IPP puts that loss at 0.4 Md€ per point if wages do not follow, about 4 % of the yield;
@@ -107,7 +107,7 @@ The two taxes now differ in five ways. Code: `src/france_2040/macro/tax_financin
 | Leakage (never collected) | 3 % | 1.2 % | EU VAT compliance gap (EC DG TAXUD); Neisser (2021), without the lost work, which is booked below | Medium |
 | Clawback through CPI indexation (from year 2) | 20 % of yield | 0 | IPP (June 2025): 21 % at a pass-through of 0.80, see above | Medium |
 | Long-run GDP level effect | −0.12 % | −0.24 % | budget_fr_sim_test `sigma-fiscal.md` (e_L = 0.25). Builds up over 5 years (partial adjustment) | Medium |
-| Long-run effect on GDP through jobs | 0 | −0.16 % | budget_fr_sim_test, from Bassanini and Duval (2006). Builds up over 10 years; lost jobs also cost unemployment benefits. High case: −0.08 and −0.32 | Medium |
+| Long-run effect on GDP through jobs | 0 | −0.16 % | budget_fr_sim_test, from Bassanini and Duval (2006). Two thirds after 10 years; lost jobs also cost unemployment benefits. High case: −0.08 and −0.32 | Medium |
 | Short-run demand multiplier | 0.45 | 0.45 | Same for both on purpose. Mésange gives VAT 0.32 vs CSG 0.41; Coenen et al. give the opposite order. No stable difference | — |
 | Burden by decile, D1…D10 (% of disposable income) | 0.41 0.40 0.38 0.38 0.38 0.37 0.36 0.34 0.32 0.21 | 0.08 0.26 0.63 1.04 1.13 1.10 1.14 1.13 1.09 1.23 | policyengine-fr microsimulation, static | Medium |
 | Validated range | ≤ 5 points | ≤ 4 points | The lever ranges | — |

@@ -114,6 +114,9 @@ def test_jobs_also_save_unemployment_benefits(panel):
     assert 0.12 * UNEMPLOYMENT_BENEFITS_PER_GDP_PCT == pytest.approx(saved)
     assert saved == pytest.approx(0.0155, abs=1e-4)
     assert last.cause_behav_vs_ref_md == pytest.approx(saved / 100 * last.yb_md, rel=1e-3)
+    # They follow the jobs: half of them after 4 of the 8 years
+    y2030 = res.apu_rows[4]
+    assert y2030.cause_behav_vs_ref_md == pytest.approx(saved / 200 * y2030.yb_md, rel=1e-3)
 
 
 def test_unemployment_insurance_and_legal_age_are_not_counted_twice():

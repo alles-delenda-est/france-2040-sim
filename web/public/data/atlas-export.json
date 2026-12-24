@@ -359,7 +359,7 @@
         7.0
       ],
       "source": "DGFiP Voies et moyens Tome II (~4,96 Md\u20ac 2025, ~5,3 Md\u20ac 2026)",
-      "notes": "CapiModel retient A0 = 7,0 Md\u20ac ; France 2040 retient l'\u00e9valuation officielle ~5,0 Md\u20ac."
+      "notes": "\u00c9valuation officielle. Ne tient pas compte du plafond de 1 000 \u20ac par foyer vot\u00e9 en d\u00e9cembre 2026."
     },
     {
       "id": "are_yield",
@@ -722,7 +722,7 @@
         0.06,
         0.25
       ],
-      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal (0,14 \u00e0 0,56) ; budget_fr_sim_test, emploi.u.coin",
+      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal. Bornes (moiti\u00e9 et double) et productivit\u00e9 de ces emplois (85 % de la moyenne) : choix de budget_fr_sim_test, sans source directe",
       "notes": "S'ajoute \u00e0 l'effet sur les heures travaill\u00e9es. Une hausse d\u00e9truit autant d'emplois qu'une baisse en cr\u00e9e. Chaque emploi cr\u00e9\u00e9 fait aussi \u00e9conomiser des allocations ch\u00f4mage."
     },
     {
@@ -736,7 +736,7 @@
         0.08,
         0.32
       ],
-      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal (0,14 \u00e0 0,56) ; budget_fr_sim_test, emploi.u.coin",
+      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal. Bornes (moiti\u00e9 et double) et productivit\u00e9 de ces emplois (85 % de la moyenne) : choix de budget_fr_sim_test, sans source directe",
       "notes": "S'ajoute \u00e0 l'effet sur les heures travaill\u00e9es, y compris quand la CSG finance une baisse d'imp\u00f4t ou la transition des retraites."
     },
     {
@@ -745,12 +745,12 @@
       "label": "Effet sur le PIB par l'emploi : TVA, taux normal",
       "value": 0,
       "unit": "% du PIB par point",
-      "epistemic_status": "sourced",
+      "epistemic_status": "assumption",
       "bounds": [
         0,
         0.08
       ],
-      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal (0,14 \u00e0 0,56) ; budget_fr_sim_test, emploi.u.coin",
+      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal. Bornes (moiti\u00e9 et double) et productivit\u00e9 de ces emplois (85 % de la moyenne) : choix de budget_fr_sim_test, sans source directe",
       "notes": "Nul au centre : la mesure de l'OCDE exclut les imp\u00f4ts sur la consommation. Le haut suppose que 30 % de la hausse p\u00e8se sur les revenus du travail."
     },
     {
@@ -764,7 +764,7 @@
         0.006,
         0.024
       ],
-      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal (0,14 \u00e0 0,56) ; budget_fr_sim_test, emploi.u.coin",
+      "source": "Bassanini et Duval (OCDE, 2006) : 0,28 point de ch\u00f4mage durable par point de coin fiscal. Bornes (moiti\u00e9 et double) et productivit\u00e9 de ces emplois (85 % de la moyenne) : choix de budget_fr_sim_test, sans source directe",
       "notes": "S'ajoute \u00e0 l'effet sur les heures travaill\u00e9es. Aucun paquet publi\u00e9 n'utilise ce levier."
     },
     {
@@ -1500,7 +1500,7 @@
       "supports_financement": false,
       "is_financing_only": false,
       "summary": "Volet fiscal du paquet \u00c9quinoxe : supprime tout ou partie de l'abattement de 10 % sur les pensions \u00e0 l'IR (\u2248 5,0 Md\u20ac en 2026 ; selon un amendement parlementaire, 90 % du co\u00fbt porte sur les d\u00e9ciles 6 \u00e0 10). Distinct des r\u00e9ductions progressives de pensions \u00c9quinoxe (17,7 Md\u20ac, pension_mode).",
-      "citation": "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md\u20ac en 2025) ; CapiModel A0 = 7,0 Md\u20ac",
+      "citation": "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md\u20ac en 2025)",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     }
   ],

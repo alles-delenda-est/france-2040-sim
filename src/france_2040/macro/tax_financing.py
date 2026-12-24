@@ -9,7 +9,7 @@ uncovered). They differ in four sourced ways; see docs/TRANSITION_TAX_FINANCING.
 3. Indexation clawback (VAT only): VAT raises consumer prices; pensions and CPI-indexed
    benefits are revalued, so part of the yield is paid back out from the second year.
 4. Long-run supply cost: each point lowers the GDP level, building up over ~5 years. CSG also costs
-   jobs, over ~10 years, and therefore unemployment benefits.
+   jobs, more slowly (10 years), and therefore unemployment benefits.
 
 The short-run demand multiplier is deliberately the SAME for both: French and euro-area
 estimates disagree on the sign of the difference (Mésange vs Coenen et al.), so the model
@@ -37,12 +37,13 @@ from france_2040.parameters import (
     YIELD_CSG_ALL_BASES_MD_PER_PT,
     YIELD_TVA_NORMAL_MD_PER_PT,
 )
+from france_2040.shared_assumptions import shared_value
 
 TaxKind = Literal["tva", "tva_assiette", "csg"]
 TAX_KINDS: tuple[TaxKind, ...] = ("tva", "tva_assiette", "csg")
-JOBS_LAG_YEARS = (
-    10.0  # years for the jobs effect to build up (budget_fr_sim_test, emploi.u.lag.coin)
-)
+# The jobs effect closes 1/10 of the gap each year (two thirds after 10 years). The source reaches
+# the full effect in 10 years, in a straight line.
+JOBS_LAG_YEARS = shared_value("emploi.u.lag.coin")
 
 
 @dataclass(frozen=True)

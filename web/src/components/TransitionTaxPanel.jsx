@@ -125,7 +125,7 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
         {isBase
           ? `${fmt(p.sigma_gdp_pct_per_pt * 10, 2)} % de PIB par tranche de 10 % d'alignement`
           : `${fmt(p.sigma_gdp_pct_per_pt, 2)} % de PIB par point`}
-        , atteint progressivement en 5 ans. Sources :
+        , aux deux tiers après 5 ans{isVat ? '' : ' (10 ans pour la part due aux emplois)'}. Sources :
         microsimulation policyengine-fr (incidence), budget_fr_sim_test (rendements, élasticités) —
         voir <DocLink file="TRANSITION_TAX_FINANCING.md" />.
       </small>
