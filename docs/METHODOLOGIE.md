@@ -48,18 +48,18 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 <!-- table:menages -->
 | Groupe | Effet direct | Dont pensions en moins | Long terme, salaires compris |
 |---|---|---|---|
-| D1 | −5,1 % | −0,1 % | −4,9 % |
-| D2 | −5,4 % | −0,2 % | −4,9 % |
-| D3 | −5,5 % | −0,2 % | −4,8 % |
-| D4 | −5,0 % | −0,2 % | −4,3 % |
-| D5 | −5,5 % | −0,4 % | −4,6 % |
-| D6 | −6,1 % | −0,5 % | −5,2 % |
-| D7 | −6,7 % | −0,8 % | −6,0 % |
-| D8 | −7,1 % | −1,0 % | −6,4 % |
-| D9 | −8,3 % | −1,8 % | −7,6 % |
-| D10 | −7,6 % | −2,5 % | −6,9 % |
-| 1 % les plus aisés | −5,7 % | −1,4 % | −4,9 % |
-| 0,1 % les plus aisés | −3,9 % | −0,4 % | −3,2 % |
+| D1 | −5,7 % | −0,1 % | −5,5 % |
+| D2 | −6,6 % | −0,2 % | −6,1 % |
+| D3 | −6,2 % | −0,2 % | −5,5 % |
+| D4 | −5,8 % | −0,2 % | −5,0 % |
+| D5 | −5,9 % | −0,3 % | −5,1 % |
+| D6 | −6,2 % | −0,5 % | −5,1 % |
+| D7 | −7,1 % | −0,6 % | −6,3 % |
+| D8 | −8,0 % | −1,1 % | −7,3 % |
+| D9 | −8,7 % | −2,2 % | −7,9 % |
+| D10 | −6,9 % | −2,9 % | −6,0 % |
+| 1 % les plus aisés | −2,7 % | −0,8 % | −1,6 % |
+| 0,1 % les plus aisés | −1,1 % | −0,1 % | −0,2 % |
 <!-- /table:menages -->
 
 L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Les pensions en moins sont comptées après la baisse d'impôt qui les accompagne. Détail : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md). Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
@@ -214,7 +214,7 @@ La trajectoire sans réforme diffère elle aussi (en % du PIB). Le choix d'une t
 | 2026-12-19 | **Plafond de la taxe sur le sol** | Elle ne peut pas prélever plus de 92 % de la rente foncière. Tout manque à gagner est affiché. | Sans plafond, la formule donne des taux absurdes : environ 700 % de la valeur du sol par an à 99,5 % de la rente. | ce document |
 | 2026-12-21 | **Tableau des ménages** | Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee. | L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement. | ce document |
 | 2026-12-21 | **Baisses de cotisations et salaires** | 50 % de la baisse finit par arriver dans les salaires. Options affichées : 25 % et 75 %. | Les études vont de presque 0 à 100 % : la valeur centrale est une hypothèse. | ce document |
-| 2026-12-21 | **Ménages les plus aisés** | Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés. | Le gain affiché pour les 0,1 % les plus aisés venait d'un défaut du panel, pas de la réforme. | ce document |
+| 2026-12-21 | **Ménages les plus aisés** | Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés (IFI recalé par tranche le 24 décembre). | Le gain affiché pour les 0,1 % les plus aisés venait d'un défaut du panel, pas de la réforme. | ce document |
 | 2026-12-22 | **Allègements de cotisations au voisinage du SMIC** | Allègement linéaire jusqu'à 2,5 SMIC, avec un taux au SMIC réduit de 4,05 points : environ 2,1 Md€ par an et +0,10 % de PIB. | Atténue la « smicardisation ». La première définition coûtait en réalité environ 32 Md€, et non 2,4. | ce document |
 | 2026-12-22 | **Allègements de cotisations et IA** | Aucun effet sur les gains de l'IA. Le poids de ce levier n'est donné à aucun autre. | Le mécanisme est plausible mais non chiffré, et son gain de productivité est déjà compté. | [AI_CAPTURE](AI_CAPTURE.md) |
 | 2026-12-23 | **Réformes et gains de l'IA** | Trois options affichées : sans effet, central, relevé. Le poids de l'assurance chômage passe à la protection de l'emploi. | Aucune source ne chiffre ce lien. La protection de l'emploi est la mieux étayée ; rien ne relie l'indemnisation du chômage à l'adoption de l'IA. | [AI_CAPTURE](AI_CAPTURE.md) |
@@ -235,6 +235,7 @@ La trajectoire sans réforme diffère elle aussi (en % du PIB). Le choix d'une t
 | 2026-12-24 | **Bascule chilienne : coût compté une seule fois** | Seul ce que la bascule change est compté. Deux doublons disparaissent : la part des retraites que l'État paie déjà, et la fin de l'abattement de 10 %. La variante stabilise maintenant la dette en bande centrale. | La trajectoire sans réforme contient déjà les 56 Md€ que l'État ajoute aux cotisations en 2027. La variante garde une dette plus élevée que le paquet complet. Patrick a confirmé le 24 décembre qu'Équinoxe 2025, sans bascule, reste dans le paquet principal. | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) |
 | 2026-12-24 | **Impôt sur les sociétés et bénéfices déplacés** | Une hausse perd 20 à 24 % de son rendement, car des multinationales déplacent leurs bénéfices. Une baisse en ramène l'équivalent de 8 à 10 %. Rien ne revient dans le scénario très pessimiste. | Même règle que notre autre simulateur (décision du 7 décembre). Sans elle, une hausse de 5 points rapportait ici deux fois plus qu'il n'est estimé là-bas. | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) |
 | 2026-12-24 | **Impôt sur les sociétés : un effet plus lent** | L'effet sur la croissance met 16 ans à être complet, au lieu de 8. Il commence un an après la réforme. | Les entreprises adaptent leurs investissements lentement. Dans Mésange, le modèle du Trésor et de l'Insee, 62 % de l'effet est là après 10 ans ; ici, 60 %. Même règle dans notre autre simulateur. | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) |
+| 2026-12-24 | **Panel de ménages : capital, loyers, IFI et patrimoine (à confirmer)** | Revenus du capital calés sur 80 Md€ (base PFU, 50 % aux 0,1 %), loyers passés au régime réel (30 Md€ nets), IFI calé par tranche (186 094 foyers, 2 159 M€) et patrimoine séparé entre immobilier et financier (asymptote immobilière 20 %). | Le panel portait 266 Md€ de revenus du capital et ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total. | ce document |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -274,7 +275,9 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Poids de l'assurance chômage (#11) dans la captation de l'IA | 0 part de la hausse de Φ | 0 à 0,25 |
 | Poids de la protection de l'emploi (#10) dans la captation de l'IA | 0,325 part de la hausse de Φ | 0 à 0,5 |
 | Garde numérique d'absorption maximale de rente foncière | 0,92 part de r_land × V0 | 0,8 à 0,95 |
-| Valeur déclarée à l'IFI en part de la valeur de marché du patrimoine immobilier | 0,345 part | 0,3 à 0,62 |
+| Revenus de capitaux mobiliers et plus-values mobilières déclarés (base PFU) | 80 Md€ | 68 à 89 |
+| Part des revenus du capital reçue par les 0,1 % de ménages aux plus hauts revenus | 0,5 part | 0,45 à 0,55 |
+| Part asymptotique de l'immobilier dans le très haut patrimoine net | 0,2 part | 0,15 à 0,3 |
 | Transmission aux salaires d'une baisse de cotisations employeurs (long terme) | 0,5 part de l'économie employeur | 0 à 1 |
 <!-- /table:hypotheses -->
 
@@ -291,9 +294,9 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **3. La prime de risque est progressive.** Une crise de confiance serait plus brutale. Le modèle n'en simule pas.
 
-**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées, donc le dernier dixième y récupère trop. Pour Équinoxe 2025, la baisse est répartie entre tranches de pension selon les données de la DREES. En proportion du revenu, le neuvième dixième perd un peu plus que le dernier (−8,3 % contre −7,6 %) ; en euros, le dernier perd bien plus. Cet ordre dépend de la part des pensions supérieures à 4 000 € par mois : avec les chiffres du code de CapiModel, ce serait −7,7 % contre −7,9 %.
+**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées, donc le dernier dixième y récupère trop. Pour Équinoxe 2025, la baisse est répartie entre tranches de pension selon les données de la DREES. En proportion du revenu, le neuvième dixième perd plus que le dernier (−8,7 % contre −6,9 %) ; en euros, le dernier perd bien plus (environ 2 530 € contre 690 € pour Équinoxe 2025). Cet ordre dépend de la part des pensions supérieures à 4 000 € par mois (détail avant recalage du haut de distribution : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md)).
 
-**5. Le panel de ménages est synthétique.** Il compte trop peu de redevables de l'IFI, et trop riches : l'effet de sa suppression est surestimé en haut de la distribution. Une correction est en préparation.
+**5. Le panel de ménages est synthétique.** Les revenus du capital (base PFU, ~80 Md€), les loyers nets (30 Md€ au régime réel), l'IFI (186 094 redevables, 2,2 Md€, calé par tranche) et le partage immobilier/financier du patrimoine sont calés sur la DGFiP et l'Insee. Limites restantes : les plus hauts salaires du panel semblent surestimés (~0,96 M€ contre ~0,37 M€ pour le top 0,1 % selon la DGFiP), les revenus financiers hors PFU (assurance-vie, PEA, livrets) ne sont pas inclus dans la base de CSG du tableau ménages (13,0 contre 17,0 Md€/pt au budget), et le taux fixe `S3_IFI` (1,34 %) dans `policyengine-fr` laisse un déficit d'environ 3,4 Md€ sur le panel une fois les loyers nets exonérés au régime réel.
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
@@ -307,7 +310,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 - Pour les impôts sur le travail, comparer avec les réactions de l'offre de travail de `policyengine-fr`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
-- Calibrer les revenus du capital, les loyers et l'IFI du panel sur les données fiscales (en cours).
+- Calibrer les plus hauts salaires du panel sur les données fiscales (les revenus du capital, les loyers, l'IFI et le partage immobilier/financier du patrimoine sont calés).
 - Ajouter les tests de résistance de la Commission sur les taux d'intérêt.
 - Vérifications de sources restantes : [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md).
 

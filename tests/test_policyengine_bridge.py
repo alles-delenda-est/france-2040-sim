@@ -182,7 +182,7 @@ def test_property_taxes_replaced_by_lvt_are_on_the_panel(panel):
     assert base["dmto"] == pytest.approx(targets["dmto_meur"], rel=0.05)
     assert base["thrs"] == pytest.approx(targets["thrs_meur"], rel=0.08)
     # IFI: declared share calibrated to the DGFiP 2024 yield (2.2 bn).
-    assert base["ifi"] == pytest.approx(2_200.0, rel=0.15)
+    assert base["ifi"] == pytest.approx(targets["ifi_meur"], rel=0.03)  # calibrated by bracket
     assert ref == {"ifi": 0.0, "dmto": 0.0, "thrs": 0.0}
     # Ranking on Insee disposable income keeps wealth-tail households out of D1.
     assert not res.deciles[0]["contains_modelled_tail"]

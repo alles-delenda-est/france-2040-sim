@@ -78,9 +78,9 @@ gap of 0.9 Md€ is the difference between the two rates.
   right, but above 4,000 € each cut is spread over too many people and is less than half its real size for each.
 - **Inside the panel, a pension just above 4,000 € is cut slightly less than one just below:** 20 % × 0.42 = 8.3 %, against
   10 % × 0.88 = 8.8 %. The real rates are 20 and 10 %. Use the table for groups, never for one person.
-- **The ninth tenth loses slightly more than the top tenth, as a share of income.** The top tenth has more income from other
-  sources. In euros it still loses far more from Équinoxe 2025 (about 2,490 € a year per household, against 680 €). The order depends on
-  how much of the cut falls on pensions above 4,000 €. Same total (17.7 Md€), other splits:
+- **The ninth tenth loses more than the top tenth, as a share of income.** The top tenth has more income from other
+  sources. In euros it still loses far more from Équinoxe 2025 (about 2,530 € a year per household, against 690 €). The order depends on
+  how much of the cut falls on pensions above 4,000 €. Same total (17.7 Md€), sensitivity measured before the DGFiP top-tail calibration (which moved the DREES row to **−8.7 % / −6.9 % / −2.7 %**):
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
 |---|---|---|---|

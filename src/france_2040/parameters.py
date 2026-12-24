@@ -198,13 +198,23 @@ EMPLOYER_SSC_WAGE_PASS_THROUGH: float = 0.5
 EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS: tuple[float, ...] = (0.25, 0.5, 0.75)
 # Property wealth for IFI, derived from each household's land value and rental income with
 # policyengine-fr's own population ratios (population/archetypes.py): land = 0.55 x main
-# residence + 0.58 x other property; rents = 3.6 % x other property. Declared (taxable) value =
-# IFI_DECLARED_SHARE_OF_MARKET x market value, calibrated so the panel's IFI yield matches DGFiP
-# 2024 (2.2 Md EUR). It stands for debts, exempt business property and under-declaration.
+# residence + 0.58 x other property; rents = 3.6 % x other property. This ranks households by
+# property; the taxable base is then calibrated by bracket to DGFiP IFI 2024 (bridge).
 IFI_LAND_SHARE_MAIN_RESIDENCE: float = 0.55
 IFI_LAND_SHARE_OTHER_PROPERTY: float = 0.58
 IFI_RENTAL_GROSS_YIELD: float = 0.036
-IFI_DECLARED_SHARE_OF_MARKET: float = 0.345
+IFI_YIELD_TARGET_MEUR: float = 2_159.0  # DGFiP Statistiques n°33, IFI 2024
+# Capital income (policyengine-fr's PFU base): declared total and the top 0.1 %'s share,
+# decision 2026-12-22 (sources in the catalogue entries; other shares in published_tables).
+CAPITAL_INCOME_TOTAL_MEUR: float = 80_000.0
+CAPITAL_INCOME_SHARE_TOP_0_1: float = 0.50
+# Household net wealth split between real estate and financial/business assets (Insee HVP 2021
+# & Garbinti-Goupille-Lebret-Piketty 2021): for owners, real-estate share declines smoothly
+# with net wealth W as s_top + (s_mid - s_top) / (1 + W / W_half), keeping both real-estate
+# and financial wealth strictly increasing in W.
+REAL_ESTATE_SHARE_MIDDLE: float = 0.75
+REAL_ESTATE_SHARE_TOP_ASYMPTOTE: float = 0.20
+REAL_ESTATE_SHARE_HALF_WEALTH_EUR: float = 3_000_000.0
 NET_WAGE_SHARE_OF_GROSS: float = 0.78
 
 
@@ -1056,23 +1066,82 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes="Sert à rapporter la part des ménages au rendement budgétaire, qui exclut cette TVA.",
     ),
     ParameterEntry(
-        id="ifi_declared_share_of_market",
+        id="ifi_rendement_cible",
         category="household_incidence",
-        label="Valeur déclarée à l'IFI en part de la valeur de marché du patrimoine immobilier",
-        value=IFI_DECLARED_SHARE_OF_MARKET,
-        unit="part",
-        epistemic_status="assumption",
-        bounds=(0.30, 0.62),
+        label="IFI du panel : rendement et redevables (calés par tranche sur la DGFiP)",
+        value=IFI_YIELD_TARGET_MEUR,
+        unit="M€",
+        epistemic_status="sourced",
+        bounds=None,
         source=(
-            "Calée sur le rendement IFI 2024 (DGFiP : 2,2 Md€, 186 000 foyers, 467 Md€ "
-            "d'assiette). Patrimoine dérivé du sol et des loyers avec les ratios de "
-            "policyengine-fr (population/archetypes.py)."
+            "DGFiP Statistiques n°33 (IFI 2024) : 186 094 foyers, 2 159 M€ ; part des "
+            "foyers et IFI moyen payé par tranche d'actif net taxable (1,3-2,57 / 2,57-5 / "
+            "5-10 / > 10 M€). IFI 2025 : 193 600 foyers, 2 332 M€ (n°45)."
         ),
         notes=(
-            "Représente dettes, biens professionnels exonérés et sous-déclaration. Le panel "
-            "reproduit le rendement mais compte trop peu de redevables (~77 000) trop riches "
-            "(impôt moyen ~28 600 € contre 10 900 €) : sa queue de patrimoine est trop épaisse. "
-            "0,62 reproduirait le nombre de redevables, 0,48 l'assiette."
+            "Les 186 094 ménages au patrimoine immobilier le plus élevé paient ; leur assiette "
+            "est fixée tranche par tranche pour reproduire l'IFI moyen effectivement payé "
+            "(plafonnement à 75 % des revenus et réductions inclus, que policyengine-fr ne "
+            "modélise pas). Remplace la part déclarée uniforme de 34,5 % de la valeur de "
+            "marché, qui donnait ~78 000 redevables trop riches. Valeur de contrôle : le "
+            "rendement découle des redevables et des montants par tranche (IFI 2024) ; "
+            "passer à 2025 demanderait les tranches 2025."
+        ),
+    ),
+    ParameterEntry(
+        id="revenus_capital_total",
+        category="household_incidence",
+        label="Revenus de capitaux mobiliers et plus-values mobilières déclarés (base PFU)",
+        value=CAPITAL_INCOME_TOTAL_MEUR / 1_000.0,
+        unit="Md€",
+        epistemic_status="assumption",
+        bounds=(68.0, 89.0),
+        source=(
+            "DGFiP Statistiques n°41 (2025) : RCM 53 -> 70 Md€ et plus-values mobilières "
+            "15 -> 19 Md€ (revenus 2023 -> 2024, hausse 2024 en partie anticipée avant la CDHR)"
+        ),
+        notes=(
+            "Bas : niveau 2023 ; haut : niveau 2024. Hors revenus exonérés ou imputés "
+            "(assurance-vie, PEA, livrets), qui ne sont pas dans l'assiette du PFU. Le panel "
+            "en portait 266 Md€ avant la revue du 2026-12-22."
+        ),
+    ),
+    ParameterEntry(
+        id="revenus_capital_part_top_0_1",
+        category="household_incidence",
+        label="Part des revenus du capital reçue par les 0,1 % de ménages aux plus hauts revenus",
+        value=CAPITAL_INCOME_SHARE_TOP_0_1,
+        unit="part",
+        epistemic_status="assumption",
+        bounds=(0.45, 0.55),
+        source=(
+            "France Stratégie (2023) : 0,1 % des foyers déclarent 62 % des dividendes, 1 % en "
+            "déclarent 96 % ; 0,01 % déclarent 70 % des plus-values mobilières ; DGFiP "
+            "Analyses n°8 / Insee FPS 2025 : RCM = 47 % du revenu déclaré des 0,1 %"
+        ),
+        notes=(
+            "Avec P99-P99,9 : 32 %, P90-P99 : 11 %, 90 % du bas : 7 % (classement par revenu "
+            "brut du ménage). Le panel en donnait 14 % aux 0,1 % avant la revue."
+        ),
+    ),
+    ParameterEntry(
+        id="part_immobilier_haut_patrimoine",
+        category="household_incidence",
+        label="Part asymptotique de l'immobilier dans le très haut patrimoine net",
+        value=REAL_ESTATE_SHARE_TOP_ASYMPTOTE,
+        unit="part",
+        epistemic_status="assumption",
+        bounds=(0.15, 0.30),
+        source=(
+            "Insee, enquête Histoire de vie et patrimoine (2021 : 67–75 % d'immobilier pour "
+            "D4–D9, 53,3 % pour D10) ; Garbinti, Goupille-Lebret & Piketty (2021, DINA : "
+            "~15–25 % dans le top 0,1 %, l'essentiel étant financier/professionnel)."
+        ),
+        notes=(
+            "Courbe monotone pour les propriétaires : s_top + (0,75 − s_top) / (1 + W / 3 M€), "
+            "donnant ~48 % pour D10, ~34 % pour le top 1 % et ~24 % pour le top 0,1 % en "
+            "patrimoine. Le foncier est calé sur le patrimoine immobilier et la forme des "
+            "revenus du capital sur le patrimoine financier."
         ),
     ),
     ParameterEntry(

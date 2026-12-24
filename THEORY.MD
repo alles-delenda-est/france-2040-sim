@@ -90,6 +90,16 @@ too small.
   fitted with the 20.5 inside, so the two have to move together.
 - **Name a scenario for what it assumes.** The "prudent floor" removed every gain; once it also counted
   every cost, calling it prudent misled readers. It is now the very pessimistic case.
+- **Calibrate a tax to its payers and brackets, not just its total (2026-12-22).** The panel's capital
+  income was 3x too high (266 vs ~80 bn PFU base) yet concentrated only 14 % in the top 0.1 %; its IFI
+  hit 2.2 bn with 78,000 payers instead of 186,000, so the top 0.1 % by income paid 62 % instead of
+  ~23 %. Ranking deciles on Insee-concept disposable income (before property/wealth taxes) also kept
+  asset-rich, cash-poor households out of D1.
+- **Split real-estate and financial wealth (2026-12-23).** Keying land on `0.46 * wealth_eur` gave the
+  top 0.1 % ~80 % real estate. A declining real-estate share (`s_re = 0.20 + 0.55 / (1 + W / 3 M€)` for
+  owners) cuts top-0.1 % land from ~7.7 to ~3.2 M€ and reveals a mild regressive tilt at the very top,
+  while decomposing the −6.1 bn `r_stat_meur` shift exposes `S3_IFI` neutrality (−3.44 bn at 1.34 %)
+  and non-PFU CSG coverage (13.0 vs 17.0 bn/pt).
 
 ## Open questions
 
@@ -99,8 +109,10 @@ too small.
 - **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
   gap to the status quo.
 - **Household table:** it counts the pensions lost to a later legal age but not the wages earned instead, and
-  the panel has too many high pensions. Capital income, rents and IFI are not yet calibrated (PR `#26`). The main benefit
-  expected from the minimum-wage reform, better pay progression, is not modelled.
+  the panel has too many high pensions. Capital income, rents, IFI and wealth composition are now calibrated
+  to DGFiP and Insee; top wages remain overstated (~0.96 vs ~0.37 M€ in the top 0.1 %), and `S3_IFI`
+  neutrality / non-PFU CSG coverage remain open. The main benefit expected from the minimum-wage reform,
+  better pay progression, is not modelled.
 - **Crises:** the premium is smooth. The Commission's stress tests (r − g +1 point; a one-year shock) are
   not implemented.
 - **Growth path:** constant 1.1 %, above the Commission's short-term forecast.

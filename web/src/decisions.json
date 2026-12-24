@@ -112,10 +112,9 @@
   {
     "date": "2026-12-21",
     "sujet": "Ménages les plus aisés",
-    "choix": "Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés.",
+    "choix": "Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés (IFI recalé par tranche le 24 décembre).",
     "raison": "Le gain affiché pour les 0,1 % les plus aisés venait d'un défaut du panel, pas de la réforme.",
-    "doc": "METHODOLOGIE.md",
-    "parametres": { "ifi_declared_share_of_market": 0.345 }
+    "doc": "METHODOLOGIE.md"
   },
   {
     "date": "2026-12-22",
@@ -285,5 +284,18 @@
     "raison": "Les entreprises adaptent leurs investissements lentement. Dans Mésange, le modèle du Trésor et de l'Insee, 62 % de l'effet est là après 10 ans ; ici, 60 %. Même règle dans notre autre simulateur.",
     "doc": "CORPORATE_TAX_EFFECT.md",
     "parametres": { "corporate_build_up": 16 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Panel de ménages : capital, loyers, IFI et patrimoine (à confirmer)",
+    "choix": "Revenus du capital calés sur 80 Md€ (base PFU, 50 % aux 0,1 %), loyers passés au régime réel (30 Md€ nets), IFI calé par tranche (186 094 foyers, 2 159 M€) et patrimoine séparé entre immobilier et financier (asymptote immobilière 20 %).",
+    "raison": "Le panel portait 266 Md€ de revenus du capital et ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": {
+      "ifi_rendement_cible": 2159.0,
+      "revenus_capital_total": 80.0,
+      "revenus_capital_part_top_0_1": 0.5,
+      "part_immobilier_haut_patrimoine": 0.2
+    }
   }
 ]
