@@ -78,7 +78,8 @@ If choice 5 is left out of both simulators instead: no-reform debt in 2056 is 34
 ## If the answer is yes
 
 One pull request in `budget_fr_sim_test` puts the path in the shared file. One here reads it from there and moves AI to an option. The
-comparison test then covers the no-reform path too, so the two cannot drift apart again.
+comparison test then covers the no-reform path too, so the two cannot drift apart again. The same change will also correct
+the base year of the five tax yields both simulators share, 2.8 % smaller here today.
 
 ## Sources
 
