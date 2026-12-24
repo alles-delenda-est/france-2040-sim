@@ -470,7 +470,7 @@
         0.0,
         0.3
       ],
-      "source": "IPP, Note n\u00b0 129 (sept. 2026), figure 1 : 21,3 % pour l'ensemble des retrait\u00e9s",
+      "source": "IPP, Note n\u00b0 129 (sept. 2026), figure 1 : 21,3 % pour l'ensemble des retrait\u00e9s (valeur lue sur le graphique)",
       "notes": "Remplace 20 %. Un gel des pensions de base \u00e9conomise 6,6 Md\u20ac bruts mais 5,2 Md\u20ac nets (\u221221,2 %) : moins d'IR et de CSG, plus d'aides sous conditions de ressources. Appliqu\u00e9 \u00e0 l'indexation des pensions, aux baisses automatiques du mode su\u00e9dois et, par extension, \u00e0 l'assurance ch\u00f4mage (policyengine-fr y mesure plut\u00f4t 35 %)."
     },
     {
@@ -485,7 +485,7 @@
         0.45
       ],
       "source": "IPP, Note n\u00b0 129 (sept. 2026), figure 1 : 31,6 % pour les retrait\u00e9s au-dessus de 3 000 \u20ac par mois (valeur lue sur le graphique)",
-      "notes": "La r\u00e9forme \u00c9quinoxe prend l'essentiel sur les pensions de plus de 3 000 \u20ac par mois. Plus forte que le retour moyen (21 %), car ces pensions sont plus impos\u00e9es. Remplace 38 %, une estimation haute tir\u00e9e du bar\u00e8me de l'imp\u00f4t ; l'IPP observe les retrait\u00e9s eux-m\u00eames (26 % au-dessus de 2 000 \u20ac par mois)."
+      "notes": "La r\u00e9forme \u00c9quinoxe prend l'essentiel sur les pensions de plus de 3 000 \u20ac par mois. Plus forte que le retour moyen (21 %), car ces pensions sont plus impos\u00e9es. Remplace 38 %, une estimation haute tir\u00e9e du bar\u00e8me de l'imp\u00f4t ; l'IPP part des pensions r\u00e9elles (26 % au-dessus de 2 000 \u20ac par mois)."
     },
     {
       "id": "sweden_transition_cost_factor",
