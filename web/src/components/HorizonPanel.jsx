@@ -7,6 +7,12 @@ const BASE_YEAR = 2026
 const HORIZONS = [1, 5, 10, 30]
 const signed = (v, digits = 1) => (typeof v === 'number' && Number(v.toFixed(digits)) > 0 ? '+' : '') + fmt(v, digits)
 
+// Debt stops at zero: say how much has been saved beyond it, or scenarios would look identical
+const debt = (row) =>
+  row.debt_pct_gdp < 0.05 && row.surplus_beyond_zero_debt_md > 0
+    ? `0, plus ${fmt(row.surplus_beyond_zero_debt_md, 0)} Md€ de réserves`
+    : fmt(row.debt_pct_gdp, 0)
+
 export default function HorizonPanel({ rows, referenceRows, band, isReference }) {
   if (!Array.isArray(rows) || !Array.isArray(referenceRows)) return null
   const at = (list, year) => list.find((r) => r.year === year)
@@ -43,7 +49,7 @@ export default function HorizonPanel({ rows, referenceRows, band, isReference })
                   {!isReference && ` (${signed(ref.maastricht_balance_pct_gdp)})`}
                 </td>
                 <td>
-                  {fmt(row.debt_pct_gdp, 0)}
+                  {debt(row)}
                   {!isReference && ` (${fmt(ref.debt_pct_gdp, 0)})`}
                 </td>
                 {!isReference && <td>{signed(100 * (row.gdp_md / ref.gdp_md - 1))} %</td>}
@@ -54,7 +60,7 @@ export default function HorizonPanel({ rows, referenceRows, band, isReference })
       </div>
       <small className="muted-note">
         La plupart des mesures montent en charge sur quatre ans, et leurs effets sur la croissance sur huit
-        ans ou plus : le résultat à un an dit peu de chose de l&apos;effet final. À 30 ans, c&apos;est un ordre de
+        ans environ : le résultat à un an dit peu de chose de l&apos;effet final. À 30 ans, c&apos;est un ordre de
         grandeur, pas une prévision.
       </small>
     </section>

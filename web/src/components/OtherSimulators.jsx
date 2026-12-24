@@ -33,7 +33,7 @@ export default function OtherSimulators() {
         ))}
       </ul>
       <small className="muted-note">
-        Les hypothèses économiques communes viennent du simulateur budgétaire. Les deux modèles n&apos;ont pas
+        Les hypothèses économiques communes viennent du simulateur budgétaire. Ce site et lui n&apos;ont pas
         encore la même trajectoire sans réforme : leurs niveaux de dette diffèrent.
       </small>
     </nav>
