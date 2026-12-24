@@ -28,7 +28,7 @@ too small.
   are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
   keeps paying legacy pensions. Added to Équinoxe and borrowed for, it stabilises debt in the central band, but about 30 points
-  of GDP higher than Équinoxe alone. It works only because levies take back about 90 % of what goes into the funds.
+  of GDP higher than Équinoxe alone. It works only because levies take back 80 to 90 % of what goes into the funds.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
   the interest snowball. A tax pays as you go, but at rates never observed (about 45 VAT points or
   19 CSG points in 2027).
