@@ -370,6 +370,16 @@ def _panel_pension_losses(
     )
 
 
+def _pensions_after_loss(
+    pensions: np.ndarray, loss: np.ndarray, indexation_pensions_pp: float = 0.0
+) -> np.ndarray:
+    """Apply pension cuts before the indexation reform scales them back, clamped at zero."""
+    index_factor = 1.0 + indexation_pensions_pp / 100.0
+    if index_factor <= 0.0:
+        raise ValueError(f"indexation_pensions makes index_factor non-positive: {index_factor}")
+    return np.maximum(pensions - loss / index_factor, 0.0)
+
+
 def _tax_return_share(net_meur: float, gross_md: float) -> float | None:
     """Share of a gross pension saving that households do not lose, because taxes fall too."""
     return round(1.0 - net_meur / (1e3 * gross_md), 3) if gross_md != 0.0 else None
@@ -646,8 +656,9 @@ def compute_panel_incidence_with_policyengine(
         def _income_with_lower_pensions(loss: np.ndarray) -> np.ndarray:
             # The indexation reform scales the pensions given here, so the loss is scaled back:
             # otherwise a 2.5 % under-indexation would also shrink the budget's total by 2.5 %.
-            index_factor = 1.0 + lever_values.get("indexation_pensions", 0.0) / 100.0
-            lower = pensions - loss / index_factor
+            lower = _pensions_after_loss(
+                pensions, loss, lever_values.get("indexation_pensions", 0.0)
+            )
             for i in range(n_sub):
                 for row, prefix in enumerate(("p", "s")):
                     person = individus.get(f"{prefix}{i}")
