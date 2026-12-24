@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from france_2040 import simulator
-from france_2040.config import RATE_STAR
+from france_2040.config import HOUSEHOLD_LAND_VALUE_MD, RATE_STAR
 from france_2040.macro.apu_e1_e12 import Restructuring, issuance_rate
 from france_2040.macro.pensions import project_pension_module
 from france_2040.macro.reference_path import gdp_index
@@ -236,6 +236,9 @@ def test_household_table_uses_the_same_euros_for_a_tax_cut_and_the_tax_that_pays
     saving = seen["employer_saving_budget_md"]["cotis_patronales_delta"]
     assert saving == pytest.approx(3.5 * 7.4)
     assert seen["lvt_incremental_total_md"] == pytest.approx(saving, abs=0.01)
+    # Rate on today's land values, 4,221 Md: 0.61 %, in the same euros
+    rate = seen["lvt_incremental_rate"]
+    assert rate * HOUSEHOLD_LAND_VALUE_MD == pytest.approx(saving, rel=0.005)
 
 
 def test_the_public_catalogue_shows_the_crisis_rule():
