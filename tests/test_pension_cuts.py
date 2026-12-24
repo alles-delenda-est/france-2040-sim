@@ -1,13 +1,16 @@
 """Équinoxe cuts and the later legal age in the household table.
 
-Worked example (one person per line, gross EUR a year, scale 1):
+The total and its split between brackets come from DREES; the panel gives the split inside each
+bracket (docs/HOUSEHOLD_PENSION_CUTS.md). Md EUR a year:
 
-| Monthly pension | Rate | Yearly loss |
-|---|---|---|
-| 1,800 | 0 % | 0 |
-| 2,200 | 0.4 % | 2,200 x 12 x 0.004 = 105.6 |
-| 3,500 | 10 % | 3,500 x 12 x 0.10 = 4,200 |
-| 5,000 | 20 % | 5,000 x 12 x 0.20 = 12,000 |
+| Monthly pension | Rate | Pensions paid | Saving = rate x pensions | Share |
+|---|---|---|---|---|
+| 1,800 to 2,000 | 0.1 % | 27.3 | 0.03 |  0.2 % |
+| 2,000 to 2,500 | 0.4 % | 66.3 | 0.27 |  1.5 % |
+| 2,500 to 3,000 | 4.1 % | 50.9 | 2.09 | 11.8 % |
+| 3,000 to 4,000 | 10 %  | 54.3 | 5.43 | 30.7 % |
+| above 4,000    | 20 %  | 49.3 | 9.86 | 55.8 % |
+| total          |       |      | 17.67 |       |
 """
 
 from __future__ import annotations
@@ -19,8 +22,10 @@ import pytest
 
 from france_2040 import simulator
 from france_2040.panel.generator import build_synthetic_panel
-from france_2040.parameters import EQUINOXE_SAVINGS_MD
+from france_2040.parameters import EQUINOXE_PENSIONS_BY_BRACKET_MD, EQUINOXE_SAVINGS_MD
 from france_2040.tax_benefit.pension_cuts import (
+    EQUINOXE_BRACKETS,
+    equinoxe_bracket_shares,
     equinoxe_rate,
     legal_age_exposure,
     pension_losses,
@@ -32,8 +37,8 @@ from france_2040.tax_benefit.policyengine_bridge import (
     is_policyengine_available,
 )
 
-MONTHLY = np.array([1_800.0, 2_200.0, 3_500.0, 5_000.0])
-LOSS = np.array([0.0, 105.6, 4_200.0, 12_000.0])
+# One person or more in each bracket, 1 million people each
+MONTHLY = np.array([1_800.0, 1_900.0, 2_200.0, 2_800.0, 3_500.0, 5_000.0, 10_000.0])
 
 
 def test_equinoxe_rates_match_capimodel():
@@ -43,16 +48,43 @@ def test_equinoxe_rates_match_capimodel():
     assert equinoxe_rate(np.array(pensions)).tolist() == rates
 
 
-def test_equinoxe_worked_example_and_budget_total():
-    weights = np.full(4, 1e6)
-    exact = float(np.sum(weights * LOSS)) / 1e9
-    out = pension_losses(12.0 * MONTHLY, np.full(4, 75.0), weights, equinoxe_total_md=exact)
-    assert out.equinoxe_scale == pytest.approx(1.0)
-    assert out.equinoxe == pytest.approx(LOSS)
-    # Half the budget total: every cut is halved, the split does not change
-    half = pension_losses(12.0 * MONTHLY, np.full(4, 75.0), weights, equinoxe_total_md=exact / 2)
-    assert half.equinoxe == pytest.approx(LOSS / 2)
-    assert not half.legal_age.any()
+def test_equinoxe_total_and_split_come_from_drees():
+    """The table above, by hand."""
+    rates = [rate for _, rate in EQUINOXE_BRACKETS]
+    savings = [r * m for r, m in zip(rates, EQUINOXE_PENSIONS_BY_BRACKET_MD, strict=True)]
+    assert savings == pytest.approx([0.0, 0.03, 0.27, 2.09, 5.43, 9.86], abs=0.005)
+    assert sum(savings) == pytest.approx(EQUINOXE_SAVINGS_MD, abs=0.05)
+    shares = equinoxe_bracket_shares()
+    assert shares == pytest.approx([0.0, 0.002, 0.015, 0.118, 0.307, 0.558], abs=6e-4)
+    assert float(shares.sum()) == pytest.approx(1.0)
+
+
+def test_equinoxe_worked_example():
+    """Total 10 Md EUR, 1 million people a line: 10 x share of the bracket, then by pension.
+    | monthly pension | bracket total | loss a year, EUR          |
+    |  3,500          | 3.07 Md       | 3,073                     |
+    |  5,000          | 5.58 Md       | 5.58 x  5 / 15 -> 1,860   |
+    | 10,000          | 5.58 Md       | 5.58 x 10 / 15 -> 3,720   |"""
+    weights, ages = np.full(7, 1e6), np.full(7, 75.0)
+    out = pension_losses(12.0 * MONTHLY, ages, weights, equinoxe_total_md=10.0)
+    assert out.equinoxe[0] == 0.0
+    assert out.equinoxe[4:] == pytest.approx([3_073, 1_860, 3_720], abs=1.0)
+    assert float(np.sum(weights * out.equinoxe)) / 1e9 == pytest.approx(10.0)
+    assert not out.legal_age.any()
+    # Half the total: every cut is halved, the split does not change
+    half = pension_losses(12.0 * MONTHLY, ages, weights, equinoxe_total_md=5.0)
+    assert half.equinoxe == pytest.approx(out.equinoxe / 2)
+    # Twice as many very high pensions in the panel: the other brackets do not lose less
+    more = np.where(MONTHLY > 4_000.0, 2e6, 1e6)
+    crowded = pension_losses(12.0 * MONTHLY, ages, more, equinoxe_total_md=10.0)
+    assert crowded.equinoxe[:5] == pytest.approx(out.equinoxe[:5])
+    assert crowded.equinoxe[5:] == pytest.approx(out.equinoxe[5:] / 2)
+
+
+def test_equinoxe_needs_someone_in_every_bracket():
+    some = np.array([1_000.0, 3_500.0, 5_000.0])
+    with pytest.raises(ValueError, match="bracket"):
+        pension_losses(12.0 * some, np.full(3, 75.0), np.full(3, 1e6), equinoxe_total_md=1.0)
 
 
 def test_panel_ages_are_not_rounded_up():
@@ -97,7 +129,7 @@ def test_legal_age_falls_between_the_two_ages():
 )
 def test_impossible_totals_are_refused(kwargs):
     with pytest.raises(ValueError):
-        pension_losses(12.0 * MONTHLY, np.full(4, 65.0), np.full(4, 1e6), **kwargs)
+        pension_losses(12.0 * MONTHLY, np.full(7, 65.0), np.full(7, 1e6), **kwargs)
 
 
 def test_pensions_after_loss_clamps_and_guards_index_factor():
@@ -115,8 +147,8 @@ def test_pensions_after_loss_clamps_and_guards_index_factor():
 @pytest.mark.parametrize(
     ("levers", "equinoxe", "legal_age", "legal_age_total"),
     [
-        ({"pension_mode": 1.0, "age_legal": 66.5}, 20.5, 66.5, 0.8 * 2.5 * 4.95),
-        ({"pension_mode": 3.0}, 20.5, 64.0, 0.0),
+        ({"pension_mode": 1.0, "age_legal": 66.5}, 17.7, 66.5, 0.8 * 2.5 * 4.95),
+        ({"pension_mode": 3.0}, 17.7, 64.0, 0.0),
         ({"pension_mode": 2.0, "age_legal": 63.0}, 0.0, 63.0, -0.8 * 3.90),
         # Never more than two years below current law
         ({"pension_mode": 2.0, "age_legal": 61.0}, 0.0, 62.0, -0.8 * 2 * 3.90),
@@ -213,10 +245,10 @@ def test_under_indexation_does_not_shrink_the_pension_cuts(monkeypatch):
         {"indexation_pensions": -2.5},
         year=2025,
         sample_stride=20,
-        equinoxe_total_md=20.5,
+        equinoxe_total_md=EQUINOXE_SAVINGS_MD,
         legal_age=66.5,
         legal_age_total_md=9.9,
     )
     _, reformed, equinoxe, legal_age = totals
-    assert reformed - equinoxe == pytest.approx(20.5, rel=2e-3)
+    assert reformed - equinoxe == pytest.approx(17.7, rel=2e-3)
     assert equinoxe - legal_age == pytest.approx(9.9, rel=2e-3)

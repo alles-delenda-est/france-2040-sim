@@ -1,46 +1,68 @@
 # Pension cuts in the household table
 
 *Added 2026-12-23. Until then the table left out the Équinoxe cuts and the later legal age, so it understated the losses
-of people with high pensions. Code: `tax_benefit/pension_cuts.py` (who loses how much), `tax_benefit/policyengine_bridge.py`.*
+of people with high pensions. Équinoxe amount and split revised on 2026-12-24 with DREES data. Code: `tax_benefit/pension_cuts.py` (who loses how much), `tax_benefit/policyengine_bridge.py`.*
 
 ## Method
 
-1. **The budget sets each total.** Équinoxe: 20.5 Md€ a year. Legal age at 66.5: 2.5 years × 4.95 = 12.4 Md€, less the 20 %
+1. **The budget sets each total.** Équinoxe: 17.7 Md€ a year (next section). Legal age at 66.5: 2.5 years × 4.95 = 12.4 Md€, less the 20 %
    that comes back as unemployment, sickness or minimum-income benefits, so 9.9 Md€.
 2. **The household panel gives the split.**
-   - Équinoxe follows its rates, by monthly gross pension and person by person.
+   - Équinoxe: DREES gives the share of each pension bracket, because the panel has too many high pensions. Inside a
+     bracket, each person loses in proportion to their pension.
    - The legal-age saving falls on pensions paid between 64 and 66.5, in proportion to each pension.
 3. **policyengine-fr computes what households really lose**: a lower pension also means less income tax and CSG, and
    sometimes more means-tested benefits. The rest of the package is already in force in this calculation.
 
-| Monthly gross pension | Équinoxe rate, on the whole pension |
-|---|---|
-| up to 1,800 € | 0 |
-| 1,800 to 2,000 € | 0.1 % |
-| 2,000 to 2,500 € | 0.4 % |
-| 2,500 to 3,000 € | 4.1 % |
-| 3,000 to 4,000 € | 10 % |
-| above 4,000 € | 20 % |
+## The Équinoxe saving, bracket by bracket
 
-Source of the rates: CapiModel (`equinoxeRate`).
+The rate applies to the whole pension. Saving = rate × pensions paid in the bracket, 2026 euros.
+
+| Monthly gross pension | Rate | Retirees (17.2 M) | Pensions paid, Md€ a year | Saving, Md€ | Share |
+|---|---|---|---|---|---|
+| up to 1,800 € | 0 | 57.4 % | 121.1 | 0 | 0 |
+| 1,800 to 2,000 € | 0.1 % | 7.0 % | 27.3 | 0.03 | 0.2 % |
+| 2,000 to 2,500 € | 0.4 % | 14.4 % | 66.3 | 0.27 | 1.5 % |
+| 2,500 to 3,000 € | 4.1 % | 9.0 % | 50.9 | 2.09 | 11.8 % |
+| 3,000 to 4,000 € | 10 % | 7.7 % | 54.3 | 5.43 | 30.7 % |
+| above 4,000 € | 20 % | 4.5 % | 49.3 | 9.86 | 55.8 % |
+| **Total** | | | | **17.7** | |
+
+- **Rates:** CapiModel (`equinoxeRate`).
+- **Pensions:** DREES, *Les retraités et les retraites*, [2026 edition](https://www.vie-publique.fr/files/rapport/pdf/305111.pdf), chart 4a:
+  retirees by 100 € bracket of gross direct pension, end 2020. We read the bars, then assumed that the top 1 % starts at 5,150 € and
+  averages 6,470 €. The mean comes to 1,535 € (DREES: 1,532 €). Every pension is then raised by 16.5 %, to 2026.
+- **Range: 16.6 to 20.5 Md€.** Low: pensions raised to the end of 2024 only. High: the former value, from a CapiModel note
+  (`critique.md`). CapiModel's code gives 16.7 with 17 million retirees and 17.7 with 18 million.
+- **Survivors' pensions are left out**, so the true saving may be higher.
 
 ## Worked example
 
-A person with 3,500 € a month: 3,500 × 12 × 10 % = 4,200 € a year. The panel has too many high pensions (see below), so
-every cut is multiplied by 0.63: **2,640 €** before tax.
+The panel pays more in each bracket than DREES reports, so each cut is reduced to keep the bracket's total right:
+
+| Bracket | Panel, Md€ | DREES, Md€ | Factor |
+|---|---|---|---|
+| 1,800 to 2,000 € | 34.0 | 27.3 | 0.80 |
+| 2,000 to 2,500 € | 78.6 | 66.3 | 0.84 |
+| 2,500 to 3,000 € | 57.9 | 50.9 | 0.88 |
+| 3,000 to 4,000 € | 61.5 | 54.3 | 0.88 |
+| above 4,000 € | 118.7 | 49.3 | 0.42 |
+
+- 3,500 € a month: 3,500 × 12 × 10 % × 0.88 = **3,710 €** a year before tax, instead of 4,200 €.
+- 5,000 € a month: 5,000 × 12 × 20 % × 0.42 = **4,990 €**, instead of 12,000 €.
 
 | Full package, Md€ a year | Équinoxe | Legal age |
 |---|---|---|
-| Gross total, from the budget | 20.5 | 9.9 |
-| Lost by households after tax and benefits | 12.7 | 7.0 |
-| Share returned as lower tax or higher benefits | **38 %** | 30 % |
+| Gross total, from the budget | 17.7 | 9.9 |
+| Lost by households after tax and benefits | 11.1 | 7.0 |
+| Share returned as lower tax or higher benefits | **37 %** | 30 % |
 
-**This 38 % is an upper estimate; the budget uses 32 %** (`high_pension_tax_return_share`, decision of 2026-12-24). The panel has
-too many high pensions, which are taxed more. Under today's tax law, without the rest of the package, it also gives about
-38 %. IPP Note 129, which simulates taxes on administrative pension records, gives less: 25.5 % for pensioners above 2,000 € a
-month and 31.6 % above 3,000 € (both read from the bars of its figure 1). Équinoxe takes mostly from pensions above 3,000 €, hence 32 %. `budget_fr_sim_test` chose 26 %
-for its own lever, which starts at 2,000 €. So the public accounts keep 13.9 Md€ of the 20.5 saved, while households lose 12.7
-in this table: the gap of 1.2 Md€ is the difference between the two rates.
+**This 37 % is an upper estimate; the budget uses 32 %** (`high_pension_tax_return_share`, decision of 2026-12-24). In the
+panel, high pensions often come with other income, which is taxed more. IPP Note 129, which simulates taxes on administrative
+pension records, gives less: 25.5 % for pensioners above 2,000 € a month and 31.6 % above 3,000 € (both read from the bars of its
+figure 1). Équinoxe takes mostly from pensions above 3,000 €, hence 32 %. `budget_fr_sim_test` chose 26 % for its own lever,
+which starts at 2,000 €. So the public accounts keep 12.0 Md€ of the 17.7 saved, while households lose 11.1 in this table: the
+gap of 0.9 Md€ is the difference between the two rates.
 
 ## Limits
 
@@ -48,17 +70,18 @@ in this table: the gap of 1.2 Md€ is the difference between the two rates.
   which the table leaves out. Most people concerned would work or receive another benefit.
 - **Read averages, not individual cases.** In reality some people lose the whole pension of those years and others lose
   nothing. The table spreads the loss, about 12 % of the pensions paid at those ages.
-- **The panel has too many high pensions.** Pensions above 4,000 € a month total 119 Md€ in the panel. CapiModel implies 49 Md€
-  in its review note (`critique.md`: 9.8 Md€ saved at 20 %) and about 70 Md€ in its code (`DREES_DECILES`, 18 million retirees). Applied as they stand, the rates would save 32.6 Md€ instead of 20.5, hence the factor 0.63. It keeps the total
-  right, but spreads the loss over too many people and makes each individual cut too small.
-- **Whether the ninth or the top tenth loses most is uncertain.** It depends on how much of the Équinoxe cut falls on pensions
-  above 4,000 €, and CapiModel's two sources disagree. The table lies between them:
+- **The panel has too many high pensions:** 119 Md€ a year above 4,000 € a month, against 49 in DREES. Bracket totals are
+  right, but above 4,000 € each cut is spread over too many people and is less than half its real size for each.
+- **The ninth tenth loses slightly more than the top tenth, as a share of income.** The top tenth has more income from other
+  sources. In euros it still loses far more from Équinoxe (about 2,490 € a year per household, against 680 €). The order depends on
+  how much of the cut falls on pensions above 4,000 €. Same total (17.7 Md€), other splits:
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
 |---|---|---|---|
-| 48 % (CapiModel, `critique.md`) | −8.7 % | −7.7 % | −5.6 % |
-| **73 % (this table)** | **−7.9 %** | **−8.2 %** | **−6.3 %** |
-| 79 % (CapiModel, code) | −7.8 % | −8.2 % | −6.5 % |
+| 48 % (CapiModel, `critique.md`) | −8.5 % | −7.4 % | −5.5 % |
+| **56 % (DREES, this table)** | **−8.3 %** | **−7.6 %** | **−5.7 %** |
+| 73 % (the panel's own pensions, used until 2026-12-24) | −7.8 % | −7.8 % | −6.1 % |
+| 79 % (CapiModel, code) | −7.7 % | −7.9 % | −6.2 % |
 
 - Couples: 60 % of the household's pension goes to the reference person and 40 % to the spouse, as elsewhere in the table.
 - A legal age below 64 can be simulated, but the gain goes to people of 62 and 63 who already draw a pension, not to new

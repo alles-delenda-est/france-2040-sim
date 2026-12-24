@@ -501,7 +501,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         summary=(
             "Volet fiscal du paquet Équinoxe : supprime tout ou partie de l'abattement de 10 % "
             "sur les pensions à l'IR (≈ 5,0 Md€ en 2026 ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10). "
-            "Distinct des réductions progressives de pensions Équinoxe (20,5 Md€, pension_mode)."
+            "Distinct des réductions progressives de pensions Équinoxe (17,7 Md€, pension_mode)."
         ),
         citation=(
             "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025) ; "

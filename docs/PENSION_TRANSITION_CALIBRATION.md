@@ -70,7 +70,8 @@ CapiModel's **flows**, not its interest.
 
 ## Worked example: Patrick can check these by hand
 
-Inflation is 2.0 %, wage growth 0.7 % real and the scope factor 0.81. Values are nominal Md€,
+Inflation is 2.0 %, wage growth 0.7 % real and the scope factor 0.81. Costs are shown as fitted, before the small Équinoxe
+correction (see Limits). Values are nominal Md€,
 with the preset's HLM proceeds of 20 Md€/yr from 2027 to 2045.
 
 | Year | Diverted D_t | Cost = c × D_t | Levy = l × D_t (capped at debt) | Memo debt, end of year |
@@ -118,13 +119,13 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe (flagship) | −3.9 % / 123.5 % | −5.8 % / 137.9 % |
-| commission | Chile switch (variant) | −7.7 % / 168.9 % | −20.3 % / 261.7 % |
-| officiel | Équinoxe (flagship) | +1.1 % / 79.5 % | +1.6 % / 29.6 % |
-| officiel | Chile switch (variant) | −1.8 % / 120.8 % | −5.2 % / 101.5 % |
+| commission | Équinoxe (flagship) | −4.0 % / 124.0 % | −6.0 % / 140.2 % |
+| commission | Chile switch (variant) | −7.6 % / 168.5 % | −20.1 % / 259.9 % |
+| officiel | Équinoxe (flagship) | +1.0 % / 80.0 % | +1.5 % / 31.2 % |
+| officiel | Chile switch (variant) | −1.7 % / 120.5 % | −5.1 % / 100.5 % |
 <!-- /table:pension-headline -->
 
-**The Chile switch adds 41 to 45 points of GDP of debt by 2040.** The flagship uses Équinoxe alone since
+**The Chile switch adds 40 to 45 points of GDP of debt by 2040.** The flagship uses Équinoxe alone since
 2026-12-18 for this reason. At that date the package stabilised debt in this case with Équinoxe alone. Since
 2026-12-23, pension savings are net of the tax they lose and tax rises cost growth: it no longer does. The
 switch, financed by borrowing, now fails in the central band too.
@@ -141,7 +142,7 @@ The tax needed, as a share of GDP:
 
 | 2027 | 2028 | 2029 | 2030 | 2035 | 2040 | 2050 | 2056 |
 |---|---|---|---|---|---|---|---|
-| 13.5 % | 9.3 % | 5.1 % | 3.1 % | 1.0 % | 0.7 % | 0.1 % | **4.6 %** |
+| 13.5 % | 9.3 % | 5.1 % | 3.1 % | 0.9 % | 0.6 % | 0 | **4.5 %** |
 
 There are two humps:
 - the start, because 100 % of contributions are diverted at once while the levies build up;
@@ -159,8 +160,11 @@ There are two humps:
   CapiModel changes further.
 - **Équinoxe in Chile mode:** CapiModel applies the cuts to legacy pensions, which run off.
   Here they keep growing with GDP. The cost ratio c(year) was fitted with this module's Équinoxe
-  included, so the switch's *total* is right. The split between demand-relevant cuts and the
-  non-demand transition cost is not.
+  included (20.5 Md€ a year at the time), so the switch's *total* is right. The split between
+  demand-relevant cuts and the non-demand transition cost is not.
+- **Équinoxe is 17.7 Md€ since 2026-12-24.** CapiModel's run contains its own Équinoxe cuts, so the total must not move.
+  The 2.8 Md€ that Équinoxe no longer saves (2026 euros, reached in ten years) are taken off the cost of the switch
+  (`CHILE_FIT_EQUINOXE_MD`). In 2040: 566 − 2.8 × 1.031¹⁴ = **561 Md€** instead of 566. The memo debt does not change.
 - **The levies are the whole story.** CapiModel's debt stays moderate until the 2050s only
   because the State takes back 90–100 % of the diverted contributions through levies. The
   "funded accounts" are therefore much smaller than "100 % diversion" suggests. This needs

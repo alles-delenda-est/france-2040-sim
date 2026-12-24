@@ -56,9 +56,9 @@ ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible bu
 | Supply shock | no effect | 0.62 | 1.80 | 132.9 | 175.4 |
 | | **central** | 0.74 | 2.16 | 131.1 | 168.7 |
 | | high | 0.77 | 2.24 | 130.7 | 167.2 |
-| Full package | no effect | 0.62 | 1.80 | 76.5 | 17.2 |
-| | **central** | 0.79 | 2.30 | 74.5 | 11.9 |
-| | high | 0.83 | 2.40 | 74.0 | 10.8 |
+| Full package | no effect | 0.62 | 1.80 | 77.1 | 18.7 |
+| | **central** | 0.79 | 2.30 | 75.0 | 13.4 |
+| | high | 0.83 | 2.40 | 74.5 | 12.3 |
 
 The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040
 debt moves by about 2 points and 2056 debt by up to 8. The full package brings its debt below 20 % of GDP by 2056
@@ -78,8 +78,8 @@ in the central band, in points of GDP:
 |---|---|---|
 | Supply shock, 2056 debt gap to status quo | 15.9 (100.8 to 84.9) | 8.2 |
 | Supply shock, own 2056 debt | 8.3 | 8.2 |
-| Full package, own 2040 debt | 1.0 | 2.5 |
-| Chile variant, own 2056 debt | 3.2 | 7.7 |
+| Full package, own 2040 debt | 1.1 | 2.6 |
+| Chile variant, own 2056 debt | 3.1 | 7.7 |
 
 The Atlas says this but does not offer the starting value as an option yet.
 
