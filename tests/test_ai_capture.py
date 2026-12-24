@@ -142,5 +142,9 @@ def test_export_shows_every_band_and_option():
         assert options["centrale"]["years"][-1]["debt_pct_gdp"] == shown["debt_pct_gdp"]
     # docs/AI_CAPTURE.md: the one conclusion that depends on this assumption
     flips = {b: [o["is_solvent_2056"] for o in sens[b].values()] for b in sens}
-    assert flips["ambitieux"] == [False, True, True]
+    assert flips["ambitieux"] == [False, False, True]
+    # The central option misses the 3 % deficit limit by a hair, with debt still falling
+    central = sens["ambitieux"]["centrale"]["years"]
+    assert -3.1 < central[-1]["balance_pct_gdp"] < -3.0
+    assert central[-1]["debt_pct_gdp"] < central[-6]["debt_pct_gdp"]
     assert flips["central"] == flips["prudent"] == [False, False, False]

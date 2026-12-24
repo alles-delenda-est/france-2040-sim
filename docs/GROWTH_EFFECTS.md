@@ -32,28 +32,52 @@ unlikely: it is a stress test, not a cautious forecast.
 | Unemployment insurance, per % | 0.017 / 0.032 / 0.049 | 0.03 | Banque de France, Bulletin 264/1 (2026), converted by the same engine |
 | Legal age, per year | 0.30 / 0.50 / 0.70 | 0.38 | DG Trésor simulations for the COR (March 2026), 64 to 65: +0.5 % after 5 years, +0.7 % after 18 |
 | Minimum-wage relief redesign | 0.03 / 0.10 / 0.20 | 0.10 | Bozio-Wasmer (2024), decision of 2026-12-22, unchanged |
-| **Housing permits** | 0.15 / 0.40 / 0.70 | 0.65 | Assumption, see below |
+| **Housing: 100,000 more starts a year** | 0.05 / 0.08 / 0.60 | 0.65, then 0.40 | Assumption, see below |
 | **Energy and industrial permits, AI excluded** | 0 / 0.10 / 0.30 | 0.45 | Assumption, see below |
 | **Skilled immigration** | 0 / 0.20 / 0.45 | 0.30 | Assumption, see below |
 
 ### The three weakest values
 
-Patrick confirmed energy (0.10) and immigration (0.20) on 2026-12-24. Housing is still to be decided, with the number of extra
-homes a year that full intensity stands for.
+Patrick decided all three on 2026-12-24: housing with a new unit and value, energy and immigration unchanged.
 
-**Housing permits (0.40).** The UK Office for Budget Responsibility (March 2025) puts the English planning reform at
-+0.2 % of GDP by 2029-30 and "over 0.4 %" in 2034-35. It is a comparable reform in another country. The source formerly
-cited, Hsieh and Moretti (2019), is about US cities and has been strongly contested (Greaney 2026). High value: 0.7 %, the
-most the IMF (WP/25/104) credits to **all** business-regulation reforms together, land planning included, in advanced EU
-economies. Low value: the earlier Gemini review in `budget_fr_sim_test`.
+**Housing (0.08 for 100,000 more homes started each year).** Full intensity now stands for a number of homes: 100,000
+more starts a year, in areas where housing is scarce. France starts about 320,000 a year (410,300 in 2019, 279,700 in 2025). The
+supply shock sets the lever at 0.75, so 75,000 homes and +0.06 %.
+
+The value is the one chosen in `budget_fr_sim_test` (item 13 of its December 2026 decisions, research note R3). It counts one
+channel: people who move closer to better-paid jobs. For 100,000 more starts a year, over 13 years:
+
+| Step | Low | Middle | High |
+|---|---|---|---|
+| Extra homes | 1.3 M | 1.3 M | 1.3 M |
+| Workers per home | 0.6 | 0.8 | 1.0 |
+| Share who come from another area (assumption, no source) | 25 % | 50 % | 75 % |
+| Workers who move, as a share of 29.5 M jobs | 0.66 % | 1.76 % | 3.31 % |
+| Productivity gain for each (Combes et al. 2012: 0.02 to 0.05 per unit of log city size) | 7.2 % | 10.8 % | 18.1 % |
+| Effect on GDP | **0.05 %** | 0.19 % | **0.60 %** |
+
+The central value is **0.08 %**, not 0.19 %, for two reasons. The calculation leaves out congestion costs, which are about as
+large as the gains (Combes, Duranton and Gobillon 2019). And 0.19 % is about five times the corrected US estimate (Greaney 2026). It
+is a judgement, near the bottom of the range.
+
+It replaces 0.40 %, taken from the UK Office for Budget Responsibility's view of the English planning reform. That figure had no
+number of homes for France: at 0.08 % per 100,000, it would take 500,000 more a year. Much of it also comes from higher productivity in
+construction, not from the homes themselves.
+
+Limits:
+- **Rents of the new homes are not counted.** They raise GDP, by roughly 0.3 % for a million homes (our estimate), but bring in
+  little tax, because most are rents that owners "pay" themselves.
+- **Timing.** `budget_fr_sim_test` spreads the effect over 15 years, this model over 8 as for every reform. By 2040 the two are
+  close (92 % of the effect there); before that, this model is slightly early.
 
 **Energy and industrial permits (0.10).** We found no study that measures such a reform. The former 0.45 cited an IMF
 paper (WP/25/67, "AI and Productivity in Europe") about AI, whose gains the model counts separately: it was
 probably counted twice. Two landmarks:
 - La Fabrique de l'industrie (2023): *doubling* the electricity price cuts French industrial turnover by 9.7 Md€. In
   proportion, a 10 % price cut adds 0.03 % of GDP in turnover, so about 0.01 % in value added if that is a third of it.
-- The IMF ceiling above. With housing, the central total is 0.5 %, below 0.7 %. The former total was 1.1 %. In the
-  ambitious band the two add up to 1.0 %, above that ceiling: read that band as optimistic.
+- The IMF (WP/25/104) credits **all** business-regulation reforms together, land planning included, with at most 0.7 % of GDP in
+  advanced EU economies. With housing, our central total is 0.18 %. In the ambitious band the two add up to 0.9 %, above
+  that ceiling: read that band as optimistic.
 
 **Skilled immigration (0.20).** The lever keeps the number of arrivals fixed and shifts them towards skilled jobs. Two
 studies disagree:
@@ -73,19 +97,19 @@ Central band. % of GDP.
 | Relief redesign | full intensity × 0.10 | +0.10 |
 | Unemployment insurance | 15 % × 0.032 | +0.48 |
 | Legal age | 2.5 years × 0.50 | +1.25 |
-| Housing, corporate, energy, immigration | 0.40 + 2 × 0.10 + 0.10 + 0.75 × 0.20 | +0.85 |
+| Housing, corporate, energy, immigration | 0.08 + 2 × 0.10 + 0.10 + 0.75 × 0.20 | +0.53 |
 | VAT | (3 points + 0.37 to finance the relief) × −0.12 | −0.40 |
 | CSG | 1.5 points × −0.24 | −0.36 |
-| **Total** | | **+2.55** (before: +4.00) |
+| **Total** | | **+2.23** (+4.00 before 2026-12-23) |
 
-Prudent band: +1.65 of gains and −1.21 of costs, so +0.44. Ambitious band: +5.44 and −0.45, so +4.99. Very pessimistic
+Prudent band: +1.55 of gains and −1.21 of costs, so +0.34. Ambitious band: +5.34 and −0.45, so +4.89. Very pessimistic
 case: −1.21.
 
 ## Effect on the results
 
 Commission reference, borrowing, central band unless stated. This is the effect of this change alone, on 2026-12-23: before = after
 the correction of benefit savings the same day. VAT and CSG have been counted net since 2026-12-24, which adds about 2 points to the 2040 debt
-([TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md)).
+([TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md)), and the housing value was still 0.40 (see the next table).
 
 | | Before | After |
 |---|---|---|
@@ -96,9 +120,22 @@ the correction of benefit savings the same day. VAT and CSG have been counted ne
 | Share of the savings needed there to stabilise debt | about 56 % | about 74 % |
 | Chile variant, 2056 | 49.5 %, stabilised | 68.8 %, **not stabilised** (debt rises again, by 1.4 point in five years) |
 
-Corporate tax alone, full package, 2040 debt (current model): 73.4 % with 0.04, 72.8 % with 0.10, 71.7 % with 0.20. This does not
-change the package's conclusion. One other result flips: in the ambitious band, the supply shock stabilises debt with 0.20
-(2056: −2.97 %, 102 %) but not with 0.10 (−3.21 %, 105 %) or 0.04. It is a near miss either way.
+**Housing alone, on 2026-12-24** (0.40 to 0.08, balance / debt, % of GDP):
+
+| | Before | After |
+|---|---|---|
+| Full package, 2040 debt | 72.8 % | 74.5 % |
+| Full package, 2056 | +3.2 / 8.2, stabilised | +3.0 / 11.9, stabilised |
+| Full package, prudent band, 2056 | +0.5 / 50.5, stabilised | +0.4 / 51.8, stabilised |
+| Chile variant, 2056 | −3.1 / 73.3, not stabilised | −3.3 / 77.8, not stabilised |
+| Supply shock, ambitious band, 2056 | −2.97 / 102.3, stabilised | **−3.06 / 103.5, not stabilised** |
+
+Only the last line changes conclusion, and by little: debt still falls (104.3 % in 2051), but the deficit misses the 3 % limit by
+0.06 point. The top of the range causes it (0.60 instead of 0.70), not the central value. The very pessimistic case does not
+move: it counts no growth gain.
+
+Corporate tax alone, full package, 2040 debt (current model): 75.1 % with 0.04, 74.5 % with 0.10, 73.4 % with 0.20. No option
+changes a conclusion.
 
 ## Choices and limits
 
@@ -117,7 +154,9 @@ change the package's conclusion. One other result flips: in the ambitious band, 
 
 ## Sources
 
-- OBR, March 2025 forecast, planning reforms: read through two gov.uk press releases; the OBR page itself refused access.
+- Housing: `budget_fr_sim_test`, research note R3 (December 2026), which cites Combes et al. (2012, IZA DP 6502), Combes, Duranton and
+  Gobillon (2019) and Greaney (2026, AEJ: Macroeconomics); not read again here. Housing starts: SDES.
+- OBR, March 2025, planning reforms (former value): press releases, and the OBR's own [article](https://articles.obr.uk/the-supply-side-impact-of-planning-reforms-land-value-uplift-and-construction-sector-productivity/index.html).
 - [IMF WP/25/104](https://www.imf.org/en/publications/wp/issues/2025/05/28/europes-national-level-structural-reform-priorities-567269), Budina et al. (2025): read in the IMF's own summary of the paper.
 - [IMF WP/25/67](https://www.imf.org/en/publications/wp/issues/2025/04/04/ai-and-productivity-in-europe-565924), Misch et al. (2025).
 - Basso, Mathur and Peri (2026), NBER WP 35523 and Banca d'Italia; Jaumotte, Koloskova and Saxena (2016), IMF: relevant sections read.

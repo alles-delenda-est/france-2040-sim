@@ -42,8 +42,7 @@ are not repeated here.
 
 Next:
 - `#26` needs `main` merged in and its export rebuilt before review.
-- Patrick to decide the housing growth effect (item 10 of
-  [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md)).
+- Open calibration questions: [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md).
 
 ## Watchers and scheduled jobs
 

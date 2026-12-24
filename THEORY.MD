@@ -21,10 +21,10 @@ too small.
 - **Interest is the amplifier.** Deficit → debt → premium → higher rate on all refinanced debt. The
   premium mainly decides how badly the *status quo* explodes; a package that keeps debt near today's
   level is barely affected.
-- **Three assumptions carry the flagship.** Its central result (73 % of GDP of debt in 2040) rests on
-  growth effects of the reforms (about 2.5 % of GDP, tax rises deducted), assumed spending savings, and AI
-  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (93 % of GDP in
-  2056). In the very pessimistic case it needs about 78 % of them: with half it fails. Growth and savings
+- **Three assumptions carry the flagship.** Its central result (75 % of GDP of debt in 2040) rests on
+  growth effects of the reforms (about 2.2 % of GDP, tax rises deducted), assumed spending savings, and AI
+  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (98 % of GDP in
+  2056). In the very pessimistic case it needs about 79 % of them: with half it fails. Growth and savings
   are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
   keeps paying legacy pensions. The transition debt is never repaid within the horizon. Added
@@ -79,13 +79,15 @@ too small.
   coefficients were undocumented and one-sided: cuts raised GDP, VAT and CSG rises cost nothing, and the
   energy effect cited a paper on AI, already counted elsewhere. Sourced, two-sided values cut the reform
   growth of the flagship from 4.0 % to 2.6 % of GDP. Its conclusion holds; the Chile variant's does not.
+- **An "intensity" hides what is being assumed (2026-12-24).** "Full intensity" of housing reform added 0.40 % to GDP. Put in
+  homes, that meant about 500,000 more a year, on top of 320,000. A lever needs a unit someone can check.
 - **Name a scenario for what it assumes.** The "prudent floor" removed every gain; once it also counted
   every cost, calling it prudent misled readers. It is now the very pessimistic case.
 
 ## Open questions
 
-- **Growth coefficients:** housing (0.40), energy (0.10) and immigration (0.20) are mostly assumptions.
-  Patrick confirmed the last two; housing needs a unit first (how many homes a year is "full"?).
+- **Growth coefficients:** housing (0.08), energy (0.10) and immigration (0.20) are mostly assumptions, chosen by
+  Patrick. Energy and immigration still have no checkable unit.
   policyengine-fr's labour-supply responses could check the labour-tax values.
 - **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
   gap to the status quo.

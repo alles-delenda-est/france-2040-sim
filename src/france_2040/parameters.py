@@ -103,6 +103,10 @@ HIGH_PENSION_TAX_RETURN_SHARE: float = 0.32  # pensions above 3,000 EUR a month:
 # ---------------------------------------------------------------------------------------------
 # 5. Long-run effects of the reforms on GDP (macro/growth_effects.py, docs/GROWTH_EFFECTS.md)
 # ---------------------------------------------------------------------------------------------
+# Housing: extra homes started each year at full intensity, all in tight markets, on top of about
+# 320,000 a year today (SDES, 12 months to October 2026). Decision of 2026-12-24.
+HOUSING_FULL_INTENSITY_STARTS_PER_YEAR: int = 100_000
+
 # Low / central / high size of each effect, in % of GDP per unit of the lever, once in full effect.
 # A cut and a rise of the same tax have the same size and opposite signs. Tax, unemployment and
 # legal-age values: budget_fr_sim_test engine (2026-12-23). The other four: see the entries below.
@@ -119,7 +123,7 @@ GROWTH_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
     # "ampleur incertaine" (at most ~0.1-0.2 % of GDP). 0.10 credits the first fully, the second in
     # part (decision 2026-12-22).
     "smic_rgdu_slope": (0.03, 0.10, 0.20),  # full intensity
-    "logement_offre_plu": (0.15, 0.40, 0.70),  # full intensity
+    "logement_offre_plu": (0.05, 0.08, 0.60),  # full intensity: +100,000 starts a year
     "energie_deregulation": (0.0, 0.10, 0.30),  # full intensity
     "immigration_selection": (0.0, 0.20, 0.45),  # full intensity
 }
@@ -691,19 +695,23 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="growth_housing",
         category="growth",
-        label="Effet sur le PIB : permis de construire (intensité 1)",
+        label="Effet sur le PIB : 100 000 logements de plus par an (intensité 1)",
         value=GROWTH_EFFECT_RANGES["logement_offre_plu"][1],
         unit="% du PIB",
         epistemic_status="assumption",
         bounds=GROWTH_EFFECT_RANGES["logement_offre_plu"][::2],
         source=(
-            "OBR (Royaume-Uni, mars 2025) : réforme de l'urbanisme en Angleterre, +0,2 % du PIB "
-            "en 2029-30, plus de 0,4 % en 2034-35"
+            "Calcul de budget_fr_sim_test à partir de Combes et al. (2012) : des actifs "
+            "s'installent près de meilleurs emplois. Repère : Greaney (2026)"
         ),
         notes=(
-            "Transposé d'un autre pays. Haut : 0,7 %, maximum que le FMI (WP/25/104) attribue à "
-            "toutes les réformes de la réglementation des entreprises, urbanisme compris, dans "
-            "les économies avancées de l'UE. Remplace 0,65."
+            "100 000 logements commencés de plus par an, en zone tendue, contre environ 320 000 "
+            "aujourd'hui. La part des logements occupés par des actifs venus d'ailleurs (25 à "
+            "75 %) est supposée. Le calcul donne 0,05 / 0,19 / 0,60 ; la valeur centrale est "
+            "abaissée à 0,08, car il omet les coûts de congestion et dépasse le repère "
+            "américain. Non compté : les loyers des nouveaux logements, qui augmentent le PIB "
+            "mais presque pas les recettes. Remplace 0,40 (transposé du Royaume-Uni, sans nombre "
+            "de logements)."
         ),
     ),
     ParameterEntry(
