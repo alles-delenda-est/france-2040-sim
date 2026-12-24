@@ -72,9 +72,23 @@ No conclusion changes. Full package, 2040 debt in the current model: 72.4 % with
 - higher pensions also pay more income tax and CSG. At the 21 % used elsewhere in the model, that gives back about 3 % of the yield, so
   these first two roughly cancel out;
 - inflation-linked government bonds and the minimum wage also follow prices;
-- in the other direction, higher prices raise nominal GDP, which lowers the debt ratio a little;
-- the household table shows what households pay in VAT, not the higher pensions and benefits that follow. That VAT is also about 14 % too
-  low ([OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md), item 12).
+- in the other direction, higher prices raise nominal GDP, which lowers the debt ratio a little.
+
+**In the household table** (since 2026-12-24, `tax_benefit/household_vat.py`). Md€ a year:
+
+| | One point of VAT | Full package (3.37 points) |
+|---|---|---|
+| Budget yield, net of the VAT paid by public bodies | 7.50 | 25.3 |
+| Paid by households: 65.1 / (100 − 14.1) = 75.8 % | 5.68 | 19.2 |
+| Given back by indexation: 20 % of the yield | 1.50 | 5.1 |
+| of which pensions, 78 % (IPP: 1.8 of 2.3) | 1.17 | 3.9 |
+| of which other benefits that follow prices, 22 % | 0.33 | 1.1 |
+| **Net loss of households** | **4.18** | **14.1** |
+
+Before, the table charged households 65.1 % of the yield (16.5 Md€ in the full package) and gave nothing back. The 65.1 % is their share of
+all VAT, public bodies included, while the yield leaves public bodies out. Each household receives indexation in proportion to its pensions
+and to its other benefits (family allowances, RSA, activity bonus, minimum old-age pension, housing benefit). It is a full-year figure: in
+the first year of a rise, nothing has been given back yet.
 
 # Financing the pension transition by VAT or by CSG
 

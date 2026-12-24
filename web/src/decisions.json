@@ -231,5 +231,13 @@
     "raison": "Aucune étude ne tranche : ce sont des hypothèses, placées dans la partie basse ou au milieu des repères disponibles. L'effet du logement reste à décider.",
     "doc": "GROWTH_EFFECTS.md",
     "parametres": { "growth_energy": 0.1, "growth_immigration": 0.2 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "TVA dans le tableau des ménages",
+    "choix": "Les ménages paient 75,8 % du rendement budgétaire, au lieu de 65,1 %. La hausse des pensions et prestations qui suit les prix leur est rendue (20 % du rendement).",
+    "raison": "La part de 65,1 % porte sur toute la TVA, alors que le rendement budgétaire exclut celle que paient les administrations. Et le budget comptait déjà la revalorisation, pas le tableau des ménages.",
+    "doc": "TRANSITION_TAX_FINANCING.md",
+    "parametres": { "vat_household_share": 0.651, "vat_public_bodies_share": 0.141, "vat_indexation_pension_share": 0.78 }
   }
 ]

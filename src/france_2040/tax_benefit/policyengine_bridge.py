@@ -21,9 +21,8 @@ from france_2040.parameters import (
     IFI_RENTAL_GROSS_YIELD,
     NET_WAGE_SHARE_OF_GROSS,
     REFERENCE_LEGAL_AGE,
-    VAT_HOUSEHOLD_SHARE,
-    YIELD_TVA_NORMAL_MD_PER_PT,
 )
+from france_2040.tax_benefit.household_vat import indexation_gain, vat_paid_total_md
 from france_2040.tax_benefit.pension_cuts import PensionLosses, pension_losses
 
 
@@ -43,6 +42,8 @@ class PolicyEngineBridgeResult:
     vat_points: float = 0.0
     r_tva_meur: float = 0.0
     vat_scale_to_budget: float = 1.0
+    # Higher pensions and benefits that follow the VAT rise (+ = received by households)
+    tva_indexation_meur: float = 0.0
     lvt_incremental_rate: float = 0.0
     r_lvt_incremental_meur: float = 0.0
     # Pension cuts (M EUR, + = lost by households, after the tax and benefits that change with
@@ -164,13 +165,23 @@ def _property_taxes_meur(sim, y_str: str, w_sub: np.ndarray) -> dict[str, float]
 # gives part-timers the full rate, so it cannot place the change by household.
 _EMPLOYER_LEVERS = ("cotis_patronales_delta",)
 
+# Benefits of policyengine-fr's disposable income that follow prices (family entity, monthly)
+_INDEXED_BENEFITS = (
+    "allocations_familiales",
+    "allocation_soutien_familial",
+    "rsa",
+    "prime_activite",
+    "aspa",
+    "apl",
+)
+
 COVERAGE_NOTE = (
     "Effet statique annuel par ménage, réformes pleinement en place (législation 2025). Inclus : impôts directs, cotisations et "
     "prestations calculés par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de "
-    "financement : 65,1 % du rendement budgétaire, part payée par les ménages selon la DG "
-    "Trésor, répartie par la table d'incidence par décile de niveau de vie ; ce montant est trop bas "
-    "d'environ 14 %, et la hausse des pensions et prestations qui suit celle des prix n'est pas "
-    "déduite), la taxe sur la valeur "
+    "financement : 75,8 % du rendement budgétaire, part payée par les ménages selon la DG "
+    "Trésor, répartie par la table d'incidence par décile de niveau de vie), la revalorisation "
+    "des pensions et prestations qui suit la hausse des prix (20 % du rendement, à partir de la "
+    "2e année), la taxe sur la valeur "
     "du sol incrémentale qui finance des baisses de cotisations (incidence statutaire : "
     "propriétaires du sol), les réductions de pensions Équinoxe et le recul de l'âge légal "
     "(totaux du budget, répartis selon les pensions du panel, nets des impôts et prestations qui "
@@ -598,12 +609,22 @@ def compute_panel_incidence_with_policyengine(
         reform_cls, active_reforms = _compose_reforms(lever_values)
         if reform_cls is None:
             ndv_ref = ndv_base
+            sim_ref = sim_base
             prop_ref_meur = dict(prop_base_meur)
         else:
             tbs_ref = reform_cls(CountryTaxBenefitSystem(strict_years=False))
             sim_ref = SimulationBuilder().build_from_entities(tbs_ref, data)
             ndv_ref = np.asarray(sim_ref.calculate("revenu_disponible", y_str), dtype=np.float64)
             prop_ref_meur = _property_taxes_meur(sim_ref, y_str, w_sub)
+
+        # Benefits that follow prices, one family per household in the panel
+        indexed_benefits = sum(
+            (
+                np.asarray(sim_ref.calculate_add(var, y_str), dtype=np.float64)
+                for var in _INDEXED_BENEFITS
+            ),
+            np.zeros_like(ndv_base),
+        )
 
         # Employer savings, lever by lever, for the long-run wage view. policyengine-fr gives
         # who saves (per worker, net of the minimum-wage relief, under next year's law, where
@@ -692,23 +713,29 @@ def compute_panel_incidence_with_policyengine(
     decile_idx = np.searchsorted(np.asarray(cuts), ndv_uc, side="right")
 
     # VAT: the incidence table (% of disposable income per point, by niveau-de-vie decile) gives
-    # the pattern across deciles; its total is scaled so households pay VAT_HOUSEHOLD_SHARE of
-    # the budget yield per point (on the panel the raw table alone gives ~58 % of it).
+    # the pattern across deciles; its total is scaled to the households' part of the budget yield
+    # (on the panel the raw table alone gives ~59 % of the yield, against 75.8 %).
     vat_pct_per_pt = np.asarray(params_for("tva").incidence_pct_income_per_pt, dtype=np.float64)
     vat_raw_per_pt = (vat_pct_per_pt[decile_idx] / 100.0) * np.maximum(ndv_insee, 0.0)
     raw_total_md = float(np.sum(w_sub * vat_raw_per_pt)) / 1e9
-    vat_scale = (
-        VAT_HOUSEHOLD_SHARE * YIELD_TVA_NORMAL_MD_PER_PT / raw_total_md
-        if raw_total_md > 0.0
-        else 0.0
-    )
+    vat_scale = vat_paid_total_md(1.0) / raw_total_md if raw_total_md > 0.0 else 0.0
     delta_vat = -vat_scale * vat_points * vat_raw_per_pt
+    # Pensions and benefits then follow prices. Split by pensions before the cuts above, so that
+    # this column does not depend on them.
+    delta_indexation = indexation_gain(
+        pensions.sum(axis=0),
+        indexed_benefits,
+        w_sub,
+        vat_points=vat_points,
+    )
     # Incremental land-value tax, statutory incidence on land owners.
     delta_lvt = -lvt_incremental_rate * panel.valeur_terrain[idx]
     raw_lvt_md = -float(np.sum(w_sub * delta_lvt)) / 1e9
     if lvt_incremental_total_md is not None and raw_lvt_md > 0.0:
         delta_lvt *= lvt_incremental_total_md / raw_lvt_md  # budget total, land-value split
-    delta_total = delta_direct + delta_vat + delta_lvt + delta_equinoxe + delta_legal_age
+    delta_total = (
+        delta_direct + delta_vat + delta_indexation + delta_lvt + delta_equinoxe + delta_legal_age
+    )
     # Long-run view only: the passed-on share of employer savings, as net pay (before IR).
     # Only private employees count above: policyengine-fr applies private-sector employer rates
     # to every wage, but civil servants and the self-employed do not pay them (a 1-pt cut saves
@@ -719,6 +746,7 @@ def compute_panel_incidence_with_policyengine(
     delta_long_run = delta_total + delta_wage
     r_wage_meur = float(np.sum(w_sub * delta_wage)) / 1e6 + 0.0
     r_tva_meur = -float(np.sum(w_sub * delta_vat)) / 1e6 + 0.0
+    indexation_meur = float(np.sum(w_sub * delta_indexation)) / 1e6 + 0.0
     r_lvt_inc_meur = -float(np.sum(w_sub * delta_lvt)) / 1e6 + 0.0
     r_equinoxe_meur = -float(np.sum(w_sub * delta_equinoxe)) / 1e6 + 0.0
     r_legal_age_meur = -float(np.sum(w_sub * delta_legal_age)) / 1e6 + 0.0
@@ -740,6 +768,7 @@ def compute_panel_incidence_with_policyengine(
             "eur_yr": round(mean_total, 1),
             "eur_yr_direct": round(mean(delta_direct), 1),
             "eur_yr_tva": round(mean(delta_vat), 1),
+            "eur_yr_tva_indexation": round(mean(delta_indexation), 1),
             "eur_yr_tvs_incr": round(mean(delta_lvt), 1),
             "eur_yr_equinoxe": round(mean(delta_equinoxe), 1),
             "eur_yr_age_legal": round(mean(delta_legal_age), 1),
@@ -770,6 +799,7 @@ def compute_panel_incidence_with_policyengine(
         vat_points=vat_points,
         r_tva_meur=r_tva_meur,
         vat_scale_to_budget=vat_scale,
+        tva_indexation_meur=indexation_meur,
         lvt_incremental_rate=lvt_incremental_rate,
         r_lvt_incremental_meur=r_lvt_inc_meur,
         r_equinoxe_meur=r_equinoxe_meur,

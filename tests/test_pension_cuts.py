@@ -167,6 +167,7 @@ def test_household_table_carries_the_pension_cuts():
         parts = (
             new["eur_yr_direct"]
             + new["eur_yr_tva"]
+            + new["eur_yr_tva_indexation"]
             + new["eur_yr_tvs_incr"]
             + new["eur_yr_equinoxe"]
             + new["eur_yr_age_legal"]
