@@ -19,9 +19,9 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 |---|---|---|---|---|---|
 | Statu quo | −8,2 % / 155,1 % | −18,8 % / 263,5 % | −25,1 % / 313,2 % | −25,1 % / 313,2 % | non / non |
 | Consolidation classique | −6,1 % / 139,0 % | −11,4 % / 196,5 % | −19,9 % / 272,0 % | −22,9 % / 296,6 % | non / non |
-| Choc d'offre + Réforme de l'État | −4,8 % / 128,2 % | −7,8 % / 159,3 % | −21,0 % / 281,1 % | −25,8 % / 318,9 % | non / non |
-| Paquet complet France 2040 | +2,0 % / 73,8 % | +3,1 % / 10,7 % | −7,8 % / 159,8 % | −15,5 % / 235,3 % | oui / non |
-| Paquet complet — variante bascule chilienne | 0,0 % / 106,1 % | +3,4 % / 38,8 % | −13,4 % / 237,0 % | −26,4 % / 340,4 % | oui / non |
+| Choc d'offre + Réforme de l'État | −4,7 % / 128,0 % | −7,8 % / 158,6 % | −21,0 % / 281,1 % | −25,8 % / 318,9 % | non / non |
+| Paquet complet France 2040 | +2,0 % / 73,6 % | +3,1 % / 10,3 % | −7,8 % / 159,8 % | −15,5 % / 235,3 % | oui / non |
+| Paquet complet — variante bascule chilienne | 0,0 % / 105,9 % | +3,4 % / 38,3 % | −13,4 % / 237,0 % | −26,4 % / 340,4 % | oui / non |
 <!-- /table:resultats -->
 
 - **Central** : hypothèses centrales, avec les gains de l'IA.
@@ -30,11 +30,11 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 Ce qu'il faut en retenir :
-- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (96 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 139 % ou 131 %).
-- En bande prudente, il la stabilise aussi, à condition qu'environ 57 % des économies supposées se réalisent.
+- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (96 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 138 % ou 130 %).
+- En bande prudente, il la stabilise aussi, à condition qu'environ 56 % des économies supposées se réalisent.
 - Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 95 % de ces économies se réalisent.
 - La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **stabilise la dette en bande centrale, mais à un niveau plus élevé** que le paquet complet : 32 points de PIB de plus en 2040, 28 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2033 à 2050, l'État reprend chaque année l'équivalent d'environ 90 % des cotisations versées sur les comptes individuels.
-- Le choc d'offre ne la stabilise qu'en bande ambitieuse (90 % du PIB en 2056).
+- Le choc d'offre ne la stabilise qu'en bande ambitieuse (89 % du PIB en 2056).
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
 
 *(Seuils calculés le 24 décembre 2026.)*
@@ -170,8 +170,8 @@ Deux remarques :
 | TVA, taux normal : +1 point | −0,12 / −0,12 | +0,13 / +0,13 | non |
 | CSG : +1 point | −0,39 / −0,39 | +0,32 / +0,33 | non |
 | Impôt sur le revenu : +10 % | −0,49 / −0,49 | −0,01 / +0,04 | oui : l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici |
-| Impôt sur les sociétés : −5 points | +0,50 / +0,49 | −0,15 / −0,18 | oui : les bénéfices ramenés en France ne sont comptés que là-bas |
-| Impôt sur les sociétés : +5 points | −0,50 / −0,49 | +0,09 / +0,19 | oui : les bénéfices déplacés à l'étranger ne sont comptés que là-bas |
+| Impôt sur les sociétés : −5 points | +0,50 / +0,49 | −0,15 / −0,15 | non |
+| Impôt sur les sociétés : +5 points | −0,50 / −0,49 | +0,09 / +0,09 | non |
 | Cotisations patronales : −1 point | +0,31 / +0,29 | −0,07 / −0,08 | non |
 | Assurance chômage : −10 % | +0,32 / +0,31 | +0,26 / +0,24 | non |
 | Âge légal : +1 an | +0,50 / +0,49 | +0,38 / +0,35 | non |
@@ -231,6 +231,7 @@ La trajectoire sans réforme diffère elle aussi (en % du PIB). Le choix d'une t
 | 2026-12-24 | **Équinoxe : montant et répartition** | 17,7 Md€ d'économies brutes par an, au lieu de 20,5. Le tableau des ménages répartit la baisse entre tranches de pension selon la DREES : 56 % au-dessus de 4 000 € par mois, au lieu de 73 %. | L'ancien montant venait d'une note de CapiModel, corrigée depuis : son code et les données de la DREES donnent environ 17,7 Md€. Et notre panel de ménages compte trop de pensions élevées. | [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) |
 | 2026-12-24 | **Emplois liés aux impôts sur le travail** | Un point de cotisations patronales en moins ajoute 0,12 % au PIB par les emplois créés ; un point de CSG en plus en retire 0,16 %. Les allocations chômage économisées ou versées sont comptées. | Le modèle ne comptait que les heures travaillées. Ces valeurs, tirées d'une étude de l'OCDE, ont été retenues pour notre autre simulateur le 23 décembre. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-24 | **Bascule chilienne : coût compté une seule fois (à confirmer)** | Seul ce que la bascule change est compté. Deux doublons disparaissent : la part des retraites que l'État paie déjà, et la fin de l'abattement de 10 %. La variante stabilise maintenant la dette en bande centrale. | La trajectoire sans réforme contient déjà les 56 Md€ que l'État ajoute aux cotisations en 2027. La variante garde une dette plus élevée que le paquet complet, qui reste le paquet principal tant que Patrick n'en décide pas autrement. | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) |
+| 2026-12-24 | **Impôt sur les sociétés et bénéfices déplacés** | Une hausse perd 20 à 24 % de son rendement, car des multinationales déplacent leurs bénéfices. Une baisse en ramène moitié moins. Rien ne revient dans le scénario très pessimiste. | Même règle que notre autre simulateur (décision du 7 décembre). Sans elle, une hausse de 5 points rapportait ici deux fois plus qu'il n'est estimé là-bas. | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -254,6 +255,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Coût statique refonte pente RGDU | 2,14 Md€ | 1 à 3,2 |
 | Économies progressives Équinoxe | 17,7 Md€ | 16,6 à 20,5 |
 | Facteur de coût de transition Suède NDC+PPM | 0,45 part cotis. détournées | 0,25 à 0,7 |
+| Bénéfices ramenés en France par une baisse de l'IS | 0,5 part de ce qu'une hausse ferait partir | 0 à 1 |
 | Économie administrative T3 par unité (#20) | 4,2 Md€/unité | 2 à 5 |
 | Sensibilité ONDAM T3 (#21) | 6 Md€/pp | 4,5 à 7 |
 | Réallocation régalien / éducation T3 (#22) | 3,5 Md€/unité | 1,5 à 4,5 |

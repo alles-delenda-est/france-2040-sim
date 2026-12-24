@@ -23,6 +23,10 @@ Per 1 % of GDP of static cut: IS **1.2** (0.5 – 2.4); production taxes **1.2**
 
 - **0.20 is not absurd.** It is close to what the government's own Mésange model gives (0.22 – 0.24). But it makes the tax cut pay for itself completely (103 %) inside the simulator, which no evidence I read supports as a central case.
 - **0.04 is too low as a central value.** Its formula leaves out two standard mechanisms. Its result does match the most sceptical good empirical study, so it is a fair *lower bound*.
+- **Profit shifting, added on 2026-12-24.** A rise of 5 points raises 13.0 Md€ before any reaction; 24 % (0.8 × the new 30 % rate)
+  leaves the country, 3.1 Md€. A cut of 5 points costs 13.0 Md€ and brings back half of 16 %, 1.0 Md€. The 2-point cut of the packages
+  costs 0.5 Md€ a year less: 0.2 point less debt in 2040 for `paquet_complet_2040`. The lever also stands for production taxes,
+  which do not move profits abroad: for that part the effect is overstated.
 - **The headline results barely move.** Going from 0.20 to 0.10 adds 1.0 point of GDP to 2040 debt in `paquet_complet_2040`; no conclusion flips.
 - **The consensus against corporate tax is real, but it is mostly about harm per euro raised, not about a large GDP effect per rate point** (section 5).
 
@@ -44,7 +48,7 @@ Confidence: moderate that the value lies between 0.04 and 0.20; low on where exa
 
 **Units explain almost none of the gap.** Both models use the same point and the same yield. The gap is economic (section 2).
 
-**Double counting: none found.** In `france-2040-sim`, behavioural erosion covers only income tax and the PFU. In `budget_fr_sim_test`, the IS behavioural term (0.20, halved for cuts) covers profit shifting only.
+**Double counting: none found.** In both models, the IS behavioural term (0.20 at today's rate, halved for cuts) covers profit shifting only. `france-2040-sim` has counted it since 2026-12-24 (`macro/profit_shifting.py`).
 
 **Four things to know about the lever:**
 1. *One-way.* `max(0, -lever)` means a tax **rise** costs no GDP at all. A user testing an IS increase sees receipts and no damage.

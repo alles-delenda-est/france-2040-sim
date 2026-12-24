@@ -55,8 +55,6 @@ KNOWN_GAPS: dict[str, tuple[float, float, str]] = {
         0.05,
         "l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici",
     ),
-    "is_moins_5": (-0.01, -0.03, "les bénéfices ramenés en France ne sont comptés que là-bas"),
-    "is_plus_5": (0.01, 0.10, "les bénéfices déplacés à l'étranger ne sont comptés que là-bas"),
 }
 
 
