@@ -642,7 +642,7 @@ def run_simulation(
             fin_flows["tva"] / (params_for("tva").yield_md_per_pt_2025 * SHARED_YIELD_TO_2026)
         )
         lvt_inc_rate = (
-            lvt_state.tau_inc * (1.0 + lvt_state.delta_v_ratio)
+            lvt_state.tau_inc * (1.0 + lvt_state.delta_v_ratio) / SHARED_YIELD_TO_2026
             if lvt_state.net_yield_md > 0.0
             else 0.0
         )
@@ -659,7 +659,10 @@ def run_simulation(
                 "cotis_patronales_delta": -static_by_lever.get("cotis_patronales_delta", 0.0)
                 / SHARED_YIELD_TO_2026,  # the household table is in 2025 euros
             },
-            lvt_incremental_total_md=lvt_state.net_yield_md if lvt_inc_rate > 0.0 else None,
+            # In 2025 euros too, like the cuts it finances
+            lvt_incremental_total_md=(
+                lvt_state.net_yield_md / SHARED_YIELD_TO_2026 if lvt_inc_rate > 0.0 else None
+            ),
             # Full-effect savings, as the budget books them. The legal-age saving is net of the
             # share that comes back as unemployment, sickness or minimum-income benefits.
             equinoxe_total_md=EQUINOXE_SAVINGS_MD if pension_mode in (1, 3) else 0.0,

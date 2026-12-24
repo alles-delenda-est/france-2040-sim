@@ -125,7 +125,7 @@ is +2.37 that year.
 | Unemployment insurance | 15 % × 0.032 | +0.48 |
 | Legal age | 2.5 years × 0.50 | +1.25 |
 | Housing, corporate, energy, immigration | 0.08 + 2 × 0.10 + 0.10 + 0.75 × 0.20 | +0.53 |
-| VAT | (3 points + 0.37 to finance the relief) × −0.12 | −0.40 |
+| VAT | (3 points + 0.36 to finance the relief) × −0.12 | −0.40 |
 | CSG | 1.5 points × −0.24 | −0.36 |
 | **Hours worked and investment** | | **+2.23** (+4.00 before 2026-12-23) |
 | Jobs, employer contributions | 3.5 points × 0.12 | +0.42 |

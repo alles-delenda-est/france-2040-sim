@@ -53,7 +53,7 @@ AVERAGE_RATE_2025: float = shared_value("dette.i_moy_2025") / 100.0  # paid on t
 REVENUE_RATIO_2026: float = 0.514
 SPENDING_RATIO_2026: float = 0.543
 
-# Growth and inflation from 2029 on. Earlier years are in the yearly GDP path: use gdp_index()
+# Growth and inflation from 2028 on. Earlier years are in the yearly GDP path: use gdp_index()
 # (macro/reference_path.py) to scale an amount with GDP, never a power of these two rates.
 REF_REAL_GROWTH: float = shared_value("macro.g.potentielle") / 100.0
 REF_INFLATION: float = shared_value("macro.pi.long") / 100.0

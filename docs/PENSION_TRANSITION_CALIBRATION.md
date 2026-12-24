@@ -142,7 +142,7 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- /table:pension-headline -->
 
 **In this case the Chile switch adds 35 to 43 points of GDP of debt by 2040.** In the central band it adds 34 points in 2040 and
-32 in 2056, and the package still stabilises debt. In the prudent band it does so only just: the 2056 deficit is 2.98 % of GDP, for a limit of 3 %.
+32 in 2056, and the package still stabilises debt. In the prudent band it does so only just: the 2056 deficit is 2.98 % of GDP, for a limit of 3 %, and 4.32 % without the lower premium we assume for a credible reform ([RISK_PREMIUM](RISK_PREMIUM.md)).
 The flagship uses Équinoxe 2025 alone since 2026-12-18, and **Patrick confirmed that choice on 2026-12-24**. The first reason given, a debt
 never repaid, came from counting the State's share twice and no longer holds. This one does: the switch means a deficit of about 15 % of GDP
 in 2027, and more debt than Équinoxe 2025 alone until 2056 in every band.

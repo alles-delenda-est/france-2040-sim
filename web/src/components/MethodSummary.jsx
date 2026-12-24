@@ -36,7 +36,7 @@ export default function MethodSummary({ parameters, flagship }) {
           <ul>
             <li>
               <strong>Point de comparaison :</strong> la prévision de la Commission européenne à politique
-              inchangée, sans économie non votée.
+              inchangée. Son chiffre de 2027 compte déjà des mesures du projet de budget.
             </li>
             <li>
               <strong>Budget :</strong> les mesures fiscales sont chiffrées par un rendement publié (1 point de

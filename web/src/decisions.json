@@ -262,7 +262,7 @@
   {
     "date": "2026-12-24",
     "sujet": "Une seule trajectoire sans réforme",
-    "choix": "La même que dans notre autre simulateur, année par année. Déficits de la Commission jusqu'en 2028 (5,5, 5,4 et 5,7 % du PIB), puis coût du vieillissement, et autres dépenses en hausse de 0,03 point de PIB par an. Croissance de 1,05 % et inflation de 1,85 % à partir de 2029.",
+    "choix": "La même que dans notre autre simulateur, année par année. Déficits de la Commission jusqu'en 2028 (5,5, 5,4 et 5,7 % du PIB), puis coût du vieillissement, et autres dépenses en hausse de 0,03 point de PIB par an. Croissance de 1,05 % et inflation de 1,85 % à partir de 2028.",
     "raison": "Les deux sites montraient deux avenirs différents pour le même pays. Sans réforme, la dette atteint maintenant 150 % du PIB en 2036 et 171 % en 2040, au lieu de 142 et 155 %.",
     "doc": "DECISION_NO_REFORM_PATH.md",
     "constantes": { "REF_REAL_GROWTH": 0.0105, "REF_INFLATION": 0.0185 }
@@ -278,7 +278,7 @@
   {
     "date": "2026-12-24",
     "sujet": "Crise de la dette",
-    "choix": "Même règle dans nos trois modèles. La prime commence à 119 % du PIB et ne devient jamais négative. Restructuration forcée quand la dette dépasse 250 % du PIB ou quand emprunter coûte 14,5 %. Le site donne cette date, et une date plus proche si les marchés paniquent, au lieu de chiffres de dette.",
+    "choix": "Même règle dans nos trois modèles. La prime commence à 119 % du PIB et ne devient jamais négative. Elle est trois fois plus faible pour une réforme crédible, tant que la dette ne monte pas. Restructuration forcée quand la dette dépasse 250 % du PIB ou quand emprunter coûte 14,5 %. Le site donne cette date, et une date plus proche si les marchés paniquent, au lieu de chiffres de dette.",
     "raison": "Personne ne prêterait à un État endetté à 370 % de son PIB. Les seuils sont des choix, pas des estimations.",
     "doc": "RISK_PREMIUM.md"
   },

@@ -12,7 +12,12 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Literal
 
-from france_2040.shared_assumptions import shared_growth_effect, shared_reference, shared_value
+from france_2040.shared_assumptions import (
+    shared_growth_effect,
+    shared_range,
+    shared_reference,
+    shared_value,
+)
 
 EpistemicStatus = Literal["sourced", "assumption"]
 
@@ -926,6 +931,94 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes="Borne empirique signalée au-delà de 200 % du PIB ; pas de plafond TPI automatique.",
     ),
     ParameterEntry(
+        id="base_rate_new_debt",
+        category="sovereign_risk",
+        label="Taux des nouveaux emprunts avant la prime",
+        value=shared_value("dette.taux_base"),
+        unit="%",
+        epistemic_status="sourced",
+        bounds=shared_range("dette.taux_base"),
+        source="AFT, émissions 2026 (3,71 %) ; marchés mi-décembre (4,2 % environ)",
+        notes="Fourchette sourcée, valeur centrale choisie le 24 décembre 2026.",
+    ),
+    ParameterEntry(
+        id="risk_premium_start",
+        category="sovereign_risk",
+        label="Dette à partir de laquelle la prime commence",
+        value=shared_value("dette.seuil_prime"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="En dessous, aucune prime ni remise.",
+    ),
+    ParameterEntry(
+        id="risk_premium_slope_credible",
+        category="sovereign_risk",
+        label="Pente de la prime pour une réforme crédible",
+        value=shared_value("dette.beta_credible"),
+        unit="pb / pt dette",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Bande prudente : la variante chilienne ne stabilise la dette que grâce à cette remise.",
+    ),
+    ParameterEntry(
+        id="credible_debt_cut_min",
+        category="sovereign_risk",
+        label="Baisse de dette qui rend une réforme crédible",
+        value=shared_value("dette.credit.baisse_min"),
+        unit="pts de PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Dette moyenne 2027–2056, calculée sans prime.",
+    ),
+    ParameterEntry(
+        id="panic_start",
+        category="sovereign_risk",
+        label="Panique des marchés : dette à partir de laquelle la prime accélère",
+        value=shared_value("dette.panique.seuil"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Ne sert qu'à la seconde date de crise et à la ligne « panique ».",
+    ),
+    ParameterEntry(
+        id="panic_slope",
+        category="sovereign_risk",
+        label="Panique des marchés : pente de la prime",
+        value=shared_value("dette.panique.beta"),
+        unit="pb / pt dette",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="5 pb pour une réforme crédible.",
+    ),
+    ParameterEntry(
+        id="restructuring_debt",
+        category="sovereign_risk",
+        label="Restructuration forcée : niveau de dette",
+        value=shared_value("dette.restructuration.dette"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Le modèle ne donne plus de chiffre de dette après cette date.",
+    ),
+    ParameterEntry(
+        id="restructuring_rate",
+        category="sovereign_risk",
+        label="Restructuration forcée : taux des nouveaux emprunts",
+        value=shared_value("dette.restructuration.taux"),
+        unit="%",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Atteint seulement en cas de panique des marchés dans les scénarios publiés.",
+    ),
+    ParameterEntry(
         id="empirical_debt_range_max",
         category="sovereign_risk",
         label="Seuil de domaine empirique dette / PIB",
@@ -952,7 +1045,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes=(
             "Bornes : rapport des bas (15/30) et des hauts (50/60) de fourchette. S'applique aussi "
             "au statu quo. Pèse surtout sur l'écart avec le statu quo : sur ces bornes, l'écart de "
-            "dette 2056 entre le choc d'offre et le statu quo varie de 17 points de PIB, contre 7,5 "
+            "dette 2040 entre le choc d'offre et le statu quo varie de 3,2 points de PIB, contre 2,3 "
             "entre les options « sans effet » et « poids relevés » (bande centrale)."
         ),
     ),

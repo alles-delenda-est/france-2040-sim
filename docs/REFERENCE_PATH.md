@@ -89,7 +89,7 @@ and is never netted as negative debt.
 
 ## Limitations and figures to spot-check
 
-- **Growth is constant from 2029.** The Debt Sustainability Monitor uses 0.7 % a year to 2036, against 1.05 % here.
+- **Growth is constant from 2028.** The Debt Sustainability Monitor uses 0.7 % a year to 2036, against 1.05 % here.
 - **Debt in 2036 is about 6 points above the Commission's projection** (144 %), which dates from its autumn 2025 forecast.
 - **The Commission's forecast predates the final budget**, adopted on 18 December. Its next forecast, in spring, should replace it, in one place:
   the shared file.

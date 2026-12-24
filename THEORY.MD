@@ -30,7 +30,8 @@ too small.
   roughly halve the savings the flagship needs, which is why they must not be there by default.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
   keeps paying legacy pensions. Added to Équinoxe 2025 and borrowed for, it stabilises debt in the central band, but more than 30 points
-  of GDP higher than Équinoxe 2025 alone, and only just in the prudent band. It works only because levies take back 80 to 92 % of what goes into the funds.
+  of GDP higher than Équinoxe 2025 alone, and only just in the prudent band, thanks to
+  the lower premium we assume for a credible reform. It works only because levies take back 80 to 92 % of what goes into the funds.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
   the interest snowball. A tax pays as you go, but at rates never observed (about 45 VAT points or
   19 CSG points in 2027).
@@ -40,7 +41,8 @@ too small.
   is in the panel.
 - **Copied numbers drift.** Two models of the same taxes disagreed on six standard reforms out of ten (five
   taxes) without anybody noticing, and on what happens without reform. Common values, the yearly path and the crisis rule are now read from
-  `budget_fr_sim_test`. A test runs the same reforms and the same path in both: no difference is left.
+  `budget_fr_sim_test`. A test runs the same reforms and the same path in both, and finds the same
+  results within rounding. A crisis year can still differ by one, probably because reforms are phased in over four years here.
 - **Reduced forms are curve fits.** The pension module replays CapiModel's own flows and must be refitted
   whenever CapiModel changes.
 

@@ -11,7 +11,10 @@ The numbers are read from the shared file of `budget_fr_sim_test`, not typed her
    negative**: when debt falls below 119 %, new debt still costs 4.0 %.
 3. **A credible reform pays 0.01 point instead of 0.03.** A reform counts as credible if, without any premium, it lowers average debt in
    2027–2056 by at least 10 points of GDP. The lower premium applies only in years after debt has stopped rising, and up to 200 % of GDP.
-   In practice it hardly ever matters: when debt falls it is soon below 119 %, where there is no premium at all.
+   **It decides the verdict on the Chile variant in the prudent band.** Its debt stays between 130 and 150 % of GDP for years. With the lower
+   premium its 2056 deficit is 2.98 % of GDP, just under the 3 % limit. With the ordinary one it would be 4.32 %, and debt would not be stabilised. The
+   same holds there when the reduced VAT rates pay for the switch (2.55 against 3.25 %). The full package does not need it in any band: its
+   debt falls below 119 %, where there is no premium at all.
 4. **The total rate stops at 15 %.** This is a limit of the calculation, not a forecast.
 5. **If markets panic** (preset `panique`), the premium above 150 % of GDP is 0.25 point for each point of debt above 150 % (0.05 for a credible
    reform). Below 150 % nothing changes.

@@ -6,7 +6,7 @@ function SvgTrajectoryChart({ title, unit, seriesList: all, refLineY = null }) {
   const seriesList = all.map((s) => ({
     ...s,
     points: s.points.filter((p) => Number.isFinite(p.y)),
-    stopped: s.points.some((p) => !Number.isFinite(p.y)),
+    stopped: Boolean(s.crisisYear),
   }))
   const width = 560
   const height = 220
@@ -131,7 +131,11 @@ function KpiCard({ kind, tag, tagClass = '', result, children }) {
   const at = (year) => result.apu_rows.find((r) => r.year === year)
   const [y40, y56] = [at(2040), at(2056)]
   const crisis = crisisText(result)
-  const debt = (y) => (y?.debt_pct_gdp === null ? fmtDebt(y, result) : `${fmtDebt(y, result)} %`)
+  // A figure takes " %"; "restructurée vers 2049" and "0 (excédent 425 Md€)" do not
+  const debt = (y) => {
+    const text = fmtDebt(y, result)
+    return /[a-z]/i.test(text) ? text : `${text} %`
+  }
   return (
     <div className={`kpi-card ${kind}`}>
       <div className="kpi-badge-row">
@@ -251,6 +255,7 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
   const seriesOf = (field) =>
     lines.map(({ result, ...line }) => ({
       ...line,
+      crisisYear: result.restructuring_year,
       points: result.apu_rows.map((r) => ({ x: r.year, y: r[field] })),
     }))
   const debtSeries = seriesOf('debt_pct_gdp')

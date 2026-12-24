@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import pytest
 
+from france_2040 import simulator
 from france_2040.config import RATE_STAR
-from france_2040.macro.apu_e1_e12 import issuance_rate
+from france_2040.macro.apu_e1_e12 import Restructuring, issuance_rate
+from france_2040.macro.pensions import project_pension_module
+from france_2040.macro.reference_path import gdp_index
 from france_2040.macro.risk_premium import (
     DEFAULT_RISK_PREMIUM,
     RISK_PREMIUM_PRESETS,
@@ -13,6 +16,11 @@ from france_2040.macro.risk_premium import (
     risk_premium,
 )
 from france_2040.panel.generator import build_synthetic_panel
+from france_2040.parameters import (
+    AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP,
+    PARAMETER_BY_ID,
+    SHARED_YIELD_TO_2026,
+)
 from france_2040.presets import PRESET_BY_ID
 from france_2040.simulator import (
     SimulationRequest,
@@ -140,3 +148,105 @@ def test_a_package_that_lowers_debt_enough_avoids_the_restructuring(panel):
     res = run_simulation(SimulationRequest(levers=p.levers, financement=p.financement), panel=panel)
     assert res.restructuring is None and res.restructuring_if_panic is None
     assert res.is_solvent_2056
+
+
+def _preset(preset_id: str, **options) -> SimulationRequest:
+    p = PRESET_BY_ID[preset_id]
+    return SimulationRequest(levers=p.levers, financement=p.financement, **options)
+
+
+@pytest.mark.parametrize(
+    ("preset_id", "year"), [("consolidation_classique", 2053), ("choc_offre_etat", 2055)]
+)
+def test_no_discount_while_debt_keeps_rising(panel, preset_id, year):
+    """Both lower debt by more than 10 points, but debt rises every year: full premium."""
+    res = run_simulation(_preset(preset_id, band="prudent"), panel=panel)
+    assert res.restructuring.year == year
+
+
+def _credible_flags(monkeypatch, panel, request) -> set[bool]:
+    """What the published run and the panic run were told about the package."""
+    seen, real = [], simulator.project_apu_e1_e12
+
+    def spy(**kwargs):
+        seen.append((kwargs["risk_premium_preset"], kwargs["credible"]))
+        return real(**kwargs)
+
+    monkeypatch.setattr(simulator, "project_apu_e1_e12", spy)
+    run_simulation(request, panel=panel)
+    return {credible for preset, credible in seen if preset != "aucune"}
+
+
+def test_credible_means_ten_points_less_debt_without_any_premium(monkeypatch, panel):
+    """VAT +3 points lowers average debt by about 6 points without premium, but by about 18 with the
+    high one: not credible. The full package is far beyond 10 points."""
+    vat = SimulationRequest(levers={"tva_normal": 3.0}, financement={}, risk_premium="elevee")
+    assert _credible_flags(monkeypatch, panel, vat) == {False}
+    assert _credible_flags(monkeypatch, panel, _preset("paquet_complet_2040")) == {True}
+
+
+def test_chile_variant_in_the_prudent_band_needs_the_discount(monkeypatch, panel):
+    """docs/RISK_PREMIUM.md says so. If this changes, so must the text."""
+    request = _preset("paquet_complet_variante_chili", band="prudent")
+    assert run_simulation(request, panel=panel).is_solvent_2056
+    monkeypatch.setattr(simulator, "CREDIBLE_DEBT_CUT_PTS", 1e9)
+    without = run_simulation(request, panel=panel)
+    assert not without.is_solvent_2056
+    assert without.apu_rows[-1].maastricht_balance_pct_gdp == pytest.approx(-4.32, abs=0.05)
+    full = run_simulation(_preset("paquet_complet_2040", band="prudent"), panel=panel)
+    assert full.is_solvent_2056
+
+
+def test_a_restructured_debt_is_never_called_stabilised(monkeypatch, panel):
+    crisis = Restructuring(2040, "dette", 251.0, 8.0)
+    monkeypatch.setattr(simulator, "find_restructuring", lambda rows: crisis)
+    assert not run_simulation(_preset("paquet_complet_2040"), panel=panel).is_solvent_2056
+
+
+def test_legal_age_and_pension_allowance_worked_example():
+    """Legal age, one more year: 4.95 Md in 2025 euros x 1.0286 = 5.09 in 2026 euros.
+    Pension allowance: 5.0 Md, of which 1.3 is already in the path without reform = 3.7."""
+    assert AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP * SHARED_YIELD_TO_2026 == pytest.approx(5.09, abs=0.01)
+    one_year = project_pension_module(
+        pension_mode=0,
+        age_legal=simulator.REFERENCE_LEGAL_AGE + 1.0,
+        indexation_pensions_pp=0.0,
+        hlm_cdc_annual_md=0.0,
+    )
+    row = next(r for r in one_year.rows if r.year == 2050)
+    assert row.age_effect_md / gdp_index(2050) == pytest.approx(5.09, abs=0.01)
+    yields = simulator._estimate_lever_impacts_2026_md(
+        {"ir_abattement_pensions": 1.0}, {}, "central", sigma_zero_floor=False, cap_rate=1.0
+    )[0]
+    assert yields["ir_abattement_pensions"] == pytest.approx(3.7)
+
+
+def test_household_table_uses_the_same_euros_for_a_tax_cut_and_the_tax_that_pays_for_it(
+    monkeypatch, panel
+):
+    """Full package: 3.5 points of employer contributions x 7.4 = 25.9 Md in 2025 euros, financed by
+    the land tax. The table must take 25.9 from landowners too, not 26.6 (2026 euros)."""
+    seen = {}
+
+    def fake(_panel, _levers, **kwargs):
+        seen.update(kwargs)
+
+    monkeypatch.setattr(simulator, "compute_panel_incidence_with_policyengine", fake)
+    run_simulation(_preset("paquet_complet_2040", run_policyengine_microsim=True), panel=panel)
+    saving = seen["employer_saving_budget_md"]["cotis_patronales_delta"]
+    assert saving == pytest.approx(3.5 * 7.4)
+    assert seen["lvt_incremental_total_md"] == pytest.approx(saving, abs=0.01)
+
+
+def test_the_public_catalogue_shows_the_crisis_rule():
+    values = {
+        "base_rate_new_debt": 4.0,
+        "risk_premium_start": 119.0,
+        "risk_premium_slope_credible": 1.0,
+        "credible_debt_cut_min": 10.0,
+        "panic_start": 150.0,
+        "panic_slope": 25.0,
+        "restructuring_debt": 250.0,
+        "restructuring_rate": 14.5,
+    }
+    assert {k: PARAMETER_BY_ID[k].value for k in values} == values

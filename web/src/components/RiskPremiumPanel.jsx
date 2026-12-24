@@ -50,7 +50,7 @@ export default function RiskPremiumPanel(props) {
           {groups.map((g) => (
             <tbody key={g.title}>
               <tr>
-                <th scope="rowgroup" colSpan={6}>
+                <th scope="rowgroup" colSpan={6} style={{ textAlign: 'left' }}>
                   {g.title}
                 </th>
               </tr>
@@ -62,7 +62,7 @@ export default function RiskPremiumPanel(props) {
                   </th>
                   <td>{fmtDebt(yearOf(s, 2040), s, 0)}</td>
                   <td>{fmtDebt(yearOf(s, 2056), s, 0)}</td>
-                  <td>{fmt(s.max_new_debt_rate_pct, 1)} %</td>
+                  <td>{fmt(s.max_new_debt_rate_pct, 2)} %</td>
                   <td>{s.first_year_beyond_empirical_range ?? '—'}</td>
                   <td>{crisisYears(s)}</td>
                 </tr>

@@ -12,7 +12,7 @@ Current figures are in [METHODOLOGIE](METHODOLOGIE.md), section 2. The rest of t
 | Full package, central band, debt 2040 / 2056 | 88 / 50 % | **87 / 52 %** | With the crisis rule, a falling debt no longer lowers the rate below 4.0 % |
 | Share of the assumed savings it needs, central / prudent | 48 / 88 % | **55 / 94 %** | Same reason, and part of the pension allowance was already in the path |
 | Supply shock, ambitious band | not stabilised | not stabilised | |
-| Chile variant, prudent band | not stabilised | **stabilised, only just** (deficit 2.98 %, limit 3 %) | Yields now counted in euros of 2026 |
+| Chile variant, prudent band | not stabilised | **stabilised, only just** (deficit 2.98 %, limit 3 %) | Yields now counted in euros of 2026, and a lower premium for a credible reform. Without either one, it fails |
 
 **One correction to the note.** The Commission's 2027 deficit (5.4 %) already counts draft-budget measures worth about 0.8 % of GDP. "No unvoted savings" is
 right for 2028, not fully for 2027.

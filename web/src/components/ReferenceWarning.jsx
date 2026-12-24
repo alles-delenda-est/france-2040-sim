@@ -32,8 +32,8 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
       <p>
         Chaque paquet est mesuré par rapport à une trajectoire « sans réforme ». Ce simulateur
         utilise par défaut la <strong>trajectoire de la Commission européenne à politique
-        inchangée</strong> (déficit 5,5 % en 2026, 5,4 % en 2027, 5,7 % en 2028) : aucune économie
-        non encore votée n&apos;est comptée. La <strong>trajectoire officielle</strong> du
+        inchangée</strong> (déficit 5,5 % en 2026, 5,4 % en 2027, 5,7 % en 2028). Le chiffre de 2027
+        compte déjà des mesures du projet de budget, mais aucune autre économie n&apos;est supposée ensuite. La <strong>trajectoire officielle</strong> du
         gouvernement (PLF 2027 : 5,4 % en 2026 → 2,8 % en 2029) n&apos;est montrée qu&apos;à titre
         de comparaison : c&apos;est un <strong>plan</strong>, qui suppose environ 3 points de PIB de
         mesures non encore votées, et aucune trajectoire officielle n&apos;existe après 2029.
