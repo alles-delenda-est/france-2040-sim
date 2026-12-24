@@ -33,8 +33,9 @@ The rate applies to the whole pension. Saving = rate × pensions paid in the bra
   retirees by 100 € bracket of gross direct pension, end 2020. We read the bars, and used
   two figures DREES prints: the top 1 % starts at 5,150 € and averages 6,470 €. Every pension is then raised by 16.5 %, to 2026.
 - **Check against the text of the same page:** mean 1,535 € (DREES: 1,532 €); 33.4 % of retirees at 1,000 € or less (DREES: 34 %);
-  but only 7.2 % above 3,000 € (DREES: 8 %). We found no explanation for this last gap. Raising our share to 7.5 or 8.0 % would give
-  18.1 or 18.8 Md€ instead of 17.7, with about the same split (56 to 57 % above 4,000 €).
+  but only 7.2 % above 3,000 € (DREES: 8 %). Counted from 2,900 €, the bars give the three shares DREES prints
+  (8 % of retirees, 3 % of women, 14 % of men), so its sentence may include one bracket too many; this is not confirmed. If 8 % is
+  right, the saving would be about 18.8 Md€ instead of 17.7, with about the same split (57 % above 4,000 €).
 - **Range: 16.6 to 20.5 Md€.** Low: pensions raised to the end of 2024 only. High: the former value, from a CapiModel note
   since corrected to 17.7; kept as the top of the range because of the next point and the gap above. CapiModel's code gives 16.7 with 17 million retirees and 17.7 with 18 million.
 - **Survivors' pensions are left out**, so the true saving may be higher.
