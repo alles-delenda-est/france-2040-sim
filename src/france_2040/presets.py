@@ -74,7 +74,7 @@ PRESETS: tuple[PresetSpec, ...] = (
             "is_impots_prod": -2.0,
             "travail_licenciement": 0.75,
             "travail_assurance_chomage": -15.0,
-            # Équinoxe (decision 2026-12-18): with the CapiModel double count fixed, the Chile
+            # Équinoxe (decision 2026-12-18, to confirm): the reason given then was that the Chile
             # switch's transition debt is never repaid within the horizon (see
             # docs/PENSION_TRANSITION_CALIBRATION.md); the Chile variant is kept below.
             "pension_mode": 1.0,
@@ -100,7 +100,7 @@ PRESETS: tuple[PresetSpec, ...] = (
     PresetSpec(
         id="paquet_complet_variante_chili",
         label="Paquet complet — variante bascule chilienne",
-        tagline="Pour comparaison : le paquet complet avec la bascule en capitalisation « à la chilienne » (CapiModel) au lieu d'Équinoxe seul. La dette de transition n'est pas remboursée d'ici 2056.",
+        tagline="Pour comparaison : le paquet complet avec la bascule en capitalisation « à la chilienne » (CapiModel) au lieu d'Équinoxe seul. Financée par l'emprunt : plus de dette qu'avec Équinoxe seul en 2040 comme en 2056 (bande centrale).",
         levers={
             "af_deplafonnement": 1.0,
             "ir_plafond_qf": 1.5,

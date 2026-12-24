@@ -27,11 +27,11 @@ too small.
   2056). In the very pessimistic case it needs about 95 % of them: with half it fails. Growth and savings
   are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
-  keeps paying legacy pensions. The transition debt is never repaid within the horizon. Added
-  to Équinoxe and borrowed for, it no longer stabilises debt even in the central band.
+  keeps paying legacy pensions. Added to Équinoxe and borrowed for, it stabilises debt in the central band, but about 30 points
+  of GDP higher than Équinoxe alone. It works only because levies take back about 90 % of what goes into the funds.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
-  the interest snowball. A tax pays as you go, but at rates never observed (about 51 VAT points or
-  22 CSG points in 2027).
+  the interest snowball. A tax pays as you go, but at rates never observed (about 45 VAT points or
+  19 CSG points in 2027).
 - **Who pays and how much are two different calculations.** Budget yields give *how much*;
   policyengine-fr gives *who pays*. The household table is only as good as the panel's top tail and its
   tax inputs. A revenue-neutral swap such as the land tax looks neutral only if *every* tax it abolishes
@@ -67,9 +67,11 @@ too small.
   still explodes today, but for a documented reason: r > g with an ageing drift and a debt premium.
 - **The government plan contains about 3 points of GDP of unvoted effort.** Measuring a package against it
   would count that effort twice.
-- **CapiModel double-counted its earmarked resources.** Once fixed, the Chile transition no longer pays
-  for itself. That moved the flagship to Équinoxe. Calibrate only against GitHub `main`: a stale local copy
-  had been used first.
+- **A reform must be charged only for what it changes (2026-12-24).** CapiModel looks at the pension system alone, so its deficit
+  includes what the State already pays (56 Md€ in 2027). Our no-reform path pays it too: the Chile switch was charged twice. "It nets to
+  zero inside general government" was true of the transfer, not of the gap it fills. Corrected, the switch stabilises debt in
+  the central band, and the reason given for choosing Équinoxe on 18 December no longer holds as stated. First-year test: the switch costs
+  the contributions that leave, no more. Calibrate only against GitHub `main`: a stale local copy had been used first.
 - **The top 0.1 % "gain" was a panel artefact.** Unrealistic pensions and rents hid taxes missing from the
   panel; two errors had cancelled out. Fixing one alone made the result worse.
 - **Costings that depend on hourly pay need a full-time-equivalent distribution.** The minimum-wage lever
@@ -80,7 +82,7 @@ too small.
 - **A tax cannot be good for growth when cut and neutral when raised (2026-12-23).** The first growth
   coefficients were undocumented and one-sided: cuts raised GDP, VAT and CSG rises cost nothing, and the
   energy effect cited a paper on AI, already counted elsewhere. Sourced, two-sided values cut the reform
-  growth of the flagship from 4.0 % to 2.6 % of GDP. Its conclusion holds; the Chile variant's does not.
+  growth of the flagship from 4.0 % to 2.6 % of GDP. Its conclusion holds.
 - **An "intensity" hides what is being assumed (2026-12-24).** "Full intensity" of housing reform added 0.40 % to GDP. Put in
   homes, at the value now used, that would take about 500,000 more a year, on top of 320,000. A lever needs a unit someone can check.
 - **Check a borrowed figure against its source's own code (2026-12-24).** Équinoxe's 20.5 Md€ came from a CapiModel note, since corrected; CapiModel's
