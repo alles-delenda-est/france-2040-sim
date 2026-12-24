@@ -24,7 +24,7 @@ too small.
 - **Three assumptions carry the flagship.** Its central result (75 % of GDP of debt in 2040) rests on
   growth effects of the reforms (about 2.2 % of GDP, tax rises deducted), assumed spending savings, and AI
   gains (about 2.3 %). In the central band debt stabilises even with none of the savings (100 % of GDP in
-  2056). In the very pessimistic case it needs about 81 % of them: with half it fails. Growth and savings
+  2056). In the very pessimistic case it needs about 80 % of them: with half it fails. Growth and savings
   are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
   keeps paying legacy pensions. The transition debt is never repaid within the horizon. Added
@@ -80,7 +80,7 @@ too small.
   energy effect cited a paper on AI, already counted elsewhere. Sourced, two-sided values cut the reform
   growth of the flagship from 4.0 % to 2.6 % of GDP. Its conclusion holds; the Chile variant's does not.
 - **An "intensity" hides what is being assumed (2026-12-24).** "Full intensity" of housing reform added 0.40 % to GDP. Put in
-  homes, that meant about 500,000 more a year, on top of 320,000. A lever needs a unit someone can check.
+  homes, at the value now used, that would take about 500,000 more a year, on top of 320,000. A lever needs a unit someone can check.
 - **Check a borrowed figure against its source's own code (2026-12-24).** Équinoxe's 20.5 Md€ came from a CapiModel note; CapiModel's
   code and the DREES pension distribution both give about 17.7. And a fitted module hides its inputs: the Chile switch had been
   fitted with the 20.5 inside, so the two have to move together.

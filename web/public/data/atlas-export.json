@@ -765,7 +765,7 @@
         0.6
       ],
       "source": "Calcul de budget_fr_sim_test \u00e0 partir de Combes et al. (2012) : des actifs s'installent pr\u00e8s de meilleurs emplois. Rep\u00e8re : Greaney (2026)",
-      "notes": "100 000 logements commenc\u00e9s de plus par an, en zone tendue, contre environ 320 000 aujourd'hui. La part des logements occup\u00e9s par des actifs venus d'ailleurs (25 \u00e0 75 %) est suppos\u00e9e. Le calcul donne 0,05 / 0,19 / 0,60 ; la valeur centrale est abaiss\u00e9e \u00e0 0,08, car il omet les co\u00fbts de congestion et d\u00e9passe le rep\u00e8re am\u00e9ricain. Non compt\u00e9 : les loyers des nouveaux logements, qui augmentent le PIB mais presque pas les recettes. Remplace 0,40 (transpos\u00e9 du Royaume-Uni, sans nombre de logements)."
+      "notes": "100 000 logements commenc\u00e9s de plus par an, en zone tendue, contre environ 320 000 aujourd'hui. La part des logements occup\u00e9s par des actifs venus d'ailleurs (25 \u00e0 75 %) est suppos\u00e9e. Le calcul donne 0,05 / 0,19 / 0,60 ; la valeur centrale est abaiss\u00e9e \u00e0 0,08, car il omet les co\u00fbts de congestion et d\u00e9passe le rep\u00e8re am\u00e9ricain. Non compt\u00e9 : les loyers des nouveaux logements, qui augmenteraient le PIB mais presque pas les recettes. Remplace 0,40 (transpos\u00e9 du Royaume-Uni, sans \u00e9quivalent en logements pour la France)."
     },
     {
       "id": "growth_energy",
@@ -779,7 +779,7 @@
         0.3
       ],
       "source": "Aucune \u00e9tude ne chiffre cette r\u00e9forme. Rep\u00e8res : La Fabrique de l'industrie (2023), une \u00e9lectricit\u00e9 10 % moins ch\u00e8re vaut environ 0,01 % du PIB pour l'industrie ; FMI, WP/25/104",
-      "notes": "Valeur choisie par le mod\u00e8le (d\u00e9cision du 24 d\u00e9cembre 2026). Remplace 0,45, dont la source cit\u00e9e (FMI, WP/25/67) porte sur l'IA, compt\u00e9e \u00e0 part. Avec le logement, le total central (0,5 %) reste sous le maximum du FMI (0,7 %)."
+      "notes": "Valeur choisie par le mod\u00e8le (d\u00e9cision du 24 d\u00e9cembre 2026). Remplace 0,45, dont la source cit\u00e9e (FMI, WP/25/67) porte sur l'IA, compt\u00e9e \u00e0 part. Avec le logement, le total central (0,18 %) reste sous le maximum du FMI (0,7 %)."
     },
     {
       "id": "growth_immigration",

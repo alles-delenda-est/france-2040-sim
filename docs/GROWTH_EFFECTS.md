@@ -44,16 +44,17 @@ Patrick decided all three on 2026-12-24: housing with a new unit and value, ener
 more starts a year, in areas where housing is scarce. France starts about 320,000 a year (410,300 in 2019, 279,700 in 2025). The
 supply shock sets the lever at 0.75, so 75,000 homes and +0.06 %.
 
-The value is the one chosen in `budget_fr_sim_test` (item 13 of its December 2026 decisions, research note R3). It counts one
-channel: people who move closer to better-paid jobs. For 100,000 more starts a year, over 13 years:
+The value is the one chosen for `budget_fr_sim_test` (item 13 of the December 2026 decisions, not yet in its engine; internal
+research note R3). It counts one channel: people who move closer to better-paid jobs. For 100,000 more starts a year, over 13 years:
 
 | Step | Low | Middle | High |
 |---|---|---|---|
 | Extra homes | 1.3 M | 1.3 M | 1.3 M |
-| Workers per home | 0.6 | 0.8 | 1.0 |
+| Workers per home (assumption) | 0.6 | 0.8 | 1.0 |
 | Share who come from another area (assumption, no source) | 25 % | 50 % | 75 % |
 | Workers who move, as a share of 29.5 M jobs | 0.66 % | 1.76 % | 3.31 % |
-| Productivity gain for each (Combes et al. 2012: 0.02 to 0.05 per unit of log city size) | 7.2 % | 10.8 % | 18.1 % |
+| Productivity gain per unit of log city size (Combes et al. 2012 find 0.02 to 0.10; lower part used) | 0.02 | 0.03 | 0.05 |
+| × size gap between the two areas, ln(13 M / 0.35 M) = 3.61 (assumption) | 7.2 % | 10.8 % | 18.1 % |
 | Effect on GDP | **0.05 %** | 0.19 % | **0.60 %** |
 
 The central value is **0.08 %**, not 0.19 %, for two reasons. The calculation leaves out congestion costs, which are about as
@@ -61,14 +62,16 @@ large as the gains (Combes, Duranton and Gobillon 2019). And 0.19 % is about fiv
 is a judgement, near the bottom of the range.
 
 It replaces 0.40 %, taken from the UK Office for Budget Responsibility's view of the English planning reform. That figure had no
-number of homes for France: at 0.08 % per 100,000, it would take 500,000 more a year. Much of it also comes from higher productivity in
-construction, not from the homes themselves.
+equivalent in homes for France: at 0.08 % per 100,000, it would take 500,000 more a year. The OBR also says that about two thirds of its
+first estimate (+0.2 % by 2029-30) comes from higher productivity in construction, not from the homes themselves (article below).
 
 Limits:
-- **Rents of the new homes are not counted.** They raise GDP, by roughly 0.3 % for a million homes (our estimate), but bring in
-  little tax, because most are rents that owners "pay" themselves.
-- **Timing.** `budget_fr_sim_test` spreads the effect over 15 years, this model over 8 as for every reform. By 2040 the two are
-  close (92 % of the effect there); before that, this model is slightly early.
+- **Rents of the new homes are not counted.** They could raise GDP by roughly 0.3 % for a million homes: 310 Md€ of rents a year for
+  about 31 million main homes is 10,000 € each, so 10 Md€. This is our estimate; no study found, and lower rents would offset part
+  of it. They would bring in little tax, because most are rents that owners "pay" themselves.
+- **Timing: this model is early.** Reforms here reach full effect in 2034, after 8 years. The note spreads this one over 15 years, with
+  two years of waiting: 38 % in 2034 and 85 % in 2040. The error is small: the whole housing effect is worth 0.4 point of
+  2040 debt.
 
 **Energy and industrial permits (0.10).** We found no study that measures such a reform. The former 0.45 cited an IMF
 paper (WP/25/67, "AI and Productivity in Europe") about AI, whose gains the model counts separately: it was
@@ -157,6 +160,7 @@ changes a conclusion.
 
 - Housing: `budget_fr_sim_test`, research note R3 (December 2026), which cites Combes et al. (2012, IZA DP 6502), Combes, Duranton and
   Gobillon (2019) and Greaney (2026, AEJ: Macroeconomics); not read again here. Housing starts: SDES.
+- Rents: [Insee](https://www.insee.fr/fr/statistiques/8612568), housing accounts, 2024.
 - OBR, March 2025, planning reforms (former value): press releases, and the OBR's own [article](https://articles.obr.uk/the-supply-side-impact-of-planning-reforms-land-value-uplift-and-construction-sector-productivity/index.html).
 - [IMF WP/25/104](https://www.imf.org/en/publications/wp/issues/2025/05/28/europes-national-level-structural-reform-priorities-567269), Budina et al. (2025): read in the IMF's own summary of the paper.
 - [IMF WP/25/67](https://www.imf.org/en/publications/wp/issues/2025/04/04/ai-and-productivity-in-europe-565924), Misch et al. (2025).

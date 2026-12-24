@@ -719,9 +719,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "aujourd'hui. La part des logements occupés par des actifs venus d'ailleurs (25 à "
             "75 %) est supposée. Le calcul donne 0,05 / 0,19 / 0,60 ; la valeur centrale est "
             "abaissée à 0,08, car il omet les coûts de congestion et dépasse le repère "
-            "américain. Non compté : les loyers des nouveaux logements, qui augmentent le PIB "
-            "mais presque pas les recettes. Remplace 0,40 (transposé du Royaume-Uni, sans nombre "
-            "de logements)."
+            "américain. Non compté : les loyers des nouveaux logements, qui augmenteraient le PIB "
+            "mais presque pas les recettes. Remplace 0,40 (transposé du Royaume-Uni, sans équivalent "
+            "en logements pour la France)."
         ),
     ),
     ParameterEntry(
@@ -739,8 +739,8 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         ),
         notes=(
             "Valeur choisie par le modèle (décision du 24 décembre 2026). Remplace 0,45, dont la source citée (FMI,"
-            " WP/25/67) porte sur l'IA, comptée à part. Avec le logement, le total central (0,5 "
-            "%) reste sous le maximum du FMI (0,7 %)."
+            " WP/25/67) porte sur l'IA, comptée à part. Avec le logement, le total central "
+            "(0,18 %) reste sous le maximum du FMI (0,7 %)."
         ),
     ),
     ParameterEntry(
