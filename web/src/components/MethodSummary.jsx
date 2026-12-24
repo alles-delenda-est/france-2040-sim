@@ -70,7 +70,8 @@ export default function MethodSummary({ parameters, flagship }) {
               versées, mais pas les salaires gagnés en travaillant plus longtemps. Avec Équinoxe, on ne sait pas
               lequel des deux derniers dixièmes (D9 ou D10) perd le plus : cela dépend de la source retenue. La
               revalorisation des pensions et prestations après une hausse de TVA y est comptée en année pleine, alors
-              qu&apos;elle arrive avec un an de retard.
+              qu&apos;elle arrive avec un an de retard. Les aides au logement et l&apos;allocation aux adultes
+              handicapés, absentes du panel, n&apos;y figurent pas.
             </li>
             <li>
               Les gains de l&apos;IA et la part qu&apos;en capte la France sont des hypothèses, comme{' '}
