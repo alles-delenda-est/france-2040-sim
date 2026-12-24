@@ -27,6 +27,7 @@ from france_2040.tax_benefit.pension_cuts import (
 )
 from france_2040.tax_benefit.policyengine_bridge import (
     _panel_pension_losses,
+    _pensions_after_loss,
     compute_panel_incidence_with_policyengine,
     is_policyengine_available,
 )
@@ -97,6 +98,18 @@ def test_legal_age_falls_between_the_two_ages():
 def test_impossible_totals_are_refused(kwargs):
     with pytest.raises(ValueError):
         pension_losses(12.0 * MONTHLY, np.full(4, 65.0), np.full(4, 1e6), **kwargs)
+
+
+def test_pensions_after_loss_clamps_and_guards_index_factor():
+    # Combined cut + under-indexation exceeding 100 % of pension clamps to 0.0, never negative
+    clamped = _pensions_after_loss(np.array([10_000.0]), np.array([9_900.0]), -2.5)
+    assert clamped.tolist() == [0.0]
+    # Non-clamped case returns exact pensions - loss / index_factor
+    exact = _pensions_after_loss(np.array([20_000.0]), np.array([1_950.0]), -2.5)
+    assert exact == pytest.approx([18_000.0])
+    # Non-positive index_factor raises loudly
+    with pytest.raises(ValueError, match="non-positive"):
+        _pensions_after_loss(np.array([10_000.0]), np.array([0.0]), -100.0)
 
 
 @pytest.mark.parametrize(

@@ -65,7 +65,10 @@ def pension_losses(
 
     Équinoxe follows its rates. The legal-age saving falls on pensions paid between the two
     ages, in proportion: in reality a few people lose the whole pension of those years, so only
-    group averages are meaningful.
+    group averages are meaningful. When ``legal_age < REFERENCE_LEGAL_AGE`` (negative
+    ``legal_age_total_md``), the extra pension mass is likewise allocated over existing
+    early-retiree pensions in the exposed age band (known limitation: the panel does not impute
+    counterfactual pensions for still-active 62–63-year-olds).
     """
     if not (np.isfinite(equinoxe_total_md) and equinoxe_total_md >= 0.0):
         raise ValueError(f"equinoxe_total_md must be >= 0, got {equinoxe_total_md}")

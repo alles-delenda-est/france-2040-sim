@@ -110,7 +110,8 @@ def growth_effects_pct(
     for lever, values in GROWTH_EFFECT_RANGES.items():
         setting = levers.get(lever, 64.0 if lever == "age_legal" else 0.0)
         if lever == "age_legal":
-            setting -= 64.0  # years above or below current law
+            # Same two-year floor below current law as macro/pensions.py and simulator.py
+            setting = max(setting - 64.0, -2.0)  # years above or below current law
         elif lever == "tva_normal":
             setting += vat_financing_md / YIELD_TVA_NORMAL_MD_PER_PT
         elif lever == "csg_activite_delta":
