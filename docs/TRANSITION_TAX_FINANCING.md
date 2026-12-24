@@ -154,16 +154,15 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −9.0 % / 177.0 % | restructured in 2052 | — |
-| Standard VAT rate rise | −7.1 % / 152.0 % | −15.1 % / 230.4 % | 44.6 / 14.9 / 2.2 / 0.0 points |
-| Removing reduced VAT rates | −8.3 % / 169.3 % | restructured in 2054 | 100.0 / 100.0 / 32.2 / 0.0 % aligned |
-| CSG rise | −7.0 % / 150.7 % | −14.8 % / 227.7 % | 19.3 / 5.1 / 0.8 / 0.0 points |
+| Borrowing | −9.4 % / 179.9 % | restructured in 2051 | — |
+| Standard VAT rate rise | −7.5 % / 154.8 % | −16.6 % / 243.5 % | 44.6 / 14.9 / 2.2 / 0.0 points |
+| Removing reduced VAT rates | −8.7 % / 172.2 % | restructured in 2053 | 100.0 / 100.0 / 32.2 / 0.0 % aligned |
+| CSG rise | −7.4 % / 153.5 % | −16.3 % / 240.5 % | 19.3 / 5.1 / 0.8 / 0.0 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
-this case. In the central and ambitious bands, all four do. In the prudent band, borrowing and the end of reduced rates do, but a rise in
-VAT or CSG just misses the limit: a deficit of about 3.3 % of GDP in 2056, for a limit of 3 %, because those taxes cost growth. With AI gains
-counted, all four do in every band.
+this case. In the central and ambitious bands, all four do. In the prudent band, none does: the deficit in 2056 is between 4.1 and
+5.0 % of GDP, for a limit of 3 %. With AI gains counted, only the end of reduced rates does (2.8 %).
 
 The tax is needed until 2044. After that the levies on funded capital cover the whole cost.
 

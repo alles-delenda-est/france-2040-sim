@@ -11,8 +11,8 @@ The numbers are read from the shared file of `budget_fr_sim_test`, not typed her
    negative**: when debt falls below 119 %, new debt still costs 4.0 %.
 3. **A credible reform pays 0.01 point instead of 0.03.** A reform counts as credible if, without any premium, it lowers average debt in
    2027–2056 by at least 10 points of GDP. The lower premium applies only in years after debt has stopped rising, and up to 200 % of GDP.
-   **It decides the verdict on the Chile variant in the prudent band.** Its debt stays between 130 and 150 % of GDP for years. With the lower
-   premium its 2056 deficit is 2.98 % of GDP, just under the 3 % limit. With the ordinary one it would be 4.32 %, and debt would not be stabilised. The
+   **It matters most for the Chile variant in the prudent band.** Its debt stays between 130 and 150 % of GDP for years. With the lower
+   premium its 2056 deficit is 5.0 % of GDP; with the ordinary one it would be 6.3 %. Debt is not stabilised in either case (limit 3 %). The
    same holds there when the reduced VAT rates pay for the switch (2.55 against 3.25 %). The full package does not need it in any band: its
    debt falls below 119 %, where there is no premium at all.
 4. **The total rate stops at 15 %.** This is a limit of the calculation, not a forecast.
@@ -70,13 +70,13 @@ year. In normal markets the 250 % limit comes first, in 2049.
 <!-- table:risk-premium -->
 | Rate before the premium, and premium | No reform: debt 2040 · crisis | Flagship (Équinoxe 2025): debt 2040 · 2056 · crisis | Chile variant: debt 2040 · 2056 · crisis |
 |---|---|---|---|
-| 4 % and `centrale` (default) | 171 % · 2049 / 2044 | 87 % · 52 % · none | 121 % · 85 % · none |
-| 3.75 % and `centrale` | 167 % · 2051 / 2044 | 85 % · 47 % · none | 117 % · 76 % · none |
-| 4.4 % and `centrale` | 178 % · 2048 / 2042 | 92 % · 62 % · none | 127 % · 100 % · none |
-| 4 % and `aucune` | 165 % · 2055 / 2044 | 87 % · 52 % · none | 116 % · 78 % · none |
-| 4 % and `faible` | 169 % · 2051 / 2044 | 87 % · 52 % · none | 120 % · 83 % · none |
-| 4 % and `elevee` | 178 % · 2047 / 2044 | 87 % · 52 % · none | 125 % · 90 % · none |
-| 4 % and `panique` | 172 % · 2044 / 2044 | 87 % · 52 % · none | 121 % · 85 % · none |
+| 4 % and `centrale` (default) | 171 % · 2049 / 2044 | 92 % · 65 % · none | 126 % · 98 % · none |
+| 3.75 % and `centrale` | 167 % · 2051 / 2044 | 89 % · 59 % · none | 122 % · 89 % · none |
+| 4.4 % and `centrale` | 178 % · 2048 / 2042 | 96 % · 76 % · none | 133 % · 116 % · none |
+| 4 % and `aucune` | 165 % · 2055 / 2044 | 92 % · 65 % · none | 121 % · 91 % · none |
+| 4 % and `faible` | 169 % · 2051 / 2044 | 92 % · 65 % · none | 124 % · 96 % · none |
+| 4 % and `elevee` | 178 % · 2047 / 2044 | 92 % · 65 % · none | 131 % · 106 % · none |
+| 4 % and `panique` | 172 % · 2044 / 2044 | 92 % · 65 % · none | 126 % · 98 % · none |
 <!-- /table:risk-premium -->
 
 Debt in % of GDP. "Crisis" is the restructuring year, then the year if markets panic. The Chile variant is the preset `paquet_complet_variante_chili`.
@@ -85,7 +85,7 @@ Reading:
 - **The premium changes the date of the crisis, not whether it comes.** Without reform, debt is restructured in every case: between 2047 and
   2055 in normal markets, between 2042 and 2044 in a panic.
 - **The full package does not depend on the premium.** Its debt peaks at 120 % of GDP and then falls, so it almost never pays one. The base rate
-  matters more: from 3.75 to 4.4 %, its debt in 2056 goes from 47 to 62 % of GDP.
+  matters more: from 3.75 to 4.4 %, its debt in 2056 goes from 59 to 76 % of GDP.
 - **The Chile variant depends on both.** Its debt peaks at 144 % of GDP in 2030, 6 points below the level where a panic could start.
 - The Atlas shows this table for every scenario and band.
 

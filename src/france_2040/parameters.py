@@ -90,7 +90,8 @@ SWEDEN_COST_FACTOR: float = 0.45  # unsourced reduced-form Sweden PPM transition
 # 3. Tier-3 assumed spending paths & their haircut in the very pessimistic case
 # ---------------------------------------------------------------------------------------------
 TIER3_ADMIN_SAVINGS_MD_PER_UNIT: float = 4.2
-TIER3_ONDAM_MD_PER_PP: float = 6.0
+# 1 % of public health spending (2025 euros in the shared file), as in the budget simulator
+TIER3_ONDAM_MD_PER_PP: float = shared_value("base.cofog.sante") / 100 * SHARED_YIELD_TO_2026
 TIER3_REGALIEN_ED_MD_PER_UNIT: float = 3.5
 FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive Tier-3 savings
 
@@ -645,13 +646,17 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="tier3_ondam_pp",
         category="tier3",
-        label="Sensibilité ONDAM T3 (#21)",
+        label="Dépenses de santé : 1 % de moins que la trajectoire (#21)",
         value=TIER3_ONDAM_MD_PER_PP,
-        unit="Md€/pp",
+        unit="Md€ par %",
         epistemic_status="assumption",
-        bounds=(4.5, 7.0),
-        source="PLFSS masse ONDAM (~265 Md€) + hypothèse de réalisation normative",
-        notes="Comptée à 50 % dans le scénario très pessimiste, à 0 % dans sa variante sans économies.",
+        bounds=(2.65, TIER3_ONDAM_MD_PER_PP),
+        source=(
+            "1 % des dépenses publiques de santé : 267,6 Md€ en 2025 (Insee), lu dans le fichier "
+            "partagé du simulateur budgétaire ; bas : 1 % de l'ONDAM (environ 265 Md€)"
+        ),
+        notes="Remplace 6,0, plus du double de 1 % de la dépense, sans source. Que l'économie soit"
+        " réalisable reste une hypothèse. Comptée à 50 % dans le scénario très pessimiste, à 0 % dans sa variante sans économies.",
     ),
     ParameterEntry(
         id="tier3_regalien_ed_unit",

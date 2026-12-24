@@ -18,10 +18,10 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Paquet | Central, 2040 | Central, 2056 | Central avec gains de l'IA, 2056 | Très pessimiste, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
 | Statu quo | −10,5 % / 170,9 % | restructurée en 2049 | restructurée en 2052 | restructurée en 2049 | non / non |
-| Consolidation classique | −8,1 % / 153,3 % | restructurée en 2054 | −15,8 % / 231,7 % | restructurée en 2052 | non / non |
-| Choc d'offre + Réforme de l'État | −6,9 % / 144,2 % | −16,7 % / 239,3 % | −11,0 % / 188,1 % | restructurée en 2051 | non / non |
-| Paquet complet France 2040 | +0,3 % / 87,2 % | 0,0 % / 52,4 % | +2,0 % / 25,1 % | −10,9 % / 188,0 % | oui / non |
-| Paquet complet — variante bascule chilienne | −1,7 % / 120,8 % | 0,0 % / 84,7 % | +2,0 % / 55,6 % | restructurée en 2052 | oui / non |
+| Consolidation classique | −8,3 % / 155,3 % | restructurée en 2053 | −16,8 % / 240,8 % | restructurée en 2051 | non / non |
+| Choc d'offre + Réforme de l'État | −7,2 % / 146,1 % | −17,8 % / 248,5 % | −11,8 % / 195,8 % | restructurée en 2051 | non / non |
+| Paquet complet France 2040 | −0,3 % / 91,9 % | −0,9 % / 65,0 % | +1,1 % / 37,3 % | −12,1 % / 199,1 % | oui / non |
+| Paquet complet — variante bascule chilienne | −2,3 % / 125,7 % | −0,9 % / 97,9 % | +1,1 % / 68,3 % | restructurée en 2051 | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -37,23 +37,23 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 | Paquet | Prudent | Central | Ambitieux | Très pessimiste | Très pessimiste sans économies |
 |---|---|---|---|---|---|
 | Statu quo | 2049 / 2044 | 2049 / 2044 | 2049 / 2044 | 2049 / 2044 | 2049 / 2044 |
-| Consolidation classique | 2053 / 2047 | 2054 / 2047 | 2055 / 2048 | 2052 / 2045 | 2050 / 2044 |
-| Choc d'offre + Réforme de l'État | 2055 / 2048 | non / 2050 | non / 2056 | 2051 / 2045 | 2049 / 2043 |
-| Paquet complet France 2040 | non | non | non | non / 2056 | 2054 / 2047 |
-| Paquet complet — variante bascule chilienne | non | non | non | 2052 / 2041 | 2047 / 2038 |
+| Consolidation classique | 2053 / 2046 | 2053 / 2047 | 2054 / 2047 | 2051 / 2045 | 2050 / 2044 |
+| Choc d'offre + Réforme de l'État | 2055 / 2048 | non / 2050 | non / 2055 | 2051 / 2045 | 2049 / 2043 |
+| Paquet complet France 2040 | non | non | non | non / 2055 | 2054 / 2047 |
+| Paquet complet — variante bascule chilienne | non | non | non | 2051 / 2041 | 2047 / 2038 |
 <!-- /table:restructuration -->
 
 *Très pessimiste sans économies : le scénario très pessimiste, avec zéro économie de dépenses supposée.*
 
 Ce qu'il faut en retenir :
 - **Sans réforme, la dette devrait être restructurée vers 2049, ou 2044 si les marchés paniquent.**
-- **Le paquet complet stabilise la dette dans les trois bandes**, sans crise. Mais il a besoin des économies de dépenses supposées : environ 55 % en bande centrale, 94 % en bande prudente et 8 % en bande ambitieuse. En comptant les gains de l'IA, 23 % suffisent en bande centrale.
-- **Dans le scénario très pessimiste, il ne la stabilise pas**, même si toutes les économies supposées se réalisent (déficit de 4,4 % du PIB en 2056).
+- **Le paquet complet stabilise la dette en bandes centrale et ambitieuse, mais pas en bande prudente** : le déficit de 2056 y est de 3,5 % du PIB, pour une limite de 3 %. Il évite la crise dans les trois bandes. Il a besoin des économies de dépenses supposées : environ 63 % en bande centrale et 9 % en bande ambitieuse. En comptant les gains de l'IA, 27 % suffisent en bande centrale, et 97 % en bande prudente.
+- **Dans le scénario très pessimiste, il ne la stabilise pas**, même si toutes les économies supposées se réalisent (déficit de 5,6 % du PIB en 2056).
 - **La consolidation classique et le choc d'offre ne la stabilisent dans aucune bande**, avec ou sans IA. Sans les gains de l'IA et sans panique des marchés, la consolidation classique retarde la crise de quelques années et le choc d'offre la repousse après 2056 en bandes centrale et ambitieuse, mais la dette y monte toujours.
-- **La bascule chilienne**, ajoutée à Équinoxe 2025 et financée par l'emprunt, stabilise aussi la dette, mais à un niveau plus élevé : 34 points de PIB de plus en 2040, 32 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2031 à 2051, l'État reprend chaque année l'équivalent de 80 à 92 % des cotisations versées sur les comptes individuels.
-- **Ce résultat de la bascule est fragile.** En bande prudente, le déficit de 2056 est de 2,98 % du PIB, pour une limite de 3 %, et deux prélèvements s'arrêtent trois ans plus tard. Il dépend aussi d'une hypothèse que nous avons choisie : une réforme crédible paie une prime de risque trois fois plus faible. Sans cette remise, le déficit serait de 4,3 % et la dette ne serait pas stabilisée. Même en bande centrale, la dette n'est plus stabilisée si l'emploi reste à son niveau actuel, au lieu de monter à 75,9 % comme dans CapiModel.
+- **La bascule chilienne**, ajoutée à Équinoxe 2025 et financée par l'emprunt, stabilise aussi la dette en bandes centrale et ambitieuse, mais à un niveau plus élevé : en bande centrale, 34 points de PIB de plus en 2040, 33 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2031 à 2051, l'État reprend chaque année l'équivalent de 80 à 92 % des cotisations versées sur les comptes individuels.
+- **Ce résultat de la bascule est fragile.** En bande prudente, la dette n'est pas stabilisée : le déficit de 2056 est de 5,0 % du PIB, pour une limite de 3 %. Il serait de 6,3 % sans une hypothèse que nous avons choisie : une réforme crédible paie une prime de risque trois fois plus faible. Même en bande centrale, la dette n'est plus stabilisée si l'emploi reste à son niveau actuel, au lieu de monter à 75,9 % comme dans CapiModel.
 
-*(Seuils calculés le 24 décembre 2026.)*
+*(Seuils calculés le 25 décembre 2026, après correction des économies de santé : 1 % de la dépense vaut 2,75 Md€, et non 6. Cette correction change la conclusion en bande prudente, pour le paquet complet comme pour la bascule.)*
 
 ### Effet sur les ménages (paquet complet, bande centrale)
 
@@ -281,7 +281,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Facteur de coût de transition Suède NDC+PPM | 0,45 part cotis. détournées | 0,25 à 0,7 |
 | Bénéfices ramenés en France par une baisse de l'IS | 0,5 part de ce qu'une hausse ferait partir | 0 à 1 |
 | Économie administrative T3 par unité (#20) | 4,2 Md€/unité | 2 à 5 |
-| Sensibilité ONDAM T3 (#21) | 6 Md€/pp | 4,5 à 7 |
+| Dépenses de santé : 1 % de moins que la trajectoire (#21) | 2,753 Md€ par % | 2,65 à 2,753 |
 | Réallocation régalien / éducation T3 (#22) | 3,5 Md€/unité | 1,5 à 4,5 |
 | Part des économies supposées réalisée dans le scénario très pessimiste | 0,5 part réalisée | 0 à 1 |
 | Effet sur le PIB par l'emploi : TVA, taux normal | 0 % du PIB par point | 0 à 0,08 |
@@ -308,10 +308,10 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 7. Limites à connaître avant de citer un chiffre
 
-**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 101 % du PIB au lieu de 87 %. Elle resterait stabilisée, si toutes les économies supposées se réalisent.
-- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 89 %.
+**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 106 % du PIB au lieu de 92 %. Elle ne serait plus stabilisée, de peu : le déficit de 2056 serait de 3,15 % du PIB, pour une limite de 3 %, même si toutes les économies supposées se réalisent.
+- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 94 %.
 - **Logement** : la pleine intensité représente 100 000 logements commencés de plus par an, contre environ 320 000 aujourd'hui. Les loyers des nouveaux logements ne sont pas comptés : ils augmenteraient le PIB, mais presque pas les recettes.
-- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 86,6 à 87,6 %.
+- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 91,3 à 92,2 %.
 - **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 30 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
