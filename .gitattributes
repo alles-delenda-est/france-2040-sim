@@ -1,0 +1,2 @@
+# Exact copy of another repository's file: its SHA-256 is checked, so Git must not change line endings
+src/france_2040/data/economic-assumptions.json -text

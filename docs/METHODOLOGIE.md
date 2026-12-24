@@ -150,6 +150,41 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 
 **Ce tableau montre qui paie. Il n'alimente pas les comptes publics**, qui viennent des rendements unitaires (3.2). C'est une photographie d'une année, sans changement de comportement.
 
+### 3.9 Hypothèses communes avec l'autre simulateur
+
+Le simulateur budgétaire [`budget_fr_sim_test`](https://github.com/alles-delenda-est/budget_fr_sim_test) porte sur les mêmes impôts, un levier à la fois. Il est la source des hypothèses communes : rendement de chaque impôt, effets sur la croissance (sauf l'impôt sur les sociétés), passage du PIB au budget, durée de la dette, prime de risque. Ce dépôt lit son fichier `economic-assumptions.json` à une version fixée, et ne recopie plus ces valeurs à la main.
+
+Les deux modèles calculent les mêmes réformes simples. Résultats en 2056, une fois les réformes entièrement en place, sous la forme budget_fr_sim_test / France 2040. « Oui » signale un écart de plus de 0,03 point de PIB, et sa cause.
+
+<!-- table:comparaison-moteurs -->
+| Réforme | PIB (%) | Solde primaire (points de PIB) | Écart |
+|---|---|---|---|
+| TVA, taux normal : +1 point | −0,12 / −0,12 | +0,18 / +0,13 | oui : la hausse des pensions indexées sur les prix n'est comptée qu'ici |
+| CSG : +1 point | −0,39 / −0,24 | +0,32 / +0,43 | oui : l'effet sur l'emploi des impôts sur le travail n'est compté que là-bas ; l'évitement de l'impôt y vient de la microsimulation, plus élevé |
+| Impôt sur le revenu : +10 % | −0,49 / −0,37 | −0,01 / +0,11 | oui : l'effet sur l'emploi des impôts sur le travail n'est compté que là-bas ; l'évitement de l'impôt y vient de la microsimulation, plus élevé |
+| Impôt sur les sociétés : −5 points | +0,19 / +0,49 | −0,30 / −0,18 | oui : effet sur la croissance de 0,10 % du PIB par point ici (revue de la littérature), 0,04 là-bas ; bénéfices ramenés en France comptés seulement là-bas |
+| Impôt sur les sociétés : +5 points | −0,19 / −0,49 | +0,24 / +0,19 | oui : effet sur la croissance de 0,10 % du PIB par point ici (revue de la littérature), 0,04 là-bas ; bénéfices déplacés à l'étranger comptés seulement là-bas |
+| Cotisations patronales : −1 point | +0,31 / +0,18 | −0,07 / −0,15 | oui : l'effet sur l'emploi des impôts sur le travail n'est compté que là-bas |
+| Assurance chômage : −10 % | +0,32 / +0,31 | +0,26 / +0,24 | non |
+| Âge légal : +1 an | +0,50 / +0,49 | +0,38 / +0,35 | non |
+| Âge légal : −1 an | −0,50 / −0,49 | −0,35 / −0,33 | non |
+| Pensions : 1 point d'indexation en moins, une fois | 0,00 / 0,00 | +0,11 / +0,11 | non |
+<!-- /table:comparaison-moteurs -->
+
+Un test échoue si un nouvel écart apparaît.
+
+La trajectoire sans réforme diffère elle aussi (en % du PIB). Le choix d'une trajectoire commune est une décision en attente.
+
+<!-- table:comparaison-trajectoires -->
+| Sans réforme | Dette, budget_fr_sim_test | Dette, France 2040 | Solde, budget_fr_sim_test | Solde, France 2040 |
+|---|---|---|---|---|
+| 2027 | 120,5 | 119,8 | −6,2 | −5,4 |
+| 2031 | 135,6 | 128,7 | −8,0 | −6,4 |
+| 2036 | 162,6 | 141,7 | −10,7 | −7,2 |
+| 2040 | 192,9 | 155,1 | −13,6 | −8,2 |
+| 2056 | 481,9 | 263,5 | −41,7 | −18,8 |
+<!-- /table:comparaison-trajectoires -->
+
 ## 4. Registre des décisions
 
 <!-- table:decisions -->

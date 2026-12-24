@@ -1,7 +1,8 @@
 """Tables in the documentation that are generated, so that they cannot go out of date.
 
 Results come from the published export (``web/public/data/atlas-export.json``) and decisions from
-``web/src/decisions.json``, which the Atlas also displays. In a document, a generated table sits
+``web/src/decisions.json``, which the Atlas also displays; the comparison with
+``budget_fr_sim_test`` is computed here. In a document, a generated table sits
 between ``<!-- table:NAME -->`` and ``<!-- /table:NAME -->``. After changing the model:
 
     python -m france_2040.cli --out web/public/data/atlas-export.json
@@ -18,6 +19,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from france_2040.engine_comparison import (
+    KNOWN_GAPS,
+    REFORMS,
+    compare_engines,
+    compare_reference_paths,
+)
 from france_2040.macro.growth_effects import CHANNELS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +34,8 @@ DOCS: dict[str, tuple[str, ...]] = {
         "menages",
         "croissance",
         "effets-croissance",
+        "comparaison-moteurs",
+        "comparaison-trajectoires",
         "decisions",
         "hypotheses",
     ),
@@ -193,6 +202,47 @@ def _pension_headline(export: dict[str, Any]) -> str:
     return _table(["Reference", "Pension reform", "2040", "2056"], rows)
 
 
+def _comparaison_moteurs() -> str:
+    def pair(there: float, here: float) -> str:
+        return f"{_num(there, 2, sign=True, fr=True)} / {_num(here, 2, sign=True, fr=True)}"
+
+    return _table(
+        ["Réforme", "PIB (%)", "Solde primaire (points de PIB)", "Écart"],
+        [
+            [
+                REFORMS[c.reform][0],
+                pair(c.gdp_there, c.gdp_here),
+                pair(c.primary_there, c.primary_here),
+                "non" if c.agrees else f"oui : {KNOWN_GAPS.get(c.reform, 'inexpliqué')}",
+            ]
+            for c in compare_engines()
+        ],
+    )
+
+
+def _comparaison_trajectoires() -> str:
+    def cells(there: float, here: float) -> list[str]:
+        return [_num(there, fr=True), _num(here, fr=True)]
+
+    return _table(
+        [
+            "Sans réforme",
+            "Dette, budget_fr_sim_test",
+            "Dette, France 2040",
+            "Solde, budget_fr_sim_test",
+            "Solde, France 2040",
+        ],
+        [
+            [
+                str(r.year),
+                *cells(r.debt_there, r.debt_here),
+                *cells(r.balance_there, r.balance_here),
+            ]
+            for r in compare_reference_paths()
+        ],
+    )
+
+
 def render_tables(root: Path = ROOT) -> dict[str, str]:
     export = json.loads((root / "web/public/data/atlas-export.json").read_text("utf-8"))
     decisions = json.loads((root / "web/src/decisions.json").read_text("utf-8"))
@@ -202,6 +252,8 @@ def render_tables(root: Path = ROOT) -> dict[str, str]:
         "effets-croissance": _effets_croissance(export),
         "menages": _menages(export),
         "hypotheses": _hypotheses(export),
+        "comparaison-moteurs": _comparaison_moteurs(),
+        "comparaison-trajectoires": _comparaison_trajectoires(),
         "decisions": _decisions(decisions),
         "risk-premium": _risk_premium(export),
         "transition": _transition(export),

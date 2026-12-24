@@ -7,7 +7,7 @@
 ## Dependency graph
 
 ```text
-LVTShift ──┬──► policyengine-fr ──┬──► budget_fr_sim_test
+LVTShift ──┬──► policyengine-fr ──┬──► budget_fr_sim_test ──► france-2040-sim (economic assumptions)
            │                      └──► france-2040-sim
 CapiModel ─┴─────────────────────────► france-2040-sim
 
@@ -48,5 +48,5 @@ Next:
 
 - `budget_fr_sim_test`: daily `lvt-yields-watch.yml` and `microsim-snapshot-watch.yml`.
 - `policyengine-fr`: daily LVTShift `yields.json` watch (`#59`).
-- `france-2040-sim`: CI on every PR and on `main` (`#8`).
+- `france-2040-sim`: CI on every PR and on `main` (`#8`); daily `shared-assumptions-watch.yml` (values of `budget_fr_sim_test`).
 - The 8-hourly France 2040 cloud PR reviewer was switched off on 18 Dec 2026; its tracker issues are closed.

@@ -30,6 +30,9 @@ france-2040-export = "france_2040.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+france_2040 = ["data/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
