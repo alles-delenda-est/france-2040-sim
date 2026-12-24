@@ -8,6 +8,8 @@ import CorporateEffectPanel from './components/CorporateEffectPanel.jsx'
 import ReferenceWarning from './components/ReferenceWarning.jsx'
 import MethodSummary from './components/MethodSummary.jsx'
 import ParameterCatalogue from './components/ParameterCatalogue.jsx'
+import HorizonPanel from './components/HorizonPanel.jsx'
+import OtherSimulators from './components/OtherSimulators.jsx'
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -178,6 +180,13 @@ export default function App() {
         <strong>{activeScenario.label} :</strong> {activeScenario.tagline}
       </div>
 
+      <HorizonPanel
+        rows={activeScenario.bands[band]?.apu_rows}
+        referenceRows={statuQuo?.bands[band]?.apu_rows}
+        band={band}
+        isReference={activeScenario.id === 'statu_quo'}
+      />
+
       <ScenarioCharts
         scenario={activeScenario}
         statuQuo={statuQuo}
@@ -215,6 +224,8 @@ export default function App() {
       />
 
       <ParameterCatalogue parameters={data.parameters} />
+
+      <OtherSimulators />
     </main>
   )
 }
