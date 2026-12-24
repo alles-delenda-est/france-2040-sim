@@ -81,14 +81,16 @@ No conclusion changes. Full package, 2040 debt in the current model: 72.4 % with
 | Budget yield, net of the VAT paid by public bodies | 7.50 | 25.3 |
 | Paid by households: 65.1 / (100 − 14.1) = 75.8 % | 5.68 | 19.2 |
 | Given back by indexation: 20 % of the yield | 1.50 | 5.1 |
-| of which pensions, 78 % (IPP: 1.8 of 2.3) | 1.17 | 3.9 |
-| of which other benefits that follow prices, 22 % | 0.33 | 1.1 |
+| = rise of every pension and indexed benefit | +0.31 % | +1.03 % |
 | **Net loss of households** | **4.18** | **14.1** |
 
 Before, the table charged households 65.1 % of the yield (16.5 Md€ in the full package) and gave nothing back. The 65.1 % is their share of
-all VAT, public bodies included, while the yield leaves public bodies out. Each household receives indexation in proportion to its pensions
-and to its other benefits (family allowances, RSA, activity bonus, minimum old-age pension, housing benefit). It is a full-year figure: in
-the first year of a rise, nothing has been given back yet.
+all VAT, public bodies included, while the yield leaves public bodies out. All pensions and indexed benefits (family allowances, RSA,
+activity bonus, minimum old-age pension) rise by the same percentage, as in reality. That percentage is close to the rise in prices that
+IPP's figures imply for 3.37 points: about 1.0 %. Limits:
+- it is a full-year figure: in the first year of a rise, nothing has been given back yet;
+- the panel has no housing benefit and no disability allowance (AAH), so the poorest get back a little too little;
+- the panel has too many high pensions, so the top tenth gets back too much.
 
 # Financing the pension transition by VAT or by CSG
 

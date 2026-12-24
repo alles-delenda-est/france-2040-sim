@@ -56,9 +56,9 @@ in this table: the gap of 1.2 Md€ is the difference between the two rates.
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
 |---|---|---|---|
-| 48 % (CapiModel, `critique.md`) | −8.8 % | −7.8 % | −5.7 % |
-| **73 % (this table)** | **−8.0 %** | **−8.2 %** | **−6.4 %** |
-| 79 % (CapiModel, code) | −7.8 % | −8.3 % | −6.5 % |
+| 48 % (CapiModel, `critique.md`) | −8.7 % | −7.7 % | −5.6 % |
+| **73 % (this table)** | **−7.9 %** | **−8.2 %** | **−6.3 %** |
+| 79 % (CapiModel, code) | −7.8 % | −8.2 % | −6.5 % |
 
 - Couples: 60 % of the household's pension goes to the reference person and 40 % to the spouse, as elsewhere in the table.
 - A legal age below 64 can be simulated, but the gain goes to people of 62 and 63 who already draw a pension, not to new

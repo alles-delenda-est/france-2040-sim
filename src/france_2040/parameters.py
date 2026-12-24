@@ -153,9 +153,6 @@ VAT_HOUSEHOLD_SHARE: float = 0.651
 # The budget yield per point is net of the VAT paid by public bodies, so the household share of
 # that yield is 0.651 / (1 - 0.141) = 75.8 % (tax_benefit/household_vat.py).
 VAT_PUBLIC_BODIES_SHARE: float = 0.141
-# Of the pensions and benefits that rise with prices after a VAT rise, the part that is pensions
-# (IPP 2025, table A2.3: 1.8 of 2.3 Md EUR with 80 % passed on to prices, 2.2 of 2.8 with 100 %).
-VAT_INDEXATION_PENSION_SHARE: float = 0.78
 EMPLOYER_SSC_WAGE_PASS_THROUGH: float = 0.5
 # Values a reader can pick for the household table's long-run view (decision 2026-12-21:
 # central 50 %, with 25 % and 75 % shown as options).
@@ -904,21 +901,6 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         bounds=(0.12, 0.16),
         source="DG Trésor, « Analyse de la composition des recettes de TVA » (sept. 2025), 2022",
         notes="Sert à rapporter la part des ménages au rendement budgétaire, qui exclut cette TVA.",
-    ),
-    ParameterEntry(
-        id="vat_indexation_pension_share",
-        category="household_incidence",
-        label="Part des pensions dans la revalorisation qui suit une hausse de TVA",
-        value=VAT_INDEXATION_PENSION_SHARE,
-        unit="part de la revalorisation",
-        epistemic_status="sourced",
-        bounds=(0.70, 0.85),
-        source="IPP (juin 2025), tableau A2.3 : 1,8 Md€ de pensions et 0,5 Md€ d'autres prestations",
-        notes=(
-            "Le tableau des ménages rend aux ménages les 20 % que le budget reverse : 78 % selon "
-            "leurs pensions, 22 % selon leurs autres prestations indexées (allocations familiales "
-            "et de soutien familial, RSA, prime d'activité, Aspa, APL). Bornes : notre jugement."
-        ),
     ),
     ParameterEntry(
         id="ifi_declared_share_of_market",

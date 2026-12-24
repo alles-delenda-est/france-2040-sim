@@ -22,7 +22,7 @@ from france_2040.parameters import (
     NET_WAGE_SHARE_OF_GROSS,
     REFERENCE_LEGAL_AGE,
 )
-from france_2040.tax_benefit.household_vat import indexation_gain, vat_paid_total_md
+from france_2040.tax_benefit.household_vat import indexation_rate, vat_paid_total_md
 from france_2040.tax_benefit.pension_cuts import PensionLosses, pension_losses
 
 
@@ -42,8 +42,10 @@ class PolicyEngineBridgeResult:
     vat_points: float = 0.0
     r_tva_meur: float = 0.0
     vat_scale_to_budget: float = 1.0
-    # Higher pensions and benefits that follow the VAT rise (+ = received by households)
+    # Higher pensions and benefits that follow the VAT rise (+ = received by households), and
+    # their common rate of increase
     tva_indexation_meur: float = 0.0
+    tva_indexation_rate: float = 0.0
     lvt_incremental_rate: float = 0.0
     r_lvt_incremental_meur: float = 0.0
     # Pension cuts (M EUR, + = lost by households, after the tax and benefits that change with
@@ -165,7 +167,8 @@ def _property_taxes_meur(sim, y_str: str, w_sub: np.ndarray) -> dict[str, float]
 # gives part-timers the full rate, so it cannot place the change by household.
 _EMPLOYER_LEVERS = ("cotis_patronales_delta",)
 
-# Benefits of policyengine-fr's disposable income that follow prices (family entity, monthly)
+# Benefits of policyengine-fr's disposable income that follow prices (family entity, monthly).
+# Housing benefit (apl) is 0 today: the panel gives no rents. AAH is not in policyengine-fr's total.
 _INDEXED_BENEFITS = (
     "allocations_familiales",
     "allocation_soutien_familial",
@@ -720,14 +723,11 @@ def compute_panel_incidence_with_policyengine(
     raw_total_md = float(np.sum(w_sub * vat_raw_per_pt)) / 1e9
     vat_scale = vat_paid_total_md(1.0) / raw_total_md if raw_total_md > 0.0 else 0.0
     delta_vat = -vat_scale * vat_points * vat_raw_per_pt
-    # Pensions and benefits then follow prices. Split by pensions before the cuts above, so that
-    # this column does not depend on them.
-    delta_indexation = indexation_gain(
-        pensions.sum(axis=0),
-        indexed_benefits,
-        w_sub,
-        vat_points=vat_points,
-    )
+    # Pensions and benefits then follow prices, all at the same rate. It applies to pensions
+    # before the cuts above, so that this column does not depend on them.
+    indexed_income = pensions.sum(axis=0) + indexed_benefits
+    index_rate = indexation_rate(indexed_income, w_sub, vat_points=vat_points)
+    delta_indexation = index_rate * indexed_income
     # Incremental land-value tax, statutory incidence on land owners.
     delta_lvt = -lvt_incremental_rate * panel.valeur_terrain[idx]
     raw_lvt_md = -float(np.sum(w_sub * delta_lvt)) / 1e9
@@ -800,6 +800,7 @@ def compute_panel_incidence_with_policyengine(
         r_tva_meur=r_tva_meur,
         vat_scale_to_budget=vat_scale,
         tva_indexation_meur=indexation_meur,
+        tva_indexation_rate=index_rate,
         lvt_incremental_rate=lvt_incremental_rate,
         r_lvt_incremental_meur=r_lvt_inc_meur,
         r_equinoxe_meur=r_equinoxe_meur,

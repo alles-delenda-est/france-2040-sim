@@ -12,7 +12,6 @@ import numpy as np
 from france_2040.parameters import (
     VAT_HOUSEHOLD_SHARE,
     VAT_INDEXATION_CLAWBACK_SHARE,
-    VAT_INDEXATION_PENSION_SHARE,
     VAT_PUBLIC_BODIES_SHARE,
     YIELD_TVA_NORMAL_MD_PER_PT,
 )
@@ -32,23 +31,18 @@ def indexation_total_md(vat_points: float) -> float:
     return VAT_INDEXATION_CLAWBACK_SHARE * YIELD_TVA_NORMAL_MD_PER_PT * vat_points
 
 
-def indexation_gain(
-    pension: np.ndarray, benefits: np.ndarray, weights: np.ndarray, *, vat_points: float
-) -> np.ndarray:
-    """Extra yearly income of each household, EUR, in proportion to its pensions and to its
-    other benefits that follow prices. Gross: the tax due on higher pensions is not deducted,
-    as in the public accounts, where it roughly cancels out with tax brackets that follow prices.
+def indexation_rate(indexed_income: np.ndarray, weights: np.ndarray, *, vat_points: float) -> float:
+    """Rise of every pension and benefit that follows prices, as a share of its amount.
+
+    ``indexed_income`` is each household's yearly pensions and indexed benefits, EUR. The rate is
+    the same for all, as in reality, and gives the budget's total. Gross: the tax due on higher
+    pensions is not deducted, as in the public accounts, where it roughly cancels out with tax
+    brackets that follow prices.
     """
     total_eur = 1e9 * indexation_total_md(vat_points)
     if total_eur == 0.0:
-        return np.zeros_like(np.asarray(pension, dtype=float))
-    gain = np.zeros_like(np.asarray(pension, dtype=float))
-    for name, amount, share in (
-        ("pension", pension, VAT_INDEXATION_PENSION_SHARE),
-        ("benefit", benefits, 1.0 - VAT_INDEXATION_PENSION_SHARE),
-    ):
-        mass = float(np.sum(weights * amount))
-        if not mass > 0.0:
-            raise ValueError(f"no {name} in the panel to carry the indexation")
-        gain += share * total_eur * np.asarray(amount, dtype=float) / mass
-    return gain
+        return 0.0
+    mass = float(np.sum(weights * indexed_income))
+    if not mass > 0.0:
+        raise ValueError("no pension or benefit in the panel to carry the indexation")
+    return total_eur / mass

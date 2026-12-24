@@ -47,18 +47,18 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 <!-- table:menages -->
 | Groupe | Effet direct | Dont pensions en moins | Long terme, salaires compris |
 |---|---|---|---|
-| D1 | −4,6 % | −0,1 % | −4,4 % |
-| D2 | −5,3 % | −0,2 % | −4,7 % |
-| D3 | −5,3 % | −0,2 % | −4,7 % |
-| D4 | −4,9 % | −0,2 % | −4,1 % |
+| D1 | −5,1 % | −0,1 % | −4,9 % |
+| D2 | −5,4 % | −0,2 % | −4,9 % |
+| D3 | −5,5 % | −0,2 % | −4,8 % |
+| D4 | −5,0 % | −0,2 % | −4,3 % |
 | D5 | −5,5 % | −0,4 % | −4,6 % |
 | D6 | −6,1 % | −0,5 % | −5,2 % |
-| D7 | −6,7 % | −0,8 % | −6,1 % |
-| D8 | −7,1 % | −1,0 % | −6,4 % |
-| D9 | −8,0 % | −1,5 % | −7,3 % |
-| D10 | −8,2 % | −3,0 % | −7,5 % |
-| 1 % les plus aisés | −6,4 % | −2,1 % | −5,6 % |
-| 0,1 % les plus aisés | −4,1 % | −0,6 % | −3,4 % |
+| D7 | −6,7 % | −0,8 % | −6,0 % |
+| D8 | −7,1 % | −1,0 % | −6,3 % |
+| D9 | −7,9 % | −1,5 % | −7,2 % |
+| D10 | −8,2 % | −3,0 % | −7,4 % |
+| 1 % les plus aisés | −6,3 % | −2,1 % | −5,5 % |
+| 0,1 % les plus aisés | −4,1 % | −0,6 % | −3,3 % |
 <!-- /table:menages -->
 
 L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Les pensions en moins sont comptées après la baisse d'impôt qui les accompagne. Détail : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md). Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
@@ -182,7 +182,7 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-24 | **Rendement net de la TVA et de la CSG** | Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation fiscale, au lieu de 3 %. | Le modèle déduisait déjà ces pertes pour la bascule chilienne, mais pas pour les autres hausses. L'Institut des politiques publiques trouve 21 % pour l'indexation. Pour la CSG, l'ancienne valeur comptait deux fois le travail en moins. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
 | 2026-12-24 | **Impôts perdus quand les pensions baissent** | 21 % de l'économie en général, et 32 % pour Équinoxe, au lieu de 20 % et 38 %. | L'Institut des politiques publiques le calcule à partir des pensions réelles (données administratives) : 21 % pour l'ensemble, 32 % au-dessus de 3 000 € par mois. Les 38 % venaient du barème de l'impôt : c'était une estimation haute. | [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) |
 | 2026-12-24 | **Croissance : énergie et immigration** | Valeurs confirmées : +0,10 % de PIB pour l'énergie et les permis industriels, +0,20 % pour une immigration plus qualifiée, à pleine intensité. | Aucune étude ne tranche : ce sont des hypothèses, placées dans la partie basse ou au milieu des repères disponibles. L'effet du logement reste à décider. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
-| 2026-12-24 | **TVA dans le tableau des ménages** | Les ménages paient 75,8 % du rendement budgétaire, au lieu de 65,1 %. La hausse des pensions et prestations qui suit les prix leur est rendue (20 % du rendement). | La part de 65,1 % porte sur toute la TVA, alors que le rendement budgétaire exclut celle que paient les administrations. Et le budget comptait déjà la revalorisation, pas le tableau des ménages. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
+| 2026-12-24 | **TVA dans le tableau des ménages** | Les ménages paient 75,8 % du rendement budgétaire, au lieu de 65,1 %. La hausse des pensions et prestations qui suit les prix leur est rendue (20 % du rendement), au même taux pour toutes. | La part de 65,1 % porte sur toute la TVA, alors que le rendement budgétaire exclut celle que paient les administrations. Et le budget comptait déjà la revalorisation, pas le tableau des ménages. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -236,7 +236,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **3. La prime de risque est progressive.** Une crise de confiance serait plus brutale. Le modèle n'en simule pas.
 
-**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC qui suit aussi les prix n'est pas comptée. Le panel compte aussi trop de pensions élevées : le total des réductions d'Équinoxe est juste, mais il est réparti sur trop de personnes. Deux autres répartitions, tirées de CapiModel, encadrent celle du tableau : avec l'une, le neuvième dixième est le plus touché (−8,8 % contre −7,8 % pour le dernier) ; avec l'autre, c'est le dernier (−8,3 % contre −7,8 %).
+**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées. Le dernier dixième y récupère donc trop, et le total des réductions d'Équinoxe, qui est juste, est réparti sur trop de personnes. Deux autres répartitions, tirées de CapiModel, encadrent celle du tableau : avec l'une, le neuvième dixième est le plus touché (−8,7 % contre −7,7 % pour le dernier) ; avec l'autre, c'est le dernier (−8,2 % contre −7,8 %).
 
 **5. Le panel de ménages est synthétique.** Il compte trop peu de redevables de l'IFI, et trop riches : l'effet de sa suppression est surestimé en haut de la distribution. Une correction est en préparation.
 

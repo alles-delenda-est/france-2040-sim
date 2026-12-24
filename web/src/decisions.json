@@ -235,9 +235,9 @@
   {
     "date": "2026-12-24",
     "sujet": "TVA dans le tableau des ménages",
-    "choix": "Les ménages paient 75,8 % du rendement budgétaire, au lieu de 65,1 %. La hausse des pensions et prestations qui suit les prix leur est rendue (20 % du rendement).",
+    "choix": "Les ménages paient 75,8 % du rendement budgétaire, au lieu de 65,1 %. La hausse des pensions et prestations qui suit les prix leur est rendue (20 % du rendement), au même taux pour toutes.",
     "raison": "La part de 65,1 % porte sur toute la TVA, alors que le rendement budgétaire exclut celle que paient les administrations. Et le budget comptait déjà la revalorisation, pas le tableau des ménages.",
     "doc": "TRANSITION_TAX_FINANCING.md",
-    "parametres": { "vat_household_share": 0.651, "vat_public_bodies_share": 0.141, "vat_indexation_pension_share": 0.78 }
+    "parametres": { "vat_household_share": 0.651, "vat_public_bodies_share": 0.141 }
   }
 ]

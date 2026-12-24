@@ -108,8 +108,13 @@ def test_household_table_components_match_budget_totals(panel):
     )
     assert res.r_tva_meur == pytest.approx(7.5e3 * 0.651 / 0.859)
     assert res.tva_indexation_meur == pytest.approx(0.20 * 7.5e3)
+    # One percentage for all pensions and benefits, close to the rise in prices (~0.3 % a point).
+    # Pensions, both spouses', are nine tenths of what is indexed on the panel.
+    pensions_md = float(np.sum(panel.weights * panel.pension_retraite)) / 1e9
+    assert 0.0025 < res.tva_indexation_rate < 0.0035
+    assert 0.85 < res.tva_indexation_rate * pensions_md / 1.5 < 0.97
     for row in [*res.deciles, *res.pareto_tail]:
-        assert 0.0 < row["eur_yr_tva_indexation"] < -row["eur_yr_tva"], row["id"]
+        assert 0.0 < row["eur_yr_tva_indexation"] < -0.65 * row["eur_yr_tva"], row["id"]
     land_meur = float(np.sum(panel.weights * panel.valeur_terrain)) / 1e6
     assert res.r_lvt_incremental_meur == pytest.approx(0.005 * land_meur, rel=0.05)
     assert res.r_wage_pass_through_meur == pytest.approx(0.5 * NET_WAGE_SHARE_OF_GROSS * 7.4e3)

@@ -21,6 +21,7 @@ from france_2040.simulator import (
     _estimate_lever_impacts_2026_md,
     run_simulation,
 )
+from france_2040.tax_benefit.household_vat import indexation_total_md
 
 
 def _flows(levers, financement=None):
@@ -171,6 +172,10 @@ def test_the_household_table_receives_the_gross_points(monkeypatch):
     flagship = PRESET_BY_ID["paquet_complet_2040"]
     call(flagship.levers, flagship.financement)
     assert seen["vat_points"] == pytest.approx(3.0 + 2.1415 / 0.77 / 7.5, abs=1e-3)
+    # What the public accounts pay back is what the household table gives back
+    _, tier2, _, _ = _flows(flagship.levers, flagship.financement)
+    assert indexation_total_md(seen["vat_points"]) == pytest.approx(-tier2["vat_indexation"])
+    assert indexation_total_md(seen["vat_points"]) == pytest.approx(5.056, abs=1e-3)
     call({"cotis_patronales_delta": -2.0}, {"cotis_patronales_delta": "csg"})
     assert seen["levers"]["csg_activite_delta"] == pytest.approx(2 * 7.4 / 0.988 / 17.0, abs=1e-3)
 

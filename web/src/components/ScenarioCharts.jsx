@@ -505,8 +505,9 @@ export default function ScenarioCharts({
                   · TVA ({fmtPts(microsim.vat_points)}) <strong>{fmtMd(microsim.r_tva_meur)}</strong>
                   {microsim.tva_indexation_meur !== undefined && (
                     <>
-                      , dont <strong>{fmtMd(microsim.tva_indexation_meur)}</strong> rendus aux ménages
-                      par la revalorisation des pensions et prestations
+                      {' '}
+                      · pensions et prestations qui suivent les prix{' '}
+                      <strong>{fmtMd(-microsim.tva_indexation_meur)}</strong>
                     </>
                   )}
                 </>
