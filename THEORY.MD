@@ -36,9 +36,8 @@ too small.
   policyengine-fr gives *who pays*. The household table is only as good as the panel's top tail and its
   tax inputs. A revenue-neutral swap such as the land tax looks neutral only if *every* tax it abolishes
   is in the panel.
-- **Copied numbers drift.** Two models of the same taxes disagreed on five reforms out of ten without anybody
-  noticing, partly because this one had copied values the other did not use on its site. Common values are now
-  read from `budget_fr_sim_test`, and both models run the same reforms in a test that names every difference.
+- **Copied numbers drift.** Two models of the same taxes disagreed on six standard reforms out of ten (five
+  taxes) without anybody noticing. Common values are now read from `budget_fr_sim_test`, and both models run the same reforms in a test that names every difference.
 - **Reduced forms are curve fits.** The pension module replays CapiModel's own flows and must be refitted
   whenever CapiModel changes.
 

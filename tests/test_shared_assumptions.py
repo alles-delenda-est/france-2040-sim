@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from copy import deepcopy
+from subprocess import TimeoutExpired
 
 import pytest
 
@@ -22,6 +23,7 @@ from france_2040.shared_assumptions import (
     shared_assumptions,
     shared_growth_effect,
     shared_value,
+    used_names,
     validate,
 )
 
@@ -35,7 +37,7 @@ def test_the_copy_is_the_file_published_at_the_pinned_commit():
     )
 
 
-def test_values_and_units_read_from_the_shared_file():
+def test_values_read_from_the_shared_file():
     """An import that moves one of these changes the published results: update them knowingly."""
     assert parameters.YIELD_TVA_NORMAL_MD_PER_PT == 7.5
     assert parameters.YIELD_CSG_ALL_BASES_MD_PER_PT == 17.0
@@ -59,6 +61,24 @@ def test_values_and_units_read_from_the_shared_file():
     assert ranges["age_legal"] == (0.3, 0.5, 0.7)
 
 
+@pytest.mark.parametrize(
+    ("name", "unit"),
+    [
+        ("rend.tva_normal", "Md€ par point"),
+        ("rend.csg", "Md€ par point"),
+        ("rend.cotis", "Md€ par point"),
+        ("rend.ir", "Md€ par %"),
+        ("rend.is", "Md€ par point"),
+        ("rend.age_legal.hausse", "Md€ 2025"),
+        ("rend.age_legal.baisse", "Md€ 2025"),
+        ("dette.beta", "pb par point"),
+        ("dem.lambda", ""),
+    ],
+)
+def test_the_units_are_the_expected_ones(name, unit):
+    assert unit in shared_assumptions()["parametres"][name]["unite"]
+
+
 def test_growth_effects_are_sizes_without_a_sign():
     assert shared_assumptions()["effets_pib"]["csg"]["offre"]["value"] < 0
     assert shared_growth_effect("csg", digits=3) == (0.142, 0.236, 0.378)
@@ -75,6 +95,34 @@ def test_an_incomplete_file_is_refused(key):
     del data[key]
     with pytest.raises(ValueError, match="economic-assumptions.json"):
         validate(data)
+
+
+def test_an_import_that_would_stop_the_model_is_not_written(monkeypatch, capsys):
+    """A parameter renamed upstream: the tool refuses, and the current file still works."""
+    before = DATA_FILE.read_bytes()
+    renamed = before.replace(b'"rend.csg":', b'"rend.csg_activite":', 1)
+    assert renamed != before
+    monkeypatch.setattr(
+        sync_shared_assumptions, "fetch", lambda *_: (renamed, "0" * 40, "2027-01-01")
+    )
+    assert sync_shared_assumptions.main(["main"]) == 2
+    assert "rend.csg" in capsys.readouterr().err
+    assert DATA_FILE.read_bytes() == before
+
+
+def test_the_tool_knows_every_value_the_model_reads():
+    names, effects = used_names()
+    assert {"rend.csg", "comp.theta.tva", "dette.beta", "fisc.eps_offre"} <= names
+    assert {"csg", "ir", "tva_normal", "cotis_patronales", "age_legal"} <= effects
+
+
+@pytest.mark.parametrize("error", [FileNotFoundError("git"), TimeoutExpired("git", 60)])
+def test_a_missing_or_stalled_git_is_not_reported_as_a_difference(monkeypatch, error):
+    def broken(*_):
+        raise error
+
+    monkeypatch.setattr(sync_shared_assumptions, "fetch", broken)
+    assert sync_shared_assumptions.main(["main", "--check"]) == 2
 
 
 @pytest.mark.parametrize("ref", ["--upload-pack=x", "../main", "main;ls", "/etc"])
@@ -108,6 +156,17 @@ def test_the_two_models_agree_except_for_the_known_gaps():
     assert not new, f"new difference with budget_fr_sim_test: {new}"
     gone = [r.reform for r in rows if r.agrees and r.reform in KNOWN_GAPS]
     assert not gone, f"these models now agree: remove from KNOWN_GAPS {gone}"
-    # Same direction everywhere, for growth and for the budget, unless an effect is negligible
     for r in rows:
+        if r.reform in KNOWN_GAPS:
+            gdp, primary, _ = KNOWN_GAPS[r.reform]
+            assert r.gdp_here - r.gdp_there == pytest.approx(gdp, abs=0.02), r
+            assert r.primary_here - r.primary_there == pytest.approx(primary, abs=0.02), r
+        # Same direction for growth, unless the effect is negligible
         assert r.gdp_there * r.gdp_here > 0 or max(abs(r.gdp_there), abs(r.gdp_here)) < 0.01
+
+
+def test_the_only_disagreement_on_whether_a_reform_helps_the_budget():
+    """A 10 % income-tax rise brings nothing in the long run there, and 0.11 % of GDP here."""
+    opposite = [r for r in compare_engines() if r.primary_there * r.primary_here < 0]
+    assert [r.reform for r in opposite] == ["ir_plus_10"]
+    assert opposite[0].primary_there == pytest.approx(0.0, abs=0.01)

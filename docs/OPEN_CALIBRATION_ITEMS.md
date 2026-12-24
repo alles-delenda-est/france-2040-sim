@@ -36,3 +36,6 @@ Items carried over from `weekend-review/france-2040/review_notes_round2.md` §I 
     - income-tax thresholds follow prices too: about 4 % of the VAT yield if wages do not follow (IPP), not deducted. The tax recovered on higher pensions is not added either; the two roughly cancel out;
     - 1.2 % for CSG instead of 3 % (confirmed by Patrick on 2026-12-24): it leaves out the lost work, already counted in growth. Same rule as in `budget_fr_sim_test`. The true value may be lower, even 0 in the prudent band and the very pessimistic case;
     - an income-tax cut financed by VAT or CSG is over-financed by 11 %: the avoidance it removes is not netted from its cost. No published package does this.
+13. **Differences with `budget_fr_sim_test` (2026-12-24, [METHODOLOGIE](METHODOLOGIE.md) 3.9).** Remaining:
+    - **base year of the yields:** they are in 2025 euros for a GDP of 2,991 Md€, and `simulator.py` applies them to 2026 GDP (3,075 Md€). Every tax measure is about 2.8 % too small as a share of GDP. Rescaling moves every published result, so it needs its own pull request;
+    - **Patrick to decide** the income-tax avoidance share: 11 % here, about 24 % there, from the household simulation. With 24 %, a 10 % rise brings nothing in the long run.

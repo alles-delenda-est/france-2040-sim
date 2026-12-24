@@ -1,7 +1,8 @@
 """Import ``economic-assumptions.json`` from ``budget_fr_sim_test`` at a pinned commit.
 
     python -m france_2040.sync_shared_assumptions <commit or branch>   # import, then review the diff
-    python -m france_2040.sync_shared_assumptions main --check         # compare only (exit code 1)
+    python -m france_2040.sync_shared_assumptions main --check         # compare only: exit code 1 if
+                                                                        # different, 2 if unreadable
 
 The model never uses the network: it reads the copy stored in the repository.
 """
@@ -17,11 +18,19 @@ import sys
 import tempfile
 from datetime import date
 
-from france_2040.shared_assumptions import DATA_FILE, SOURCE_FILE, validate
+from france_2040.shared_assumptions import (
+    DATA_FILE,
+    SOURCE_FILE,
+    validate,
+    validate_used_values,
+)
+
+GIT_TIMEOUT_S = 60
 
 
 def _git(cwd: str, *args: str) -> bytes:
-    return subprocess.run(["git", "-C", cwd, *args], check=True, capture_output=True).stdout
+    command = ["git", "-C", cwd, *args]
+    return subprocess.run(command, check=True, capture_output=True, timeout=GIT_TIMEOUT_S).stdout
 
 
 def fetch(repo: str, path: str, ref: str) -> tuple[bytes, str, str]:
@@ -45,9 +54,14 @@ def main(argv: list[str] | None = None) -> int:
     source = json.loads(SOURCE_FILE.read_text("utf-8"))
     try:
         content, commit, day = fetch(source["repo"], source["path"], args.ref or source["commit"])
-        validate(json.loads(content))
+        data = json.loads(content)
+        validate(data)
+        validate_used_values(data)
     except subprocess.CalledProcessError as error:
         print(f"git failed: {error.stderr.decode(errors='replace').strip()}", file=sys.stderr)
+        return 2
+    except (OSError, subprocess.TimeoutExpired) as error:  # git missing, or no answer
+        print(f"git failed: {error}", file=sys.stderr)
         return 2
     except ValueError as error:
         print(f"refused: {error}", file=sys.stderr)

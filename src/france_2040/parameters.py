@@ -32,7 +32,9 @@ class ParameterEntry:
 
 # ---------------------------------------------------------------------------------------------
 # 1. Static Tier-1 fiscal yields (2026 EUR Md/yr at full ramp, per +1 unit of lever)
-# shared_value(...): read from budget_fr_sim_test. The others: DGFiP / PLF 2026 / DSS
+# shared_value(...): read from budget_fr_sim_test, which expresses them in 2025 euros and applies them
+# to 2025 GDP. simulator.py applies them to 2026 GDP, so measures are about 2.8 % too small as a share
+# of GDP (docs/OPEN_CALIBRATION_ITEMS.md). The others: DGFiP / PLF 2026 / DSS
 # ---------------------------------------------------------------------------------------------
 YIELD_AF_DEPLAFONNEMENT_MD: float = 1.0
 YIELD_AF_PREMIER_ENFANT_REF_MD: float = 3.2  # cost at +0.16 BMAF

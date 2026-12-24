@@ -22,7 +22,7 @@ weekend-review (standalone audit log & process rules)
 | `weekend-review` | none | `#1` review process, `#2` routine-disabled note, `#3` LVTShift total corrected. |
 | `CapiModel` | none | `#69` single-pocket conservation (Chile mode), `#70` CPI indexing of nominal transfers, `#71` employer contributions + Sweden parity, `#73` CI (18 Dec); `#75` deploy workflow, `#76` mobile layout (20 Dec). |
 | `policyengine-fr` | none | `#58`–`#61`, `#63` (18 Dec); `#64` favicon, `#65`/`#66` policyengine-core 3.49.31 and new fixtures (21 Dec). This repo still pins `20ec262` (18 Dec): bump on purpose, then rebuild the export. |
-| `budget_fr_sim_test` | none | `#74`–`#80` (18–19 Dec); `#82` two kinds of estimate, `#84` unemployment by channel, `#85` lower income-tax growth effect (23 Dec). |
+| `budget_fr_sim_test` | `#86` file of shared assumptions, which this repository reads (merge it first) | `#74`–`#80` (18–19 Dec); `#82` two kinds of estimate, `#84` unemployment by channel, `#85` lower income-tax growth effect (23 Dec). |
 | `france-2040-sim` | `#26` draft (panel top tail calibrated to DGFiP), `#28` (AI capture: weight moved to employment protection), documentation refresh | See below. |
 
 ## `france-2040-sim`: what landed

@@ -152,18 +152,22 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 
 ### 3.9 Hypothèses communes avec l'autre simulateur
 
-Le simulateur budgétaire [`budget_fr_sim_test`](https://github.com/alles-delenda-est/budget_fr_sim_test) porte sur les mêmes impôts, un levier à la fois. Il est la source des hypothèses communes : rendement de chaque impôt, effets sur la croissance (sauf l'impôt sur les sociétés), passage du PIB au budget, durée de la dette, prime de risque. Ce dépôt lit son fichier `economic-assumptions.json` à une version fixée, et ne recopie plus ces valeurs à la main.
+Le simulateur budgétaire [`budget_fr_sim_test`](https://github.com/alles-delenda-est/budget_fr_sim_test) porte sur les mêmes impôts. Il est la source des hypothèses communes : rendement de chaque impôt, effets sur la croissance (sauf l'impôt sur les sociétés), passage du PIB au budget, durée de la dette, prime de risque. Ce dépôt lit son fichier `economic-assumptions.json` à une version fixée, et ne recopie plus ces valeurs à la main.
 
-Les deux modèles calculent les mêmes réformes simples. Résultats en 2056, une fois les réformes entièrement en place, sous la forme budget_fr_sim_test / France 2040. « Oui » signale un écart de plus de 0,03 point de PIB, et sa cause.
+Les deux modèles calculent les mêmes réformes simples. Résultats en 2056, une fois les réformes entièrement en place, sous la forme budget_fr_sim_test / France 2040. « Oui » signale un écart de plus de 0,03 (en % pour le PIB, en points de PIB pour le solde), et sa cause.
+
+Deux remarques :
+- **Impôt sur le revenu : les deux modèles ne disent pas la même chose.** Une hausse de 10 % n'améliore pas le budget à long terme là-bas, et rapporte 0,11 point de PIB ici.
+- **Avant toute réaction, les montants sont ici 4 à 5 % plus petits.** Les rendements sont exprimés pour le PIB de 2025, mais appliqués ici à celui de 2026 ; et l'IA augmente le PIB auquel ils sont rapportés.
 
 <!-- table:comparaison-moteurs -->
 | Réforme | PIB (%) | Solde primaire (points de PIB) | Écart |
 |---|---|---|---|
-| TVA, taux normal : +1 point | −0,12 / −0,12 | +0,18 / +0,13 | oui : la hausse des pensions indexées sur les prix n'est comptée qu'ici |
+| TVA, taux normal : +1 point | −0,12 / −0,12 | +0,18 / +0,13 | oui : la hausse des pensions et prestations indexées sur les prix n'est comptée qu'ici |
 | CSG : +1 point | −0,39 / −0,24 | +0,32 / +0,43 | oui : l'effet sur l'emploi des impôts sur le travail n'est compté que là-bas ; l'évitement de l'impôt y vient de la microsimulation, plus élevé |
 | Impôt sur le revenu : +10 % | −0,49 / −0,37 | −0,01 / +0,11 | oui : l'effet sur l'emploi des impôts sur le travail n'est compté que là-bas ; l'évitement de l'impôt y vient de la microsimulation, plus élevé |
-| Impôt sur les sociétés : −5 points | +0,19 / +0,49 | −0,30 / −0,18 | oui : effet sur la croissance de 0,10 % du PIB par point ici (revue de la littérature), 0,04 là-bas ; bénéfices ramenés en France comptés seulement là-bas |
-| Impôt sur les sociétés : +5 points | −0,19 / −0,49 | +0,24 / +0,19 | oui : effet sur la croissance de 0,10 % du PIB par point ici (revue de la littérature), 0,04 là-bas ; bénéfices déplacés à l'étranger comptés seulement là-bas |
+| Impôt sur les sociétés : −5 points | +0,19 / +0,49 | −0,30 / −0,18 | oui : effet sur la croissance de 0,10 % du PIB par point ici (revue de la littérature), 0,04 là-bas ; en partie compensé par les bénéfices ramenés en France, comptés seulement là-bas |
+| Impôt sur les sociétés : +5 points | −0,19 / −0,49 | +0,24 / +0,19 | oui : effet sur la croissance de 0,10 % du PIB par point ici (revue de la littérature), 0,04 là-bas ; en partie compensé par les bénéfices déplacés à l'étranger, comptés seulement là-bas |
 | Cotisations patronales : −1 point | +0,31 / +0,18 | −0,07 / −0,15 | oui : l'effet sur l'emploi des impôts sur le travail n'est compté que là-bas |
 | Assurance chômage : −10 % | +0,32 / +0,31 | +0,26 / +0,24 | non |
 | Âge légal : +1 an | +0,50 / +0,49 | +0,38 / +0,35 | non |

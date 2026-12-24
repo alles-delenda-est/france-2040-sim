@@ -11,7 +11,9 @@ newer version with ``python -m france_2040.sync_shared_assumptions <commit>``. V
 from __future__ import annotations
 
 import json
+import re
 from functools import cache
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +36,33 @@ def validate(data: Any) -> None:
             raise ValueError(f"economic-assumptions.json: '{key}' is missing or empty")
 
 
+def _is_number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool) and isfinite(value)
+
+
+def used_names() -> tuple[set[str], set[str]]:
+    """Parameters and growth effects that this package reads, found in its own source code."""
+    code = "\n".join(p.read_text("utf-8") for p in Path(__file__).parent.rglob("*.py"))
+    parameters = set(re.findall(r'\bshared_value\(\s*"([^"]+)"', code))
+    return parameters, set(re.findall(r'\bshared_growth_effect\(\s*"([^"]+)"', code))
+
+
+def validate_used_values(data: Any) -> None:
+    """Raise ``ValueError`` when a value this package reads is missing or is not a number.
+
+    Run before an import is written: otherwise a renamed parameter would stop every command,
+    the import tool included.
+    """
+    parameters, effects = used_names()
+    bad = [n for n in parameters if not _is_number(data["parametres"].get(n, {}).get("value"))]
+    for lever in effects:
+        sizes = (data["effets_pib"].get(lever) or {}).get("offre") or {}
+        if not all(_is_number(sizes.get(size)) for size in ("low", "value", "high")):
+            bad.append(lever)
+    if bad:
+        raise ValueError(f"economic-assumptions.json: missing or not a number: {sorted(bad)}")
+
+
 @cache
 def shared_assumptions() -> dict[str, Any]:
     data = json.loads(DATA_FILE.read_text("utf-8"))
@@ -49,7 +78,8 @@ def shared_value(parameter: str) -> float:
 
 
 def shared_growth_effect(lever: str, *, digits: int) -> tuple[float, float, float]:
-    """Low, central and high size of the effect on GDP through hours worked and investment.
+    """Low, central and high size of the lasting effect on GDP: hours worked and investment, or jobs
+    for unemployment insurance and the legal age.
 
     In % of GDP per unit of the lever, without sign. Rounded, because the estimates are not known
     to more than one or two significant figures.

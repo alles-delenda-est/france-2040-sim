@@ -22,6 +22,7 @@ from typing import Any
 from france_2040.engine_comparison import (
     KNOWN_GAPS,
     REFORMS,
+    Comparison,
     compare_engines,
     compare_reference_paths,
 )
@@ -206,6 +207,11 @@ def _comparaison_moteurs() -> str:
     def pair(there: float, here: float) -> str:
         return f"{_num(there, 2, sign=True, fr=True)} / {_num(here, 2, sign=True, fr=True)}"
 
+    def cause(c: Comparison) -> str:
+        if c.agrees:
+            return "non"
+        return f"oui : {KNOWN_GAPS[c.reform][2] if c.reform in KNOWN_GAPS else 'inexpliqué'}"
+
     return _table(
         ["Réforme", "PIB (%)", "Solde primaire (points de PIB)", "Écart"],
         [
@@ -213,7 +219,7 @@ def _comparaison_moteurs() -> str:
                 REFORMS[c.reform][0],
                 pair(c.gdp_there, c.gdp_here),
                 pair(c.primary_there, c.primary_here),
-                "non" if c.agrees else f"oui : {KNOWN_GAPS.get(c.reform, 'inexpliqué')}",
+                cause(c),
             ]
             for c in compare_engines()
         ],
