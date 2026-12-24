@@ -14,7 +14,7 @@ from france_2040 import simulator
 from france_2040.levers import LEVER_BY_ID
 from france_2040.macro.tax_financing import TAX_FINANCING, net_share
 from france_2040.panel.generator import build_synthetic_panel
-from france_2040.parameters import PARAMETER_BY_ID
+from france_2040.parameters import GROWTH_EFFECT_RANGES, PARAMETER_BY_ID
 from france_2040.presets import PRESET_BY_ID
 from france_2040.simulator import (
     SimulationRequest,
@@ -189,7 +189,8 @@ def test_one_value_in_the_catalogue_and_in_the_model():
 def test_csg_avoidance_leaves_out_the_work_already_counted_in_growth():
     """Total response after a one-point rise, minus the CSG lost with the lower GDP."""
     total = 0.296 * 0.102 / (1.0 - 0.102)  # Neisser (2021), rate 9.2 + 1 = 10.2 %
-    lost_with_gdp = 0.24 * (17.0 * 9.2) / (100.0 * 17.0)  # 0.24 % of GDP per point
+    per_point = GROWTH_EFFECT_RANGES["csg_activite_delta"][1]  # % of GDP
+    lost_with_gdp = per_point * (17.0 * 9.2) / (100.0 * 17.0)
     assert TAX_FINANCING["csg"].leakage_share == pytest.approx(total - lost_with_gdp, abs=1e-3)
 
 

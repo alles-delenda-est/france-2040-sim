@@ -131,7 +131,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation.",
+        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation fiscale.",
         citation="DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
     ),
     LeverSpec(
@@ -200,7 +200,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale la CSG sur toutes les assiettes. Compté à 98,8 % de son rendement (1,2 % d'optimisation). Une hausse d'un point abaisse le PIB de 0,24 % à long terme (valeur centrale).",
+        summary="Décale la CSG sur toutes les assiettes. Compté à 98,8 % de son rendement (1,2 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,24 % à long terme (valeur centrale).",
         citation="policyengine_fr make_csg_all_bases_delta_reform",
     ),
     LeverSpec(

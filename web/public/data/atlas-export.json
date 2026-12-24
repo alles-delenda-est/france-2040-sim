@@ -546,7 +546,7 @@
     {
       "id": "csg_avoidance",
       "category": "behavioural",
-      "label": "Rendement de la CSG perdu en optimisation (\u00e0 confirmer)",
+      "label": "Rendement de la CSG perdu en optimisation fiscale (\u00e0 confirmer)",
       "value": 0.012,
       "unit": "part du rendement",
       "epistemic_status": "sourced",
@@ -555,7 +555,7 @@
         0.03
       ],
       "source": "Neisser (2021), tableau 8 ; budget_fr_sim_test comp.theta.csg (part non r\u00e9elle)",
-      "notes": "R\u00e9ponse totale 0,034, moins 0,022 de travail en moins (compt\u00e9 dans les effets sur le PIB) : 0,012. Remplace 0,03, qui comptait ce travail deux fois. Bornes : 0 si toute la r\u00e9ponse vient du travail, environ 0,03 si aucune part n'en vient."
+      "notes": "R\u00e9ponse totale 0,034, moins 0,022 de travail en moins (compt\u00e9 dans les effets sur le PIB) : 0,012. Remplace 0,03, qui comptait ce travail deux fois. Bornes : 0 si toute la r\u00e9ponse vient du travail, environ 0,03 si aucune part n'en vient. Avec le co\u00fbt de croissance haut (bande prudente, sc\u00e9nario tr\u00e8s pessimiste), le calcul donnerait 0 : la perte y est donc un peu surestim\u00e9e."
     },
     {
       "id": "pfu_behavioural_erosion",
@@ -1051,7 +1051,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "D\u00e9cale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (\u22120,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation.",
+      "summary": "D\u00e9cale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (\u22120,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation fiscale.",
       "citation": "DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },
@@ -1123,7 +1123,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "D\u00e9cale la CSG sur toutes les assiettes. Compt\u00e9 \u00e0 98,8 % de son rendement (1,2 % d'optimisation). Une hausse d'un point abaisse le PIB de 0,24 % \u00e0 long terme (valeur centrale).",
+      "summary": "D\u00e9cale la CSG sur toutes les assiettes. Compt\u00e9 \u00e0 98,8 % de son rendement (1,2 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,24 % \u00e0 long terme (valeur centrale).",
       "citation": "policyengine_fr make_csg_all_bases_delta_reform",
       "tier_badge": "T1 \u00b7 Chiffrage statutaire (bar\u00e8me / policyengine-fr)"
     },

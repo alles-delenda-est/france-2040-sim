@@ -121,7 +121,7 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
           : isVat
           ? `TVA : régressive (les ménages modestes consomment une plus grande part de leur revenu) et payée aussi par les retraités. Elle fait monter les prix ; la revalorisation des pensions et prestations indexées en reprend environ ${pct(p.indexation_clawback_share)} % à partir de la 2e année (d'après l'IPP), ce qui exige un taux plus élevé et atténue l'effort des retraités et allocataires par rapport à ce tableau.`
           : "CSG (toutes assiettes : revenus d'activité, retraites et chômage, capital) : très faible pour les deux premiers déciles, croissante jusqu'au 4e, puis à peu près proportionnelle au revenu. Pas d'effet sur les prix."}{' '}
-        Fuite (fraude, évitement) : {pct(p.leakage_share)} % du rendement. Coût de long terme :{' '}
+        {isVat ? 'Fraude' : 'Optimisation fiscale'} : {pct(p.leakage_share)} % du rendement. Coût de long terme :{' '}
         {isBase
           ? `${fmt(p.sigma_gdp_pct_per_pt * 10, 2)} % de PIB par tranche de 10 % d'alignement`
           : `${fmt(p.sigma_gdp_pct_per_pt, 2)} % de PIB par point`}

@@ -30,5 +30,5 @@ Items carried over from `weekend-review/france-2040/review_notes_round2.md` §I 
     - **household table, VAT too low:** it applies the households' 65.1 % share, measured on all VAT, to a yield that already excludes the 14.1 % paid by public bodies. The right share of that yield is about 76 % (65.1 / 85.9), so households' VAT is about 14 % too low;
     - **household table, indexation missing:** it does not count the higher pensions and benefits that follow a VAT rise (about 5 Md€ a year in the flagship). The two errors partly offset each other in total, but not for retirees;
     - income-tax thresholds follow prices too: about 4 % of the VAT yield if wages do not follow (IPP), not deducted. The tax recovered on higher pensions is not added either; the two roughly cancel out;
-    - **Patrick to confirm** 1.2 % for CSG instead of 3 %: it leaves out the lost work, already counted in growth. Same rule as in `budget_fr_sim_test`;
+    - **Patrick to confirm** 1.2 % for CSG instead of 3 %: it leaves out the lost work, already counted in growth. Same rule as in `budget_fr_sim_test`. The true value may be lower, even 0 in the prudent band and the very pessimistic case;
     - an income-tax cut financed by VAT or CSG is over-financed by 11 %: the avoidance it removes is not netted from its cost. No published package does this.

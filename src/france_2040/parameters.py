@@ -473,7 +473,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="csg_avoidance",
         category="behavioural",
-        label="Rendement de la CSG perdu en optimisation (à confirmer)",
+        label="Rendement de la CSG perdu en optimisation fiscale (à confirmer)",
         value=CSG_AVOIDANCE_SHARE,
         unit="part du rendement",
         epistemic_status="sourced",
@@ -482,7 +482,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes=(
             "Réponse totale 0,034, moins 0,022 de travail en moins (compté dans les effets sur le "
             "PIB) : 0,012. Remplace 0,03, qui comptait ce travail deux fois. Bornes : 0 si toute "
-            "la réponse vient du travail, environ 0,03 si aucune part n'en vient."
+            "la réponse vient du travail, environ 0,03 si aucune part n'en vient. "
+            "Avec le coût de croissance haut (bande prudente, scénario très pessimiste), le calcul "
+            "donnerait 0 : la perte y est donc un peu surestimée."
         ),
     ),
     ParameterEntry(

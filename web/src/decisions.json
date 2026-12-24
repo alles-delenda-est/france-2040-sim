@@ -182,7 +182,7 @@
   {
     "date": "2026-12-23",
     "sujet": "Optimisation de l'impôt sur le revenu (à confirmer)",
-    "choix": "11 % d'une hausse est perdue en optimisation, au lieu de 20 %.",
+    "choix": "11 % d'une hausse est perdue en optimisation fiscale, au lieu de 20 %.",
     "raison": "L'ancienne valeur citait par erreur un autre paramètre. L'effet sur l'activité est maintenant compté dans la croissance. Aucun paquet publié n'utilise ce levier.",
     "doc": "GROWTH_EFFECTS.md",
     "parametres": { "ir_behavioural_erosion": 0.11 }
@@ -212,8 +212,8 @@
   {
     "date": "2026-12-24",
     "sujet": "Rendement net de la TVA et de la CSG",
-    "choix": "Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation, au lieu de 3 % (à confirmer).",
-    "raison": "Le modèle l'appliquait déjà au financement de la bascule chilienne, mais pas aux autres hausses. L'Institut des politiques publiques trouve 21 % pour l'indexation. Pour la CSG, l'ancienne valeur comptait deux fois le travail en moins.",
+    "choix": "Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation fiscale, au lieu de 3 % (à confirmer).",
+    "raison": "Le modèle déduisait déjà ces pertes pour la bascule chilienne, mais pas pour les autres hausses. L'Institut des politiques publiques trouve 21 % pour l'indexation. Pour la CSG, l'ancienne valeur comptait deux fois le travail en moins.",
     "doc": "TRANSITION_TAX_FINANCING.md",
     "parametres": { "vat_indexation_clawback": 0.2, "vat_leakage": 0.03, "csg_avoidance": 0.012 }
   }

@@ -29,10 +29,13 @@ Indexation follows the rise with a one-year lag: 25 % of the full amount in 2028
 indexation, so it collects a little too much until then. A cut in VAT or CSG works the same
 way, with the opposite sign. Demand falls with the net tax only.
 
-**Why 1.2 % for CSG (Patrick to confirm).** Neisser (2021) gives a total response of about 3.4 % at the rate after the rise. That includes
-people working less, and 2.2 points of it are already counted as lower growth (−0.24 % of GDP per point). What is left is avoidance: 1.2 %. The
-source model, `budget_fr_sim_test`, applies the same rule since 18 November. Until now this simulator used 3 % for the Chile transition, which
-counted the lost work twice. Range: 0 (all of it is lost work) to 3 % (none is). For the full package in 2040, that is 72.9 to 73.2 % of debt.
+**Why 1.2 % for CSG (Patrick to confirm).** The total response is about 3.4 % at the rate after the rise: our calculation from the mean
+elasticity in Neisser (2021), 0.296. That includes people working less, and 2.2 points of it are already counted as lower growth (−0.24 % of GDP per point). What is left is avoidance: 1.2 %. The
+source model, `budget_fr_sim_test`, has applied the same rule since 18 November. Until now this simulator used 3 % for the Chile transition, which
+counted the lost work twice. Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is 72.9 to 73.2 % of debt.
+Three reasons why the true value may be lower: the median elasticity (0.203) leaves only about 0.1 %; the prudent band and the very pessimistic
+case use a higher growth cost (−0.38), which leaves 0, but we keep 1.2 % there too; and `budget_fr_sim_test` decided on 23 December to count
+more of the jobs lost to labour taxes in growth.
 VAT is different: its 3 % measures fraud only.
 
 **Why 20 % for indexation.** The Institut des politiques publiques ([June 2025](https://www.ipp.eu/wp-content/uploads/2025/06/chapitre_2_fiscalite_web.pdf),
