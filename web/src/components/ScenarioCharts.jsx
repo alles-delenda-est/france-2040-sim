@@ -116,6 +116,7 @@ const CHANNEL_LABELS = {
   energy_industrial: 'Énergie post-ARENH & permis',
   immigration_mix: 'Mix qualification immigration hors UE',
   household_taxes: 'TVA, CSG & impôt sur le revenu (coût des hausses et des financements)',
+  labour_tax_jobs: "Emplois créés ou perdus par les impôts sur le travail",
   transition_tax: 'Impôt finançant la transition des retraites (coût)',
   ai_tfp_level: 'PTF IA × Travail (Φ borné, transitoire)',
   cyclical_demand: 'Effet demande conjoncturel résiduel',

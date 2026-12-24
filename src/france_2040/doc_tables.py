@@ -25,7 +25,7 @@ from france_2040.engine_comparison import (
     compare_engines,
     compare_reference_paths,
 )
-from france_2040.macro.growth_effects import CHANNELS
+from france_2040.macro.growth_effects import CHANNELS, JOBS_CHANNEL
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS: dict[str, tuple[str, ...]] = {
@@ -97,20 +97,26 @@ def _croissance(export: dict[str, Any]) -> str:
         ch = s["bands"]["central"]["gdp_channels_2040_pct"]
         ai = ch["ai_tfp_level"]
         reforms = sum(ch[k] for k in CHANNELS if k != "household_taxes")
-        taxes = ch["household_taxes"]
-        cells = [_num(v, 2, sign=True, fr=True) for v in (reforms, taxes, ai)]
+        taxes, jobs = ch["household_taxes"], ch[JOBS_CHANNEL]
+        cells = [_num(v, 2, sign=True, fr=True) for v in (reforms, taxes, jobs, ai)]
         rows.append([s["label"], *cells])
-    return _table(["Paquet", "Réformes", "TVA, CSG et impôt sur le revenu", "Gains de l'IA"], rows)
+    return _table(
+        ["Paquet", "Réformes", "TVA, CSG et impôt sur le revenu"]
+        + ["Emplois liés aux impôts sur le travail", "Gains de l'IA"],
+        rows,
+    )
 
 
 def _effets_croissance(export: dict[str, Any]) -> str:
     rows = []
     for p in export["parameters"]:
-        if p["category"] != "growth":
+        if p["category"] not in ("growth", "jobs"):
             continue
         values = (p["bounds"][0], p["value"], p["bounds"][1])
         cells = [_num(v, 3, fr=True).rstrip("0").rstrip(",") for v in values]
         label = p["label"].removeprefix("Effet sur le PIB : ")
+        if p["category"] == "jobs":
+            label = p["label"].removeprefix("Effet sur le PIB par l'emploi : ") + " (emplois)"
         label = label[0].upper() + label[1:]
         status = "hypothèse" if p["epistemic_status"] == "assumption" else "sourcé"
         rows.append([label, p["unit"], *cells, status])

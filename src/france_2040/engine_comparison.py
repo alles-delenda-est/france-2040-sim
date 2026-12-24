@@ -3,7 +3,7 @@
 ``budget_fr_sim_test`` publishes its results for ten standard reforms in the shared file
 (``shared_assumptions.py``). They are run here too and compared in 2056, once both models have the
 reform fully in place: this one phases reforms in over 8 years, the other over 1. The table is in
-docs/METHODOLOGIE.md. ``tests/test_engine_comparison.py`` fails when a difference appears that is
+docs/METHODOLOGIE.md. ``tests/test_shared_assumptions.py`` fails when a difference appears that is
 not in ``KNOWN_GAPS``, or when one listed there has gone.
 """
 
@@ -45,18 +45,9 @@ REFORMS: dict[str, tuple[str, dict[str, float]]] = {
     ),
 }
 
-_JOBS = "l'effet sur l'emploi des impôts sur le travail n'est compté que là-bas"
-_AVOIDANCE = "l'évitement de l'impôt y vient de la microsimulation, plus élevé"
-_CORPORATE = (
-    "effet sur la croissance de 0,10 % du PIB par point ici (revue de la littérature), 0,04 là-bas"
-)
 KNOWN_GAPS: dict[str, str] = {
-    "tva_normal_plus_1": "la hausse des pensions indexées sur les prix n'est comptée qu'ici",
-    "csg_plus_1": f"{_JOBS} ; {_AVOIDANCE}",
-    "ir_plus_10": f"{_JOBS} ; {_AVOIDANCE}",
-    "is_moins_5": f"{_CORPORATE} ; bénéfices ramenés en France comptés seulement là-bas",
-    "is_plus_5": f"{_CORPORATE} ; bénéfices déplacés à l'étranger comptés seulement là-bas",
-    "cotis_patronales_moins_1": _JOBS,
+    "ir_plus_10": "l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici",
+    "is_plus_5": "les bénéfices déplacés à l'étranger ne sont comptés que là-bas",
 }
 
 

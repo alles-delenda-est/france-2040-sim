@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 DATA_FILE = Path(__file__).parent / "data" / "economic-assumptions.json"
 SOURCE_FILE = DATA_FILE.with_name("economic-assumptions.source.json")
@@ -48,12 +48,15 @@ def shared_value(parameter: str) -> float:
     return float(value)
 
 
-def shared_growth_effect(lever: str, *, digits: int) -> tuple[float, float, float]:
-    """Low, central and high size of the effect on GDP through hours worked and investment.
+def shared_growth_effect(
+    lever: str, *, digits: int, part: Literal["offre", "emploi"] = "offre"
+) -> tuple[float, float, float]:
+    """Low, central and high size of the effect on GDP, in % per unit of the lever, without sign.
 
-    In % of GDP per unit of the lever, without sign. Rounded, because the estimates are not known
-    to more than one or two significant figures.
+    ``part``: "offre" = through hours worked and investment; "emploi" = through the jobs that depend
+    on the cost of labour. The two add up. Rounded, because the estimates are not known to more than
+    one or two significant figures.
     """
-    effect = shared_assumptions()["effets_pib"][lever]["offre"]
+    effect = shared_assumptions()["effets_pib"][lever][part]
     low, central, high = (round(abs(effect[k]), digits) for k in ("low", "value", "high"))
     return low, central, high

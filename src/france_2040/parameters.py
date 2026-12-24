@@ -97,7 +97,7 @@ PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
 # 0.022 of lost work, already counted in GROWTH_EFFECT_RANGES. Same rule as income tax above.
 VAT_LEAKAGE_SHARE: float = shared_value("comp.theta.tva")
 CSG_AVOIDANCE_SHARE: float = 0.012
-VAT_INDEXATION_CLAWBACK_SHARE: float = 0.20
+VAT_INDEXATION_CLAWBACK_SHARE: float = shared_value("comp.offset.tva_indexation")
 REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
 AGE_EROSION_SHARE: float = shared_value("comp.offset.age_legal")
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
@@ -114,14 +114,14 @@ HOUSING_FULL_INTENSITY_STARTS_PER_YEAR: int = 100_000
 
 # Low / central / high size of each effect, in % of GDP per unit of the lever, once in full effect.
 # A cut and a rise of the same tax have the same size and opposite signs. shared_growth_effect(...):
-# read from budget_fr_sim_test. The others: see the entries below. The corporate-tax value comes from
-# this repository's evidence review (docs/CORPORATE_TAX_EFFECT.md); budget_fr_sim_test uses 0.04.
+# read from budget_fr_sim_test. The others: see the entries below. The corporate-tax value there comes
+# from this repository's evidence review (docs/CORPORATE_TAX_EFFECT.md).
 GROWTH_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
     "cotis_patronales_delta": shared_growth_effect("cotis_patronales", digits=2),  # per point
     "csg_activite_delta": shared_growth_effect("csg", digits=2),  # per point, all bases
     "tva_normal": shared_growth_effect("tva_normal", digits=2),  # per point of the standard rate
     "ir_bareme_delta": shared_growth_effect("ir", digits=3),  # per % of the income-tax schedule
-    "is_impots_prod": (0.04, 0.10, 0.20),  # per point (2.6 Md EUR)
+    "is_impots_prod": shared_growth_effect("is", digits=2),  # per point (2.6 Md EUR)
     # per % of generosity
     "travail_assurance_chomage": shared_growth_effect("travail_assurance_chomage", digits=3),
     "age_legal": shared_growth_effect("age_legal", digits=2),  # per year
@@ -134,6 +134,25 @@ GROWTH_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
     "energie_deregulation": (0.0, 0.10, 0.30),  # full intensity
     "immigration_selection": (0.0, 0.20, 0.45),  # full intensity
 }
+# Jobs that depend on the cost of labour, in % of GDP per unit: a higher tax on wages raises lasting
+# unemployment (Bassanini and Duval 2006: 0.28 point per point of tax wedge). This comes on top of
+# the effects above, which are about hours worked. Decided by Patrick for budget_fr_sim_test on
+# 2026-12-23. VAT: high case only. Unemployment insurance and the legal age are already jobs effects.
+JOBS_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
+    "cotis_patronales_delta": shared_growth_effect("cotis_patronales", digits=2, part="emploi"),
+    "csg_activite_delta": shared_growth_effect("csg", digits=2, part="emploi"),
+    "tva_normal": shared_growth_effect("tva_normal", digits=2, part="emploi"),
+    "ir_bareme_delta": shared_growth_effect("ir", digits=3, part="emploi"),
+}
+# Unemployment benefits saved when these jobs raise GDP by 1 %, in % of GDP. One point of unemployment
+# less saves 37.2 bn / 8.2 of benefits, net of the tax they pay, and adds 0.85 / (1 - 8.2 %) % of GDP.
+UNEMPLOYMENT_BENEFITS_PER_GDP_PCT: float = (
+    100.0
+    * (shared_value("base.unedic.allocations") / shared_value("base.pib.2025"))
+    / shared_value("base.chomage")
+    * (1.0 - BENEFIT_TAX_RETURN_SHARE)
+    / (shared_value("emploi.productivite_retour") / (1.0 - shared_value("base.chomage") / 100.0))
+)
 
 # Read by macro/risk_premium.py (central slope and estimation range): single source.
 RISK_PREMIUM_DEFAULT_SLOPE_BP: float = shared_value("dette.beta")
@@ -180,6 +199,10 @@ IFI_DECLARED_SHARE_OF_MARKET: float = 0.345
 NET_WAGE_SHARE_OF_GROSS: float = 0.78
 
 
+_JOBS_SOURCE = (
+    "Bassanini et Duval (OCDE, 2006) : 0,28 point de chômage durable par point de coin fiscal (0,14 à "
+    "0,56) ; budget_fr_sim_test, emploi.u.coin"
+)
 PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="tva_normal_yield",
@@ -655,6 +678,61 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "Remplace 0,20. Une hausse coûte autant qu'une baisse rapporte. L'Atlas montre les "
             "trois valeurs. Pour les seuls impôts de production, la fourchette de la revue va de "
             "0,02 à 0,19."
+        ),
+    ),
+    ParameterEntry(
+        id="jobs_cotis",
+        category="jobs",
+        label="Effet sur le PIB par l'emploi : cotisations patronales",
+        value=JOBS_EFFECT_RANGES["cotis_patronales_delta"][1],
+        unit="% du PIB par point",
+        epistemic_status="sourced",
+        bounds=JOBS_EFFECT_RANGES["cotis_patronales_delta"][::2],
+        source=_JOBS_SOURCE,
+        notes=(
+            "S'ajoute à l'effet sur les heures travaillées. Une hausse détruit autant d'emplois "
+            "qu'une baisse en crée. Chaque emploi créé fait aussi économiser des allocations chômage."
+        ),
+    ),
+    ParameterEntry(
+        id="jobs_csg",
+        category="jobs",
+        label="Effet sur le PIB par l'emploi : CSG",
+        value=JOBS_EFFECT_RANGES["csg_activite_delta"][1],
+        unit="% du PIB par point",
+        epistemic_status="sourced",
+        bounds=JOBS_EFFECT_RANGES["csg_activite_delta"][::2],
+        source=_JOBS_SOURCE,
+        notes=(
+            "S'ajoute à l'effet sur les heures travaillées, y compris quand la CSG finance une "
+            "baisse d'impôt ou la transition des retraites."
+        ),
+    ),
+    ParameterEntry(
+        id="jobs_vat",
+        category="jobs",
+        label="Effet sur le PIB par l'emploi : TVA, taux normal",
+        value=JOBS_EFFECT_RANGES["tva_normal"][1],
+        unit="% du PIB par point",
+        epistemic_status="sourced",
+        bounds=JOBS_EFFECT_RANGES["tva_normal"][::2],
+        source=_JOBS_SOURCE,
+        notes=(
+            "Nul au centre : la mesure de l'OCDE exclut les impôts sur la consommation. Le haut "
+            "suppose que 30 % de la hausse pèse sur les revenus du travail."
+        ),
+    ),
+    ParameterEntry(
+        id="jobs_ir",
+        category="jobs",
+        label="Effet sur le PIB par l'emploi : barème de l'impôt sur le revenu",
+        value=JOBS_EFFECT_RANGES["ir_bareme_delta"][1],
+        unit="% du PIB par % du barème",
+        epistemic_status="sourced",
+        bounds=JOBS_EFFECT_RANGES["ir_bareme_delta"][::2],
+        source=_JOBS_SOURCE,
+        notes=(
+            "S'ajoute à l'effet sur les heures travaillées. Aucun paquet publié n'utilise ce levier."
         ),
     ),
     ParameterEntry(

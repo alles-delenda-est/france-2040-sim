@@ -6,6 +6,7 @@ const CATEGORY_LABELS = {
   behavioural: 'Érosions comportementales',
   tier3: 'Économies supposées (T3)',
   growth: 'Effets des réformes sur la croissance',
+  jobs: "Effets des impôts sur le travail sur l'emploi",
   epistemic_bands: 'Scénario très pessimiste',
   sovereign_risk: 'Prime de risque souveraine',
   ai_capture: "Captation des gains de l'IA",
