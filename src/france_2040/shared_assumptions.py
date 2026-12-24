@@ -5,7 +5,8 @@ the commit recorded in ``data/economic-assumptions.source.json``. Never edit it 
 newer version with ``python -m france_2040.sync_shared_assumptions <commit>``. Values used here:
 
 - ``shared_value("rend.csg")``: central value of a parameter;
-- ``shared_growth_effect("csg", digits=2)``: long-run effect on GDP, per unit of the lever.
+- ``shared_growth_effect("csg", digits=2)``: long-run effect on GDP, per unit of the lever;
+- ``shared_reference(...)``: a yearly path of the scenario without reform, 2026-2056.
 """
 
 from __future__ import annotations
@@ -19,7 +20,8 @@ from typing import Any, Literal
 
 DATA_FILE = Path(__file__).parent / "data" / "economic-assumptions.json"
 SOURCE_FILE = DATA_FILE.with_name("economic-assumptions.source.json")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+REFERENCE_YEARS = range(2026, 2057)
 
 
 def validate(data: Any) -> None:
@@ -44,9 +46,15 @@ def used_names() -> tuple[set[str], set[tuple[str, str]]]:
     """Parameters, and growth effects as (lever, part), that this package reads: found in its own
     source code."""
     code = "\n".join(p.read_text("utf-8") for p in Path(__file__).parent.rglob("*.py"))
-    parameters = set(re.findall(r'\bshared_value\(\s*"([^"]+)"', code))
+    parameters = set(re.findall(r'\bshared_(?:value|range)\(\s*"([^"]+)"', code))
     effects = re.findall(r'\bshared_growth_effect\(\s*"([^"]+)"([^)]*)\)', code)
     return parameters, {(x, "emploi" if '"emploi"' in rest else "offre") for x, rest in effects}
+
+
+def used_reference_fields() -> set[str]:
+    """Yearly paths without reform that this package reads: found in its own source code."""
+    code = "\n".join(p.read_text("utf-8") for p in Path(__file__).parent.rglob("*.py"))
+    return set(re.findall(r'\bshared_reference\(\s*"(\w+)"', code))
 
 
 def validate_used_values(data: Any) -> None:
@@ -66,6 +74,11 @@ def validate_used_values(data: Any) -> None:
     bad = [n for n in parameters if not _is_number(read("parametres", n, "value"))]
     # The model divides by the yields
     bad += [n for n in parameters if n.startswith("rend.") and read("parametres", n, "value") == 0]
+    rows = data.get("reference") if isinstance(data, dict) else None
+    for field in used_reference_fields():
+        path = {r.get("annee"): r.get(field) for r in rows or [] if isinstance(r, dict)}
+        if not all(_is_number(path.get(year)) for year in REFERENCE_YEARS):
+            bad.append(f"reference: {field}")
     for lever, part in effects:
         sizes = [read("effets_pib", lever, part, size) for size in ("low", "value", "high")]
         if not all(map(_is_number, sizes)):
@@ -86,6 +99,23 @@ def shared_value(parameter: str) -> float:
     if not isinstance(value, int | float):  # a few entries are yearly paths
         raise TypeError(f"economic-assumptions.json: {parameter} is not a single number")
     return float(value)
+
+
+def shared_range(parameter: str) -> tuple[float, float]:
+    """Low and high ends of a parameter's range."""
+    entry = shared_assumptions()["parametres"][parameter]
+    if not (_is_number(entry["low"]) and _is_number(entry["high"])):
+        raise TypeError(f"economic-assumptions.json: {parameter} has no range")
+    return float(entry["low"]), float(entry["high"])
+
+
+@cache
+def shared_reference(field: str) -> dict[int, float]:
+    """Yearly path without any new measure: {year: value}, 2026-2056."""
+    path = {r["annee"]: r[field] for r in shared_assumptions()["reference"]}
+    if not all(_is_number(path.get(year)) for year in REFERENCE_YEARS):
+        raise ValueError(f"economic-assumptions.json: reference path '{field}' has gaps")
+    return path
 
 
 def shared_growth_effect(

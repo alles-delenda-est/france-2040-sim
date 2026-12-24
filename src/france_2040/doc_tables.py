@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS: dict[str, tuple[str, ...]] = {
     "METHODOLOGIE.md": (
         "resultats",
+        "restructuration",
         "menages",
         "croissance",
         "effets-croissance",
@@ -69,25 +70,47 @@ def _at(rows: list[dict[str, Any]], year: int) -> dict[str, Any]:
     return next(r for r in rows if r["year"] == year)
 
 
-def _pair(rows: list[dict[str, Any]], year: int, *, fr: bool = False) -> str:
-    r = _at(rows, year)
+def _pair(run: dict[str, Any], year: int, *, fr: bool = False) -> str:
+    """Balance and debt of one run, or the year its debt was restructured, if that came before."""
+    r = _at(run["apu_rows"] if "apu_rows" in run else run["years"], year)
+    if r["debt_pct_gdp"] is None:
+        return ("restructurée en " if fr else "restructured in ") + str(run["restructuring_year"])
     balance = r.get("maastricht_balance_pct_gdp", r.get("balance_pct_gdp"))
     return f"{_num(balance, sign=True, fr=fr)} % / {_num(r['debt_pct_gdp'], fr=fr)} %"
+
+
+def _crisis(run: dict[str, Any], *, never: str) -> str:
+    """Restructuring year, then the year if markets panic: "2049 / 2044"."""
+    years = (run["restructuring_year"], run["restructuring_year_if_panic"])
+    return never if not any(years) else " / ".join(str(y or never) for y in years)
 
 
 def _resultats(export: dict[str, Any]) -> str:
     rows = []
     for s in export["scenarios"].values():
         central, floor = s["bands"]["central"], s["prudent_ai_zero_floor"]
-        stress = s["prudent_ai_zero_tier3_zero_stress"]
+        shown = (central, s["bands_with_ai"]["central"], floor)
         rows.append(
-            [s["label"], _pair(central["apu_rows"], 2040, fr=True)]
-            + [_pair(v["apu_rows"], 2056, fr=True) for v in (central, floor, stress)]
+            [s["label"], _pair(central, 2040, fr=True)]
+            + [_pair(v, 2056, fr=True) for v in shown]
             + [" / ".join("oui" if v["is_solvent_2056"] else "non" for v in (central, floor))]
         )
     return _table(
-        ["Paquet", "Central, 2040", "Central, 2056", "Très pessimiste, 2056"]
-        + ["Très pessimiste sans économies, 2056", "Dette stabilisée (central / très pessimiste)"],
+        ["Paquet", "Central, 2040", "Central, 2056", "Central avec gains de l'IA, 2056"]
+        + ["Très pessimiste, 2056", "Dette stabilisée (central / très pessimiste)"],
+        rows,
+    )
+
+
+def _restructuration(export: dict[str, Any]) -> str:
+    rows = []
+    for s in export["scenarios"].values():
+        runs = [s["bands"][b] for b in ("prudent", "central", "ambitieux")]
+        runs += [s["prudent_ai_zero_floor"], s["prudent_ai_zero_tier3_zero_stress"]]
+        rows.append([s["label"], *(_crisis(r, never="non") for r in runs)])
+    return _table(
+        ["Paquet", "Prudent", "Central", "Ambitieux", "Très pessimiste"]
+        + ["Très pessimiste sans économies"],
         rows,
     )
 
@@ -96,14 +119,14 @@ def _croissance(export: dict[str, Any]) -> str:
     rows = []
     for s in export["scenarios"].values():
         ch = s["bands"]["central"]["gdp_channels_2040_pct"]
-        ai = ch["ai_tfp_level"]
+        ai = s["bands_with_ai"]["central"]["gdp_channels_2040_pct"]["ai_tfp_level"]
         reforms = sum(ch[k] for k in CHANNELS if k != "household_taxes")
         taxes, jobs = ch["household_taxes"], ch[JOBS_CHANNEL]
         cells = [_num(v, 2, sign=True, fr=True) for v in (reforms, taxes, jobs, ai)]
         rows.append([s["label"], *cells])
     return _table(
         ["Paquet", "Réformes", "TVA, CSG et impôt sur le revenu"]
-        + ["Emplois liés aux impôts sur le travail", "Gains de l'IA"],
+        + ["Emplois liés aux impôts sur le travail", "En option : gains de l'IA"],
         rows,
     )
 
@@ -165,19 +188,34 @@ def _decisions(decisions: list[dict[str, Any]]) -> str:
 
 
 def _risk_premium(export: dict[str, Any]) -> str:
-    rows = []
+    """Central band, no AI gains, borrowing: rates before the premium, then premiums."""
+
+    def cells(group: str, key: str) -> list[str]:
+        runs = [
+            export["scenarios"][sid][group]["central"][key]
+            for sid in ("statu_quo", FLAGSHIP, CHILE)
+        ]
+        no_reform, *packages = (
+            [f"{_num(_at(r['years'], 2040)['debt_pct_gdp'], 0)} %", _crisis(r, never="none")]
+            for r in runs
+        )
+        for r, cell in zip(runs[1:], packages, strict=True):
+            cell.insert(1, f"{_num(_at(r['years'], 2056)['debt_pct_gdp'], 0)} %")
+        return [" · ".join(c) for c in (no_reform, *packages)]
+
+    default = export["risk_premium_default"]
+    usual = f"{export['base_rate_pct']:g}"
+    lines = {f"{usual} % and `{default}` (default)": ("risk_premium_sensitivity", default)}
+    for rate in export["scenarios"]["statu_quo"]["base_rate_sensitivity"]["central"]:
+        lines[f"{rate} % and `{default}`"] = ("base_rate_sensitivity", rate)
     for preset in export["risk_premium_presets"]:
-        name = f"`{preset}`"
-        cells = [f"**{name} (default)**" if preset == export["risk_premium_default"] else name]
-        for sid in ("statu_quo", FLAGSHIP, CHILE):
-            v = export["scenarios"][sid]["risk_premium_sensitivity"][preset]
-            cells.append(f"{_pair(v['years'], 2056)} (max {_num(v['max_premium_bp'], 0)} bp)")
-        sq = export["scenarios"]["statu_quo"]["risk_premium_sensitivity"][preset]
-        rows.append([*cells, str(sq["first_year_beyond_empirical_range"] or "never")])
+        if preset != default:
+            lines[f"{usual} % and `{preset}`"] = ("risk_premium_sensitivity", preset)
     return _table(
-        ["Preset", "Status quo", "Flagship (Équinoxe 2025)", "Chile variant"]
-        + ["Status quo passes 200 % of GDP"],
-        rows,
+        ["Rate before the premium, and premium", "No reform: debt 2040 · crisis"]
+        + ["Flagship (Équinoxe 2025): debt 2040 · 2056 · crisis"]
+        + ["Chile variant: debt 2040 · 2056 · crisis"],
+        [[name, *cells(*where)] for name, where in lines.items()],
     )
 
 
@@ -188,15 +226,14 @@ def _transition(export: dict[str, Any]) -> str:
         "tva_assiette": "Removing reduced VAT rates",
         "csg": "CSG rise",
     }
-    base = sc["prudent_ai_zero_floor"]["apu_rows"]
+    base = sc["prudent_ai_zero_floor"]
     rows = [["Borrowing", _pair(base, 2040), _pair(base, 2056), "—"]]
     for kind, name in names.items():
         v = sc["transition_financing"]["options"][kind]["prudent_ai_zero_floor"]
         tax = v["transition_tax"]
         pts = [_num(tax["points_by_year"][tax["years"].index(y)]) for y in (2027, 2030, 2040, 2056)]
         unit = "% aligned" if kind == "tva_assiette" else "points"
-        apu = v["apu_rows"]
-        rows.append([name, _pair(apu, 2040), _pair(apu, 2056), " / ".join(pts) + f" {unit}"])
+        rows.append([name, _pair(v, 2040), _pair(v, 2056), " / ".join(pts) + f" {unit}"])
     return _table(["Financing", "2040", "2056", "Tax in 2027 / 2030 / 2040 / 2056"], rows)
 
 
@@ -207,7 +244,7 @@ def _pension_headline(export: dict[str, Any]) -> str:
             (FLAGSHIP, "Équinoxe 2025 (flagship)"),
             (CHILE, "Chile switch (variant)"),
         ):
-            y = export["scenarios"][sid]["prudent_floor_by_reference"][ref]["years"]
+            y = export["scenarios"][sid]["prudent_floor_by_reference"][ref]
             rows.append([ref, name, _pair(y, 2040), _pair(y, 2056)])
     return _table(["Reference", "Pension reform", "2040", "2056"], rows)
 
@@ -263,6 +300,7 @@ def render_tables(root: Path = ROOT) -> dict[str, str]:
     decisions = json.loads((root / "web/src/decisions.json").read_text("utf-8"))
     return {
         "resultats": _resultats(export),
+        "restructuration": _restructuration(export),
         "croissance": _croissance(export),
         "effets-croissance": _effets_croissance(export),
         "menages": _menages(export),

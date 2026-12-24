@@ -23,6 +23,7 @@ from france_2040.parameters import (
     HOUSING_FULL_INTENSITY_STARTS_PER_YEAR,
     JOBS_EFFECT_RANGES,
     PARAMETER_CATALOGUE,
+    SHARED_YIELD_TO_2026,
     UNEMPLOYMENT_BENEFITS_PER_GDP_PCT,
 )
 from france_2040.presets import PRESET_BY_ID
@@ -45,14 +46,14 @@ def _run(panel, levers, financement=None, **kw):
 
 # Full package, % of GDP. Example, central band: employer contributions 3.5 pts x 0.18 = 0.63,
 # relief redesign 0.10, unemployment insurance 15 % x 0.032 = 0.48, so 1.21 in all. VAT: 3 points
-# plus 0.371 to finance the relief (2.14 / 0.77 / 7.5, so that 2.14 is left after fraud and
-# indexation), x 0.12 = 0.404; CSG 1.5 x 0.24 = 0.36.
+# plus 0.360 to finance the relief (2.14 / 0.77 / 7.71, so that 2.14 is left after fraud and
+# indexation), x 0.12 = 0.403; CSG 1.5 x 0.24 = 0.36.
 WORKED = {
     #                     labour  age   housing corp. energy immig.  VAT + CSG
-    "very pessimistic": (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.210),
-    "prudent": (0.670, 0.75, 0.05, 0.08, 0.0, 0.0, -1.210),
-    "central": (1.210, 1.25, 0.08, 0.20, 0.10, 0.15, -0.764),
-    "ambitieux": (1.950, 1.75, 0.60, 0.40, 0.30, 0.3375, -0.446),
+    "very pessimistic": (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.2085),
+    "prudent": (0.670, 0.75, 0.05, 0.08, 0.0, 0.0, -1.2085),
+    "central": (1.210, 1.25, 0.08, 0.20, 0.10, 0.15, -0.763),
+    "ambitieux": (1.950, 1.75, 0.60, 0.40, 0.30, 0.3375, -0.445),
 }
 
 
@@ -72,10 +73,10 @@ def test_full_package_worked_example(case):
 
 
 # Jobs, same package: employer contributions 3.5 pts x 0.12 = +0.42, CSG 1.5 x 0.16 = -0.24, VAT
-# 0 in the central case and 3.371 x 0.08 = -0.27 in the high one.
+# 0 in the central case and 3.360 x 0.08 = -0.269 in the high one.
 WORKED_JOBS = {
-    "very pessimistic": -0.27 - 1.5 * 0.32,
-    "prudent": 3.5 * 0.06 - 0.27 - 1.5 * 0.32,
+    "very pessimistic": -0.269 - 1.5 * 0.32,
+    "prudent": 3.5 * 0.06 - 0.269 - 1.5 * 0.32,
     "central": 0.42 - 0.24,
     "ambitieux": 3.5 * 0.25 - 1.5 * 0.08,
 }
@@ -117,7 +118,7 @@ def test_jobs_also_save_unemployment_benefits(panel):
     assert last.cause_behav_vs_ref_md == pytest.approx(saved / 100 * last.yb_md, rel=1e-3)
     # They follow the jobs: half of them after 4 of the 8 years
     y2030 = res.apu_rows[4]
-    assert y2030.cause_behav_vs_ref_md == pytest.approx(saved / 200 * y2030.yb_md, rel=1e-3)
+    assert y2030.cause_behav_vs_ref_md == pytest.approx(saved / 200 * y2030.yb_md, abs=6e-4)
 
 
 def test_unemployment_insurance_and_legal_age_are_not_counted_twice():
@@ -185,9 +186,9 @@ def test_tax_rises_lower_gdp_most_in_the_pessimistic_bands(lever):
 
 def test_financing_a_cut_with_vat_costs_as_much_growth_as_the_vat_lever():
     lever = growth_effects_pct({"tva_normal": 1.0}, "central")
-    financing = growth_effects_pct({}, "central", vat_financing_md=7.5)
+    financing = growth_effects_pct({}, "central", vat_financing_md=7.5 * SHARED_YIELD_TO_2026)
     assert financing == pytest.approx(lever)
-    csg = growth_effects_pct({}, "central", csg_financing_md=17.0)
+    csg = growth_effects_pct({}, "central", csg_financing_md=17.0 * SHARED_YIELD_TO_2026)
     assert csg["csg_activite_delta"] == pytest.approx(-0.24)
 
 

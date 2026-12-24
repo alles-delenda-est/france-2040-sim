@@ -16,19 +16,21 @@ too small.
 ## Operating theory
 
 - **The reference path decides the headline.** A package is scored against "no new policy", by default
-  the Commission's no-policy-change path. The government's plan is shown for comparison only. Every
-  scenario is compared with a reference computed under the **same** assumptions (`reference_key`).
-- **Interest is the amplifier.** Deficit → debt → premium → higher rate on all refinanced debt. The
-  premium mainly decides how badly the *status quo* explodes; a package that keeps debt near today's
-  level is barely affected.
-- **Three assumptions carry the flagship.** Its central result (74 % of GDP of debt in 2040) rests on
-  growth effects of the reforms (about 2.4 % of GDP, tax rises deducted), assumed spending savings, and AI
-  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (96 % of GDP in
-  2056). In the very pessimistic case it needs about 95 % of them: with half it fails. Growth and savings
-  are therefore substitutes: the package fails when both disappoint.
+  the Commission's no-policy-change path to 2028, then ageing and other spending. It is the same, year by year, as in
+  `budget_fr_sim_test`. The government's plan is shown for comparison only. Every scenario is compared with a reference computed
+  under the **same** assumptions (`reference_key`).
+- **Interest is the amplifier, and lenders are the limit.** Deficit → debt → premium → higher rate on all refinanced debt. Above 250 % of
+  GDP, or 14.5 % on new debt, the model stops and calls it a forced restructuring: around 2049 without reform, 2044 if markets panic. The
+  useful question is therefore not "how much debt in 2056" but "does the crisis come, and when".
+- **Two assumptions carry the flagship.** Its central result (87 % of GDP of debt in 2040, 52 % in 2056) rests on growth effects of the reforms
+  (about 2.4 % of GDP, tax rises deducted) and assumed spending savings. It needs about 55 % of those savings in the central band and
+  94 % in the prudent one. It would stabilise debt without the growth effects if every saving came, but not in the very pessimistic
+  case, even with all of them. So the savings matter most, and the package fails when both disappoint.
+- **AI is not part of the case.** AI gains are an option the reader can add, to the no-reform path and to the packages alike. They
+  roughly halve the savings the flagship needs, which is why they must not be there by default.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
-  keeps paying legacy pensions. Added to Équinoxe 2025 and borrowed for, it stabilises debt in the central band, but about 30 points
-  of GDP higher than Équinoxe 2025 alone. It works only because levies take back 80 to 90 % of what goes into the funds.
+  keeps paying legacy pensions. Added to Équinoxe 2025 and borrowed for, it stabilises debt in the central band, but more than 30 points
+  of GDP higher than Équinoxe 2025 alone, and only just in the prudent band. It works only because levies take back 80 to 92 % of what goes into the funds.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
   the interest snowball. A tax pays as you go, but at rates never observed (about 45 VAT points or
   19 CSG points in 2027).
@@ -37,7 +39,8 @@ too small.
   tax inputs. A revenue-neutral swap such as the land tax looks neutral only if *every* tax it abolishes
   is in the panel.
 - **Copied numbers drift.** Two models of the same taxes disagreed on six standard reforms out of ten (five
-  taxes) without anybody noticing. Three differences are left, all about tax avoidance. Common values are now read from `budget_fr_sim_test`, and both models run the same reforms in a test that names every difference.
+  taxes) without anybody noticing, and on what happens without reform. Common values, the yearly path and the crisis rule are now read from
+  `budget_fr_sim_test`. A test runs the same reforms and the same path in both: no difference is left.
 - **Reduced forms are curve fits.** The pension module replays CapiModel's own flows and must be refitted
   whenever CapiModel changes.
 
@@ -46,7 +49,7 @@ too small.
 1. Fix honesty problems before adding features. One concern per PR, reviewed by Patrick.
 2. Catalogue every economic parameter with a source or an "assumption" flag. Where no source gives a
    value, show a central case **and** options the reader can compare. Patrick picks the central value.
-3. Show sensitivity rather than hide it: very pessimistic case, premium presets, financing options, AI
+3. Show sensitivity rather than hide it: very pessimistic case, interest rates and premium presets, financing options, AI
    and corporate-tax options, wage pass-through.
 4. Keep the upstream models (CapiModel, policyengine-fr, budget_fr_sim_test) authoritative. Port their
    results; do not re-derive them.
@@ -65,6 +68,12 @@ too small.
   households pay 65 % of all VAT, but 76 % of a yield that already leaves out public bodies.
 - **The first reference explosion came from interest** (rate 4.38 % on 3,620 Md€), not from policy. It
   still explodes today, but for a documented reason: r > g with an ageing drift and a debt premium.
+- **An impossible number is a missing rule (2026-12-24).** The site showed a debt of 264 % of GDP in 2056, and would have shown 370 % once AI gains
+  were taken out. Nobody lends at that level. CapiModel already had a rule for it; the three models now share it, and the site gives a year instead.
+- **A comfortable result can rest on a default (2026-12-24).** The site said the flagship needed none of its savings in the central band. That came from
+  AI gains counted by default and a slightly low interest rate. With both corrected it needs more than half.
+- **Two models agree only if they use the euros of the same year (2026-12-24).** Shared yields in euros of 2025 were applied to the GDP of 2026: every reform
+  weighed 3 % less here. Too small to see on one reform, plain once ten were compared.
 - **The government plan contains about 3 points of GDP of unvoted effort.** Measuring a package against it
   would count that effort twice.
 - **A reform must be charged only for what it changes (2026-12-24).** CapiModel looks at the pension system alone, so its deficit
@@ -96,13 +105,12 @@ too small.
 - **Growth coefficients:** housing (0.08), energy (0.10) and immigration (0.20) are mostly assumptions, chosen by
   Patrick. Energy and immigration still have no checkable unit.
   policyengine-fr's labour-supply responses could check the labour-tax values.
-- **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
-  gap to the status quo.
+- **AI:** should readers be able to vary the starting share (0.62)? Deferred, and less pressing now that AI gains are off by default.
 - **Household table:** it counts the pensions lost to a later legal age but not the wages earned instead, and
   the panel has too many high pensions. Capital income, rents and IFI are not yet calibrated (PR `#26`). The main benefit
   expected from the minimum-wage reform, better pay progression, is not modelled.
-- **Crises:** the premium is smooth. The Commission's stress tests (r − g +1 point; a one-year shock) are
-  not implemented.
-- **Growth path:** constant 1.1 %, above the Commission's short-term forecast.
+- **Crises:** the thresholds are choices, and the model says nothing about what a restructuring would do to the economy. A crisis at
+  today's debt level, for political reasons, is not modelled. Nor are the Commission's stress tests.
+- **Final 2027 budget:** the path dates from before it was adopted. Update it once, in the shared file, with the Commission's spring forecast.
 - Smaller items: lever-id validation; HLM sales ignored outside the Chile mode; sign of the age erosion
   below 64; Équinoxe 2025 split in Chile mode; tax leakage that rises with the rate.

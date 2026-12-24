@@ -154,14 +154,16 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −7.9 % / 168.9 % | −13.4 % / 237.0 % | — |
-| Standard VAT rate rise | −6.4 % / 146.8 % | −10.4 % / 191.5 % | 44.5 / 14.9 / 2.2 / 0.0 points |
-| Removing reduced VAT rates | −7.3 % / 162.0 % | −11.7 % / 218.8 % | 100.0 / 100.0 / 32.1 / 0.0 % aligned |
-| CSG rise | −6.4 % / 145.5 % | −10.2 % / 189.5 % | 19.3 / 5.1 / 0.8 / 0.0 points |
+| Borrowing | −9.0 % / 177.0 % | restructured in 2052 | — |
+| Standard VAT rate rise | −7.1 % / 152.0 % | −15.1 % / 230.4 % | 44.6 / 14.9 / 2.2 / 0.0 points |
+| Removing reduced VAT rates | −8.3 % / 169.3 % | restructured in 2054 | 100.0 / 100.0 / 32.2 / 0.0 % aligned |
+| CSG rise | −7.0 % / 150.7 % | −14.8 % / 227.7 % | 19.3 / 5.1 / 0.8 / 0.0 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
-this case. In the central and prudent bands, all four do.
+this case. In the central and ambitious bands, all four do. In the prudent band, borrowing and the end of reduced rates do, but a rise in
+VAT or CSG just misses the limit: a deficit of about 3.3 % of GDP in 2056, for a limit of 3 %, because those taxes cost growth. With AI gains
+counted, all four do in every band.
 
 The tax is needed until 2044. After that the levies on funded capital cover the whole cost.
 
@@ -194,7 +196,7 @@ obligation under the EU VAT Directive (arts. 132 and 135), and rents are partly 
 
 **Ceiling.** Full alignment yields at most **53 Md€** (2025 euros). It is a hard limit: whatever
 the tax cannot cover is **borrowed**. Spare levy capacity on the funded accounts repays that
-borrowing when there is any. In the Chile run (very pessimistic case) it repays 446 Md€ of the 721 Md€ borrowed.
+borrowing when there is any. In the Chile run (very pessimistic case) it repays 424 Md€ of the 720 Md€ borrowed by 2056.
 - Conseil des prélèvements obligatoires (Feb 2023): 47 Md€ forgone through all reduced rates,
   of which only 17 Md€ is classed as tax expenditure. Scaled to 2025 household consumption
   (×1.13), this gives 53 Md€ (medium confidence).
@@ -222,8 +224,7 @@ more.
 **Results:** see the table in "Results" above. Removing the reduced rates reduces debt less than the
 two rate rises, because its yield is capped.
 
-The ceiling binds in about 10 years (full alignment from 2027 and again in the 2050s). In
-those years about 1.9 tn€ in total is borrowed. Base broadening is a credible way to raise tens
+The ceiling binds for five years, from 2027 to 2031. In those years about 720 Md€ in total is borrowed. Base broadening is a credible way to raise tens
 of billions, but it cannot by itself finance a transition that costs hundreds of billions a year.
 
 **Not modelled:**

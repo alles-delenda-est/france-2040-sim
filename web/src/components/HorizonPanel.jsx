@@ -1,19 +1,14 @@
 // The package at a glance: public balance, debt and GDP after 1, 5, 10 and 30 years, against no
 // reform, for the selected band and financing. The base year (2026) is before any reform.
 
-import { BAND_LABELS, fmt } from '../format.js'
+import { BAND_LABELS, crisisText, fmt, fmtDebt } from '../format.js'
 
 const BASE_YEAR = 2026
 const HORIZONS = [1, 5, 10, 30]
 const signed = (v, digits = 1) => (typeof v === 'number' && Number(v.toFixed(digits)) > 0 ? '+' : '') + fmt(v, digits)
 
-// Debt stops at zero: say how much has been saved beyond it, or scenarios would look identical
-const debt = (row) =>
-  row.debt_pct_gdp < 0.05 && row.surplus_beyond_zero_debt_md > 0
-    ? `0, plus ${fmt(row.surplus_beyond_zero_debt_md, 0)} Md€ de réserves`
-    : fmt(row.debt_pct_gdp, 0)
-
-export default function HorizonPanel({ rows, referenceRows, band, isReference }) {
+export default function HorizonPanel({ result, reference, band, isReference }) {
+  const [rows, referenceRows] = [result?.apu_rows, reference?.apu_rows]
   if (!Array.isArray(rows) || !Array.isArray(referenceRows)) return null
   const at = (list, year) => list.find((r) => r.year === year)
   const lines = HORIZONS.map((n) => {
@@ -49,8 +44,8 @@ export default function HorizonPanel({ rows, referenceRows, band, isReference })
                   {!isReference && ` (${signed(ref.maastricht_balance_pct_gdp)})`}
                 </td>
                 <td>
-                  {debt(row)}
-                  {!isReference && ` (${fmt(ref.debt_pct_gdp, 0)})`}
+                  {fmtDebt(row, result, 0)}
+                  {!isReference && ` (${fmtDebt(ref, reference, 0)})`}
                 </td>
                 {!isReference && <td>{signed(100 * (row.gdp_md / ref.gdp_md - 1))} %</td>}
               </tr>
@@ -58,6 +53,12 @@ export default function HorizonPanel({ rows, referenceRows, band, isReference })
           </tbody>
         </table>
       </div>
+      {(crisisText(result) || crisisText(reference)) && (
+        <p>
+          <strong>Dette :</strong> {crisisText(result) ?? 'pas de restructuration forcée d’ici 2056'}
+          {!isReference && ` ; sans réforme, ${crisisText(reference) ?? 'pas de restructuration forcée d’ici 2056'}`}.
+        </p>
+      )}
       <small className="muted-note">
         La plupart des mesures montent en charge sur quatre ans, et leurs effets sur la croissance sur huit
         à seize ans : le résultat à un an dit peu de chose de l&apos;effet final. À 30 ans, c&apos;est un ordre de

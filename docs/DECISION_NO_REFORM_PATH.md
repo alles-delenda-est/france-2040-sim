@@ -1,6 +1,21 @@
-# To decide: one no-reform path for both simulators
+# One no-reform path for both simulators
 
-**Status: proposal, 24 December 2026. Nothing here is in the model yet. The choice is Patrick's.**
+**Status: decided by Patrick on 24 December 2026, all six choices as proposed. In place in both simulators and in CapiModel's crisis rule.**
+Current figures are in [METHODOLOGIE](METHODOLOGIE.md), section 2. The rest of this page is the note he decided on; "today" means before the change.
+
+**What differs from the test runs below, now that it is built:**
+
+| | Test runs | **Built** | Why |
+|---|---|---|---|
+| Debt without reform, 2036 / 2040 | 150–151 / 171–172 % | **149.6 / 170.9 %, the same in both simulators** | Same GDP and primary balance, year by year |
+| Forced restructuring without reform, normal / panic | 2050 / 2045 here, 2049 / 2044 there | **2049 / 2044 in both** | Same path |
+| Full package, central band, debt 2040 / 2056 | 88 / 50 % | **87 / 52 %** | With the crisis rule, a falling debt no longer lowers the rate below 4.0 % |
+| Share of the assumed savings it needs, central / prudent | 48 / 88 % | **55 / 94 %** | Same reason, and part of the pension allowance was already in the path |
+| Supply shock, ambitious band | not stabilised | not stabilised | |
+| Chile variant, prudent band | not stabilised | **stabilised, only just** (deficit 2.98 %, limit 3 %) | Yields now counted in euros of 2026 |
+
+**One correction to the note.** The Commission's 2027 deficit (5.4 %) already counts draft-budget measures worth about 0.8 % of GDP. "No unvoted savings" is
+right for 2028, not fully for 2027.
 
 ## Why it matters
 
@@ -14,7 +29,7 @@ Every reform is measured against "France without reform". The two simulators do 
 
 A visitor who opens both sites sees two different futures for the same country.
 
-## The five choices
+## The first five choices
 
 | | France 2040 today | Budget simulator today | **Proposal** | Why |
 |---|---|---|---|---|
@@ -130,11 +145,11 @@ brings the rate under 4.0 %, so the full package ends at 56 % of GDP in 2056 ins
   forecasts. For the budget simulator only the no-reform path was tested, not its packages.
 - **Crisis dates for the budget simulator** come from a copy of its debt equations, which gives back the engine's own figures, not from the engine itself.
 
-## If the answer is yes
+## How it was done
 
-One pull request in `budget_fr_sim_test` puts the path in the shared file. One here reads it from there and moves AI to an option. The
-comparison test then covers the no-reform path too, so the two cannot drift apart again. The same change will also correct
-the base year of the five tax yields both simulators share, 2.8 % smaller here today.
+`budget_fr_sim_test` `#90` puts the path in the shared file, and `#91` the crisis rule. This repository reads both and moves AI to an option. The
+comparison test covers the no-reform path too, so the two cannot drift apart again. The same change corrects the base year of the
+shared tax yields (2.9 % too small here before) and the overlap of the pension allowance (3.7 Md€ counted instead of 5.0).
 
 ## Sources
 

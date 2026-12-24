@@ -188,20 +188,19 @@ move: it counts no growth gain.
 
 The last line changes conclusion again, this time clearly.
 
-Corporate tax alone, full package, 2040 debt (current model): 74.4 % with 0.04, 74.1 % with 0.10, 73.5 % with 0.20 (80 % of the effect is there in 2040). No option
+Corporate tax alone, full package, 2040 debt (current model): 87.6 % with 0.04, 87.2 % with 0.10, 86.6 % with 0.20 (80 % of the effect is there in 2040). No option
 changes a conclusion.
 
 ## Choices and limits
 
-- **Income tax: avoidance is now 11 % of the yield, not 20 %. Patrick to confirm.** Review and proposal (10 %, range 3 to 20 %): [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md). The catalogue cited the wrong parameter: the 20 % in
-  `budget_fr_sim_test` is the share of avoided tax that other taxes recover. Total response 0.35, minus 0.22 of real
-  activity (now a growth cost), leaves 0.13, of which 20 % is recovered. Range: 0 to 0.22, from the low and high cases of the same engine. No
-  published package uses this lever.
+- **Income tax: avoidance is 10 % of the yield (range 3 to 20 %), the same in `budget_fr_sim_test`.** Confirmed by Patrick on 24 December 2026, after a
+  review of the studies: [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md). It was 20 % until 23 December, by confusion with the share of avoided tax that
+  other taxes recover, then 11 %. No published package uses this lever.
 - **The tax that finances the Chile transition** has the same coefficients, but its cost follows its rate year by year
   (`macro/tax_financing.py`) and has its own line in the Atlas. It also takes the high value in the prudent band and the very pessimistic case.
-- **Tax rises assumed to cost no growth:** the land tax (25.9 Md€ in the full package: the supply of land is fixed) and the
-  end of the 10 % pension allowance (about 5 Md€: it falls on people who mostly no longer work). So even the very
-  pessimistic case leaves out about 31 Md€ of rises.
+- **Tax rises assumed to cost no growth:** the land tax (26.6 Md€ in the full package: the supply of land is fixed) and the
+  end of the 10 % pension allowance (3.7 Md€ on top of the draft budget: it falls on people who mostly no longer work). So even the very
+  pessimistic case leaves out about 30 Md€ of rises.
 - **Not counted:** any growth effect of the flat tax on capital income, spending cuts (education and health included) or
   employment protection. Employment protection only acts through AI capture.
 - **Jobs and hours may overlap a little.** Both start from what a worker keeps after tax. `budget_fr_sim_test` adds them too.

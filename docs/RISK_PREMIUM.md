@@ -1,19 +1,24 @@
-# Sovereign risk premium
+# Interest rate, risk premium and crisis rule
 
-Code is in `src/france_2040/macro/risk_premium.py` and tests are in `tests/test_risk_premium.py`.
-Patrick decided on 2026-12-18 to keep the premium **on by default**.
+Code is in `src/france_2040/macro/risk_premium.py` and tests are in `tests/test_risk_premium.py`. Since 24 December 2026 the rule is
+**the same in the three models** (this one, `budget_fr_sim_test` and CapiModel; Patrick's decision, [DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md)).
+The numbers are read from the shared file of `budget_fr_sim_test`, not typed here.
 
-## What it does
+## The rule
 
-When public debt rises, investors ask a higher rate on **new** borrowing. The model adds a premium
-to the issuance rate (3.75 %, `RATE_STAR`), proportional to the points of debt/GDP above today's
-115.7 % (end-2025). The average rate on the whole stock follows gradually, as debt is refinanced
-(average maturity 8.45 years). The model starts 2026 at 112.5 % (3,460 / 3,075 Md€), so the premium
-in the first years is slightly negative: −9.5 bp under `centrale`, −6.4 under `faible`, −19.1 under
-`elevee`. With the base rate at 3.75 % (since 2026-12-18), 2027 interest is 91.3 Md€ under
-`centrale`, and interest passes 100 Md€ in 2028, as in the PLF 2027. All are close to the PLF 2027 figure of ~91 Md€.
+1. **Base rate: 4.0 %.** It is what France pays on **new** debt before any charge for risk (`RATE_STAR`). The Atlas also shows 3.75 and 4.4 %.
+2. **Premium.** 0.03 point (3 bp) for each point of debt above **119 % of GDP**, on debt at the end of the previous year. It is **never
+   negative**: when debt falls below 119 %, new debt still costs 4.0 %.
+3. **A credible reform pays 0.01 point instead of 0.03.** A reform counts as credible if, without any premium, it lowers average debt in
+   2027–2056 by at least 10 points of GDP. The lower premium applies only in years after debt has stopped rising, and up to 200 % of GDP.
+   In practice it hardly ever matters: when debt falls it is soon below 119 %, where there is no premium at all.
+4. **The total rate stops at 15 %.** This is a limit of the calculation, not a forecast.
+5. **If markets panic** (preset `panique`), the premium above 150 % of GDP is 0.25 point for each point of debt above 150 % (0.05 for a credible
+   reform). Below 150 % nothing changes.
+6. **Forced restructuring.** The first year when debt passes **250 % of GDP**, or when new debt costs **14.5 %**. Nobody is assumed to lend beyond that,
+   so the Atlas shows the year and no figure after it.
 
-`rate on new debt = 3.75 % + slope × (debt/GDP − 115.7 %)`, with a floor of −50 bp and no cap.
+The average rate on all debt follows slowly, as debt is refinanced (average life 8.45 years).
 
 ## Presets
 
@@ -23,56 +28,68 @@ in the first years is slightly negative: −9.5 bp under `centrale`, −6.4 unde
 | `faible` | 2 bp | CBO (via Neveu & Schafer 2024); Poghosyan (2012); IMF WP/25/142: 2–3 bp | Medium |
 | **`centrale` (default)** | **3 bp** | Pamies, Carnot & Patarau (2021), the Commission's own source: "close to 3 bps". Engen-Hubbard 2.8–3.3 bp; Dallas Fed WP 2513 ~3 bp | Medium–high |
 | `elevee` | 6 bp | The Commission's one-year financial-stress test (0.06 × debt above 90 %). Pamies et al.: above ~95 % of GDP the effect is "in the high part" of the 2–7 bp range | Medium |
+| `panique` | 3 bp, then 25 bp above 150 % of GDP | CapiModel's assumption for a market panic | **Low: chosen, not estimated** |
 
-## What changed from the previous rule
+**The thresholds (119, 150, 200 and 250 % of GDP, 14.5 %) are choices, not estimates.** Read a crisis date as "around then".
 
-| | Before | Now | Why |
-|---|---|---|---|
-| Slope | 3 bp, unsourced | 0 / 2 / **3** / 6 bp, sourced | Literature |
-| Cap | +400 bp | **none** | We found no source for a cap. The ECB's TPI is conditional: its criteria include compliance with the EU fiscal framework, including the Council's recommendations under an excessive deficit procedure, which France is under (press reports, medium confidence). It cannot be assumed to cap French spreads |
-| Floor | −150 bp | −50 bp | A large discount below today's rate is implausible while the euro-area long rate is ~4 %. The floor binds below ~99 % of GDP (`centrale`) or ~107 % (`elevee`); with the default preset it binds in the flagship (every band), in the Chile variant (central and ambitious bands) and in the supply-shock package (ambitious band), once debt has fallen that far |
-| Like-for-like | — | A scenario is always measured against a reference computed **with the same premium** (`reference_key`) | Otherwise the premium would be counted as a policy effect |
-| Range warning | — | Years with debt > 200 % of GDP are flagged (`debt_beyond_empirical_range`) | The slopes were estimated on far lower debt |
+## What changed
+
+| | Until 18 December | 18 to 24 December | Now | Why |
+|---|---|---|---|---|
+| Base rate | 3.5 % | 3.75 % | **4.0 %** | Between 2026 issues (3.71 %) and mid-December markets (about 4.2 %) |
+| Premium starts at | 115.7 % of GDP | 115.7 % | **119 %** | Common to the three models |
+| Below that level | Down to −1.5 point | Down to −0.5 point | **No discount** | A large discount below today's rate is implausible |
+| Cap on the premium | +4 points | none | Total rate of 15 % | No source for the former cap. The ECB's TPI is conditional on the EU fiscal framework, and France is under an excessive deficit procedure (press reports, medium confidence): it cannot be assumed to cap French spreads |
+| Crisis | — | — | **Restructuring year** | A debt of 370 % of GDP, which no lender would allow, was shown as a result |
+
+Two rules did not change. A scenario is always measured against a no-reform path computed **with the same rate and premium**
+(`reference_key`); otherwise the premium would be counted as an effect of the reforms. And years with debt above 200 % of GDP are flagged
+(`debt_beyond_empirical_range`), because the slopes were estimated on far lower debt.
 
 ## Worked example
 
-Debt reaches 135.7 % of GDP, which is 20 points above today:
-- `aucune`: 3.75 %;
-- `faible`: 3.75 + 0.40 = 4.15 %;
-- **`centrale`: 3.75 + 0.60 = 4.35 %**;
-- `elevee`: 3.75 + 1.20 = 4.95 %.
+Rate on new debt, by debt at the end of the previous year:
 
-Debt of 315.7 % (200 points above today) under `centrale` gives 3.75 + 6.00 = 9.75 %. The old cap
-would have stopped at 7.75 %.
+| Debt, % of GDP | `aucune` | `faible` | **`centrale`** | `elevee` | `panique` |
+|---|---|---|---|---|---|
+| 110 | 4.0 | 4.0 | **4.0** | 4.0 | 4.0 |
+| 139 (20 above 119) | 4.0 | 4.40 | **4.60** | 5.20 | 4.60 |
+| 170 (51 above 119, 20 above 150) | 4.0 | 5.02 | **5.53** | 7.06 | 9.0 |
+| 192 (73 above 119, 42 above 150) | 4.0 | 5.46 | **6.19** | 8.38 | **14.5: restructuring** |
 
-## Results (very pessimistic case, Commission reference, borrowing), 2056
+Without reform, debt is 191 % of GDP at the end of 2043. In a panic it is 205 %: new debt then costs the 15 % limit in 2044, the restructuring
+year. In normal markets the 250 % limit comes first, in 2049.
+
+## Results (central band, no AI gains, borrowing)
 
 *Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
 
 <!-- table:risk-premium -->
-| Preset | Status quo | Flagship (Équinoxe 2025) | Chile variant | Status quo passes 200 % of GDP |
-|---|---|---|---|---|
-| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −6.3 % / 148.8 % (max 0 bp) | −5.8 % / 171.9 % (max 0 bp) | 2049 |
-| `faible` | −19.2 % / 280.9 % (max 292 bp) | −7.2 % / 155.6 % (max 66 bp) | −9.7 % / 208.4 % (max 166 bp) | 2047 |
-| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −7.8 % / 159.8 % (max 109 bp) | −13.4 % / 237.0 % (max 324 bp) | 2046 |
-| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −10.4 % / 176.5 % (max 303 bp) | −54.7 % / 441.3 % (max 1,626 bp) | 2044 |
+| Rate before the premium, and premium | No reform: debt 2040 · crisis | Flagship (Équinoxe 2025): debt 2040 · 2056 · crisis | Chile variant: debt 2040 · 2056 · crisis |
+|---|---|---|---|
+| 4 % and `centrale` (default) | 171 % · 2049 / 2044 | 87 % · 52 % · none | 121 % · 85 % · none |
+| 3.75 % and `centrale` | 167 % · 2051 / 2044 | 85 % · 47 % · none | 117 % · 76 % · none |
+| 4.4 % and `centrale` | 178 % · 2048 / 2042 | 92 % · 62 % · none | 127 % · 100 % · none |
+| 4 % and `aucune` | 165 % · 2055 / 2044 | 87 % · 52 % · none | 116 % · 78 % · none |
+| 4 % and `faible` | 169 % · 2051 / 2044 | 87 % · 52 % · none | 120 % · 83 % · none |
+| 4 % and `elevee` | 178 % · 2047 / 2044 | 87 % · 52 % · none | 125 % · 90 % · none |
+| 4 % and `panique` | 172 % · 2044 / 2044 | 87 % · 52 % · none | 121 % · 85 % · none |
 <!-- /table:risk-premium -->
 
-Each cell: balance / debt in 2056, % of GDP, and the highest premium reached. The flagship uses
-Équinoxe 2025; the Chile switch is the preset `paquet_complet_variante_chili`.
+Debt in % of GDP. "Crisis" is the restructuring year, then the year if markets panic. The Chile variant is the preset `paquet_complet_variante_chili`.
 
 Reading:
-- **The premium mostly decides how badly the no-reform path explodes.** The flagship is far less affected: from no premium
-  to the highest, its debt moves by about 30 points, against more than 250 for the status quo.
-- **The Chile variant is exposed.** Its debt in 2056 is 172 % of GDP without a premium, 237 % with the default one and
-  441 % with the highest.
-- The old +400 bp cap would now bind on the status quo under `centrale` and `elevee`, and on the Chile variant under `elevee`.
-- The Atlas shows this table for every scenario.
+- **The premium changes the date of the crisis, not whether it comes.** Without reform, debt is restructured in every case: between 2047 and
+  2055 in normal markets, between 2042 and 2044 in a panic.
+- **The full package does not depend on the premium.** Its debt peaks at 120 % of GDP and then falls, so it almost never pays one. The base rate
+  matters more: from 3.75 to 4.4 %, its debt in 2056 goes from 47 to 62 % of GDP.
+- **The Chile variant depends on both.** Its debt peaks at 144 % of GDP in 2030, 6 points below the level where a panic could start.
+- The Atlas shows this table for every scenario and band.
 
 ## Market check (mid-December 2026)
 
-The rule is applied to **changes** in French debt from today's level. Today's rate is the calibrated
-base. Market levels are still a useful sanity check of the slope. All the figures below are secondary
+The rule is applied to **changes** in French debt from today's level. The base rate stands for
+today's rate. Market levels are still a useful sanity check of the slope. All the figures below are secondary
 sources (spread trackers, ANSA, Bundesbank and Eurostat press releases), not checked against primary
 market data.
 
@@ -92,11 +109,9 @@ Reading:
   point; in fact it is a political and credibility premium.
 - **Consequence for the model.** The 3 bp slope is a reasonable central estimate of how much *more*
   France would pay per point of *additional* debt. It does not capture credibility shocks, which can
-  be larger and faster. The `elevee` preset (6 bp) is the nearest stress view. A separate shock test,
-  on the model of the Commission's +1 point r − g test, would represent them better.
-- **Rate level.** The 10-year OAT was ~4.40 % on 15 December, against the model's 3.75 % issuance rate.
-  The model's rate is a weighted average of short bills (BTF) and bonds (OAT), calibrated to reproduce
-  the official interest bill (~91 Md€ in 2027). A 10-year yield is therefore expected to sit above it.
+  be larger and faster. The `panique` preset stands for one that starts above 150 % of GDP. A crisis at today's debt level is not modelled.
+- **Rate level.** The 10-year OAT was ~4.40 % on 15 December, against 4.0 % for new debt in the model.
+  The model's rate is an average of short bills (BTF) and bonds (OAT), so a 10-year yield is expected to sit above it.
   Checked against AFT data on 2026-12-18: see "Base rate" below.
 
 Sources:
@@ -110,34 +125,22 @@ Sources:
 
 ## Limits and open points
 
-- **Base rate: raised from 3.5 % to 3.75 % on 2026-12-18 (Patrick's decision).**
-  - The AFT's weighted average rate on 2026 medium/long-term OAT issuance is 3.71 % (to 30 Nov),
-    and 3.21 % on all issuance including BTF (to end-September). BTF are a small share of the
-    stock.
-  - At 3.75 % the model gives 91.3 Md€ of APU interest in 2027 (PLF 2027: ~91), and passes 100 Md€
-    in 2028 as the PLF says. At 3.5 % it gave 89.8, and 99.6 in 2028.
-  - Effect on the headline when it was adopted (2056, former "prudent floor", Commission reference; current results
-    are in the table above):
-
-    | | 3.5 % | 3.75 % |
-    |---|---|---|
-    | Status quo | −21.9 % / 290 % | −25.1 % / 313 % |
-    | Flagship | +0.96 % / 43 % | +0.70 % / 48 % |
-    | Chile variant | −5.9 % / 117 % | −6.9 % / 128 % |
-
-  - Cost: the Commission reference now ends 0.16 pt above the Commission's 2028 deficit (5.86 %
-    against 5.7 %). Its forecast embeds its own, older rate assumptions.
-  - The PLF itself assumes a 10-year OAT of 4.2 % at end-2026 and 4.3 % at end-2027; the TEC10 was
-    4.49 % on 17 December 2026 (AFT).
+- **Base rate: 4.0 % since 24 December 2026 (Patrick's decision)**, after 3.5 % and then 3.75 % (18 December).
+  - The AFT's average rate on 2026 medium and long-term issues is 3.71 % (to 30 November), and 3.21 % on all issues including bills (to
+    end-September). Bills are a small share of the stock.
+  - Mid-December markets, bills included, give about 4.2 % by our calculation. The draft 2027 budget assumes a 10-year rate of 4.2 % at end-2026 and
+    4.3 % at end-2027; the TEC10 was 4.49 % on 17 December (AFT).
+  - Interest without reform: 77.6 Md€ in 2026, 91.9 in 2027 and 105.5 in 2028. The draft budget has 79.2, about 91, and more than 100.
   - Sources: [AFT](https://www.aft.gouv.fr/fr);
     [AFT monthly bulletin, Oct 2026](https://www.aft.gouv.fr/files/medias-aft/7_Publications/7.2_BM/437_Bulletin%20mensuel%20octobre%202026.pdf);
     [Sénat, PLF 2027 note](https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Finances/2026-2027/PLF_2027/NP/NP_EFE_PLF_2027.pdf).
 - **The premium is smooth.** Real crises are jumps: in 2010–11 spreads moved apart from debt ratios
   (De Grauwe & Ji). The French spread roughly doubled in 2026 with little change in debt
-  (political risk; secondary sources, medium confidence). The `elevee` preset is the stress view; it is not a crisis model.
+  (political risk; secondary sources, medium confidence).
+- **What the crisis itself would do is not modelled:** no recession, no bank losses, no forced spending cuts.
 - **Not yet implemented:**
   - the Commission's two stress tests (r − g +1 point permanently; a one-year financial-stress
     shock);
   - a per-year decomposition of the "interest snowball". These are candidates for a follow-up.
 - The reference paths in the warning box are shown under the default premium only.
-- The pension module's memo debt uses the flat base rate (3.75 %); only the public accounts carry the premium.
+- The pension module's memo debt uses the flat base rate (4.0 %); only the public accounts carry the premium.

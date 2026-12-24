@@ -7,7 +7,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from france_2040.config import BANDS
+from france_2040.config import BANDS, RATE_STAR
 from france_2040.levers import LEVERS, TIER_LABELS
 from france_2040.macro.ai_productivity import (
     AI_CAPTURE_LABELS,
@@ -19,8 +19,11 @@ from france_2040.macro.ai_productivity import (
 from france_2040.macro.growth_effects import CORPORATE_EFFECT_LABELS, GAIN_SIZE
 from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
 from france_2040.macro.risk_premium import (
+    BASE_RATE_OPTIONS_PCT,
     DEFAULT_RISK_PREMIUM,
     EMPIRICAL_DEBT_RANGE_MAX,
+    RESTRUCTURING_DEBT_PCT,
+    RESTRUCTURING_RATE_PCT,
     RISK_PREMIUM_PRESETS,
 )
 from france_2040.macro.risk_premium import LABELS as RP_LABELS
@@ -59,7 +62,6 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         preset,
         variant: str,
         transition_fin: str,
-        premium: str = DEFAULT_RISK_PREMIUM,
         *,
         tier3_haircut: float = FLOOR_TIER3_HAIRCUT,
     ) -> SimulationRequest:
@@ -72,29 +74,35 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             tier3_haircut=tier3_haircut,
             reference_variant=variant,
             pension_transition_financement=transition_fin,
-            risk_premium=premium,
         )
 
-    def premium_sensitivity(preset) -> dict[str, object]:
-        """The very pessimistic case (default reference, borrowing) under every risk-premium preset,
-        each measured against a reference computed with the SAME premium."""
+    def rate_sensitivity(preset, options: dict[str, dict[str, object]]) -> dict[str, object]:
+        """Every band (no AI, borrowing) under other assumptions about interest rates, each measured
+        against no reform with the SAME assumption."""
         is_ref = preset.id == "statu_quo"
-        out: dict[str, object] = {}
-        for prem in RISK_PREMIUM_PRESETS:
-            freq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, "deficit", prem)
-            res = run_simulation(
-                freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
+
+        def headline(band, settings) -> dict[str, object]:
+            req = SimulationRequest(
+                levers=preset.levers, financement=preset.financement, band=band, **settings
             )
-            beyond = [r.year for r in res.apu_rows if r.debt_beyond_empirical_range]
-            out[prem] = {
+            res = run_simulation(
+                req, panel=panel, reference_result=None if is_ref else ref_for(req)
+            )
+            lived = [r for r in res.apu_rows if not _after_restructuring(res, r.year)]
+            beyond = [r.year for r in lived if r.debt_beyond_empirical_range]
+            return {
                 **_headline(res),
-                "max_premium_bp": max(r.risk_premium_bp for r in res.apu_rows),
+                "max_new_debt_rate_pct": round(100.0 * max(r.i_new for r in lived), 2),
                 "first_year_beyond_empirical_range": beyond[0] if beyond else None,
             }
-        return out
+
+        return {band: {k: headline(band, s) for k, s in options.items()} for band in BANDS}
+
+    premium_options = {p: {"risk_premium": p} for p in RISK_PREMIUM_PRESETS}
+    base_rate_options = {f"{r:g}": {"base_rate": r / 100.0} for r in BASE_RATE_OPTIONS_PCT}
 
     def ai_capture_sensitivity(preset) -> dict[str, object]:
-        """Every band (AI on, borrowing) under each assumption on how far reforms raise France's
+        """Every band (AI switched on, borrowing) under each assumption on how far reforms raise France's
         share of AI gains, each measured against a reference with the SAME assumption."""
         is_ref = preset.id == "statu_quo"
         scores = ai_capture_scores(preset.levers)
@@ -104,6 +112,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
                 levers=preset.levers,
                 financement=preset.financement,
                 band=band,
+                ai_enabled=True,
                 ai_capture=option,
             )
             res = run_simulation(
@@ -155,20 +164,23 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         """All bands, the very pessimistic case and that case under each reference, for one choice of
         how the funded-pension transition is financed."""
         is_ref = preset.id == "statu_quo"
-        bands_out: dict[str, object] = {}
-        for band in BANDS:
-            req = SimulationRequest(
-                levers=preset.levers,
-                financement=preset.financement,
-                band=band,
-                ai_enabled=True,
-                run_policyengine_microsim=(with_microsim and band == "central"),
-                pension_transition_financement=transition_fin,
-            )
-            res = run_simulation(
-                req, panel=panel, reference_result=None if is_ref else ref_for(req)
-            )
-            bands_out[band] = _serialize_result(res)
+
+        def run_bands(*, ai: bool, microsim: bool) -> dict[str, object]:
+            out: dict[str, object] = {}
+            for band in BANDS:
+                req = SimulationRequest(
+                    levers=preset.levers,
+                    financement=preset.financement,
+                    band=band,
+                    ai_enabled=ai,
+                    run_policyengine_microsim=(microsim and band == "central"),
+                    pension_transition_financement=transition_fin,
+                )
+                ref = None if is_ref else ref_for(req)
+                res = run_simulation(req, panel=panel, reference_result=ref)
+                out[band] = _serialize_result(res, ref)
+            return out
+
         floor_by_reference = {}
         for v in REFERENCE_VARIANTS:
             freq = floor_request(preset, v, transition_fin)
@@ -180,17 +192,17 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         freq = floor_request(
             preset, DEFAULT_REFERENCE_VARIANT, transition_fin, tier3_haircut=FLOOR_TIER3_HAIRCUT
         )
-        floor_res = run_simulation(
-            freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
-        )
+        floor_ref = None if is_ref else ref_for(freq)
+        floor_res = run_simulation(freq, panel=panel, reference_result=floor_ref)
         sreq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, transition_fin, tier3_haircut=0.0)
-        stress_res = run_simulation(
-            sreq, panel=panel, reference_result=None if is_ref else ref_for(sreq)
-        )
+        stress_ref = None if is_ref else ref_for(sreq)
+        stress_res = run_simulation(sreq, panel=panel, reference_result=stress_ref)
         return {
-            "bands": bands_out,
-            "prudent_ai_zero_floor": _serialize_result(floor_res),
-            "prudent_ai_zero_tier3_zero_stress": _serialize_result(stress_res),
+            "bands": run_bands(ai=False, microsim=with_microsim),
+            # Same package, with the productivity gains expected from AI: an option of the site
+            "bands_with_ai": run_bands(ai=True, microsim=False),
+            "prudent_ai_zero_floor": _serialize_result(floor_res, floor_ref),
+            "prudent_ai_zero_tier3_zero_stress": _serialize_result(stress_res, stress_ref),
             "prudent_floor_by_reference": floor_by_reference,
         }
 
@@ -203,7 +215,8 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "levers": preset.levers,
             "financement": preset.financement,
             **main,
-            "risk_premium_sensitivity": premium_sensitivity(preset),
+            "risk_premium_sensitivity": rate_sensitivity(preset, premium_options),
+            "base_rate_sensitivity": rate_sensitivity(preset, base_rate_options),
             "ai_capture_sensitivity": ai_capture_sensitivity(preset),
             "corporate_effect_sensitivity": corporate_effect_sensitivity(preset),
         }
@@ -224,11 +237,17 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "2.0.0",
+        "schema_version": "3.0.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
         "risk_premium_default": DEFAULT_RISK_PREMIUM,
         "risk_premium_presets": {k: RP_LABELS[k] for k in RISK_PREMIUM_PRESETS},
         "risk_premium_empirical_debt_max_pct": 100.0 * EMPIRICAL_DEBT_RANGE_MAX,
+        "base_rate_pct": round(100.0 * RATE_STAR, 2),
+        # Interest, balance and debt are null after the year of forced restructuring
+        "restructuring_limits": {
+            "debt_pct_gdp": RESTRUCTURING_DEBT_PCT,
+            "new_debt_rate_pct": RESTRUCTURING_RATE_PCT,
+        },
         "ai_capture_default": DEFAULT_AI_CAPTURE,
         "ai_capture_labels": AI_CAPTURE_LABELS,
         "corporate_effect_labels": CORPORATE_EFFECT_LABELS,
@@ -260,19 +279,36 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
     }
 
 
+def _after_restructuring(res, year: int) -> bool:
+    return res.restructuring is not None and year > res.restructuring.year
+
+
+def _restructuring_years(res) -> dict[str, int | None]:
+    calm, panic = res.restructuring, res.restructuring_if_panic
+    return {
+        "restructuring_year": calm.year if calm else None,
+        "restructuring_year_if_panic": panic.year if panic else None,
+    }
+
+
 def _headline(res) -> dict[str, object]:
     """Compact year path (balance, primary, interest, debt) for side-by-side display."""
     keep = (2026, 2027, 2028, 2029, 2030, 2035, 2040, 2045, 2050, 2056)
+
+    def lived(r, value: float) -> float | None:
+        return None if _after_restructuring(res, r.year) else value
+
     return {
         "is_solvent_2056": res.is_solvent_2056,
+        **_restructuring_years(res),
         "years": [
             {
                 "year": r.year,
-                "balance_pct_gdp": r.maastricht_balance_pct_gdp,
+                "balance_pct_gdp": lived(r, r.maastricht_balance_pct_gdp),
                 "primary_pct_gdp": r.primary_balance_pct_gdp,
-                "interest_pct_gdp": r.interest_pct_gdp,
-                "debt_pct_gdp": r.debt_pct_gdp,
-                "surplus_beyond_zero_debt_md": r.surplus_beyond_zero_debt_md,
+                "interest_pct_gdp": lived(r, r.interest_pct_gdp),
+                "debt_pct_gdp": lived(r, r.debt_pct_gdp),
+                "surplus_beyond_zero_debt_md": lived(r, r.surplus_beyond_zero_debt_md),
             }
             for r in res.apu_rows
             if r.year in keep
@@ -280,12 +316,43 @@ def _headline(res) -> dict[str, object]:
     }
 
 
-def _serialize_result(res) -> dict[str, object]:
+# Figures that depend on interest or debt: without meaning once debt has been restructured
+_DEBT_FIELDS = (
+    "interest_md",
+    "maastricht_balance_md",
+    "maastricht_balance_pct_gdp",
+    "debt_md",
+    "debt_pct_gdp",
+    "i_new",
+    "i_avg",
+    "central_balance_md",
+    "asso_balance_md",
+    "local_balance_md",
+    "interest_pct_gdp",
+    "surplus_beyond_zero_debt_md",
+    "risk_premium_bp",
+    "debt_beyond_empirical_range",
+)
+
+
+def _serialize_row(row, res, ref) -> dict[str, object]:
+    out = asdict(row)
+    if _after_restructuring(res, row.year):
+        out |= dict.fromkeys(_DEBT_FIELDS)
+    if _after_restructuring(res, row.year) or (ref and _after_restructuring(ref, row.year)):
+        out["cause_interest_vs_ref_md"] = None
+    return out
+
+
+def _serialize_result(res, ref=None) -> dict[str, object]:
+    """``ref``: the no-reform run it is compared with, whose debt may be restructured earlier."""
     return {
         "band": res.band,
         "ai_enabled": res.ai_enabled,
         "is_solvent_2056": res.is_solvent_2056,
-        "apu_rows": [asdict(r) for r in res.apu_rows],
+        "restructuring": asdict(res.restructuring) if res.restructuring else None,
+        **_restructuring_years(res),
+        "apu_rows": [_serialize_row(r, res, ref) for r in res.apu_rows],
         "pension_tail": {
             "debt_2056_md": res.pension_summary.debt_2056_md,
             "capi_2056_md": res.pension_summary.capi_2056_md,
@@ -333,7 +400,7 @@ def main() -> None:
         )
     payload = build_atlas_payload(include_policyengine_microsim=not args.skip_microsim)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    args.out.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     active = payload["panel_meta"]["policyengine_fr_active"]
     print(f"Wrote {args.out} ({args.out.stat().st_size:,} bytes)")
     print(f"policyengine-fr: {'actif' if active else 'INACTIF (no household table)'}")

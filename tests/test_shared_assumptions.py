@@ -19,14 +19,18 @@ from france_2040.engine_comparison import (
     compare_engines,
     compare_reference_paths,
 )
+from france_2040.macro import risk_premium
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.shared_assumptions import (
     DATA_FILE,
     SOURCE_FILE,
     shared_assumptions,
     shared_growth_effect,
+    shared_range,
+    shared_reference,
     shared_value,
     used_names,
+    used_reference_fields,
     validate,
 )
 
@@ -52,7 +56,14 @@ def test_values_read_from_the_shared_file():
     assert parameters.VAT_LEAKAGE_SHARE == 0.03
     assert parameters.AGE_EROSION_SHARE == 0.2
     assert parameters.RISK_PREMIUM_DEFAULT_SLOPE_BP == 3.0
-    assert config.SPREAD_DEBT_RATIO_REF == pytest.approx(1.157)
+    assert parameters.IR_BEHAVIOURAL_EROSION_SHARE == 0.10
+    assert risk_premium.PREMIUM_START_PCT == 119.0
+    assert risk_premium.BASE_RATE_OPTIONS_PCT == (3.75, 4.4)
+    assert (risk_premium.RESTRUCTURING_DEBT_PCT, risk_premium.RESTRUCTURING_RATE_PCT) == (250, 14.5)
+    assert (config.RATE_STAR, config.REF_REAL_GROWTH, config.REF_INFLATION) == pytest.approx(
+        (0.04, 0.0105, 0.0185)
+    )
+    assert (config.DEBT_2024_MD, config.DEBT_2025_MD) == (3_306.1, 3_460.1)
     assert (config.DEBT_INERTIA_M, config.DEMAND_PERSISTENCE_LAMBDA) == (8.45, 0.7)
     assert (config.EPS_DEMAND, config.EPS_OFFRE) == (0.6, 0.436)
     ranges = parameters.GROWTH_EFFECT_RANGES
@@ -125,6 +136,25 @@ def _set(*path, value):
     ],
 )
 def test_an_import_that_would_stop_the_model_is_not_written(monkeypatch, capsys, change):
+    _assert_refused(monkeypatch, capsys, change, "csg")
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        _set("reference", value=None),
+        lambda data: data["reference"].pop(10),  # a missing year
+        _set("reference", 10, "pib_md", value=None),
+        _set("reference", 10, "pib_md", value="3000"),
+    ],
+)
+def test_an_import_with_a_gap_in_the_path_without_reform_is_not_written(
+    monkeypatch, capsys, change
+):
+    _assert_refused(monkeypatch, capsys, change, "reference")
+
+
+def _assert_refused(monkeypatch, capsys, change, named):
     """The tool refuses, and the current file still works."""
     before = DATA_FILE.read_bytes()
     data = deepcopy(shared_assumptions())
@@ -134,7 +164,7 @@ def test_an_import_that_would_stop_the_model_is_not_written(monkeypatch, capsys,
         sync_shared_assumptions, "fetch", lambda *_: (content, "0" * 40, "2027-01-01")
     )
     assert sync_shared_assumptions.main(["main"]) == 2
-    assert "csg" in capsys.readouterr().err
+    assert named in capsys.readouterr().err
     assert DATA_FILE.read_bytes() == before
 
 
@@ -152,9 +182,12 @@ def test_the_tool_knows_every_value_the_model_reads():
     assert {"rend.csg", "comp.theta.tva", "dette.beta", "fisc.eps_offre", "offre.lag.is"} <= names
     assert {("csg", "offre"), ("csg", "emploi"), ("is", "offre"), ("age_legal", "offre")} <= effects
     # The names are found in the source: every call must give its name as plain text
+    assert used_reference_fields() == {"pib_md", "solde_primaire_pct"}
     package = DATA_FILE.parents[1]
     code = "\n".join(p.read_text("utf-8") for p in package.rglob("*.py"))
-    calls = re.findall(r"(?<!def )\bshared_(?:value|growth_effect)\((?!\.\.\.)\s*(.)", code)
+    calls = re.findall(
+        r"(?<!def )\bshared_(?:value|range|reference|growth_effect)\((?!\.\.\.)\s*(.)", code
+    )
     assert len(calls) > 20
     assert set(calls) == {'"'}
 
@@ -186,10 +219,19 @@ def test_check_reports_a_change_without_writing(monkeypatch, capsys):
     assert DATA_FILE.read_bytes() == before
 
 
-def test_paths_without_reform_start_from_the_same_debt():
+def test_the_path_without_reform_is_the_same_in_both_models():
     rows = compare_reference_paths()
-    assert [r.year for r in rows] == [2027, 2031, 2036, 2040, 2056]
-    assert rows[0].debt_there == pytest.approx(rows[0].debt_here, abs=2.0)
+    assert [r.year for r in rows] == [2027, 2031, 2036, 2040, 2049]
+    for r in rows:
+        assert r.debt_here == pytest.approx(r.debt_there, abs=0.006)  # rows are rounded
+        assert r.balance_here == pytest.approx(r.balance_there, abs=0.001)
+
+
+def test_a_parameter_without_a_range_is_refused():
+    assert shared_range("comp.theta.ir") == (0.03, 0.20)
+    assert shared_reference("pib_md")[2026] == pytest.approx(3_076.5, abs=0.1)
+    with pytest.raises(TypeError, match="no range"):
+        shared_range("ref.derive.a_retraites")
 
 
 def test_the_two_models_agree_except_for_the_known_gaps():
@@ -220,8 +262,6 @@ def test_the_corporate_effect_arrives_at_the_same_pace(reform, points):
         assert gap == pytest.approx(there[year], abs=0.02), year
 
 
-def test_the_only_disagreement_on_whether_a_reform_helps_the_budget():
-    """A 10 % income-tax rise brings nothing in the long run there, and 0.04 % of GDP here."""
-    opposite = [r for r in compare_engines() if r.primary_there * r.primary_here < 0]
-    assert [r.reform for r in opposite] == ["ir_plus_10"]
-    assert opposite[0].primary_there == pytest.approx(0.0, abs=0.01)
+def test_both_models_agree_on_which_reforms_help_the_budget():
+    assert not KNOWN_GAPS
+    assert all(r.primary_there * r.primary_here > 0 for r in compare_engines())

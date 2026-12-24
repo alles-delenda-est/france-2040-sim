@@ -1,7 +1,13 @@
 import React, { useState } from 'react'
-import { BAND_LABELS, fmt } from '../format.js'
+import { BAND_LABELS, crisisText, fmt, fmtDebt } from '../format.js'
 
-function SvgTrajectoryChart({ title, unit, seriesList, refLineY = null }) {
+function SvgTrajectoryChart({ title, unit, seriesList: all, refLineY = null }) {
+  // No figure after a forced debt restructuring: the line stops there, with a dot
+  const seriesList = all.map((s) => ({
+    ...s,
+    points: s.points.filter((p) => Number.isFinite(p.y)),
+    stopped: s.points.some((p) => !Number.isFinite(p.y)),
+  }))
   const width = 560
   const height = 220
   const padL = 46
@@ -13,7 +19,7 @@ function SvgTrajectoryChart({ title, unit, seriesList, refLineY = null }) {
   if (refLineY !== null) allVals.push(refLineY)
   const minY = Math.floor(Math.min(...allVals) - 2)
   const maxY = Math.ceil(Math.max(...allVals) + 2)
-  const years = seriesList[0]?.points.map((p) => p.x) || []
+  const years = all[0]?.points.map((p) => p.x) || []
   const minX = years[0] || 2026
   const maxX = years[years.length - 1] || 2056
 
@@ -84,15 +90,18 @@ function SvgTrajectoryChart({ title, unit, seriesList, refLineY = null }) {
           const d = s.points
             .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${toX(p.x).toFixed(1)} ${toY(p.y).toFixed(1)}`)
             .join(' ')
+          const end = s.stopped ? s.points[s.points.length - 1] : null
           return (
-            <path
-              key={s.label}
-              d={d}
-              fill="none"
-              stroke={s.color}
-              strokeWidth={s.width || 2.5}
-              strokeDasharray={s.dash || undefined}
-            />
+            <g key={s.label}>
+              <path
+                d={d}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={s.width || 2.5}
+                strokeDasharray={s.dash || undefined}
+              />
+              {end && <circle cx={toX(end.x)} cy={toY(end.y)} r="4" fill={s.color} />}
+            </g>
           )
         })}
       </svg>
@@ -104,6 +113,50 @@ function SvgTrajectoryChart({ title, unit, seriesList, refLineY = null }) {
           </span>
         ))}
       </div>
+      {seriesList.some((s) => s.stopped) && (
+        <small className="muted-note">
+          Le point marque l&apos;année d&apos;une restructuration forcée de la dette : le modèle ne donne plus de
+          chiffre ensuite.
+        </small>
+      )}
+    </div>
+  )
+}
+
+const SOLVENCY_NOTE =
+  "Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme."
+
+/** Balance and debt of one run in 2040 and 2056, and when lenders would stop. `children`: a third figure. */
+function KpiCard({ kind, tag, tagClass = '', result, children }) {
+  const at = (year) => result.apu_rows.find((r) => r.year === year)
+  const [y40, y56] = [at(2040), at(2056)]
+  const crisis = crisisText(result)
+  const debt = (y) => (y?.debt_pct_gdp === null ? fmtDebt(y, result) : `${fmtDebt(y, result)} %`)
+  return (
+    <div className={`kpi-card ${kind}`}>
+      <div className="kpi-badge-row">
+        <span className={`pill-tag ${tagClass}`}>{tag}</span>
+        <span className={`solvency-pill ${result.is_solvent_2056 ? 'ok' : 'ko'}`} title={SOLVENCY_NOTE}>
+          {result.is_solvent_2056 ? 'Dette stabilisée en 2056' : 'Dette non stabilisée en 2056'}
+        </span>
+      </div>
+      <div className="kpi-metrics">
+        <div>
+          <small>Solde 2040 / 2056 (% PIB)</small>
+          <strong>
+            {fmt(y40?.maastricht_balance_pct_gdp, 2)} % /{' '}
+            {y56?.maastricht_balance_pct_gdp === null ? '–' : `${fmt(y56?.maastricht_balance_pct_gdp, 2)} %`}
+          </strong>
+        </div>
+        <div>
+          <small>Dette 2040 / 2056 (% PIB)</small>
+          <strong>
+            {debt(y40)} / {debt(y56)}
+          </strong>
+        </div>
+        {children}
+      </div>
+      {crisis && <small>{crisis[0].toUpperCase() + crisis.slice(1)}.</small>}
     </div>
   )
 }
@@ -118,7 +171,7 @@ const CHANNEL_LABELS = {
   household_taxes: 'TVA, CSG & impôt sur le revenu (coût des hausses et des financements)',
   labour_tax_jobs: "Emplois créés ou perdus par les impôts sur le travail",
   transition_tax: 'Impôt finançant la transition des retraites (coût)',
-  ai_tfp_level: 'PTF IA × Travail (Φ borné, transitoire)',
+  ai_tfp_level: 'Gains de productivité de l’IA (transitoires)',
   cyclical_demand: 'Effet demande conjoncturel résiduel',
 }
 
@@ -144,11 +197,7 @@ function fmtPts(v) {
   return `${v >= 0 ? '+' : ''}${v.toFixed(2)} pt`
 }
 
-export default function ScenarioCharts({
-  scenario,
-  statuQuo,
-  band,
-}) {
+export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
   // Reader's choice of wage pass-through for the long-run view (null = the central value).
   const [passThrough, setPassThrough] = useState(null)
   const headline = scenario.bands[band]
@@ -169,89 +218,43 @@ export default function ScenarioCharts({
   const sqHeadline = statuQuo.bands[band]
   const sqFloor = statuQuo.prudent_ai_zero_floor
 
-  const getYearRow = (res, yr) => res.apu_rows.find((r) => r.year === yr) || res.apu_rows[0]
-  const h2040 = getYearRow(headline, 2040)
-  const h2056 = getYearRow(headline, 2056)
-  const f2040 = getYearRow(floor, 2040)
-  const f2056 = getYearRow(floor, 2056)
-  const s2040 = stress ? getYearRow(stress, 2040) : null
-  const s2056 = stress ? getYearRow(stress, 2056) : null
+  const f2040 = floor.apu_rows.find((r) => r.year === 2040)
+  const aiNote = ai ? ", avec gains de l'IA" : ''
 
-  const debtSeries = [
-    {
-      label: `Scénario (bande ${BAND_LABELS[band] ?? band}, IA active)`,
-      color: '#2dd4bf',
-      points: headline.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
-    },
-    {
-      label: 'Scénario très pessimiste',
-      color: '#f59e0b',
-      dash: '6 4',
-      points: floor.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
-    },
+  // Without AI gains, "no reform" is the same path in every band and in the very pessimistic case
+  const lines = [
+    { label: `Scénario (bande ${BAND_LABELS[band] ?? band}${aiNote})`, color: '#2dd4bf', result: headline },
+    { label: 'Scénario très pessimiste', color: '#f59e0b', dash: '6 4', result: floor },
     ...(stress
       ? [
           {
             label: 'Très pessimiste, sans aucune économie',
             color: '#c084fc',
             dash: '4 3',
-            points: stress.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
+            result: stress,
           },
         ]
       : []),
-    {
-      label: `Statu quo (bande ${BAND_LABELS[band] ?? band}, IA active)`,
-      color: '#94a3b8',
-      width: 1.6,
-      dash: '3 3',
-      points: sqHeadline.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
-    },
-    {
-      label: 'Statu quo sans IA — à comparer au scénario très pessimiste',
-      color: '#f87171',
-      width: 1.6,
-      dash: '2 4',
-      points: sqFloor.apu_rows.map((r) => ({ x: r.year, y: r.debt_pct_gdp })),
-    },
-  ]
-
-  const balanceSeries = [
-    {
-      label: `Scénario (bande ${BAND_LABELS[band] ?? band}, IA active)`,
-      color: '#2dd4bf',
-      points: headline.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
-    },
-    {
-      label: 'Scénario très pessimiste',
-      color: '#f59e0b',
-      dash: '6 4',
-      points: floor.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
-    },
-    ...(stress
+    { label: `Sans réforme${aiNote}`, color: '#94a3b8', width: 1.6, dash: '3 3', result: sqHeadline },
+    ...(ai
       ? [
           {
-            label: 'Très pessimiste, sans aucune économie',
-            color: '#c084fc',
-            dash: '4 3',
-            points: stress.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
+            label: "Sans réforme et sans gains de l'IA, à comparer au scénario très pessimiste",
+            color: '#f87171',
+            width: 1.6,
+            dash: '2 4',
+            result: sqFloor,
           },
         ]
       : []),
-    {
-      label: `Statu quo (bande ${BAND_LABELS[band] ?? band}, IA active)`,
-      color: '#94a3b8',
-      width: 1.6,
-      dash: '3 3',
-      points: sqHeadline.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
-    },
-    {
-      label: 'Statu quo sans IA — à comparer au scénario très pessimiste',
-      color: '#f87171',
-      width: 1.6,
-      dash: '2 4',
-      points: sqFloor.apu_rows.map((r) => ({ x: r.year, y: r.maastricht_balance_pct_gdp })),
-    },
   ]
+  const seriesOf = (field) =>
+    lines.map(({ result, ...line }) => ({
+      ...line,
+      points: result.apu_rows.map((r) => ({ x: r.year, y: r[field] })),
+    }))
+  const debtSeries = seriesOf('debt_pct_gdp')
+  const balanceSeries = seriesOf('maastricht_balance_pct_gdp')
 
   const microsim = scenario.bands.central?.microsim
 
@@ -280,105 +283,43 @@ export default function ScenarioCharts({
         prévision prudente.
       </small>
       <div className="comparison-banner">
-        <div className="kpi-card kpi-headline">
-          <div className="kpi-badge-row">
-            <span className="pill-tag">
-              Bande {BAND_LABELS[band] ?? band} · IA activée
-            </span>
-            <span className={`solvency-pill ${headline.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
-              {headline.is_solvent_2056 ? 'Dette stabilisée en 2056' : 'Dette non stabilisée en 2056'}
-            </span>
+        <KpiCard
+          kind="kpi-headline"
+          tag={`Bande ${BAND_LABELS[band] ?? band}${ai ? aiNote : ", sans gains de l'IA"}`}
+          result={headline}
+        >
+          <div>
+            <small>Écart PIB 2040{ai ? ', gains de l’IA compris' : ''}</small>
+            <strong>
+              {headline.gdp_channels_2040_pct.total_vs_ref_pct >= 0 ? '+' : ''}
+              {fmt(headline.gdp_channels_2040_pct.total_vs_ref_pct, 2)} % (
+              {fmt(headline.gdp_channels_2040_pct.gdp_gain_md_eur, 0)} Md€)
+            </strong>
           </div>
-          <div className="kpi-metrics">
-            <div>
-              <small>Solde 2040 / 2056</small>
-              <strong>
-                {h2040.maastricht_balance_pct_gdp.toFixed(2)} % /{' '}
-                {h2056.maastricht_balance_pct_gdp.toFixed(2)} % PIB
-              </strong>
-            </div>
-            <div>
-              <small>Dette 2040 / 2056</small>
-              <strong>
-                {h2040.debt_pct_gdp.toFixed(1)} % / {h2056.debt_pct_gdp.toFixed(1)} % PIB
-              </strong>
-            </div>
-            <div>
-              <small>Écart PIB 2040</small>
-              <strong>
-                {headline.gdp_channels_2040_pct.total_vs_ref_pct >= 0 ? '+' : ''}
-                {headline.gdp_channels_2040_pct.total_vs_ref_pct.toFixed(2)} % (
-                {headline.gdp_channels_2040_pct.gdp_gain_md_eur.toFixed(0)} Md€)
-              </strong>
-            </div>
-          </div>
-        </div>
+        </KpiCard>
 
-        <div className="kpi-card kpi-floor">
-          <div className="kpi-badge-row">
-            <span className="pill-tag pill-amber">
-              Scénario très pessimiste
-            </span>
-            <span className={`solvency-pill ${floor.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
-              {floor.is_solvent_2056 ? 'Dette stabilisée en 2056' : 'Dette non stabilisée en 2056'}
-            </span>
+        <KpiCard kind="kpi-floor" tag="Scénario très pessimiste" tagClass="pill-amber" result={floor}>
+          <div>
+            <small>3 blocs APU 2040 (Md€)</small>
+            <strong>
+              État {fmt(f2040?.central_balance_md, 0)} · ASSO {fmt(f2040?.asso_balance_md, 0)} · APUL{' '}
+              {fmt(f2040?.local_balance_md, 0)}
+            </strong>
           </div>
-          <div className="kpi-metrics">
-            <div>
-              <small>Solde 2040 / 2056</small>
-              <strong>
-                {f2040.maastricht_balance_pct_gdp.toFixed(2)} % /{' '}
-                {f2056.maastricht_balance_pct_gdp.toFixed(2)} % PIB
-              </strong>
-            </div>
-            <div>
-              <small>Dette 2040 / 2056</small>
-              <strong>
-                {f2040.debt_pct_gdp.toFixed(1)} % / {f2056.debt_pct_gdp.toFixed(1)} % PIB
-              </strong>
-            </div>
-            <div>
-              <small>3 blocs APU 2040 (Md€)</small>
-              <strong>
-                État {f2040.central_balance_md.toFixed(0)} · ASSO {f2040.asso_balance_md.toFixed(0)} · APUL{' '}
-                {f2040.local_balance_md.toFixed(0)}
-              </strong>
-            </div>
-          </div>
-        </div>
+        </KpiCard>
 
-        {stress && s2040 && s2056 && (
-          <div className="kpi-card kpi-stress">
-            <div className="kpi-badge-row">
-              <span className="pill-tag pill-purple">
-                Très pessimiste, sans aucune économie
-              </span>
-              <span className={`solvency-pill ${stress.is_solvent_2056 ? 'ok' : 'ko'}`} title="Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme.">
-                {stress.is_solvent_2056 ? 'Dette stabilisée en 2056' : 'Dette non stabilisée en 2056'}
-              </span>
+        {stress && (
+          <KpiCard
+            kind="kpi-stress"
+            tag="Très pessimiste, sans aucune économie"
+            tagClass="pill-purple"
+            result={stress}
+          >
+            <div>
+              <small>T3 comptées (Md€ 2026)</small>
+              <strong>{fmt(stress.tier_breakdown_2040_md.tier3_assumed_savings_md)} Md€</strong>
             </div>
-            <div className="kpi-metrics">
-              <div>
-                <small>Solde 2040 / 2056</small>
-                <strong>
-                  {s2040.maastricht_balance_pct_gdp.toFixed(2)} % /{' '}
-                  {s2056.maastricht_balance_pct_gdp.toFixed(2)} % PIB
-                </strong>
-              </div>
-              <div>
-                <small>Dette 2040 / 2056</small>
-                <strong>
-                  {s2040.debt_pct_gdp.toFixed(1)} % / {s2056.debt_pct_gdp.toFixed(1)} % PIB
-                </strong>
-              </div>
-              <div>
-                <small>T3 comptées (Md€ 2026)</small>
-                <strong>
-                  {stress.tier_breakdown_2040_md.tier3_assumed_savings_md.toFixed(1)} Md€
-                </strong>
-              </div>
-            </div>
-          </div>
+          </KpiCard>
         )}
       </div>
 
@@ -450,6 +391,7 @@ export default function ScenarioCharts({
           <div className="tier-bars">
             {Object.entries(CHANNEL_LABELS)
               .filter(([k]) => k !== 'transition_tax' || headline.gdp_channels_2040_pct[k])
+              .filter(([k]) => k !== 'ai_tfp_level' || ai)
               .map(([k, label]) => (
               <div key={k} className="tier-bar-row">
                 <span>
