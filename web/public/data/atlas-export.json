@@ -569,7 +569,7 @@
         0.3
       ],
       "source": "budget_fr_sim_test comp.theta.is (Beer, de Mooij et Liu 2020 ; Aliprandi et al. 2025)",
-      "notes": "La part suit le nouveau taux : 24 % \u00e0 30 %. Les multinationales y p\u00e8sent environ 56 % de l'IS. S'ajoute \u00e0 l'effet sur le PIB, qui ne compte que l'investissement."
+      "notes": "La part suit le nouveau taux : 24 % quand il passe \u00e0 30 %. Les grandes entreprises et les ETI paient environ 56 % de l'IS. S'ajoute \u00e0 l'effet sur le PIB, qui ne compte que l'investissement."
     },
     {
       "id": "profit_return",
@@ -1473,7 +1473,7 @@
       "default": 0.0,
       "supports_financement": true,
       "is_financing_only": false,
-      "summary": "R\u00e9duit le co\u00fbt d'usage du capital et la fiscalit\u00e9 de production. Un point de baisse \u00e9l\u00e8ve le PIB de 0,10 % \u00e0 long terme (0,04 \u00e0 0,20) ; une hausse co\u00fbte autant. Une hausse perd aussi 20 \u00e0 24 % de son rendement en b\u00e9n\u00e9fices d\u00e9plac\u00e9s \u00e0 l'\u00e9tranger ; une baisse en ram\u00e8ne moiti\u00e9 moins.",
+      "summary": "R\u00e9duit le co\u00fbt d'usage du capital et la fiscalit\u00e9 de production. Un point de baisse \u00e9l\u00e8ve le PIB de 0,10 % \u00e0 long terme (0,04 \u00e0 0,20) ; une hausse co\u00fbte autant. Une hausse perd aussi 20 \u00e0 24 % de son rendement en b\u00e9n\u00e9fices d\u00e9plac\u00e9s \u00e0 l'\u00e9tranger ; une baisse en ram\u00e8ne l'\u00e9quivalent de 8 \u00e0 10 %.",
       "citation": "Revue des \u00e9tudes : docs/CORPORATE_TAX_EFFECT.md",
       "tier_badge": "T2 \u00b7 Canal macro (effet estim\u00e9)"
     },

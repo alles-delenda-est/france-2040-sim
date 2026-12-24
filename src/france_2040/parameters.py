@@ -552,7 +552,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         bounds=(0.15, 0.30),
         source="budget_fr_sim_test comp.theta.is (Beer, de Mooij et Liu 2020 ; Aliprandi et al. 2025)",
         notes=(
-            "La part suit le nouveau taux : 24 % à 30 %. Les multinationales y pèsent environ 56 % "
+            "La part suit le nouveau taux : 24 % quand il passe à 30 %. Les grandes entreprises et les ETI paient environ 56 % "
             "de l'IS. S'ajoute à l'effet sur le PIB, qui ne compte que l'investissement."
         ),
     ),

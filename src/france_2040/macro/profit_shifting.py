@@ -3,7 +3,7 @@
 This is on top of the growth effect (macro/growth_effects.py), which counts less investment: here
 the activity stays in France and only the declared profit moves. Same rule and values as
 ``budget_fr_sim_test`` (``comp.theta.is``, ``comp.is.asym_baisse``): the share of the yield lost is
-proportional to the new rate, and a cut brings back only half of what an equal rise drives out.
+proportional to the new rate (24 % for +5 points), and halved for a cut (8 % for -5 points).
 """
 
 from __future__ import annotations

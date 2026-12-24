@@ -8,7 +8,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const [folder, equinoxeArg] = process.argv.slice(2)
-const equinoxe = Number(equinoxeArg)
+const equinoxe = equinoxeArg ? Number(equinoxeArg) : NaN
 if (!folder || !(equinoxe >= 0)) {
   console.error('Usage: node tools/fit_chile_transition.mjs <CapiModel folder> <Équinoxe savings, bn €>')
   process.exit(2)

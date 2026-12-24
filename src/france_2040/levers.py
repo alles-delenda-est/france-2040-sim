@@ -446,7 +446,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Réduit le coût d'usage du capital et la fiscalité de production. Un point de baisse élève le PIB de 0,10 % à long terme (0,04 à 0,20) ; une hausse coûte autant. Une hausse perd aussi 20 à 24 % de son rendement en bénéfices déplacés à l'étranger ; une baisse en ramène moitié moins.",
+        summary="Réduit le coût d'usage du capital et la fiscalité de production. Un point de baisse élève le PIB de 0,10 % à long terme (0,04 à 0,20) ; une hausse coûte autant. Une hausse perd aussi 20 à 24 % de son rendement en bénéfices déplacés à l'étranger ; une baisse en ramène l'équivalent de 8 à 10 %.",
         citation="Revue des études : docs/CORPORATE_TAX_EFFECT.md",
     ),
     LeverSpec(
