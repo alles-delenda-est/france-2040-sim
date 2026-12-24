@@ -56,7 +56,7 @@ export default function CorporateEffectPanel({ sensitivity, labels, defaultOptio
         </table>
       </div>
       <small className="muted-note">
-        Une hausse coûterait autant de croissance qu&apos;une baisse en rapporte. Le modèle ne distingue pas
+        L&apos;effet met 16 ans à être complet : 80 % est là en 2040. Une hausse coûterait autant de croissance qu&apos;une baisse en rapporte. Le modèle ne distingue pas
         l&apos;impôt sur les sociétés des impôts de production, dont l&apos;effet est encore moins bien connu.
         Études et calcul : <DocLink file="CORPORATE_TAX_EFFECT.md" />.
       </small>

@@ -104,6 +104,9 @@ VAT_INDEXATION_CLAWBACK_SHARE: float = shared_value("comp.offset.tva_indexation"
 IS_RATE_TODAY_PCT: float = shared_value("comp.tau0.is")
 PROFIT_SHIFTING_SHARE_AT_TODAY_RATE: float = shared_value("comp.theta.is")
 PROFIT_RETURN_ASYMMETRY: float = shared_value("comp.is.asym_baisse")
+# Corporate tax: years before its effect on GDP starts, and before it is complete (Patrick, 2026-12-24)
+CORPORATE_START_DELAY_YEARS: float = shared_value("offre.t0.is")
+CORPORATE_BUILD_UP_YEARS: float = shared_value("offre.lag.is")
 REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
 AGE_EROSION_SHARE: float = shared_value("comp.offset.age_legal")
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
@@ -568,6 +571,20 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes=(
             "Aucune étude ne sépare hausses et baisses. Vaut 0 dans le scénario très pessimiste : "
             "aucun bénéfice ne revient."
+        ),
+    ),
+    ParameterEntry(
+        id="corporate_build_up",
+        category="macro",
+        label="IS : années avant le plein effet sur le PIB",
+        value=CORPORATE_BUILD_UP_YEARS,
+        unit="ans",
+        epistemic_status="sourced",
+        bounds=(7.0, 20.0),
+        source="budget_fr_sim_test offre.lag.is (décision de Patrick, 24 décembre 2026 : 15 à 20 ans)",
+        notes=(
+            "Donne 60 % de l'effet après 10 ans, comme Mésange (62 %). L'effet commence un an après "
+            "la réforme. Les autres réformes atteignent leur plein effet en 8 ans."
         ),
     ),
     ParameterEntry(

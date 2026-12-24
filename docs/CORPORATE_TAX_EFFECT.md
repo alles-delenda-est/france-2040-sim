@@ -53,7 +53,7 @@ Confidence: moderate that the value lies between 0.04 and 0.20; low on where exa
 **Four things to know about the lever:**
 1. *One-way.* `max(0, -lever)` means a tax **rise** costs no GDP at all. A user testing an IS increase sees receipts and no damage.
 2. *Internal ranking.* The employer-contribution lever is worth 0.22 per point costing 7.4 Md€, i.e. 0.91 per 1 % of GDP. The IS lever at 0.20 is therefore 2.6 times as powerful per euro. In Mésange the ratio is 2.83 / 1.73 = 1.6. At 0.10 it is 1.3.
-3. *Speed.* The full effect arrives after 8 years. In Mésange only 62 % has arrived after 10 years (1.75 of 2.83).
+3. *Speed.* The full effect arrives after 8 years. In Mésange only 62 % has arrived after 10 years (1.75 of 2.83). **Changed on 2026-12-24** (Patrick): the effect starts one year after the reform and is complete after 16 years, as in `budget_fr_sim_test`. After 10 years 60 % is there.
 4. *Current law.* CVAE is already scheduled to reach zero in 2030 [F, Senate 2026, p. 32: "jusqu'à la suppression de la CVAE en 2030"]. If the baseline already contains that, the lever cannot count it again. Still to be checked.
 
 The citation attached to the lever ("budget_fr_sim_test offre.sigma.is ; Devereux & Griffith") points to a parameter that no longer exists. The 0.20 dates from the first commit, with no derivation.
@@ -238,7 +238,7 @@ The self-financing estimates I read: 6 % by year ten (Chodorow-Reich et al.), 15
 2. Give the lever its own low/central/high. The generic 0.65 / 1 / 1.35 would give 0.065 – 0.135, too narrow for this uncertainty.
 3. Split the lever, or let the user choose IS or production taxes.
 4. Make tax rises cost GDP too.
-5. Consider a slower ramp (15 – 20 years rather than 8).
+5. Consider a slower ramp (15 – 20 years rather than 8). *Done on 2026-12-24: 16 years, range 7 to 20.*
 6. In `budget_fr_sim_test`, add the 1.46 multiplier and the labour response, and raise or drop the 0.15 cap.
 
 ### What would change my mind

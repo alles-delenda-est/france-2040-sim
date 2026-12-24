@@ -16,6 +16,8 @@ from typing import Literal
 
 from france_2040.config import EpistemicBand
 from france_2040.parameters import (
+    CORPORATE_BUILD_UP_YEARS,
+    CORPORATE_START_DELAY_YEARS,
     GROWTH_EFFECT_RANGES,
     JOBS_EFFECT_RANGES,
     YIELD_CSG_ALL_BASES_MD_PER_PT,
@@ -54,6 +56,8 @@ CHANNELS: dict[str, tuple[str, ...]] = {
 }
 # Jobs that depend on taxes on labour: one channel of its own, for all of them together.
 JOBS_CHANNEL = "labour_tax_jobs"
+CORPORATE_CHANNEL = "corporate_capital_is"
+STANDARD_BUILD_UP_YEARS = 8.0
 # Levers whose RISE lowers GDP; for the others a higher setting raises it.
 _TAX_LIKE = frozenset(
     {
@@ -65,6 +69,20 @@ _TAX_LIKE = frozenset(
         "ir_bareme_delta",
     }
 )
+
+
+def build_up_share(channel: str, idx: int) -> float:
+    """Share of a channel's lasting effect reached in year ``idx`` (0 = 2026; reforms start at 1).
+
+    Investment is slow to respond to the corporate tax: same rule as ``budget_fr_sim_test``, a
+    straight line from ``offre.t0.is`` to ``offre.lag.is`` years after the reform starts.
+    """
+    if idx <= 0:
+        return 0.0
+    if channel != CORPORATE_CHANNEL:
+        return min(1.0, idx / STANDARD_BUILD_UP_YEARS)
+    years = CORPORATE_BUILD_UP_YEARS - CORPORATE_START_DELAY_YEARS
+    return min(1.0, max(0.0, (idx - 1 - CORPORATE_START_DELAY_YEARS) / years))
 
 
 def validate_corporate_effect(size: str | None) -> None:

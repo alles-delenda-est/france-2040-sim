@@ -15,9 +15,11 @@ from france_2040.engine_comparison import (
     KNOWN_GAPS,
     REFORMS,
     TOLERANCE,
+    _run,
     compare_engines,
     compare_reference_paths,
 )
+from france_2040.panel.generator import build_synthetic_panel
 from france_2040.shared_assumptions import (
     DATA_FILE,
     SOURCE_FILE,
@@ -73,6 +75,8 @@ def test_values_read_from_the_shared_file():
         ("rend.age_legal.hausse", "Md€ 2025"),
         ("rend.age_legal.baisse", "Md€ 2025"),
         ("dette.beta", "pb par point"),
+        ("offre.lag.is", "années"),
+        ("offre.t0.is", "années"),
         ("base.dette.ratio_2025", "% du PIB"),
     ],
 )
@@ -145,7 +149,7 @@ def test_an_import_in_another_encoding_is_refused(monkeypatch, encoding):
 
 def test_the_tool_knows_every_value_the_model_reads():
     names, effects = used_names()
-    assert {"rend.csg", "comp.theta.tva", "dette.beta", "fisc.eps_offre"} <= names
+    assert {"rend.csg", "comp.theta.tva", "dette.beta", "fisc.eps_offre", "offre.lag.is"} <= names
     assert {("csg", "offre"), ("csg", "emploi"), ("is", "offre"), ("age_legal", "offre")} <= effects
     # The names are found in the source: every call must give its name as plain text
     package = DATA_FILE.parents[1]
@@ -203,6 +207,17 @@ def test_the_two_models_agree_except_for_the_known_gaps():
             assert r.primary_here - r.primary_there == pytest.approx(primary, abs=0.02), r
         # Same direction for growth, unless the effect is negligible
         assert r.gdp_there * r.gdp_here > 0 or max(abs(r.gdp_there), abs(r.gdp_here)) < 0.01
+
+
+@pytest.mark.parametrize(("reform", "points"), [("is_moins_5", -5.0), ("is_plus_5", 5.0)])
+def test_the_corporate_effect_arrives_at_the_same_pace(reform, points):
+    published = next(r for r in shared_assumptions()["reformes_types"] if r["id"] == reform)
+    there = {e["annee"]: e["pib_pct"] for e in published["ecarts"]}
+    panel = build_synthetic_panel()
+    base, here = _run({}, panel), _run({"is_impots_prod": points}, panel)
+    for year in (2036, 2040, 2056):  # before that, short-run demand effects differ
+        gap = 100.0 * (here[year].gdp_md / base[year].gdp_md - 1.0)
+        assert gap == pytest.approx(there[year], abs=0.02), year
 
 
 def test_the_only_disagreement_on_whether_a_reform_helps_the_budget():

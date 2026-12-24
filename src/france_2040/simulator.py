@@ -32,6 +32,7 @@ from france_2040.macro.apu_e1_e12 import YearlyApuRow, project_apu_e1_e12
 from france_2040.macro.growth_effects import (
     JOBS_CHANNEL,
     EffectSize,
+    build_up_share,
     by_channel,
     effect_size,
     growth_effects_pct,
@@ -403,7 +404,6 @@ def run_simulation(
     total_t3_full = sum(tier3_by_lever.values())
     total_behav_full = tier2_fiscal["behavioural_erosion"]
     total_fin_full = fin_flows["tva"] + fin_flows["csg"] + fin_flows["lvt_incremental"]
-    total_ys_struct = sum(supply_channels.values())
 
     # Private-tenant rent absorption (coupled inversely to #17 PLU/ZAN deregulation)
     plu_int = request.levers.get("logement_offre_plu", 0.0)
@@ -460,7 +460,6 @@ def run_simulation(
         ramp = 0.0 if idx == 0 else min(1.0, idx / 4.0)
         ramp_last_year = 0.0 if idx == 0 else min(1.0, (idx - 1) / 4.0)
         ramp_t3 = 0.0 if idx == 0 else min(1.0, idx / 6.0)
-        ramp_sup = 0.0 if idx == 0 else min(1.0, idx / 8.0)
 
         # Pension cuts net of the tax they lose: that is also what retirees lose (demand)
         pension_net_y = pension_rows[idx].reform_effect_md - pension_rows[idx].tax_return_md
@@ -501,7 +500,7 @@ def run_simulation(
         debt_only_series.append(pension_rows[idx].hlm_financing_md)
         fin_y = total_fin_full * ramp * gdp_scale + fin_y_pension
         # Jobs created or lost by taxes on labour also change unemployment benefits
-        jobs_pct = supply_channels[JOBS_CHANNEL] * ramp_sup
+        jobs_pct = supply_channels[JOBS_CHANNEL] * build_up_share(JOBS_CHANNEL, idx)
         if tax_years is not None:
             jobs_pct += tax_years[idx].jobs_gdp_pct
         benefits_series.append(UNEMPLOYMENT_BENEFITS_PER_GDP_PCT * jobs_pct / 100.0 * yb_idx)
@@ -520,7 +519,9 @@ def run_simulation(
         ex_ante_series.append(ex_ante_y)
         fin_series.append(fin_y)
         behav_series.append(behav_y)
-        ys_struct_series.append(total_ys_struct * ramp_sup + tax_supply_y)
+        ys_struct_series.append(
+            sum(v * build_up_share(k, idx) for k, v in supply_channels.items()) + tax_supply_y
+        )
         ai_level_series.append(ai_path[idx].cumulative_level_pct)
         # Contractionary impulse: multiplier x the year-on-year CHANGE in discretionary
         # consolidation measured as a SHARE OF GDP, re-expressed in current euros (positive =
@@ -624,7 +625,7 @@ def run_simulation(
     row_2040 = apu_rows[idx_2040]
     row_2056 = apu_rows[-1]
     gdp_2040_channels = {
-        **{k: round(v, 3) for k, v in supply_channels.items()},
+        **{k: round(v * build_up_share(k, idx_2040), 3) for k, v in supply_channels.items()},
         # Growth cost of the tax that finances the Chile transition, booked year by year
         "transition_tax": round(tax_years[idx_2040].supply_gdp_pct, 3) if tax_years else 0.0,
         "ai_tfp_level": round(ai_path[idx_2040].cumulative_level_pct, 3),
