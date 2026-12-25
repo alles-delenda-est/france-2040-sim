@@ -87,7 +87,7 @@ too small.
   zero inside general government" was true of the transfer, not of the gap it fills. Corrected, the switch stabilises debt in
   the central band, and the reason given for choosing Équinoxe 2025 on 18 December no longer holds as stated. First-year test: the switch costs
   the contributions that leave, no more. Calibrate only against GitHub `main`: a stale local copy had been used first.
-- **The top 0.1 % "gain" was a panel artefact.** Unrealistic pensions and rents hid taxes missing from the
+- **The top 0.1 % "gain" was mostly a panel artefact.** Unrealistic pensions and rents hid taxes missing from the
   panel; two errors had cancelled out. Fixing one alone made the result worse.
 - **Costings that depend on hourly pay need a full-time-equivalent distribution.** The minimum-wage lever
   was announced at 2.4 bn and really cost about 32 bn as first defined. It was redefined (about 2.1 bn).
@@ -113,8 +113,8 @@ too small.
 - **Split real-estate and financial wealth (2026-12-23).** Keying land on `0.46 * wealth_eur` gave the
   top 0.1 % ~80 % real estate. A declining real-estate share (`s_re = 0.20 + 0.55 / (1 + W / 3 M€)` for
   owners) cuts top-0.1 % land from ~7.7 to ~3.2 M€ and reveals a mild regressive tilt at the very top,
-  and shows what the household table leaves out: company land (the land-tax rate is neutral for all owners
-  together, so households alone pay about 3.6 bn less) and income outside the PFU base (CSG 13 vs 17 bn/pt).
+  shows that swapping property taxes for a land tax favours fortunes held in financial assets, and what the household
+  table leaves out: company land (the rate is neutral for all owners together) and some income outside the PFU base.
 
 ## Open questions
 

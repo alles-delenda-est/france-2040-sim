@@ -80,12 +80,12 @@ gap of 0.9 Md€ is the difference between the two rates.
   back (5.0 Md€ in the full package) is shared in proportion to them. The panel holds about 491 Md€ of such income, too much of it at the
   top: the top tenth gets back about 570 € a year per household, against 70 € for the bottom tenth. The total is right; the
   top tenth's share is too high. Housing benefit and the disability allowance (AAH), missing from the panel, would raise the
-  bottom tenth's. PR `#26` changes the largest pensions.
+  bottom tenth's.
 - **Inside the panel, a pension just above 4,000 € is cut slightly less than one just below:** 20 % × 0.42 = 8.3 %, against
   10 % × 0.88 = 8.8 %. The real rates are 20 and 10 %. Use the table for groups, never for one person.
 - **The ninth tenth loses more than the top tenth, as a share of income.** The top tenth has more income from other
   sources. In euros it still loses far more from Équinoxe 2025 (about 2,530 € a year per household, against 690 €). The order depends on
-  how much of the cut falls on pensions above 4,000 €. Same total (17.7 Md€), sensitivity measured before the DGFiP top-tail calibration (which moved the DREES row to **−8.7 % / −6.9 % / −2.7 %**):
+  how much of the cut falls on pensions above 4,000 €. Same total (17.7 Md€), sensitivity measured before the DGFiP top-tail calibration (which moved the DREES row to **−8.7 % / −6.9 % / −2.6 %**):
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
 |---|---|---|---|

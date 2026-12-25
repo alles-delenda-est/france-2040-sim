@@ -849,7 +849,7 @@ def compute_panel_incidence_with_policyengine(
 
     # VAT: the incidence table (% of disposable income per point, by niveau-de-vie decile) gives
     # the pattern across deciles; its total is scaled to the households' part of the budget yield
-    # (on the panel the raw table alone gives ~59 % of the yield, against 75.8 %).
+    # (on the panel the raw table alone gives ~54 % of the yield, against 75.8 %).
     vat_pct_per_pt = np.asarray(params_for("tva").incidence_pct_income_per_pt, dtype=np.float64)
     vat_raw_per_pt = (vat_pct_per_pt[decile_idx] / 100.0) * np.maximum(ndv_insee, 0.0)
     raw_total_md = float(np.sum(w_sub * vat_raw_per_pt)) / 1e9
