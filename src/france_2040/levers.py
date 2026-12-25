@@ -131,7 +131,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation fiscale.",
+        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 10 % du rendement échappent en plus à l'impôt.",
         citation="DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
     ),
     LeverSpec(
@@ -500,7 +500,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         is_financing_only=False,
         summary=(
             "Volet fiscal du paquet Équinoxe 2025 : supprime tout ou partie de l'abattement de 10 % "
-            "sur les pensions à l'IR (≈ 5,0 Md€ en 2026 ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10). "
+            "sur les pensions à l'IR (≈ 5,0 Md€ en 2026, dont 1,3 déjà dans la trajectoire sans réforme ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10). "
             "Distinct des réductions progressives de pensions Équinoxe 2025 (17,7 Md€, pension_mode)."
         ),
         citation=("CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025)"),

@@ -2,7 +2,7 @@
   {
     "date": "2026-12-17",
     "sujet": "Trajectoire sans réforme",
-    "choix": "Prévision de la Commission européenne à politique inchangée. Le plan du gouvernement n'est montré qu'en comparaison.",
+    "choix": "Prévision de la Commission européenne à politique inchangée. Le plan du gouvernement n'est montré qu'en comparaison. (Complété le 24 décembre : voir plus bas.)",
     "raison": "Aucune économie non votée n'est comptée. Les objectifs pluriannuels officiels ont été manqués à répétition.",
     "doc": "REFERENCE_PATH.md"
   },
@@ -24,10 +24,10 @@
   {
     "date": "2026-12-17",
     "sujet": "Abattement de 10 % sur les pensions",
-    "choix": "Supprimé dans le paquet complet : environ 5 Md€ par an, selon le chiffrage officiel.",
-    "raison": "C'est le volet fiscal de la réforme Équinoxe 2025. CapiModel retenait 7 Md€, ce qui n'était pas un choix délibéré.",
+    "choix": "Supprimé dans le paquet complet : 5 Md€ par an, selon le chiffrage officiel, dont 3,7 comptés ici depuis le 24 décembre.",
+    "raison": "C'est le volet fiscal de la réforme Équinoxe 2025. Les 1,3 Md€ restants sont déjà dans la trajectoire sans réforme : le projet de budget 2027 plafonnait cet abattement.",
     "doc": "METHODOLOGIE.md",
-    "parametres": { "ir_abattement_pensions_yield": 5.0 }
+    "parametres": { "ir_abattement_pensions_yield": 3.7 }
   },
   {
     "date": "2026-12-17",
@@ -46,18 +46,17 @@
   {
     "date": "2026-12-18",
     "sujet": "Prime de risque sur la dette",
-    "choix": "3 points de base par point de dette au-dessus du niveau de fin 2025, active par défaut et sans plafond. Options affichées : 0, 2 et 6.",
-    "raison": "Valeur centrale de l'étude de la Commission. Aucune source ne justifie l'ancien plafond de 400 points de base.",
+    "choix": "0,03 point d'intérêt par point de dette, active par défaut. Options affichées : 0, 0,02 et 0,06. (Seuil de départ et taux maximal fixés le 24 décembre : voir plus bas.)",
+    "raison": "Valeur centrale de l'étude de la Commission. Aucune source ne justifie l'ancien plafond de 4 points.",
     "doc": "RISK_PREMIUM.md",
     "parametres": { "risk_premium_slope_central": 3.0 }
   },
   {
     "date": "2026-12-18",
     "sujet": "Taux d'intérêt de base",
-    "choix": "3,75 % sur les nouveaux emprunts (3,5 % auparavant).",
+    "choix": "3,75 % sur les nouveaux emprunts (3,5 % auparavant). (Relevé à 4,0 % le 24 décembre : voir plus bas.)",
     "raison": "Taux moyen des émissions 2026 de l'Agence France Trésor : 3,71 %. Reproduit la charge d'intérêts 2027 du budget (environ 91 Md€).",
-    "doc": "RISK_PREMIUM.md",
-    "constantes": { "RATE_STAR": 0.0375 }
+    "doc": "RISK_PREMIUM.md"
   },
   {
     "date": "2026-12-18",
@@ -72,11 +71,7 @@
     "choix": "Alignés sur budget_fr_sim_test : 7,5 Md€ par point de TVA (au lieu de 5,6), 17 Md€ par point de CSG (au lieu de 11,2), 4,95 Md€ par année d'âge légal (au lieu de 9,5).",
     "raison": "Les anciennes valeurs étaient fausses ou mal définies : 11,2 ne couvrait que les revenus d'activité, 9,5 comptait deux années.",
     "doc": "METHODOLOGIE.md",
-    "parametres": {
-      "tva_normal_yield": 7.5,
-      "csg_all_bases_yield": 17.0,
-      "age_legal_hausse_yield": 4.95
-    }
+    "parametres": { "tva_normal_yield": 7.5, "csg_all_bases_yield": 17.0, "age_legal_hausse_yield": 4.95 }
   },
   {
     "date": "2026-12-19",
@@ -123,10 +118,7 @@
     "choix": "Allègement linéaire jusqu'à 2,5 SMIC, avec un taux au SMIC réduit de 4,05 points : environ 2,1 Md€ par an et +0,10 % de PIB.",
     "raison": "Atténue la « smicardisation ». La première définition coûtait en réalité environ 32 Md€, et non 2,4.",
     "doc": "METHODOLOGIE.md",
-    "parametres": {
-      "smic_rgdu_slope_cost": 2.14,
-      "rgdu_supply_gdp_effect": 0.1
-    }
+    "parametres": { "smic_rgdu_slope_cost": 2.14, "rgdu_supply_gdp_effect": 0.1 }
   },
   {
     "date": "2026-12-22",
@@ -141,11 +133,7 @@
     "choix": "Trois options affichées : sans effet, central, relevé. Le poids de l'assurance chômage passe à la protection de l'emploi.",
     "raison": "Aucune source ne chiffre ce lien. La protection de l'emploi est la mieux étayée ; rien ne relie l'indemnisation du chômage à l'adoption de l'IA.",
     "doc": "AI_CAPTURE.md",
-    "parametres": {
-      "ai_capture_weight_dereg": 0.5,
-      "ai_capture_weight_epl": 0.325,
-      "ai_capture_weight_are": 0.0
-    }
+    "parametres": { "ai_capture_weight_dereg": 0.5, "ai_capture_weight_epl": 0.325, "ai_capture_weight_are": 0.0 }
   },
   {
     "date": "2026-12-23",
@@ -160,14 +148,7 @@
     "choix": "Un effet bas, central et haut par réforme, avec sa source. Les hausses de TVA, de CSG et d'impôt sur le revenu freinent la croissance.",
     "raison": "Les anciennes valeurs n'étaient pas documentées, et seules les baisses d'impôt comptaient. Logement, énergie et immigration restent des hypothèses.",
     "doc": "GROWTH_EFFECTS.md",
-    "parametres": {
-      "growth_vat": 0.12,
-      "growth_csg": 0.24,
-      "growth_cotis": 0.18,
-      "growth_legal_age": 0.5,
-      "growth_energy": 0.1,
-      "growth_immigration": 0.2
-    }
+    "parametres": { "growth_vat": 0.12, "growth_csg": 0.24, "growth_cotis": 0.18, "growth_legal_age": 0.5, "growth_energy": 0.1, "growth_immigration": 0.2 }
   },
   {
     "date": "2026-12-23",
@@ -176,14 +157,6 @@
     "raison": "0,20 est le haut de la fourchette retenue : la baisse se paierait entièrement elle-même.",
     "doc": "CORPORATE_TAX_EFFECT.md",
     "parametres": { "growth_corporate": 0.1 }
-  },
-  {
-    "date": "2026-12-23",
-    "sujet": "Optimisation de l'impôt sur le revenu (à confirmer)",
-    "choix": "11 % d'une hausse est perdue en optimisation fiscale, au lieu de 20 %.",
-    "raison": "L'ancienne valeur citait par erreur un autre paramètre. L'effet sur l'activité est maintenant compté dans la croissance. Aucun paquet publié n'utilise ce levier.",
-    "doc": "GROWTH_EFFECTS.md",
-    "parametres": { "ir_behavioural_erosion": 0.11 }
   },
   {
     "date": "2026-12-23",
@@ -285,5 +258,50 @@
     "raison": "Les entreprises adaptent leurs investissements lentement. Dans Mésange, le modèle du Trésor et de l'Insee, 62 % de l'effet est là après 10 ans ; ici, 60 %. Même règle dans notre autre simulateur.",
     "doc": "CORPORATE_TAX_EFFECT.md",
     "parametres": { "corporate_build_up": 16 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Une seule trajectoire sans réforme",
+    "choix": "La même que dans notre autre simulateur, année par année. Déficits de la Commission jusqu'en 2028 (5,5, 5,4 et 5,7 % du PIB), puis coût du vieillissement, et autres dépenses en hausse de 0,03 point de PIB par an. Croissance de 1,05 % et inflation de 1,85 % à partir de 2028.",
+    "raison": "Les deux sites montraient deux avenirs différents pour le même pays. Sans réforme, la dette atteint maintenant 150 % du PIB en 2036 et 171 % en 2040, au lieu de 142 et 155 %.",
+    "doc": "DECISION_NO_REFORM_PATH.md",
+    "constantes": { "REF_REAL_GROWTH": 0.0105, "REF_INFLATION": 0.0185 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Taux des nouveaux emprunts",
+    "choix": "4,0 % avant la prime de risque, au lieu de 3,75 %. L'Atlas montre aussi 3,75 et 4,4 %.",
+    "raison": "Entre le taux moyen des émissions de 2026 hors bons du Trésor (3,71 %) et celui des marchés à la mi-décembre (environ 4,2 % selon notre calcul). CapiModel retient aussi 4 %.",
+    "doc": "RISK_PREMIUM.md",
+    "constantes": { "RATE_STAR": 0.04 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Crise de la dette",
+    "choix": "Même règle dans nos trois modèles. La prime commence à 119 % du PIB et ne devient jamais négative. Elle est trois fois plus faible pour une réforme crédible, tant que la dette ne monte pas. Restructuration forcée quand la dette dépasse 250 % du PIB ou quand emprunter coûte 14,5 %. Le site donne cette date, et une date plus proche si les marchés paniquent, au lieu de chiffres de dette.",
+    "raison": "Personne ne prêterait à un État endetté à 370 % de son PIB. Les seuils sont des choix, pas des estimations.",
+    "doc": "RISK_PREMIUM.md"
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Gains de l'IA : une option",
+    "choix": "Ils ne sont plus comptés par défaut, ni sans réforme ni avec les paquets. Le lecteur peut les ajouter.",
+    "raison": "Nous ne connaissons aucune projection officielle française qui les inclue. Comptés d'office, ils cachaient une partie du problème.",
+    "doc": "DECISION_NO_REFORM_PATH.md"
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Évitement de l'impôt sur le revenu",
+    "choix": "10 % d'une hausse échappe à l'impôt (de 3 à 20 %), dans nos deux simulateurs. Même part pour une baisse. Valable quand tous les taux varient ensemble.",
+    "raison": "Une revue des études situe la valeur entre 3 et 20 %. Pour la seule tranche à 45 %, ce serait environ 35 %. Aucun paquet publié n'utilise ce levier.",
+    "doc": "INCOME_TAX_RESPONSE.md",
+    "parametres": { "ir_behavioural_erosion": 0.1 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Montants en euros de 2026",
+    "choix": "Les rendements partagés avec notre autre simulateur, exprimés en euros de 2025, sont relevés de 2,9 % pour être appliqués à 2026.",
+    "raison": "Les mêmes réformes pesaient un peu moins ici que là-bas. Les dix réformes types donnent maintenant le même résultat dans les deux modèles.",
+    "doc": "METHODOLOGIE.md"
   }
 ]

@@ -100,7 +100,7 @@ PRESETS: tuple[PresetSpec, ...] = (
     PresetSpec(
         id="paquet_complet_variante_chili",
         label="Paquet complet — variante bascule chilienne",
-        tagline="Pour comparaison : le paquet complet avec la bascule en capitalisation « à la chilienne » (CapiModel) au lieu d'Équinoxe 2025 seul. Financée par l'emprunt : plus de dette qu'avec Équinoxe 2025 seul en 2040 comme en 2056 (bande centrale).",
+        tagline="Pour comparaison : le paquet complet avec la bascule en capitalisation « à la chilienne » (CapiModel) au lieu d'Équinoxe 2025 seul. Financée par l'emprunt : plus de dette qu'avec Équinoxe 2025 seul en 2040 comme en 2056 (sans les gains de l'IA). En bande prudente, elle ne stabilise la dette que de justesse.",
         levers={
             "af_deplafonnement": 1.0,
             "ir_plafond_qf": 1.5,

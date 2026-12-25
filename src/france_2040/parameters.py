@@ -12,7 +12,12 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Literal
 
-from france_2040.shared_assumptions import shared_growth_effect, shared_value
+from france_2040.shared_assumptions import (
+    shared_growth_effect,
+    shared_range,
+    shared_reference,
+    shared_value,
+)
 
 EpistemicStatus = Literal["sourced", "assumption"]
 
@@ -32,10 +37,11 @@ class ParameterEntry:
 
 # ---------------------------------------------------------------------------------------------
 # 1. Static Tier-1 fiscal yields (2026 EUR Md/yr at full ramp, per +1 unit of lever)
-# shared_value(...): read from budget_fr_sim_test, which expresses them in 2025 euros and applies them
-# to 2025 GDP. simulator.py applies them to 2026 GDP, so measures are about 2.8 % too small as a share
-# of GDP (docs/OPEN_CALIBRATION_ITEMS.md). The others: DGFiP / PLF 2026 / DSS
+# Names in "rend." are read from budget_fr_sim_test, in 2025 euros. simulator.py raises them to
+# 2026 with SHARED_YIELD_TO_2026, so that they weigh the same share of GDP in both simulators.
+# The others are 2026 euros: DGFiP / PLF 2026 / DSS
 # ---------------------------------------------------------------------------------------------
+SHARED_YIELD_TO_2026: float = shared_reference("pib_md")[2026] / shared_value("base.pib.2025")
 YIELD_AF_DEPLAFONNEMENT_MD: float = 1.0
 YIELD_AF_PREMIER_ENFANT_REF_MD: float = 3.2  # cost at +0.16 BMAF
 YIELD_IR_PLAFOND_QF_MD_PER_MULT: float = 1.9  # cost per +1.0 multiplier above 1.0
@@ -61,7 +67,11 @@ RGDU_SMIC_NET_MONTHLY_2023_EUR: float = 1_383.08  # SMIC net from 1 May 2023
 RGDU_RELIEF_ENVELOPE_MD: float = 75.0
 YIELD_DMTO_MD_PER_PT: float = 0.138
 YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = shared_value("rend.is")
-PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et moyens costing
+# Removal of the 10 % pension allowance: 5.0 Md EUR (CGI art. 158-5-a, Voies et moyens). The path
+# without reform already holds 1.2 to 1.4 of it: the draft 2027 budget capped the allowance at
+# 3,000 EUR per household, and the Commission's forecast counts that measure (press figures).
+PENSION_ALLOWANCE_IN_REFERENCE_MD: float = 1.3
+PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0 - PENSION_ALLOWANCE_IN_REFERENCE_MD
 
 # ---------------------------------------------------------------------------------------------
 # 2. Pension & age parameters (2026 EUR Md/yr)
@@ -87,10 +97,11 @@ FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive 
 # ---------------------------------------------------------------------------------------------
 # 4. Behavioural offsets, uncertainty bands & land ceiling guard
 # ---------------------------------------------------------------------------------------------
-# Income tax: share of a rise lost to avoidance and timing, on top of the growth cost (decision to
-# confirm, 2026-12-23): total response 0.35 (comp.theta.ir) minus 0.22 of real activity, now counted
-# in GROWTH_EFFECT_RANGES, minus the 20 % of the rest that other taxes recover (comp.recup.ir).
-IR_BEHAVIOURAL_EROSION_SHARE: float = 0.11
+# Income tax: share of a rise lost because income escapes the tax, net of the 20 % that other taxes
+# recover (Patrick, 2026-12-24: 10 %, range 3 to 20 %, docs/INCOME_TAX_RESPONSE.md). Same share for a
+# cut. Only for a change of all rates together: about 35 % for the 45 % bracket alone. People working
+# less is not in it: that is counted in GROWTH_EFFECT_RANGES.
+IR_BEHAVIOURAL_EROSION_SHARE: float = shared_value("comp.theta.ir")
 PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
 # VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition).
 # VAT: share of the yield lost to extra fraud (read from budget_fr_sim_test), and share paid
@@ -320,9 +331,16 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=PENSION_ALLOWANCE_REMOVAL_MD,
         unit="Md€",
         epistemic_status="sourced",
-        bounds=(4.5, 7.0),
-        source="DGFiP Voies et moyens Tome II (~4,96 Md€ 2025, ~5,3 Md€ 2026)",
-        notes="Évaluation officielle. Ne tient pas compte du plafond de 1 000 € par foyer voté en décembre 2026.",
+        bounds=(3.2, 4.1),
+        source=(
+            "DGFiP Voies et moyens Tome II (~4,96 Md€ 2025, ~5,3 Md€ 2026), moins 1,3 Md€ déjà dans "
+            "la trajectoire sans réforme"
+        ),
+        notes=(
+            "Le projet de budget 2027 plafonnait l'abattement à 3 000 € par foyer. La prévision de la "
+            "Commission en tient compte : 1,2 à 1,4 Md€ par an, selon la presse. La loi adoptée "
+            "retient 1 000 € : à revoir avec la prochaine prévision."
+        ),
     ),
     ParameterEntry(
         id="are_yield",
@@ -477,16 +495,20 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="ir_behavioural_erosion",
         category="behavioural",
-        label="Optimisation et report d'impôt sur l'IR, hors effet sur la croissance",
+        label="Impôt sur le revenu : part du rendement qui échappe à l'impôt",
         value=IR_BEHAVIOURAL_EROSION_SHARE,
         unit="part du flux",
         epistemic_status="sourced",
-        bounds=(0.0, 0.22),
-        source="Calcul sur budget_fr_sim_test : comp.theta.ir, offre.ir.*, comp.recup.ir",
+        bounds=(0.03, 0.20),
+        source=(
+            "budget_fr_sim_test comp.theta.ir (décision de Patrick, 24 décembre 2026) ; étude dans "
+            "docs/INCOME_TAX_RESPONSE.md"
+        ),
         notes=(
-            "Réponse totale 0,35, moins 0,22 d'activité réelle (comptée dans les effets sur le "
-            "PIB), dont 20 % récupérés sur d'autres impôts : 0,11. Remplace 0,20, qui citait par "
-            "erreur ce taux de récupération. Symétrique ; aucun paquet publié n'utilise ce levier."
+            "Net des 20 % récupérés sur d'autres impôts. Même part pour une hausse et une baisse, "
+            "quand tous les taux varient ensemble ; pour la seule tranche à 45 %, environ 35 %. Le "
+            "travail en moins est compté à part, dans les effets sur le PIB. Aucun paquet publié "
+            "n'utilise ce levier."
         ),
     ),
     ParameterEntry(
@@ -909,6 +931,94 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes="Borne empirique signalée au-delà de 200 % du PIB ; pas de plafond TPI automatique.",
     ),
     ParameterEntry(
+        id="base_rate_new_debt",
+        category="sovereign_risk",
+        label="Taux des nouveaux emprunts avant la prime",
+        value=shared_value("dette.taux_base"),
+        unit="%",
+        epistemic_status="sourced",
+        bounds=shared_range("dette.taux_base"),
+        source="AFT, émissions 2026 (3,71 %) ; marchés mi-décembre (4,2 % environ)",
+        notes="Fourchette sourcée, valeur centrale choisie le 24 décembre 2026.",
+    ),
+    ParameterEntry(
+        id="risk_premium_start",
+        category="sovereign_risk",
+        label="Dette à partir de laquelle la prime commence",
+        value=shared_value("dette.seuil_prime"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="En dessous, aucune prime ni remise.",
+    ),
+    ParameterEntry(
+        id="risk_premium_slope_credible",
+        category="sovereign_risk",
+        label="Pente de la prime pour une réforme crédible",
+        value=shared_value("dette.beta_credible"),
+        unit="pb / pt dette",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Bande prudente : la variante chilienne ne stabilise la dette que grâce à cette remise.",
+    ),
+    ParameterEntry(
+        id="credible_debt_cut_min",
+        category="sovereign_risk",
+        label="Baisse de dette qui rend une réforme crédible",
+        value=shared_value("dette.credit.baisse_min"),
+        unit="pts de PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Dette moyenne 2027–2056, calculée sans prime.",
+    ),
+    ParameterEntry(
+        id="panic_start",
+        category="sovereign_risk",
+        label="Panique des marchés : dette à partir de laquelle la prime accélère",
+        value=shared_value("dette.panique.seuil"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Ne sert qu'à la seconde date de crise et à la ligne « panique ».",
+    ),
+    ParameterEntry(
+        id="panic_slope",
+        category="sovereign_risk",
+        label="Panique des marchés : pente de la prime",
+        value=shared_value("dette.panique.beta"),
+        unit="pb / pt dette",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="5 pb pour une réforme crédible.",
+    ),
+    ParameterEntry(
+        id="restructuring_debt",
+        category="sovereign_risk",
+        label="Restructuration forcée : niveau de dette",
+        value=shared_value("dette.restructuration.dette"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Le modèle ne donne plus de chiffre de dette après cette date.",
+    ),
+    ParameterEntry(
+        id="restructuring_rate",
+        category="sovereign_risk",
+        label="Restructuration forcée : taux des nouveaux emprunts",
+        value=shared_value("dette.restructuration.taux"),
+        unit="%",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Atteint seulement en cas de panique des marchés dans les scénarios publiés.",
+    ),
+    ParameterEntry(
         id="empirical_debt_range_max",
         category="sovereign_risk",
         label="Seuil de domaine empirique dette / PIB",
@@ -935,7 +1045,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes=(
             "Bornes : rapport des bas (15/30) et des hauts (50/60) de fourchette. S'applique aussi "
             "au statu quo. Pèse surtout sur l'écart avec le statu quo : sur ces bornes, l'écart de "
-            "dette 2056 entre le choc d'offre et le statu quo varie de 17 points de PIB, contre 7,5 "
+            "dette 2040 entre le choc d'offre et le statu quo varie de 3,2 points de PIB, contre 2,3 "
             "entre les options « sans effet » et « poids relevés » (bande centrale)."
         ),
     ),

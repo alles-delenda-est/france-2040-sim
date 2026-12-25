@@ -18,6 +18,7 @@ from france_2040.parameters import (
     GROWTH_EFFECT_RANGES,
     JOBS_EFFECT_RANGES,
     PARAMETER_BY_ID,
+    SHARED_YIELD_TO_2026,
     UNEMPLOYMENT_BENEFITS_PER_GDP_PCT,
 )
 from france_2040.presets import PRESET_BY_ID
@@ -28,6 +29,9 @@ from france_2040.simulator import (
 )
 from france_2040.tax_benefit.household_vat import indexation_total_md
 
+# Yields are published in 2025 euros and booked in 2026 euros: GDP grows by 2.86 % in 2026
+UP = SHARED_YIELD_TO_2026
+
 
 def _flows(levers, financement=None):
     static, tier2, _, _, supply, fin = _estimate_lever_impacts_2026_md(
@@ -36,19 +40,25 @@ def _flows(levers, financement=None):
     return static, tier2, supply, fin
 
 
+def test_yields_follow_gdp_from_2025_to_2026():
+    """3,076.5 bn / 2,991 bn."""
+    assert UP == pytest.approx(3_076.5 / 2_991.0, abs=1e-4)
+
+
 def test_vat_rise_worked_example():
-    """+3 points: 22.5 bn gross, 0.675 lost to fraud, 4.5 paid back through indexation."""
+    """+3 points, 2025 euros: 22.5 bn gross, 0.675 lost to fraud, 4.5 paid back through indexation."""
     static, tier2, _, _ = _flows({"tva_normal": 3.0})
-    assert static["tva_normal"] == pytest.approx(22.5)
-    assert tier2["tax_leakage"] == pytest.approx(-0.675)
-    assert tier2["vat_indexation"] == pytest.approx(-4.5)
-    assert 22.5 + tier2["tax_leakage"] + tier2["vat_indexation"] == pytest.approx(17.325)
+    assert static["tva_normal"] == pytest.approx(22.5 * UP)
+    assert tier2["tax_leakage"] == pytest.approx(-0.675 * UP)
+    assert tier2["vat_indexation"] == pytest.approx(-4.5 * UP)
+    net = static["tva_normal"] + tier2["tax_leakage"] + tier2["vat_indexation"]
+    assert net == pytest.approx(17.325 * UP)
 
 
 def test_csg_rise_loses_only_avoidance():
-    """+1.5 points: 25.5 bn gross, 0.306 lost to avoidance; CSG does not raise prices."""
+    """+1.5 points, 2025 euros: 25.5 bn gross, 0.306 lost to avoidance; CSG does not raise prices."""
     _, tier2, _, _ = _flows({"csg_activite_delta": 1.5})
-    assert tier2["tax_leakage"] == pytest.approx(-0.306)
+    assert tier2["tax_leakage"] == pytest.approx(-0.306 * UP)
     assert tier2["vat_indexation"] == 0.0
 
 
@@ -100,7 +110,7 @@ def test_indexation_starts_one_year_after_the_vat_rise(runs):
     expected = [0.0]
     for t in range(1, len(lost)):
         ramp, lagged = min(1.0, t / 4.0), min(1.0, (t - 1) / 4.0)
-        expected.append(-(0.675 * ramp + 4.5 * lagged))
+        expected.append(-UP * (0.675 * ramp + 4.5 * lagged))
     assert lost == pytest.approx(expected, abs=2e-3)  # rows are rounded
 
 
@@ -108,7 +118,7 @@ def test_demand_falls_with_the_net_tax_only(runs):
     """What is never collected, or is paid back to households, does not cut their spending."""
     ref, vat = runs
     y2030, y2027 = 4, 1
-    gross_2027 = 22.5 / 4.0
+    gross_2027 = 22.5 * UP / 4.0
     impulse = vat.apu_rows[y2027].yd_pct - ref.apu_rows[y2027].yd_pct
     share = 0.97 * gross_2027 / ref.apu_rows[0].yb_md
     assert impulse == pytest.approx(-0.45 * share * 100.0, rel=0.02)
@@ -120,11 +130,11 @@ def test_the_2040_breakdown_holds_the_net_tax(runs):
     t = vat.tier_breakdown_2040_md
     row = next(r for r in vat.apu_rows if r.year == 2040)
     scale = row.yb_md / ref.apu_rows[0].yb_md
-    assert t["tier1_statutory_md"] == pytest.approx(22.5, abs=0.01)
+    assert t["tier1_statutory_md"] == pytest.approx(22.5 * UP, abs=0.01)
     # 0.675 of fraud, 4.5 of indexation, and what lower growth costs the budget
     assert row.cause_supply_vs_ref_md < 0.0
     assert t["tier2_macro_md"] == pytest.approx(
-        -5.175 + row.cause_supply_vs_ref_md / scale, abs=0.02
+        -5.175 * UP + row.cause_supply_vs_ref_md / scale, abs=0.02
     )
 
 
@@ -160,7 +170,7 @@ def test_the_losses_of_the_transition_tax_reach_the_accounts(kind):
 
 def test_the_household_table_receives_the_gross_points(monkeypatch):
     """Households pay the whole rise, including the part that finances a tax cut. Flagship: 3 points
-    of VAT plus 2.14 / 0.77 / 7.5 = 0.37 for the minimum-wage relief."""
+    of VAT plus 2.14 / 0.77 / 7.71 = 0.36 for the minimum-wage relief (all in 2026 euros)."""
     seen = {}
 
     def fake(panel, levers, **kwargs):
@@ -183,11 +193,11 @@ def test_the_household_table_receives_the_gross_points(monkeypatch):
 
     flagship = PRESET_BY_ID["paquet_complet_2040"]
     call(flagship.levers, flagship.financement)
-    assert seen["vat_points"] == pytest.approx(3.0 + 2.1415 / 0.77 / 7.5, abs=1e-3)
-    # What the public accounts pay back is what the household table gives back
+    assert seen["vat_points"] == pytest.approx(3.0 + 2.1415 / 0.77 / (7.5 * UP), abs=1e-3)
+    # What the public accounts pay back is what the household table (2025 euros) gives back
     _, tier2, _, _ = _flows(flagship.levers, flagship.financement)
-    assert indexation_total_md(seen["vat_points"]) == pytest.approx(-tier2["vat_indexation"])
-    assert indexation_total_md(seen["vat_points"]) == pytest.approx(5.056, abs=1e-3)
+    assert indexation_total_md(seen["vat_points"]) == pytest.approx(-tier2["vat_indexation"] / UP)
+    assert indexation_total_md(seen["vat_points"]) == pytest.approx(5.041, abs=1e-3)
     call({"cotis_patronales_delta": -2.0}, {"cotis_patronales_delta": "csg"})
     assert seen["levers"]["csg_activite_delta"] == pytest.approx(2 * 7.4 / 0.988 / 17.0, abs=1e-3)
 

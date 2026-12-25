@@ -3,6 +3,10 @@
 *Review of 2026-12-23. Code: `macro/ai_productivity.py`; values: `parameters.py` (category
 `ai_capture`); reader options: "Sensibilité : les réformes accélèrent-elles les gains de l'IA ?".*
 
+> **Since 24 December 2026 AI gains are an option, off by default** (Patrick's decision). They are left out of the no-reform path and of the
+> packages alike, because we know of no official French projection that counts them. The reader can add them to both. Everything below
+> applies only when they are on.
+
 ## What the model assumes
 
 The AI productivity path of the frontier is multiplied by a French capture rate Φ:
@@ -18,7 +22,7 @@ The AI productivity path of the frontier is multiplied by a French capture rate 
 protection (0.15 → 0.325; Patrick's decision, on this review's evidence). The sum of the weights is
 unchanged, so 0.325 is a reallocation, not an estimate. No published result changed, because every
 preset sets both levers to the same intensity (a test checks this). A scenario that set them
-differently would change, in both directions (central band, all other levers at status quo):
+differently would change, in both directions (central band, all other levers at status quo; computed on 23 December, with the former no-reform path):
 
 | Lever alone, at full strength | Φ before | Φ now | Debt 2056 before, % GDP | Debt 2056 now, % GDP |
 |---|---|---|---|---|
@@ -49,43 +53,39 @@ ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible bu
 
 ## How much it matters (central band, borrowing)
 
-*Computed on 2026-12-24. The Atlas shows the current figures.*
+*Computed on 2026-12-24 with AI gains on and the common no-reform path. The Atlas shows the current figures.*
 
 | Scenario | Option | Φ | AI gain 2040, % GDP | Debt 2040, % GDP | Debt 2056, % GDP |
 |---|---|---|---|---|---|
-| Supply shock | no effect | 0.62 | 1.80 | 130.4 | 166.2 |
-| | **central** | 0.74 | 2.16 | 128.6 | 159.7 |
-| | high | 0.77 | 2.24 | 128.2 | 158.3 |
-| Full package | no effect | 0.62 | 1.80 | 76.2 | 16.0 |
-| | **central** | 0.79 | 2.30 | 74.1 | 10.8 |
-| | high | 0.83 | 2.40 | 73.7 | 9.7 |
+| Supply shock | no effect | 0.62 | 1.80 | 134.4 | 195.9 |
+| | **central** | 0.74 | 2.16 | 132.5 | 188.1 |
+| | high | 0.77 | 2.24 | 132.1 | 186.4 |
+| Full package | no effect | 0.62 | 1.80 | 79.4 | 30.9 |
+| | **central** | 0.79 | 2.30 | 77.3 | 25.1 |
+| | high | 0.83 | 2.40 | 76.9 | 23.9 |
 
-The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040
-debt moves by about 2 points and 2056 debt by up to 8. The full package brings its debt below 20 % of GDP by 2056
-under all three options.
+The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040 debt moves by about 2 points and 2056 debt
+by up to 10. **No conclusion depends on it**, in any band.
 
-**No conclusion depends on it any more.** Until jobs lost and created by labour taxes were counted (2026-12-24), the supply
-shock's debt was *stabilised* in the optimistic band under the high option only. It now is under all three (89 to 100 % of GDP
-in 2056). There is no such flip in the prudent or central bands. The Atlas table follows the band the reader selects.
+**Counting AI gains at all matters more than their size.** They lower the full package's 2040 debt by about 10 points, and the share of the assumed
+savings it needs from 55 to 23 %. They delay the restructuring without reform from 2049 to 2052.
 
-**The starting value matters most for comparisons with the status quo**, because it moves the status
-quo too (2056 debt from 273 % to 248 % of GDP across its bounds, 0.50 to 0.83). Range of each result
-in the central band, in points of GDP:
+**The starting value moves the no-reform path too.** Debt in 2040, central band, % of GDP:
 
-| Result | Starting value, 0.50 to 0.83 | Options, no effect to high |
-|---|---|---|
-| Supply shock, 2056 debt gap to status quo | 16.3 (110.0 to 93.7) | 7.9 |
-| Supply shock, own 2056 debt | 8.0 | 7.9 |
-| Full package, own 2040 debt | 1.0 | 2.5 |
-| Chile variant, own 2056 debt | 2.9 | 7.2 |
+| Result | Starting value 0.50 | 0.62 | 0.83 | Range | Range of the options, no effect to high |
+|---|---|---|---|---|---|
+| No reform | 162.3 | 160.2 | 156.7 | 5.6 | — |
+| Supply shock | 133.4 | 132.5 | 131.0 | 2.4 | 2.3 |
+| Supply shock, gap to no reform | 28.9 | 27.7 | 25.7 | 3.2 | 2.3 |
+| Full package | 77.7 | 77.3 | 76.7 | 1.0 | 2.5 |
+| Chile variant | 110.2 | 109.8 | 109.0 | 1.2 | 2.8 |
 
 The Atlas says this but does not offer the starting value as an option yet.
 
 ## Deferred
 
 **Letting readers vary the starting value too** (for example 0.50 / 0.62 / 0.75). It weighs most on
-comparisons with the status quo, but it changes every published figure. Patrick chose to wait
-(2026-12-23).
+comparisons with the status quo. Patrick chose to wait (2026-12-23). It matters less now that AI gains are off by default.
 
 ## Limits of this review
 

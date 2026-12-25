@@ -1,32 +1,39 @@
-"""3-bloc Maastricht APU E1–E12 loop (M = 8.45y, β = 3 bp/pt, exact cause decomposition)."""
+"""Public accounts year by year, 2026–2056: balance, interest, debt, and where lenders stop.
+
+Same debt equations and same timing as ``budget_fr_sim_test`` (E9 to E11), so that both give the same
+path without reform: this year's interest is the average rate times last year's debt, and the average
+rate moves towards the rate on new borrowing as old debt falls due and new debt is added."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 from france_2040.config import (
-    DEBT_2026_MD,
+    AVERAGE_RATE_2025,
+    DEBT_2024_MD,
+    DEBT_2025_MD,
     DEBT_INERTIA_M,
     DEMAND_PERSISTENCE_LAMBDA,
     END_YEAR,
     EPS_DEMAND,
     EPS_OFFRE,
-    GDP_2026_MD,
-    INTEREST_2026_MD,
+    GDP_2025_MD,
     RATE_STAR,
-    REF_INFLATION,
-    REF_REAL_GROWTH,
-    SPREAD_DEBT_RATIO_REF,
     START_YEAR,
 )
 from france_2040.macro.reference_path import (
     DEFAULT_REFERENCE_VARIANT,
+    gdp_path_md,
     reference_primary_path,
 )
 from france_2040.macro.risk_premium import (
     DEFAULT_RISK_PREMIUM,
     EMPIRICAL_DEBT_RANGE_MAX,
     RATE_CEILING,
+    RESTRUCTURING_DEBT_PCT,
+    RESTRUCTURING_RATE_PCT,
+    can_be_credited,
     risk_premium,
     validate_preset,
 )
@@ -67,20 +74,42 @@ class YearlyApuRow:
     reference_primary_pct_gdp: float
     # Surplus left over once gross debt reaches zero (debt is floored at zero, not negative)
     surplus_beyond_zero_debt_md: float
-    # Risk premium on new issuance this year (bp, from start-of-year debt) and whether END-of-year
-    # debt is beyond the estimation range (so the flag leads the premium by one year)
+    # Risk premium on new borrowing this year (bp, from debt at the end of last year) and whether debt
+    # at the end of THIS year is beyond the estimation range (so the flag leads by one year)
     risk_premium_bp: float = 0.0
     debt_beyond_empirical_range: bool = False
 
 
+@dataclass(frozen=True)
+class Restructuring:
+    """First year when no lender is assumed any more. Later years have no meaning."""
+
+    year: int
+    cause: Literal["dette", "taux"]  # debt above 250 % of GDP, or new borrowing at 14.5 %
+    debt_pct_gdp: float
+    rate_pct: float
+
+
+def find_restructuring(rows: list[YearlyApuRow]) -> Restructuring | None:
+    for r in rows:
+        by_debt = r.debt_pct_gdp > RESTRUCTURING_DEBT_PCT
+        rate_pct = 100.0 * r.i_new
+        if by_debt or rate_pct >= RESTRUCTURING_RATE_PCT - 1e-9:
+            cause = "dette" if by_debt else "taux"
+            return Restructuring(r.year, cause, r.debt_pct_gdp, round(rate_pct, 3))
+    return None
+
+
 def issuance_rate(
     debt_ratio_prev: float,
-    debt_ratio_ref: float = SPREAD_DEBT_RATIO_REF,
     preset: str = DEFAULT_RISK_PREMIUM,
+    *,
+    credited: bool = False,
+    base_rate: float = RATE_STAR,
 ) -> float:
-    """Rate on new issuance: RATE_STAR plus the preset's risk premium (macro/risk_premium.py)."""
-    premium = risk_premium(debt_ratio_prev, debt_ratio_ref, preset)
-    return min(RATE_CEILING, max(0.0, RATE_STAR + premium))
+    """Rate on new borrowing: the base rate plus the risk premium (macro/risk_premium.py)."""
+    premium = risk_premium(debt_ratio_prev, preset, credited=credited)
+    return min(RATE_CEILING, max(0.0, base_rate + premium))
 
 
 def project_apu_e1_e12(
@@ -96,6 +125,8 @@ def project_apu_e1_e12(
     reference_rows: list[YearlyApuRow] | None = None,
     reference_variant: str = DEFAULT_REFERENCE_VARIANT,
     risk_premium_preset: str = DEFAULT_RISK_PREMIUM,
+    credible: bool = False,
+    base_rate: float = RATE_STAR,
 ) -> list[YearlyApuRow]:
     """Run consolidated 3-bloc APU E1–E12 over 2026–2056.
 
@@ -104,6 +135,7 @@ def project_apu_e1_e12(
     and in the ex-ante cause, but not in the demand impulse.
     ``debt_only_financing_by_year_md``: ESA 2010 financial transactions (asset-sale proceeds)
     that reduce gross debt without changing the Maastricht balance.
+    ``credible``: the package lowers debt enough to pay a smaller premium (macro/risk_premium.py).
     """
     n = len(ex_ante_by_year_md)
     validate_preset(risk_premium_preset)
@@ -111,15 +143,16 @@ def project_apu_e1_e12(
     non_demand = non_demand_balance_by_year_md or [0.0] * n
     debt_only = debt_only_financing_by_year_md or [0.0] * n
     years = list(range(START_YEAR, END_YEAR + 1))
-    yb = GDP_2026_MD
-    debt = DEBT_2026_MD
-    i_avg = INTEREST_2026_MD / DEBT_2026_MD  # 2026 effective rate on the stock (~2.3 %)
+    yb_path = gdp_path_md()
+    debt, debt_before = DEBT_2025_MD, DEBT_2024_MD  # end of last year, and of the year before
+    debt_ratio = DEBT_2025_MD / GDP_2025_MD
+    debt_ratio_before: float | None = None
+    i_avg = AVERAGE_RATE_2025
     s_demand = 0.0
     rows: list[YearlyApuRow] = []
 
     for idx, y in enumerate(years):
-        if idx > 0:
-            yb = yb * (1.0 + REF_REAL_GROWTH + REF_INFLATION)
+        yb = yb_path[idx]
 
         # E4: fading demand level effect. Input convention: positive = contractionary
         # (a deficit cut), so a positive impulse LOWERS output (yd_pct < 0).
@@ -145,19 +178,20 @@ def project_apu_e1_e12(
         nd = non_demand[idx]
         primary = ref_primary + ex_ante + fin + nd + behav + stab_demand + stab_supply
 
-        # E9-E11: debt inertia & endogenous interest rate
-        debt_ratio_prev = debt / max(gdp, 1.0)
-        i_new = issuance_rate(debt_ratio_prev, preset=risk_premium_preset)
+        # E9-E11: rate on new borrowing, average rate, interest, debt
+        credited = credible and can_be_credited(debt_ratio, debt_ratio_before)
+        i_new = issuance_rate(
+            debt_ratio, risk_premium_preset, credited=credited, base_rate=base_rate
+        )
+        phi = min(1.0, 1.0 / DEBT_INERTIA_M + max(0.0, debt - debt_before) / max(debt, 1.0))
+        i_avg = (1.0 - phi) * i_avg + phi * i_new
         interest = i_avg * debt
         maastricht_bal = primary - interest
         debt_next = debt + interest - primary - debt_only[idx]
         # Gross debt cannot go below zero; any further surplus is reported, not netted
         surplus_beyond_zero = max(0.0, -debt_next)
-        debt_next = max(0.0, debt_next)
-        delta_d = max(0.0, debt_next - debt)
-        phi = min(1.0, (1.0 / DEBT_INERTIA_M) + delta_d / max(debt, 1.0))
-        i_avg = (1.0 - phi) * i_avg + phi * i_new
-        debt = debt_next
+        debt_before, debt = debt, max(0.0, debt_next)
+        debt_ratio_before, debt_ratio = debt_ratio, debt / max(gdp, 1.0)
 
         # 3-bloc split (State/ODAC ~76%, ASSO ~12%, Local ~12% baseline deficit share)
         central_bal = 0.78 * maastricht_bal
@@ -210,8 +244,8 @@ def project_apu_e1_e12(
                 interest_pct_gdp=round(100.0 * interest / gdp, 3),
                 reference_primary_pct_gdp=round(100.0 * ref_primary_ratio, 3),
                 surplus_beyond_zero_debt_md=round(surplus_beyond_zero, 3),
-                risk_premium_bp=round(10_000.0 * (i_new - RATE_STAR), 1),
-                debt_beyond_empirical_range=debt / max(gdp, 1.0) > EMPIRICAL_DEBT_RANGE_MAX,
+                risk_premium_bp=round(10_000.0 * (i_new - base_rate), 1),
+                debt_beyond_empirical_range=debt_ratio > EMPIRICAL_DEBT_RANGE_MAX,
             )
         )
     return rows

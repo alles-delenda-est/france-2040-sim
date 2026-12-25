@@ -43,6 +43,8 @@ as a 5 Md€ pension cut and as 7 Md€ of revenue, and the Chile package added 
 instead of CapiModel's own 50 Md€ that fade out). It matters: made to pay the State's share too, the funds reach what they owe
 to pensioners in 2052, and two of the three levies stop. Otherwise they last until 2058, and the debt is repaid around 2070.
 
+*Computed on 24 December 2026 with the former no-reform path and AI gains on. Current results are in the table further down.*
+
 | Effect of each correction on the Chile package, central band | Debt 2040 | Balance / debt 2056 |
 |---|---|---|
 | Before (allowance counted three times, State's share twice) | 111.8 % | −3.1 % / 73.7 % |
@@ -58,7 +60,8 @@ computes the State transfer or the allowance in another way.
 
 ## The reduced form (year t, mode 3)
 
-- **Diverted contributions:** D_t = 440 Md€ × (1 + π + 0.7 %)^t × **0.81** (scope factor:
+- **Diverted contributions:** D_t = 440 Md€ × GDP without reform relative to 2026 × 0.9961^t × **0.81**. The 0.9961 is CapiModel's gap between
+  wages and GDP (1.027 / 1.031 a year). 0.81 is the scope factor (
   CapiModel diverts 367 Md€ in 2027, against this module's 452 Md€ base), from 2027.
 - **Transition cost** (booked in the balance and in debt, not in demand): −c(year) × D_t.
   c(year) is the cost of the switch in the table above, with **HLM sale proceeds taken out**, divided by
@@ -67,7 +70,7 @@ computes the State transfer or the allowance in another way.
 - **Levies on funded capital** (APU revenue, no demand effect): min(debt outstanding,
   l(year) × D_t). l(year) is CapiModel's lambda levy + tauK + surplus levy, divided by D_t.
   From 2059 the levies fall to about 30 % of diverted contributions. By then the cost has fallen to 40 %.
-- **Memo interest:** a flat 3.75 % (`RATE_STAR`). The public accounts add a risk premium as debt
+- **Memo interest:** a flat 4.0 % (`RATE_STAR`). The public accounts add a risk premium as debt
   rises; see below.
 
 | Year | c (cost ratio) | l (levy ratio) |
@@ -83,43 +86,43 @@ computes the State transfer or the allowance in another way.
 
 ## Worked example: Patrick can check these by hand
 
-Inflation is 2.0 %, wage growth 0.7 % real and the scope factor 0.81. Values are nominal Md€,
-with the preset's HLM proceeds of 20 Md€/yr from 2027 to 2045.
+Values are nominal Md€, with the preset's HLM proceeds of 20 Md€/yr from 2027 to 2045.
 
-| Year | Diverted D_t | Cost = c × D_t | Levy = l × D_t (capped at debt) | Memo debt, end of year |
-|---|---|---|---|---|
-| 2027 | 440 × 1.027 × 0.81 = **366** | 0.966 × 366 = **−354** | 0.025 × 366 = **9** | 322 |
-| 2030 | 440 × 1.027⁴ × 0.81 = **396** | ≈ −384 | 0.716 × 396 = 284 | 849 |
-| 2040 | 440 × 1.027¹⁴ × 0.81 = **518** | ≈ 0.942 × 518 = **−488** | ≈ **467** | 1,059 |
-| 2050 | ≈ 676 | 0.810 × 676 = −547 | ≈ 569 | 925 |
-| 2056 | ≈ 793 | 0.565 × 793 = **−448** | 0.693 × 793 = **549** | **485** |
-
-By hand for 2040: the switch costs 460 Md€ in CapiModel; Équinoxe 2025 saves 17.7 × 1.031¹⁴ = 27 Md€ here; 460 + 27 = 487.
-
-**Replay against the engine.** At about CapiModel's own rate (4.5 %), the module tracks its debt within 6 % in these years (test), and within 9 % until 2064.
-
-| Year | 2030 | 2040 | 2049 | 2056 | 2060 |
+| Year | GDP, 2026 = 1 | Diverted D_t | Cost = c × D_t | Levy = l × D_t (capped at debt) | Memo debt, end of year |
 |---|---|---|---|---|---|
-| Module (HLM 20, rate 4.5 %) | 862 | 1,170 | 1,195 | 872 | 701 |
-| CapiModel (target) | 833 | 1,114 | 1,207 | 914 | 744 |
+| 2027 | 1.0314 | 440 × 1.0314 × 0.9961 × 0.81 = **366** | 0.966 × 366 = **−354** | 0.025 × 366 = **9** | 322 |
+| 2030 | 1.1238 | 440 × 1.1238 × 0.9961⁴ × 0.81 = **394** | 0.968 × 394 = −382 | 0.716 × 394 = 282 | 853 |
+| 2040 | 1.4957 | 440 × 1.4957 × 0.9961¹⁴ × 0.81 = **505** | 0.942 × 505 = **−476** | 0.903 × 505 = **456** | 1,097 |
+| 2050 | 1.9910 | 646 | 0.810 × 646 = −524 | 0.842 × 646 = 544 | 1,033 |
+| 2056 | 2.3630 | 750 | 0.565 × 750 = **−424** | 0.693 × 750 = **519** | **669** |
 
-At the default memo rate of 3.75 %, the memo debt peaks at about 1,060 Md€ around 2040 and is repaid in 2064. Without HLM
-proceeds it peaks at about 1,790 Md€ and is repaid in 2070.
+By hand for 2040: the switch costs 460 Md€ in CapiModel, where GDP grows a little faster (3.1 % a year): here GDP is 2.4 % smaller, so
+460 × 0.976 = 449. Équinoxe 2025 saves 17.7 × 1.4957 = 26.5 Md€ here; 449 + 26.5 = 475.
+
+**Replay against the engine.** With CapiModel's GDP put back, the flows match within 0.5 %. The debt stays within 6 % of CapiModel's in these
+years (test), at a rate of 4.3 %: CapiModel charges about 4.5 %, for a GDP that grows 0.2 point faster.
+
+| Year | 2030 | 2040 | 2050 | 2056 | 2060 |
+|---|---|---|---|---|---|
+| Module (HLM 20, rate 4.3 %, CapiModel's GDP) | 862 | 1,170 | 1,192 | 873 | 703 |
+| CapiModel (target) | 833 | 1,114 | 1,202 | 914 | 744 |
+
+At the default memo rate of 4.0 %, the memo debt peaks at about 1,110 Md€ in 2042 and is repaid in 2066. Without HLM
+proceeds it peaks at about 1,920 Md€ in 2052 and is repaid in 2072.
 
 ## The memo debt is not the cost to the public accounts
 
 The public accounts (APU) run the same flows through the simulator's debt dynamics. There, the
-issuance rate rises by 3 bp per point of debt/GDP above 115.7 % (the default preset, with no cap; see
-RISK_PREMIUM.md), and that
-higher rate applies to **all** public debt, not only the transition's. Chile mode alone, against
-Équinoxe 2025 alone (very pessimistic case, AI = 0, HLM 20 Md€/yr, no other levers):
+issuance rate rises by 3 bp per point of debt/GDP above 119 % (the default preset; see RISK_PREMIUM.md), and that
+higher rate applies to **all** new public debt, not only the transition's. Chile mode alone, against
+Équinoxe 2025 alone (very pessimistic case, HLM 20 Md€/yr, no other levers):
 
-| Reference | Extra public debt, 2040 | Extra public debt, 2056 |
+| Reference | Extra public debt, 2040 | Forced restructuring, Chile / Équinoxe 2025 |
 |---|---|---|
-| commission | +1.9 tn€ (+40 pts of GDP) | **+9.6 tn€ (+125 pts)** |
-| officiel | +1.7 tn€ (+36 pts) | +4.7 tn€ (+61 pts) |
+| commission | +2.1 tn€ (+45 pts of GDP) | 2044 / 2050 |
+| officiel | +1.9 tn€ (+41 pts) | 2056 / not by 2056 |
 
-**The risk-premium assumption is one of the most important parameters in the model.** Its
+**The interest rate and the premium are among the most important parameters of the model.** Their
 sourced presets and sensitivity are in RISK_PREMIUM.md.
 
 ## Effect on the headline (very pessimistic case, full package)
@@ -132,17 +135,17 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe 2025 (flagship) | −4.7 % / 130.2 % | −7.8 % / 159.8 % |
-| commission | Chile switch (variant) | −7.9 % / 168.9 % | −13.4 % / 237.0 % |
-| officiel | Équinoxe 2025 (flagship) | +0.4 % / 85.5 % | +0.8 % / 43.4 % |
-| officiel | Chile switch (variant) | −1.9 % / 120.6 % | +0.9 % / 77.5 % |
+| commission | Équinoxe 2025 (flagship) | −5.2 % / 133.9 % | −10.9 % / 188.0 % |
+| commission | Chile switch (variant) | −9.0 % / 177.0 % | restructured in 2052 |
+| officiel | Équinoxe 2025 (flagship) | −0.6 % / 92.9 % | −1.4 % / 71.3 % |
+| officiel | Chile switch (variant) | −2.6 % / 127.9 % | −1.5 % / 105.5 % |
 <!-- /table:pension-headline -->
 
-**In this case the Chile switch adds 35 to 39 points of GDP of debt by 2040.** In the central band it adds 32 points in 2040 and
-28 in 2056, and the package now stabilises debt. The flagship uses Équinoxe 2025 alone since 2026-12-18,
-and **Patrick confirmed that choice on 2026-12-24**. The first reason given, a debt never repaid, came from counting the State's share
-twice and no longer holds. This one does: the switch means a deficit of about 15 % of GDP in 2027, and more debt than Équinoxe 2025
-alone until 2056 in the central and prudent bands.
+**In this case the Chile switch adds 35 to 43 points of GDP of debt by 2040.** In the central band it adds 34 points in 2040 and
+32 in 2056, and the package still stabilises debt. In the prudent band it does so only just: the 2056 deficit is 2.98 % of GDP, for a limit of 3 %, and 4.32 % without the lower premium we assume for a credible reform ([RISK_PREMIUM](RISK_PREMIUM.md)).
+The flagship uses Équinoxe 2025 alone since 2026-12-18, and **Patrick confirmed that choice on 2026-12-24**. The first reason given, a debt
+never repaid, came from counting the State's share twice and no longer holds. This one does: the switch means a deficit of about 15 % of GDP
+in 2027, and more debt than Équinoxe 2025 alone until 2056 in every band.
 
 ## Tax-financed option
 
@@ -156,7 +159,7 @@ The tax needed, net, as a share of GDP (central band):
 
 | 2027 | 2028 | 2029 | 2030 | 2035 | 2040 | 2044 | from 2045 |
 |---|---|---|---|---|---|---|---|
-| 11.6 % | 8.9 % | 5.2 % | 2.9 % | 0.6 % | 0.4 % | 0.1 % | 0 |
+| 11.6 % | 8.9 % | 5.2 % | 2.9 % | 0.7 % | 0.4 % | 0.1 % | 0 |
 
 The hump at the start is there because 100 % of contributions are diverted at once while the levies build up.
 
@@ -168,19 +171,20 @@ The hump at the start is there because 100 % of contributions are diverted at on
 - **The target reflects CapiModel up to `#78`** (24 Dec 2026). Refit if CapiModel changes further.
 - **Three CapiModel settings carry the result, and are not proven.** Debt of the Chile package in 2056, central band:
 
-  | CapiModel setting | Debt 2056 | Stabilised, central / prudent |
-  |---|---|---|
-  | As fitted | 38.9 % | yes / yes, but see below |
-  | Employment stays at 69 % (CapiModel: 75.9 % in eight years; the package counts its own job gains) | 48.9 % | yes / **no** |
-  | No income from the 340 Md€ of existing funds (part of it is already in the public accounts) | 41.7 % | yes / yes |
-  | Both | 60.3 % | yes / **no** |
+  | CapiModel setting | Debt 2056 | Balance 2056, central / prudent | Stabilised, central / prudent |
+  |---|---|---|---|
+  | As fitted | 84.7 % | 0.0 / −3.0 % | yes / yes, only just |
+  | Employment stays at 69 % (CapiModel: 75.9 % in eight years; the package counts its own job gains) | 95.0 % | −4.4 / −7.6 % | **no / no** |
+  | No income from the 340 Md€ of existing funds (part of it is already in the public accounts) | 87.6 % | −0.7 / −3.8 % | yes / **no** |
+  | Both | 107.0 % | −5.2 / −8.8 % | **no / no** |
 
 - **"Stabilised" is judged in 2056, three years before two of the levies stop.** That takes about 2 points of GDP off the balance. The central
-  band stays in surplus. The prudent band goes from −0.7 % to about −3 %, the limit used here, before the cost of the switch falls further.
+  band goes from balance to a deficit of about 2 %. The prudent band goes from −3 % to about −5 %, beyond the limit used here, before the cost of the switch falls further.
 - **The legal age and indexation levers save on today's pension bill**, but after the switch the State's bill shrinks: by a third in 2056.
   Their savings are too high by perhaps 19 Md€ that year, and almost right before 2045. Not corrected.
 - **The switch still contains a CSG rise on pensions** (5 Md€ a year, about 7 in 2040), because CapiModel's Équinoxe 2025 has one. The
-  flagship's Équinoxe 2025 does not. Without it, central debt in 2056 would be 0.7 point higher. To decide.
+  flagship's Équinoxe 2025 does not. Without it, central debt in 2056 would be 0.8 point higher, and the prudent band would just miss the limit
+  (deficit of 3.1 %). To decide.
 - **Équinoxe 2025 in Chile mode:** CapiModel applies the cuts to legacy pensions, which run off.
   Here they keep growing with GDP. The cost ratio c(year) was fitted with this module's Équinoxe 2025
   included (17.7 Md€ a year), so the switch's *total* is right. The split between

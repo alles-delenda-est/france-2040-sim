@@ -1,5 +1,6 @@
 import React from 'react'
 import DocLink from './DocLink.jsx'
+import { crisisYears, fmtDebt } from '../format.js'
 
 const LABELS = {
   officiel: 'Officielle (PLF 2027, plan du gouvernement)',
@@ -31,8 +32,8 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
       <p>
         Chaque paquet est mesuré par rapport à une trajectoire « sans réforme ». Ce simulateur
         utilise par défaut la <strong>trajectoire de la Commission européenne à politique
-        inchangée</strong> (déficit 5,5 % en 2026, 5,4 % en 2027, 5,7 % en 2028) : aucune économie
-        non encore votée n&apos;est comptée. La <strong>trajectoire officielle</strong> du
+        inchangée</strong> (déficit 5,5 % en 2026, 5,4 % en 2027, 5,7 % en 2028). Le chiffre de 2027
+        compte déjà des mesures du projet de budget, mais aucune autre économie n&apos;est supposée ensuite. La <strong>trajectoire officielle</strong> du
         gouvernement (PLF 2027 : 5,4 % en 2026 → 2,8 % en 2029) n&apos;est montrée qu&apos;à titre
         de comparaison : c&apos;est un <strong>plan</strong>, qui suppose environ 3 points de PIB de
         mesures non encore votées, et aucune trajectoire officielle n&apos;existe après 2029.
@@ -69,17 +70,17 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
             <tr>
               <th scope="col">Trajectoire de référence</th>
               <th scope="col">Déficit 2029, sans réforme</th>
-              <th scope="col">Déficit 2056, sans réforme</th>
-              <th scope="col">Dette 2056, sans réforme</th>
-              {floorByRef && <th scope="col">Solde 2056, {scenario.label}</th>}
-              {floorByRef && <th scope="col">Dette 2056, {scenario.label}</th>}
+              <th scope="col">Dette 2040, sans réforme</th>
+              <th scope="col">Restructuration forcée, sans réforme</th>
+              {floorByRef && <th scope="col">Dette 2040, {scenario.label}</th>}
+              {floorByRef && <th scope="col">Restructuration forcée, {scenario.label}</th>}
             </tr>
           </thead>
           <tbody>
             {variants.map((v) => {
               const ref29 = yearRow(referencePaths[v], 2029)
-              const ref56 = yearRow(referencePaths[v], 2056)
-              const sc56 = floorByRef ? yearRow(floorByRef[v], 2056) : null
+              const ref40 = yearRow(referencePaths[v], 2040)
+              const sc40 = floorByRef ? yearRow(floorByRef[v], 2040) : null
               return (
                 <tr key={v}>
                   <th scope="row">
@@ -87,10 +88,10 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
                     {v === referenceDefault ? ' — par défaut' : ''}
                   </th>
                   <td>{fmt(ref29 && -ref29.balance_pct_gdp)}</td>
-                  <td>{fmt(ref56 && -ref56.balance_pct_gdp)}</td>
-                  <td>{fmt(ref56?.debt_pct_gdp, 0)}</td>
-                  {floorByRef && <td>{fmt(sc56?.balance_pct_gdp)}</td>}
-                  {floorByRef && <td>{fmt(sc56?.debt_pct_gdp, 0)}</td>}
+                  <td>{fmtDebt(ref40, referencePaths[v], 0)}</td>
+                  <td>{crisisYears(referencePaths[v])}</td>
+                  {floorByRef && <td>{fmtDebt(sc40, floorByRef[v], 0)}</td>}
+                  {floorByRef && <td>{crisisYears(floorByRef[v])}</td>}
                 </tr>
               )
             })}

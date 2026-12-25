@@ -17,14 +17,14 @@ of VAT was worth more as a lever than as financing.
 
 | | Calculation | Md€ |
 |---|---|---|
-| VAT rise of 3 points, gross | 3 × 7.5 | 22.50 |
+| VAT rise of 3 points, gross (7.5 Md€ a point in 2025 = 7.71 in 2026) | 3 × 7.71 | 23.14 |
 | VAT that finances the minimum-wage relief, gross | 2.14 / (1 − 0.03 − 0.20) | 2.78 |
-| Fraud on VAT | 25.28 × 3 % | −0.76 |
-| Indexation | 25.28 × 20 % | −5.06 |
-| Avoidance on CSG | 1.5 × 17 × 1.2 % | −0.31 |
-| **Change in the balance** | 2.78 − 2.14 − 0.76 − 5.06 − 0.31 | **−5.48** |
+| Fraud on VAT | 25.92 × 3 % | −0.78 |
+| Indexation | 25.92 × 20 % | −5.18 |
+| Avoidance on CSG (17.0 in 2025 = 17.49 in 2026) | 1.5 × 17.49 × 1.2 % | −0.31 |
+| **Change in the balance** | 2.78 − 2.14 − 0.78 − 5.18 − 0.31 | **−5.64** (rounding included) |
 
-The rate that finances a tax cut is set so that what is left covers the whole cost: 0.37 point of VAT for the relief, instead of 0.29.
+The rate that finances a tax cut is set so that what is left covers the whole cost: 0.36 point of VAT for the relief, instead of 0.28.
 Indexation follows the rise with a one-year lag: 25 % of the full amount in 2028, 100 % from 2031. The rate is set for full
 indexation, so it collects a little too much until then. A cut in VAT or CSG works the same
 way, with the opposite sign. Demand falls with the net tax only.
@@ -75,20 +75,20 @@ No conclusion changes. Full package, 2040 debt: about 0.4 point lower with 15 % 
 - inflation-linked government bonds and the minimum wage also follow prices;
 - in the other direction, higher prices raise nominal GDP, which lowers the debt ratio a little.
 
-**In the household table** (since 2026-12-24, `tax_benefit/household_vat.py`). Md€ a year:
+**In the household table** (since 2026-12-24, `tax_benefit/household_vat.py`). Md€ of 2025 a year:
 
-| | One point of VAT | Full package (3.37 points) |
+| | One point of VAT | Full package (3.36 points) |
 |---|---|---|
-| Budget yield, net of the VAT paid by public bodies | 7.50 | 25.3 |
-| Paid by households: 65.1 / (100 − 14.1) = 75.8 % | 5.68 | 19.2 |
-| Given back by indexation: 20 % of the yield | 1.50 | 5.1 |
+| Budget yield, net of the VAT paid by public bodies | 7.50 | 25.2 |
+| Paid by households: 65.1 / (100 − 14.1) = 75.8 % | 5.68 | 19.1 |
+| Given back by indexation: 20 % of the yield | 1.50 | 5.0 |
 | = rise of every pension and indexed benefit | +0.31 % | +1.03 % |
 | **Net loss of households** | **4.18** | **14.1** |
 
 Before, the table charged households 65.1 % of the yield (16.5 Md€ in the full package) and gave nothing back. The 65.1 % is their share of
 all VAT, public bodies included, while the yield leaves public bodies out. All pensions and indexed benefits (family allowances, RSA,
 activity bonus, minimum old-age pension) rise by the same percentage, as in reality. That percentage is close to the rise in prices that
-IPP's figures imply for 3.37 points: about 1.0 %. Limits:
+IPP's figures imply for 3.36 points: about 1.0 %. Limits:
 - it is a full-year figure: in the first year of a rise, nothing has been given back yet;
 - the panel has no housing benefit and no disability allowance (AAH), so the poorest get back a little too little;
 - the panel has too many high pensions, so the top tenth gets back too much.
@@ -154,14 +154,16 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −7.9 % / 168.9 % | −13.4 % / 237.0 % | — |
-| Standard VAT rate rise | −6.4 % / 146.8 % | −10.4 % / 191.5 % | 44.5 / 14.9 / 2.2 / 0.0 points |
-| Removing reduced VAT rates | −7.3 % / 162.0 % | −11.7 % / 218.8 % | 100.0 / 100.0 / 32.1 / 0.0 % aligned |
-| CSG rise | −6.4 % / 145.5 % | −10.2 % / 189.5 % | 19.3 / 5.1 / 0.8 / 0.0 points |
+| Borrowing | −9.0 % / 177.0 % | restructured in 2052 | — |
+| Standard VAT rate rise | −7.1 % / 152.0 % | −15.1 % / 230.4 % | 44.6 / 14.9 / 2.2 / 0.0 points |
+| Removing reduced VAT rates | −8.3 % / 169.3 % | restructured in 2054 | 100.0 / 100.0 / 32.2 / 0.0 % aligned |
+| CSG rise | −7.0 % / 150.7 % | −14.8 % / 227.7 % | 19.3 / 5.1 / 0.8 / 0.0 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
-this case. In the central and prudent bands, all four do.
+this case. In the central and ambitious bands, all four do. In the prudent band, borrowing and the end of reduced rates do, but a rise in
+VAT or CSG just misses the limit: a deficit of about 3.3 % of GDP in 2056, for a limit of 3 %, because those taxes cost growth. With AI gains
+counted, all four do in every band.
 
 The tax is needed until 2044. After that the levies on funded capital cover the whole cost.
 
@@ -194,7 +196,7 @@ obligation under the EU VAT Directive (arts. 132 and 135), and rents are partly 
 
 **Ceiling.** Full alignment yields at most **53 Md€** (2025 euros). It is a hard limit: whatever
 the tax cannot cover is **borrowed**. Spare levy capacity on the funded accounts repays that
-borrowing when there is any. In the Chile run (very pessimistic case) it repays 446 Md€ of the 721 Md€ borrowed.
+borrowing when there is any. In the Chile run (very pessimistic case) it repays 424 Md€ of the 720 Md€ borrowed by 2056.
 - Conseil des prélèvements obligatoires (Feb 2023): 47 Md€ forgone through all reduced rates,
   of which only 17 Md€ is classed as tax expenditure. Scaled to 2025 household consumption
   (×1.13), this gives 53 Md€ (medium confidence).
@@ -222,8 +224,7 @@ more.
 **Results:** see the table in "Results" above. Removing the reduced rates reduces debt less than the
 two rate rises, because its yield is capped.
 
-The ceiling binds in about 10 years (full alignment from 2027 and again in the 2050s). In
-those years about 1.9 tn€ in total is borrowed. Base broadening is a credible way to raise tens
+The ceiling binds for five years, from 2027 to 2031. In those years about 720 Md€ in total is borrowed. Base broadening is a credible way to raise tens
 of billions, but it cannot by itself finance a transition that costs hundreds of billions a year.
 
 **Not modelled:**

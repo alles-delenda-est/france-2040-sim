@@ -11,7 +11,7 @@ from france_2040.parameters import (  # noqa: F401
     PENSION_ALLOWANCE_REMOVAL_MD,
     PENSION_INDEXATION_MD_PER_PP,
 )
-from france_2040.shared_assumptions import shared_value
+from france_2040.shared_assumptions import shared_reference, shared_value
 
 # Canonical French metropolitan household perimeter (aligned with policyengine-fr 2025/2026)
 N_HOUSEHOLDS: int = 31_700_000
@@ -41,27 +41,24 @@ FINANCEMENT_MODES: tuple[FinancementMode, ...] = (
     "depenses",
 )
 
-# 2025/2026 consolidated Maastricht APU baseline anchors (Md EUR)
-GDP_2026_MD: float = 3_075.0
-# Gross Maastricht debt at the START of 2026 = end-2025 stock: 115.7 % of 2025 GDP (Insee,
-# comptes nationaux, 29 May 2026; 2025 GDP ~2,990 Md EUR from the 152.5 Md EUR = 5.1 % deficit)
-DEBT_2026_MD: float = 3_460.0
-# 2026 APU interest charge, PLF 2027 (Oct 2026): 79.2 Md EUR -> effective rate on the stock
-INTEREST_2026_MD: float = 79.2
-# The reference primary balance is in macro/reference_path.py (sourced, two variants)
+# Public accounts at the end of 2025 and the path without reform. All of it is read from
+# budget_fr_sim_test, so that both simulators start from the same place and follow the same path
+# (decision of 2026-12-24, docs/DECISION_NO_REFORM_PATH.md). The yearly GDP and primary balance are
+# in macro/reference_path.py.
+GDP_2025_MD: float = shared_value("base.pib.2025")
+GDP_2026_MD: float = shared_reference("pib_md")[START_YEAR]
+DEBT_2024_MD: float = shared_value("base.dette.2024")  # sets the share refinanced in 2026
+DEBT_2025_MD: float = shared_value("base.dette.2025")
+AVERAGE_RATE_2025: float = shared_value("dette.i_moy_2025") / 100.0  # paid on the whole debt
 REVENUE_RATIO_2026: float = 0.514
 SPENDING_RATIO_2026: float = 0.543
 
-REF_REAL_GROWTH: float = 0.011  # 1.1%/yr baseline real GDP growth
-REF_INFLATION: float = 0.020  # 2.0%/yr baseline CPI
-# Weighted issuance rate at today's debt ratio. 3.75 % (decision 2026-12-18), was 3.5 %:
-# - AFT: weighted average rate on 2026 medium/long-term OAT issuance 3.71 % (to 30 Nov 2026);
-# - reproduces PLF 2027 APU interest of ~91 Md EUR in 2027 (91.3; 3.5 % gave 89.8);
-# - the PLF assumes a 10-year OAT of 4.2 % end-2026 / 4.3 % end-2027; TEC10 4.49 % (17 Dec 2026).
-# Short bills (BTF) issue lower, but are a small share of the stock. See docs/RISK_PREMIUM.md.
-RATE_STAR: float = 0.0375
-# Debt ratio at which RATE_STAR applies (end-2025). shared_value: read from budget_fr_sim_test.
-SPREAD_DEBT_RATIO_REF: float = shared_value("base.dette.ratio_2025") / 100.0
+# Growth and inflation from 2028 on. Earlier years are in the yearly GDP path: use gdp_index()
+# (macro/reference_path.py) to scale an amount with GDP, never a power of these two rates.
+REF_REAL_GROWTH: float = shared_value("macro.g.potentielle") / 100.0
+REF_INFLATION: float = shared_value("macro.pi.long") / 100.0
+# Rate on new borrowing before any risk premium: 4.0 %, shown beside 3.75 and 4.4 %.
+RATE_STAR: float = shared_value("dette.taux_base") / 100.0
 DEBT_INERTIA_M: float = shared_value("dette.M")  # Average debt maturity (years)
 FISCAL_MULTIPLIER: float = 0.45  # short-run multiplier on discretionary consolidation
 EPS_DEMAND: float = shared_value("fisc.eps")  # budget balance per point of GDP, demand

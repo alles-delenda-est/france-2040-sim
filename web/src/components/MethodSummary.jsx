@@ -1,11 +1,18 @@
 import React from 'react'
 import DocLink from './DocLink.jsx'
 import decisions from '../decisions.json'
+import { crisisText } from '../format.js'
 
 const FULL_DOC = 'METHODOLOGIE.md'
 
 const fmtDate = (iso) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+// "il ne la stabilise pas (restructuration forcée vers 2054)"
+const outcome = (r) => {
+  const crisis = crisisText(r)
+  return `il ${r.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'}${crisis ? ` (${crisis})` : ''}`
+}
 
 /** Short version of docs/METHODOLOGIE.md. Decisions come from decisions.json, shared with that document. */
 export default function MethodSummary({ parameters, flagship }) {
@@ -29,7 +36,7 @@ export default function MethodSummary({ parameters, flagship }) {
           <ul>
             <li>
               <strong>Point de comparaison :</strong> la prévision de la Commission européenne à politique
-              inchangée, sans économie non votée.
+              inchangée. Son chiffre de 2027 compte déjà des mesures du projet de budget.
             </li>
             <li>
               <strong>Budget :</strong> les mesures fiscales sont chiffrées par un rendement publié (1 point de
@@ -54,10 +61,8 @@ export default function MethodSummary({ parameters, flagship }) {
               <li>
                 Avec les hypothèses centrales, « {flagship.label} »{' '}
                 {flagship.bands?.central?.is_solvent_2056 ? 'stabilise' : 'ne stabilise pas'} la dette. Dans le scénario
-                très pessimiste, il {floor.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'}
-                {floor.is_solvent_2056 === stress.is_solvent_2056
-                  ? ', que la moitié des économies supposées se réalise ou aucune.'
-                  : `, mais ${stress.is_solvent_2056 ? 'la stabilise' : 'ne la stabilise pas'} sans les économies supposées.`}
+                très pessimiste, {outcome(floor)} si la moitié des économies supposées se réalise, et{' '}
+                {outcome(stress)} si aucune ne se réalise.
               </li>
             )}
             <li>
@@ -75,10 +80,14 @@ export default function MethodSummary({ parameters, flagship }) {
               handicapés, absentes du panel, n&apos;y figurent pas.
             </li>
             <li>
-              Les gains de l&apos;IA et la part qu&apos;en capte la France sont des hypothèses, comme{' '}
+              Les gains de l&apos;IA ne sont comptés que si vous le demandez. Leur ampleur et la part qu&apos;en capte la France sont des hypothèses, comme{' '}
               {assumptions} des {catalogue.length} paramètres du catalogue.
             </li>
-            <li>Le modèle ne simule pas de crise financière : les taux montent progressivement avec la dette.</li>
+            <li>
+              Le modèle suppose que les prêteurs s&apos;arrêtent à partir d&apos;un certain niveau de dette ou de taux. Ces
+              seuils sont des choix : les dates de crise sont des ordres de grandeur. Il ne simule pas ce que la crise
+              ferait à l&apos;économie.
+            </li>
           </ul>
         </div>
       </div>

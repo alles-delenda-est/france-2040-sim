@@ -1,10 +1,11 @@
 # How much of a French income-tax change is lost to behaviour?
 
-**Status: proposal, 24 December 2026. Nothing here is in the model yet. The choice is Patrick's.**
+**Status: decided by Patrick on 24 December 2026. Both simulators now use 10 %** (`budget_fr_sim_test` `#92`; read here from the shared file). The two
+errors of `policyengine-fr` (section 6, points 1 and 2) are corrected in its `#67`. "Today" below means before the change.
 
 ## The decision in short
 
-- **Proposal: 10 % of a change in income tax is lost to avoidance, in both simulators** (range 3 to 20 %). Today: 11 % here; in the budget
+- **10 % of a change in income tax is lost to avoidance, in both simulators** (range 3 to 20 %). Before: 11 % here; in the budget
   simulator, 24 to 25 % with the microsimulation and 7 to 14 % without it.
 - **France's high starting rate matters mostly at the top.** At the 45 % rate, about 56 % of an extra euro already goes in taxes paid by the
   employee, and about 65 % with employer contributions. That is close to the point where a higher rate brings in nothing more.
@@ -123,7 +124,7 @@ So I let the starting rate act through τ/(1 − τ), and I do not raise the ela
 | Saez, Slemrod, Giertz 2012 (US) | "best available estimates range from 0.12 to 0.40" | read |
 | Neisser 2021 (meta-analysis) | Mean about 0.39 after deductions and 0.30 before (as quoted in the simulator's documentation); selective reporting is common | read in part |
 | Kleven, Schultz 2014 (Denmark) | "around 0.05 for wage earners and 0.10 for self-employed" | read in part |
-| Browne, Phillips 2017 (UK 50 % rate) | HMRC estimate 0.48, against 0.35 assumed beforehand | read in part |
+| Browne, Phillips 2017 (UK 50 % rate) | Their own estimates: 0.31 to 0.95. They also quote HMRC's: 0.48, against 0.35 assumed beforehand | read in part |
 | Scottish Fiscal Commission 2018 | Official costing elasticities rise with income, from 0.015 up to 0.75 above £500,000 | read |
 
 ### Avoidance or real activity?

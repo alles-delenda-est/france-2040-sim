@@ -68,7 +68,7 @@ def test_default_is_central_and_options_are_ordered(panel):
     p = PRESET_BY_ID["choc_offre_etat"]
 
     def debt_2056(**kw):
-        req = SimulationRequest(levers=p.levers, financement=p.financement, **kw)
+        req = SimulationRequest(levers=p.levers, financement=p.financement, ai_enabled=True, **kw)
         return run_simulation(req, panel=panel).apu_rows[-1].debt_pct_gdp
 
     default, low, central, high = (
@@ -116,10 +116,10 @@ def test_each_lever_uses_its_own_weight():
 
 
 def test_reference_must_use_the_same_option(panel):
-    ref = run_simulation(SimulationRequest(levers={}, financement={}), panel=panel)
+    ref = run_simulation(SimulationRequest(levers={}, financement={}, ai_enabled=True), panel=panel)
     with pytest.raises(ValueError, match="reference_result"):
         run_simulation(
-            SimulationRequest(levers={}, financement={}, ai_capture="haute"),
+            SimulationRequest(levers={}, financement={}, ai_enabled=True, ai_capture="haute"),
             panel=panel,
             reference_result=ref,
         )
@@ -137,10 +137,22 @@ def test_export_shows_every_band_and_option():
         assert rates == pytest.approx([0.62, 0.743625, 0.769848], abs=1e-6)
         gains = [o["ai_gain_2040_pct"] for o in options.values()]
         assert gains[0] < gains[1] < gains[2]
-        # The central option is the scenario shown everywhere else in the Atlas
-        shown = sc["bands"][band]["apu_rows"][-1]
+        # The central option is the scenario shown when the reader counts AI gains
+        shown = sc["bands_with_ai"][band]["apu_rows"][-1]
         assert options["centrale"]["years"][-1]["debt_pct_gdp"] == shown["debt_pct_gdp"]
     # docs/AI_CAPTURE.md: no conclusion depends on this assumption
-    flips = {b: [o["is_solvent_2056"] for o in sens[b].values()] for b in sens}
-    assert flips["ambitieux"] == [True, True, True]
-    assert flips["central"] == flips["prudent"] == [False, False, False]
+    for scenario in payload["scenarios"].values():
+        for options in scenario["ai_capture_sensitivity"].values():
+            assert len({o["is_solvent_2056"] for o in options.values()}) == 1
+
+
+def test_ai_gains_are_an_option_on_both_sides(panel):
+    """Decision of 2026-12-24: without a request, no gain in the package nor in the path without reform."""
+    p = PRESET_BY_ID["paquet_complet_2040"]
+    req = SimulationRequest(levers=p.levers, financement=p.financement)
+    assert not req.ai_enabled and not reference_request_for(req).ai_enabled
+    rows = run_simulation(req, panel=panel).apu_rows
+    assert all(r.ai_tfp_level_pct == 0.0 for r in rows)
+    with_ai = SimulationRequest(levers=p.levers, financement=p.financement, ai_enabled=True)
+    assert reference_request_for(with_ai).ai_enabled
+    assert run_simulation(with_ai, panel=panel).apu_rows[14].ai_tfp_level_pct > 1.0

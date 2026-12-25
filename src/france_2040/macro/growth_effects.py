@@ -20,6 +20,7 @@ from france_2040.parameters import (
     CORPORATE_START_DELAY_YEARS,
     GROWTH_EFFECT_RANGES,
     JOBS_EFFECT_RANGES,
+    SHARED_YIELD_TO_2026,
     YIELD_CSG_ALL_BASES_MD_PER_PT,
     YIELD_TVA_NORMAL_MD_PER_PT,
 )
@@ -123,7 +124,7 @@ def growth_effects_pct(
 ) -> dict[str, float]:
     """Effect of each lever on the level of GDP, in %, once the reforms are fully in place.
 
-    ``vat_financing_md`` and ``csg_financing_md`` are the VAT and CSG raised to pay for tax cuts:
+    ``vat_financing_md`` and ``csg_financing_md`` (2026 euros) are the VAT and CSG raised to pay for tax cuts:
     they cost growth like the levers do. The tax that finances the Chile transition is NOT
     included: its cost is booked year by year in macro/tax_financing.py. Jobs that depend on taxes
     on labour are not included either: see ``jobs_effects_pct``.
@@ -176,9 +177,9 @@ def _effects_pct(
             # Same two-year floor below current law as macro/pensions.py and simulator.py
             setting = max(setting - 64.0, -2.0)  # years above or below current law
         elif lever == "tva_normal":
-            setting += vat_financing_md / YIELD_TVA_NORMAL_MD_PER_PT
+            setting += vat_financing_md / (YIELD_TVA_NORMAL_MD_PER_PT * SHARED_YIELD_TO_2026)
         elif lever == "csg_activite_delta":
-            setting += csg_financing_md / YIELD_CSG_ALL_BASES_MD_PER_PT
+            setting += csg_financing_md / (YIELD_CSG_ALL_BASES_MD_PER_PT * SHARED_YIELD_TO_2026)
         stimulus = -setting if lever in _TAX_LIKE else setting
         size = effect_size(
             band,
