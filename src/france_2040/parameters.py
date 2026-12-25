@@ -100,6 +100,10 @@ PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
 VAT_LEAKAGE_SHARE: float = shared_value("comp.theta.tva")
 CSG_AVOIDANCE_SHARE: float = 0.012
 VAT_INDEXATION_CLAWBACK_SHARE: float = shared_value("comp.offset.tva_indexation")
+# Corporate tax: profits moved abroad (macro/profit_shifting.py), read from budget_fr_sim_test.
+IS_RATE_TODAY_PCT: float = shared_value("comp.tau0.is")
+PROFIT_SHIFTING_SHARE_AT_TODAY_RATE: float = shared_value("comp.theta.is")
+PROFIT_RETURN_ASYMMETRY: float = shared_value("comp.is.asym_baisse")
 REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
 AGE_EROSION_SHARE: float = shared_value("comp.offset.age_legal")
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
@@ -536,6 +540,34 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "la réponse vient du travail, environ 0,03 si aucune part n'en vient. "
             "Avec le coût de croissance haut (bande prudente, scénario très pessimiste), le calcul "
             "donnerait 0 : la perte y est donc un peu surestimée."
+        ),
+    ),
+    ParameterEntry(
+        id="profit_shifting",
+        category="behavioural",
+        label="Hausse de l'IS perdue en bénéfices déplacés à l'étranger",
+        value=PROFIT_SHIFTING_SHARE_AT_TODAY_RATE,
+        unit="part du rendement, au taux actuel de 25 %",
+        epistemic_status="sourced",
+        bounds=(0.15, 0.30),
+        source="budget_fr_sim_test comp.theta.is (Beer, de Mooij et Liu 2020 ; Aliprandi et al. 2025)",
+        notes=(
+            "La part suit le nouveau taux : 24 % quand il passe à 30 %. Les grandes entreprises et les ETI paient environ 56 % "
+            "de l'IS. S'ajoute à l'effet sur le PIB, qui ne compte que l'investissement."
+        ),
+    ),
+    ParameterEntry(
+        id="profit_return",
+        category="behavioural",
+        label="Bénéfices ramenés en France par une baisse de l'IS",
+        value=PROFIT_RETURN_ASYMMETRY,
+        unit="part de ce qu'une hausse ferait partir",
+        epistemic_status="assumption",
+        bounds=(0.0, 1.0),
+        source="budget_fr_sim_test comp.is.asym_baisse (choix de Patrick, 7 décembre 2026)",
+        notes=(
+            "Aucune étude ne sépare hausses et baisses. Vaut 0 dans le scénario très pessimiste : "
+            "aucun bénéfice ne revient."
         ),
     ),
     ParameterEntry(

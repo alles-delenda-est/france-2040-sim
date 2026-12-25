@@ -274,7 +274,8 @@ export default function ScenarioCharts({
         que celle de 2051 (+0,5 point). C&apos;est un critère de stabilisation en fin d&apos;horizon, pas
         une preuve de soutenabilité à long terme. <strong>Scénario très pessimiste</strong> : aucun
         gain de l&apos;IA, aucun gain de croissance grâce aux réformes, mais le coût des hausses
-        de TVA, de CSG et d&apos;impôt sur le revenu compté au plus haut, et la moitié seulement des économies de dépenses supposées.
+        de TVA, de CSG et d&apos;impôt sur le revenu compté au plus haut, aucun bénéfice ramené par une baisse de l&apos;impôt sur les sociétés, et la
+        moitié seulement des économies de dépenses supposées.
         Ces mauvaises surprises sont peu probables toutes ensemble : c&apos;est un test, pas une
         prévision prudente.
       </small>
