@@ -239,7 +239,7 @@ def _estimate_lever_impacts_2026_md(
         k: (v * haircut if v > 0.0 else v) for k, v in raw_tier3_by_lever.items()
     }
 
-    # Pension FLOWS (age, indexation, Équinoxe, funded transition) come from the pension module
+    # Pension FLOWS (age, indexation, Équinoxe 2025, funded transition) come from the pension module
     # only, year by year (see run_simulation).
 
     # Behavioural revenue leakage/recovery (E3) proportional to statutory tax shifts

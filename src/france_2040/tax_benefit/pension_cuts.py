@@ -1,6 +1,6 @@
-"""Who loses pension income: the Équinoxe cuts and a later legal age, person by person.
+"""Who loses pension income: the Équinoxe 2025 cuts and a later legal age, person by person.
 
-The budget sets each measure's total. For Équinoxe, DREES also gives the split between pension
+The budget sets each measure's total. For Équinoxe 2025, DREES also gives the split between pension
 brackets, because the panel has too many high pensions; the household panel gives only the split
 between people inside a bracket. policyengine-fr then computes the income tax, CSG and
 means-tested benefits that change with the lower pension (see ``policyengine_bridge``).
@@ -14,7 +14,7 @@ import numpy as np
 
 from france_2040.parameters import EQUINOXE_PENSIONS_BY_BRACKET_MD, REFERENCE_LEGAL_AGE
 
-# Équinoxe: share of the WHOLE gross pension withheld, by monthly pension (upper bound, rate).
+# Équinoxe 2025: share of the WHOLE gross pension withheld, by monthly pension (upper bound, rate).
 # CapiModel, src/simulation-engine.js, equinoxeRate.
 EQUINOXE_BRACKETS: tuple[tuple[float, float], ...] = (
     (1_800.0, 0.0),
@@ -32,12 +32,12 @@ def _bracket_of(monthly_pension: np.ndarray) -> np.ndarray:
 
 
 def equinoxe_rate(monthly_pension: np.ndarray) -> np.ndarray:
-    """Share of a gross monthly pension withheld by the Équinoxe reform."""
+    """Share of a gross monthly pension withheld by the Équinoxe 2025 reform."""
     return np.asarray([r for _, r in EQUINOXE_BRACKETS])[_bracket_of(monthly_pension)]
 
 
 def equinoxe_bracket_shares() -> np.ndarray:
-    """Share of the Équinoxe saving that comes from each bracket: rate x pensions paid (DREES)."""
+    """Share of the Équinoxe 2025 saving that comes from each bracket: rate x pensions paid (DREES)."""
     saving = np.asarray([r for _, r in EQUINOXE_BRACKETS]) * EQUINOXE_PENSIONS_BY_BRACKET_MD
     return saving / saving.sum()
 
@@ -73,7 +73,7 @@ def pension_losses(
 ) -> PensionLosses:
     """Split the budget totals (Md EUR a year, + = saving) between the people of the panel.
 
-    Équinoxe: each bracket gets its DREES share of the total, then each person loses in proportion
+    Équinoxe 2025: each bracket gets its DREES share of the total, then each person loses in proportion
     to their pension. Read group averages, not individual cases. The legal-age saving falls on pensions paid between the two
     ages, in proportion: in reality a few people lose the whole pension of those years, so only
     group averages are meaningful. When ``legal_age < REFERENCE_LEGAL_AGE`` (negative
@@ -101,13 +101,15 @@ def pension_losses(
         )
         target_md = equinoxe_total_md * equinoxe_bracket_shares()
         if np.any((target_md > 0.0) & (raw_md <= 0.0)):
-            raise ValueError("an Équinoxe bracket has no pension in the panel to carry its cut")
+            raise ValueError(
+                "an Équinoxe 2025 bracket has no pension in the panel to carry its cut"
+            )
         scales = np.divide(target_md, raw_md, out=np.zeros_like(raw_md), where=raw_md > 0.0)
         eq_scale = equinoxe_total_md / float(raw_md.sum())
         eq = scales[bracket] * raw
     left = pension - eq
     if float(left.min(initial=0.0)) < 0.0:
-        raise ValueError("the Équinoxe total exceeds the pensions it applies to")
+        raise ValueError("the Équinoxe 2025 total exceeds the pensions it applies to")
 
     late = np.zeros_like(left)
     share = 0.0

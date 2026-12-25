@@ -50,7 +50,7 @@ would have stopped at 7.75 %.
 *Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
 
 <!-- table:risk-premium -->
-| Preset | Status quo | Flagship (Équinoxe) | Chile variant | Status quo passes 200 % of GDP |
+| Preset | Status quo | Flagship (Équinoxe 2025) | Chile variant | Status quo passes 200 % of GDP |
 |---|---|---|---|---|
 | `aucune` | −12.4 % / 236.2 % (max 0 bp) | −6.3 % / 148.8 % (max 0 bp) | −5.8 % / 171.9 % (max 0 bp) | 2049 |
 | `faible` | −19.2 % / 280.9 % (max 292 bp) | −7.2 % / 155.6 % (max 66 bp) | −9.7 % / 208.4 % (max 166 bp) | 2047 |
@@ -59,7 +59,7 @@ would have stopped at 7.75 %.
 <!-- /table:risk-premium -->
 
 Each cell: balance / debt in 2056, % of GDP, and the highest premium reached. The flagship uses
-Équinoxe; the Chile switch is the preset `paquet_complet_variante_chili`.
+Équinoxe 2025; the Chile switch is the preset `paquet_complet_variante_chili`.
 
 Reading:
 - **The premium mostly decides how badly the no-reform path explodes.** The flagship is far less affected: from no premium

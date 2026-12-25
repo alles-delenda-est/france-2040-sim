@@ -136,7 +136,7 @@ def test_pension_allowance_removal_raises_revenue_and_is_contractionary(panel, r
         PENSION_ALLOWANCE_REMOVAL_MD, abs=0.01
     )
     assert under.tier_breakdown_2040_md["tier1_statutory_md"] == pytest.approx(0.0, abs=0.01)
-    # Additive with the Équinoxe pension cuts (no double count, no interaction)
+    # Additive with the Équinoxe 2025 pension cuts (no double count, no interaction)
     eq = _run(panel, reference, {"pension_mode": 1.0})
     both = _run(panel, reference, {"pension_mode": 1.0, "ir_abattement_pensions": 1.0})
     for a, b, c in zip(both.apu_rows, eq.apu_rows, full.apu_rows, strict=True):

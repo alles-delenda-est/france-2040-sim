@@ -524,7 +524,7 @@ export default function ScenarioCharts({
               {microsim.r_equinoxe_meur !== undefined && (
                 <>
                   {' '}
-                  · pensions en moins, après impôts et prestations : Équinoxe{' '}
+                  · pensions en moins, après impôts et prestations : Équinoxe 2025{' '}
                   <strong>{fmtMd(microsim.r_equinoxe_meur)}</strong>, âge légal{' '}
                   <strong>{fmtMd(microsim.r_legal_age_meur)}</strong>
                 </>
@@ -578,7 +578,7 @@ export default function ScenarioCharts({
                       dont revalorisation (prix)
                     </th>
                     <th>dont taxe sol incr.</th>
-                    <th>dont pensions Équinoxe</th>
+                    <th>dont pensions Équinoxe 2025</th>
                     <th title="Pensions non versées pendant les années de travail en plus. Les salaires gagnés ne sont pas comptés.">
                       dont âge légal
                     </th>

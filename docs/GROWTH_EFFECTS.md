@@ -159,7 +159,7 @@ the correction of benefit savings the same day. VAT and CSG have been counted ne
 | Share of the savings needed there to stabilise debt | about 56 % | about 74 % |
 | Chile variant, 2056 | 49.5 %, stabilised | 68.8 %, **not stabilised** (debt rises again, by 1.4 point in five years) |
 
-**Housing alone, on 2026-12-24** (0.40 to 0.08, balance / debt, % of GDP; before the Équinoxe savings went from 20.5 to 17.7 Md€ the
+**Housing alone, on 2026-12-24** (0.40 to 0.08, balance / debt, % of GDP; before the Équinoxe 2025 savings went from 20.5 to 17.7 Md€ the
 same day, which adds about 0.5 point to the 2040 debt):
 
 | | Before | After |

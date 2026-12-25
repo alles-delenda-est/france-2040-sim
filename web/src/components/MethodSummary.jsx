@@ -67,7 +67,7 @@ export default function MethodSummary({ parameters, flagship }) {
             </li>
             <li>
               Le tableau des ménages surestime les pertes dues à l&apos;âge légal : il compte les pensions non
-              versées, mais pas les salaires gagnés en travaillant plus longtemps. Avec Équinoxe, le neuvième
+              versées, mais pas les salaires gagnés en travaillant plus longtemps. Avec Équinoxe 2025, le neuvième
               dixième (D9) perd un peu plus que le dernier (D10) en proportion du revenu, mais bien moins en euros. L&apos;ordre
               en proportion dépend de la source retenue. La
               revalorisation des pensions et prestations après une hausse de TVA y est comptée en année pleine, alors

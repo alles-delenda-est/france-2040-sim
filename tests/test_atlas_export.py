@@ -31,7 +31,7 @@ def test_tax_financing_option_is_a_complete_alternative(payload):
     }
     for k in ("tva", "tva_assiette", "csg"):
         assert set(opts[k]) == expected_set_keys
-    # The flagship uses Equinoxe: no transition, so no financing choice
+    # The flagship uses Équinoxe 2025: no transition, so no financing choice
     assert "transition_financing" not in payload["scenarios"]["paquet_complet_2040"]
     alt = opts["tva"]
     assert set(alt) == expected_set_keys

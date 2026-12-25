@@ -63,7 +63,7 @@ computes the State transfer or the allowance in another way.
 - **Transition cost** (booked in the balance and in debt, not in demand): −c(year) × D_t.
   c(year) is the cost of the switch in the table above, with **HLM sale proceeds taken out**, divided by
   **this module's** D_t. Under ESA 2010, asset sales reduce debt but not the deficit, so they enter only through lever
-  #16 (`hlm_cdc_transition`). This module's Équinoxe savings are added back: they are booked separately (see Limits).
+  #16 (`hlm_cdc_transition`). This module's Équinoxe 2025 savings are added back: they are booked separately (see Limits).
 - **Levies on funded capital** (APU revenue, no demand effect): min(debt outstanding,
   l(year) × D_t). l(year) is CapiModel's lambda levy + tauK + surplus levy, divided by D_t.
   From 2059 the levies fall to about 30 % of diverted contributions. By then the cost has fallen to 40 %.
@@ -94,7 +94,7 @@ with the preset's HLM proceeds of 20 Md€/yr from 2027 to 2045.
 | 2050 | ≈ 676 | 0.810 × 676 = −547 | ≈ 569 | 925 |
 | 2056 | ≈ 793 | 0.565 × 793 = **−448** | 0.693 × 793 = **549** | **485** |
 
-By hand for 2040: the switch costs 460 Md€ in CapiModel; Équinoxe saves 17.7 × 1.031¹⁴ = 27 Md€ here; 460 + 27 = 487.
+By hand for 2040: the switch costs 460 Md€ in CapiModel; Équinoxe 2025 saves 17.7 × 1.031¹⁴ = 27 Md€ here; 460 + 27 = 487.
 
 **Replay against the engine.** At about CapiModel's own rate (4.5 %), the module tracks its debt within 6 % in these years (test), and within 9 % until 2064.
 
@@ -112,7 +112,7 @@ The public accounts (APU) run the same flows through the simulator's debt dynami
 issuance rate rises by 3 bp per point of debt/GDP above 115.7 % (the default preset, with no cap; see
 RISK_PREMIUM.md), and that
 higher rate applies to **all** public debt, not only the transition's. Chile mode alone, against
-Équinoxe alone (very pessimistic case, AI = 0, HLM 20 Md€/yr, no other levers):
+Équinoxe 2025 alone (very pessimistic case, AI = 0, HLM 20 Md€/yr, no other levers):
 
 | Reference | Extra public debt, 2040 | Extra public debt, 2056 |
 |---|---|---|
@@ -126,22 +126,23 @@ sourced presets and sensitivity are in RISK_PREMIUM.md.
 
 *Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
 
-Balance / debt, % of GDP. Both rows include the Équinoxe savings; the Chile row adds the switch and 20 Md€
+Balance / debt, % of GDP. Both rows include the Équinoxe 2025 savings; the Chile row adds the switch and 20 Md€
 a year of HLM sales. Transition financed by borrowing.
 
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe (flagship) | −4.7 % / 130.2 % | −7.8 % / 159.8 % |
+| commission | Équinoxe 2025 (flagship) | −4.7 % / 130.2 % | −7.8 % / 159.8 % |
 | commission | Chile switch (variant) | −7.9 % / 168.9 % | −13.4 % / 237.0 % |
-| officiel | Équinoxe (flagship) | +0.4 % / 85.5 % | +0.8 % / 43.4 % |
+| officiel | Équinoxe 2025 (flagship) | +0.4 % / 85.5 % | +0.8 % / 43.4 % |
 | officiel | Chile switch (variant) | −1.9 % / 120.6 % | +0.9 % / 77.5 % |
 <!-- /table:pension-headline -->
 
 **In this case the Chile switch adds 35 to 39 points of GDP of debt by 2040.** In the central band it adds 32 points in 2040 and
-28 in 2056, and the package now stabilises debt. The flagship uses Équinoxe alone since 2026-12-18. That choice rested on a debt
-that was never repaid, which came from counting the State's share twice. **It is for Patrick to confirm or change.** Still true:
-the switch means a deficit of about 15 % of GDP in 2027, and more debt than Équinoxe alone until 2056 in the central and prudent bands.
+28 in 2056, and the package now stabilises debt. The flagship uses Équinoxe 2025 alone since 2026-12-18,
+and **Patrick confirmed that choice on 2026-12-24**. The first reason given, a debt never repaid, came from counting the State's share
+twice and no longer holds. This one does: the switch means a deficit of about 15 % of GDP in 2027, and more debt than Équinoxe 2025
+alone until 2056 in the central and prudent bands.
 
 ## Tax-financed option
 
@@ -178,14 +179,14 @@ The hump at the start is there because 100 % of contributions are diverted at on
   band stays in surplus. The prudent band goes from −0.7 % to about −3 %, the limit used here, before the cost of the switch falls further.
 - **The legal age and indexation levers save on today's pension bill**, but after the switch the State's bill shrinks: by a third in 2056.
   Their savings are too high by perhaps 19 Md€ that year, and almost right before 2045. Not corrected.
-- **The switch still contains a CSG rise on pensions** (5 Md€ a year, about 7 in 2040), because CapiModel's Équinoxe has one. The
-  flagship's Équinoxe does not. Without it, central debt in 2056 would be 0.7 point higher. To decide.
-- **Équinoxe in Chile mode:** CapiModel applies the cuts to legacy pensions, which run off.
-  Here they keep growing with GDP. The cost ratio c(year) was fitted with this module's Équinoxe
+- **The switch still contains a CSG rise on pensions** (5 Md€ a year, about 7 in 2040), because CapiModel's Équinoxe 2025 has one. The
+  flagship's Équinoxe 2025 does not. Without it, central debt in 2056 would be 0.7 point higher. To decide.
+- **Équinoxe 2025 in Chile mode:** CapiModel applies the cuts to legacy pensions, which run off.
+  Here they keep growing with GDP. The cost ratio c(year) was fitted with this module's Équinoxe 2025
   included (17.7 Md€ a year), so the switch's *total* is right. The split between
   demand-relevant cuts and the non-demand transition cost is not.
-- **If the Équinoxe amount changes,** the difference is moved to the cost of the switch (`CHILE_FIT_EQUINOXE_MD`), so the total still matches
-  CapiModel, whose run contains its own Équinoxe cuts.
+- **If the Équinoxe 2025 amount changes,** the difference is moved to the cost of the switch (`CHILE_FIT_EQUINOXE_MD`), so the total still matches
+  CapiModel, whose run contains its own Équinoxe 2025 cuts.
 - **The levies are the whole story.** The debt is repaid only because the State takes back 80 to 90 % of the diverted
   contributions through levies until 2050, and 70 % in 2056. The "funded accounts" are therefore much smaller than "100 % diversion"
   suggests. This needs saying plainly in any write-up.

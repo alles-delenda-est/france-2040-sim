@@ -1,20 +1,20 @@
 # Pension cuts in the household table
 
-*Added 2026-12-23. Until then the table left out the Équinoxe cuts and the later legal age, so it understated the losses
-of people with high pensions. Équinoxe amount and split revised on 2026-12-24 with DREES data. Code: `tax_benefit/pension_cuts.py` (who loses how much), `tax_benefit/policyengine_bridge.py`.*
+*Added 2026-12-23. Until then the table left out the Équinoxe 2025 cuts and the later legal age, so it understated the losses
+of people with high pensions. Équinoxe 2025 amount and split revised on 2026-12-24 with DREES data. Code: `tax_benefit/pension_cuts.py` (who loses how much), `tax_benefit/policyengine_bridge.py`.*
 
 ## Method
 
-1. **The budget sets each total.** Équinoxe: 17.7 Md€ a year (next section). Legal age at 66.5: 2.5 years × 4.95 = 12.4 Md€, less the 20 %
+1. **The budget sets each total.** Équinoxe 2025: 17.7 Md€ a year (next section). Legal age at 66.5: 2.5 years × 4.95 = 12.4 Md€, less the 20 %
    that comes back as unemployment, sickness or minimum-income benefits, so 9.9 Md€.
 2. **The household panel gives the split.**
-   - Équinoxe: DREES gives the share of each pension bracket, because the panel has too many high pensions. Inside a
+   - Équinoxe 2025: DREES gives the share of each pension bracket, because the panel has too many high pensions. Inside a
      bracket, each person loses in proportion to their pension.
    - The legal-age saving falls on pensions paid between 64 and 66.5, in proportion to each pension.
 3. **policyengine-fr computes what households really lose**: a lower pension also means less income tax and CSG, and
    sometimes more means-tested benefits. The rest of the package is already in force in this calculation.
 
-## The Équinoxe saving, bracket by bracket
+## The Équinoxe 2025 saving, bracket by bracket
 
 The rate applies to the whole pension. Saving = rate × pensions paid in the bracket, 2026 euros.
 
@@ -55,7 +55,7 @@ The panel pays more in each bracket than DREES reports, so each cut is reduced t
 - 3,500 € a month: 3,500 × 12 × 10 % × 0.884 = **3,710 €** a year before tax, instead of 4,200 €.
 - 5,000 € a month: 5,000 × 12 × 20 % × 0.416 = **4,990 €**, instead of 12,000 €.
 
-| Full package, Md€ a year | Équinoxe | Legal age |
+| Full package, Md€ a year | Équinoxe 2025 | Legal age |
 |---|---|---|
 | Gross total, from the budget | 17.7 | 9.9 |
 | Lost by households after tax and benefits | 11.1 | 7.0 |
@@ -64,7 +64,7 @@ The panel pays more in each bracket than DREES reports, so each cut is reduced t
 **This 37 % is an upper estimate; the budget uses 32 %** (`high_pension_tax_return_share`, decision of 2026-12-24). In the
 panel, high pensions often come with other income, which is taxed more. IPP Note 129, which simulates taxes on administrative
 pension records, gives less: 25.5 % for pensioners above 2,000 € a month and 31.6 % above 3,000 € (both read from the bars of its
-figure 1). Équinoxe takes mostly from pensions above 3,000 €, hence 32 %. `budget_fr_sim_test` chose 26 % for its own lever,
+figure 1). Équinoxe 2025 takes mostly from pensions above 3,000 €, hence 32 %. `budget_fr_sim_test` chose 26 % for its own lever,
 which starts at 2,000 €. So the public accounts keep 12.0 Md€ of the 17.7 saved, while households lose 11.1 in this table: the
 gap of 0.9 Md€ is the difference between the two rates.
 
@@ -79,7 +79,7 @@ gap of 0.9 Md€ is the difference between the two rates.
 - **Inside the panel, a pension just above 4,000 € is cut slightly less than one just below:** 20 % × 0.42 = 8.3 %, against
   10 % × 0.88 = 8.8 %. The real rates are 20 and 10 %. Use the table for groups, never for one person.
 - **The ninth tenth loses slightly more than the top tenth, as a share of income.** The top tenth has more income from other
-  sources. In euros it still loses far more from Équinoxe (about 2,490 € a year per household, against 680 €). The order depends on
+  sources. In euros it still loses far more from Équinoxe 2025 (about 2,490 € a year per household, against 680 €). The order depends on
   how much of the cut falls on pensions above 4,000 €. Same total (17.7 Md€), other splits:
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |

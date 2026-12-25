@@ -25,7 +25,7 @@
     "date": "2026-12-17",
     "sujet": "Abattement de 10 % sur les pensions",
     "choix": "Supprimé dans le paquet complet : environ 5 Md€ par an, selon le chiffrage officiel.",
-    "raison": "C'est le volet fiscal de la réforme Équinoxe. CapiModel retenait 7 Md€, ce qui n'était pas un choix délibéré.",
+    "raison": "C'est le volet fiscal de la réforme Équinoxe 2025. CapiModel retenait 7 Md€, ce qui n'était pas un choix délibéré.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "ir_abattement_pensions_yield": 5.0 }
   },
@@ -39,7 +39,7 @@
   {
     "date": "2026-12-18",
     "sujet": "Retraites du paquet complet",
-    "choix": "Réforme Équinoxe seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison.",
+    "choix": "Réforme Équinoxe 2025 seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison.",
     "raison": "Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075. Elle ajoute environ 40 points de PIB de dette en 2040. (Ce calcul a été corrigé le 24 décembre : voir plus bas.)",
     "doc": "PENSION_TRANSITION_CALIBRATION.md"
   },
@@ -188,7 +188,7 @@
   {
     "date": "2026-12-23",
     "sujet": "Pensions dans le tableau des ménages",
-    "choix": "Le tableau compte maintenant les baisses de pensions d'Équinoxe et le recul de l'âge légal, après la baisse d'impôt qui les accompagne.",
+    "choix": "Le tableau compte maintenant les baisses de pensions d'Équinoxe 2025 et le recul de l'âge légal, après la baisse d'impôt qui les accompagne.",
     "raison": "Sans elles, il sous-estimait les pertes des retraités aux pensions élevées. Les salaires gagnés en travaillant plus longtemps ne sont pas comptés.",
     "doc": "HOUSEHOLD_PENSION_CUTS.md"
   },
@@ -218,7 +218,7 @@
   {
     "date": "2026-12-24",
     "sujet": "Impôts perdus quand les pensions baissent",
-    "choix": "21 % de l'économie en général, et 32 % pour Équinoxe, au lieu de 20 % et 38 %.",
+    "choix": "21 % de l'économie en général, et 32 % pour Équinoxe 2025, au lieu de 20 % et 38 %.",
     "raison": "L'Institut des politiques publiques le calcule à partir des pensions réelles (données administratives) : 21 % pour l'ensemble, 32 % au-dessus de 3 000 € par mois. Les 38 % venaient du barème de l'impôt : c'était une estimation haute.",
     "doc": "HOUSEHOLD_PENSION_CUTS.md",
     "parametres": { "benefit_tax_return_share": 0.21, "high_pension_tax_return_share": 0.32 }
@@ -249,7 +249,7 @@
   },
   {
     "date": "2026-12-24",
-    "sujet": "Équinoxe : montant et répartition",
+    "sujet": "Équinoxe 2025 : montant et répartition",
     "choix": "17,7 Md€ d'économies brutes par an, au lieu de 20,5. Le tableau des ménages répartit la baisse entre tranches de pension selon la DREES : 56 % au-dessus de 4 000 € par mois, au lieu de 73 %.",
     "raison": "L'ancien montant venait d'une note de CapiModel, corrigée depuis : son code et les données de la DREES donnent environ 17,7 Md€. Et notre panel de ménages compte trop de pensions élevées.",
     "doc": "HOUSEHOLD_PENSION_CUTS.md",
@@ -265,9 +265,9 @@
   },
   {
     "date": "2026-12-24",
-    "sujet": "Bascule chilienne : coût compté une seule fois (à confirmer)",
+    "sujet": "Bascule chilienne : coût compté une seule fois",
     "choix": "Seul ce que la bascule change est compté. Deux doublons disparaissent : la part des retraites que l'État paie déjà, et la fin de l'abattement de 10 %. La variante stabilise maintenant la dette en bande centrale.",
-    "raison": "La trajectoire sans réforme contient déjà les 56 Md€ que l'État ajoute aux cotisations en 2027. La variante garde une dette plus élevée que le paquet complet, qui reste le paquet principal tant que ce choix n'est pas revu.",
+    "raison": "La trajectoire sans réforme contient déjà les 56 Md€ que l'État ajoute aux cotisations en 2027. La variante garde une dette plus élevée que le paquet complet. Patrick a confirmé le 24 décembre qu'Équinoxe 2025, sans bascule, reste dans le paquet principal.",
     "doc": "PENSION_TRANSITION_CALIBRATION.md"
   },
   {

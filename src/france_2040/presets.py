@@ -62,7 +62,7 @@ PRESETS: tuple[PresetSpec, ...] = (
     PresetSpec(
         id="paquet_complet_2040",
         label="Paquet complet France 2040",
-        tagline="Famille (AF déplafonnées + QF) + LVT S3_IFI + travail/RGDU/IS + Équinoxe (avec suppression de l'abattement de 10 %) + réforme État.",
+        tagline="Famille (AF déplafonnées + QF) + LVT S3_IFI + travail/RGDU/IS + Équinoxe 2025 (avec suppression de l'abattement de 10 %) + réforme État.",
         levers={
             "af_deplafonnement": 1.0,
             "ir_plafond_qf": 1.5,
@@ -74,13 +74,13 @@ PRESETS: tuple[PresetSpec, ...] = (
             "is_impots_prod": -2.0,
             "travail_licenciement": 0.75,
             "travail_assurance_chomage": -15.0,
-            # Équinoxe (decision 2026-12-18, to confirm): the reason given then was that the Chile
-            # switch's transition debt is never repaid within the horizon (see
-            # docs/PENSION_TRANSITION_CALIBRATION.md); the Chile variant is kept below.
+            # Équinoxe 2025 (decision 2026-12-18, confirmed 2026-12-24): adding the
+            # Chile switch means more debt until 2056 in the central and prudent bands (see
+            # docs/PENSION_TRANSITION_CALIBRATION.md); that variant is kept below.
             "pension_mode": 1.0,
             "age_legal": 66.5,
             "indexation_pensions": -2.5,
-            # Équinoxe tax side (decision 2026-12-17), official costing ~5.0 Md EUR
+            # Équinoxe 2025 tax side (decision 2026-12-17), official costing ~5.0 Md EUR
             "ir_abattement_pensions": 1.0,
             "logement_offre_plu": 1.0,
             "dep_admin_millesfeuille": 15.0,
@@ -100,7 +100,7 @@ PRESETS: tuple[PresetSpec, ...] = (
     PresetSpec(
         id="paquet_complet_variante_chili",
         label="Paquet complet — variante bascule chilienne",
-        tagline="Pour comparaison : le paquet complet avec la bascule en capitalisation « à la chilienne » (CapiModel) au lieu d'Équinoxe seul. Financée par l'emprunt : plus de dette qu'avec Équinoxe seul en 2040 comme en 2056 (bande centrale).",
+        tagline="Pour comparaison : le paquet complet avec la bascule en capitalisation « à la chilienne » (CapiModel) au lieu d'Équinoxe 2025 seul. Financée par l'emprunt : plus de dette qu'avec Équinoxe 2025 seul en 2040 comme en 2056 (bande centrale).",
         levers={
             "af_deplafonnement": 1.0,
             "ir_plafond_qf": 1.5,
@@ -115,7 +115,7 @@ PRESETS: tuple[PresetSpec, ...] = (
             "pension_mode": 3.0,  # Chile financed single-pocket
             "age_legal": 66.5,
             "indexation_pensions": -2.5,
-            # Équinoxe tax side (decision 2026-12-17), official costing ~5.0 Md EUR
+            # Équinoxe 2025 tax side (decision 2026-12-17), official costing ~5.0 Md EUR
             "ir_abattement_pensions": 1.0,
             "hlm_cdc_transition": 20.0,  # ESA 2010 financing only
             "logement_offre_plu": 1.0,
