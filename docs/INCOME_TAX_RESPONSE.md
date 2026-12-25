@@ -142,6 +142,13 @@ So I let the starting rate act through τ/(1 − τ), and I do not raise the ela
 - **Emigration.** The 2013 rise raised net departures of the wealthy by 0.04–0.09 point; value added falls by at most 0.053 % for +4 bn on the top 1 % (CAE **[read]**). This is negligible for a proportional change.
 - **CEHR 2011–12 and exit tax.** I found no usable estimate for either.
 
+### The flat tax itself: a separate lever
+
+The income-tax lever leaves the flat tax alone; the flat-tax lever (`pfu_delta`) has its own response, read from `budget_fr_sim_test`:
+- **A rise loses 35 % of its yield** (range 20 to 50 %), because fewer dividends are paid out. +5 points: 2.25 bn gross, 1.46 net.
+- **A cut recovers half as much, 17.5 % of its cost** (Patrick, 25 December 2026). Half is the ratio of the two elasticities above, 2.1 for the cut and 4.2 for the rise. -5 points: 2.25 bn gross, 1.86 net.
+- In the very pessimistic case a cut recovers nothing. No published package uses this lever.
+
 ### What is recovered on other taxes
 
 - US example: shifting brings the loss at the top from 27.7 % down to 17.9 %, a recovery of about a third (Saez, Slemrod, Giertz **[read]**).

@@ -148,7 +148,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026). En cas de hausse, perte forfaitaire de 35 % pour les changements de comportement.",
+        summary="Décale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026). Une hausse perd 35 % de son rendement, car moins de dividendes sont versés ; une baisse récupère 17,5 % de son coût.",
         citation="CGI art. 200 A ; LFSS 2026 art. 12 ; policyengine_fr make_pfu_delta_reform",
     ),
     LeverSpec(

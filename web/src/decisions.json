@@ -325,5 +325,13 @@
     "raison": "C'est le rapport entre les gains attendus en France et aux États-Unis, calculé à partir d'un graphique de l'OCDE. L'ancienne valeur n'avait pas de source. Cela ne change que les résultats avec l'option IA.",
     "doc": "AI_CAPTURE.md",
     "parametres": { "ai_capture_status_quo": 0.72 }
+  },
+  {
+    "date": "2026-12-25",
+    "sujet": "Prélèvement forfaitaire sur le capital (PFU) : effet d'une baisse",
+    "choix": "Une hausse perd 35 % de son rendement, car moins de dividendes sont versés. Une baisse coûte 17,5 % de moins que son montant brut. Rien ne revient dans le scénario très pessimiste.",
+    "raison": "Les dividendes ont réagi deux fois moins à la baisse de 2018 qu'à la hausse de 2013. Même règle que notre autre simulateur. Avant, rien ne revenait après une baisse. Aucun paquet publié n'utilise ce levier.",
+    "doc": "INCOME_TAX_RESPONSE.md",
+    "parametres": { "pfu_behavioural_erosion": 0.35, "pfu_cut_return": 0.5 }
   }
 ]

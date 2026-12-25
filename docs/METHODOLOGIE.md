@@ -26,7 +26,7 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
 - **Central** : hypothèses centrales.
-- **Très pessimiste** : aucun gain de l'IA, aucun gain de croissance grâce aux réformes, mais le coût des hausses de TVA, de CSG et d'impôt sur le revenu compté au plus haut, aucun bénéfice ramené en France par une baisse de l'impôt sur les sociétés, et la moitié seulement des économies de dépenses supposées. Tout cela à la fois est peu probable : c'est un test, pas une prévision prudente. Pour des hypothèses prudentes, voir la bande « prudent » de l'Atlas.
+- **Très pessimiste** : aucun gain de l'IA, aucun gain de croissance grâce aux réformes, mais le coût des hausses de TVA, de CSG et d'impôt sur le revenu compté au plus haut, aucun bénéfice ramené en France par une baisse de l'impôt sur les sociétés, aucun dividende de plus après une baisse du prélèvement forfaitaire (PFU), et la moitié seulement des économies de dépenses supposées. Tout cela à la fois est peu probable : c'est un test, pas une prévision prudente. Pour des hypothèses prudentes, voir la bande « prudent » de l'Atlas.
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 ### Quand les prêteurs s'arrêteraient
@@ -103,6 +103,8 @@ Les réformes commencent en 2027. Elles atteignent leur plein effet en 4 ans pou
 **La TVA et la CSG sont comptées nettes, partout où elles servent.** Une hausse de TVA perd 3 % de son rendement en fraude. Elle fait aussi monter les prix : l'année suivante, les pensions et prestations indexées reprennent 20 % du rendement (l'Institut des politiques publiques trouve 21 % ; nous retenons une fourchette de 15 à 25 %). Un point de TVA rapporte donc environ 5,8 Md€, et non 7,5. Une hausse de CSG perd 1,2 % en optimisation fiscale ; le travail en moins est déjà compté dans la croissance. Quand la TVA ou la CSG finance une autre mesure, son taux est fixé pour en couvrir tout le coût après ces pertes. Détail : [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md).
 
 **L'impôt sur les sociétés est compté net, lui aussi.** Une hausse perd 20 à 24 % de son rendement, car des entreprises déclarent leurs bénéfices à l'étranger. Une baisse en ramène l'équivalent de 8 à 10 % de son coût. Exemple : 5 points de plus rapportent 9,9 Md€ et non 13,0 ; 5 points de moins coûtent 12,0 Md€ et non 13,0. L'effet sur l'investissement s'ajoute. Détail : [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md).
+
+**Le prélèvement forfaitaire sur le capital (PFU) aussi.** Une hausse perd 35 % de son rendement, car moins de dividendes sont versés. Une baisse coûte 17,5 % de moins que son montant brut. Exemple : 5 points de plus rapportent 1,46 Md€ et non 2,25 ; 5 points de moins coûtent 1,86 Md€ et non 2,25. Aucun paquet publié n'utilise ce levier.
 
 ### 3.3 Les comptes publics
 
@@ -258,6 +260,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-25 | **Économies sur la santé** | 1 % de dépenses de santé en moins vaut 2,75 Md€ par an, comme dans notre autre simulateur, au lieu de 6. | Les dépenses publiques de santé sont d'environ 268 Md€ : 1 % ne peut pas en valoir 6. En bande prudente, le paquet complet et la variante chilienne ne stabilisent plus la dette. | ce document |
 | 2026-12-25 | **Taxes sur les carburants et le gaz** | Sans réforme, leurs recettes baissent peu à peu : 0,3 point de PIB de moins en 2040 et 0,5 en 2050, comme dans notre autre simulateur. | Les voitures et le chauffage passent à l'électricité. Garder ces recettes constantes cachait une partie du problème. Le paquet complet stabilise toujours la dette en bande centrale, mais il a besoin d'environ 80 % des économies supposées, au lieu de 63. | [REFERENCE_PATH](REFERENCE_PATH.md) |
 | 2026-12-25 | **Part des gains de l'IA : 72 %** | Sans réforme, la France obtient 72 % des gains de productivité que l'IA apporte au pays le plus avancé (62 à 82 %), au lieu de 62 %. Même valeur dans notre autre simulateur. | C'est le rapport entre les gains attendus en France et aux États-Unis, calculé à partir d'un graphique de l'OCDE. L'ancienne valeur n'avait pas de source. Cela ne change que les résultats avec l'option IA. | [AI_CAPTURE](AI_CAPTURE.md) |
+| 2026-12-25 | **Prélèvement forfaitaire sur le capital (PFU) : effet d'une baisse** | Une hausse perd 35 % de son rendement, car moins de dividendes sont versés. Une baisse coûte 17,5 % de moins que son montant brut. Rien ne revient dans le scénario très pessimiste. | Les dividendes ont réagi deux fois moins à la baisse de 2018 qu'à la hausse de 2013. Même règle que notre autre simulateur. Avant, rien ne revenait après une baisse. Aucun paquet publié n'utilise ce levier. | [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier

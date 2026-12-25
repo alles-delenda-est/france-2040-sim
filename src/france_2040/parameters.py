@@ -46,7 +46,7 @@ YIELD_AF_DEPLAFONNEMENT_MD: float = 1.0
 YIELD_AF_PREMIER_ENFANT_REF_MD: float = 3.2  # cost at +0.16 BMAF
 YIELD_IR_PLAFOND_QF_MD_PER_MULT: float = 1.9  # cost per +1.0 multiplier above 1.0
 YIELD_IR_BAREME_MD_PER_PCT: float = shared_value("rend.ir")
-YIELD_PFU_MD_PER_PT: float = 0.45
+YIELD_PFU_MD_PER_PT: float = shared_value("rend.pfu")
 YIELD_TVA_NORMAL_MD_PER_PT: float = shared_value("rend.tva_normal")
 YIELD_COTIS_PATRONALES_MD_PER_PT: float = shared_value("rend.cotis")
 YIELD_CSG_ALL_BASES_MD_PER_PT: float = shared_value("rend.csg")
@@ -103,7 +103,11 @@ FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive 
 # cut. Only for a change of all rates together: about 35 % for the 45 % bracket alone. People working
 # less is not in it: that is counted in GROWTH_EFFECT_RANGES.
 IR_BEHAVIOURAL_EROSION_SHARE: float = shared_value("comp.theta.ir")
-PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
+# Flat tax on capital income: share of a rise lost because fewer dividends are paid out. A cut brings back
+# half as much (Patrick, 2026-12-25): dividends reacted half as strongly to the 2018 cut as to the 2013
+# rise (elasticities 2.1 and 4.2, docs/INCOME_TAX_RESPONSE.md).
+PFU_BEHAVIOURAL_EROSION_SHARE: float = shared_value("comp.theta.pfu")
+PFU_CUT_ASYMMETRY: float = shared_value("comp.pfu.asym_baisse")
 # VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition).
 # VAT: share of the yield lost to extra fraud (read from budget_fr_sim_test), and share paid
 # back from the next year because pensions and benefits follow prices (IPP 2025, table A2.3).
@@ -620,7 +624,24 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="sourced",
         bounds=(0.20, 0.50),
         source="DG Trésor / Bach et al. (2019) évaluation PFU",
-        notes="Érosion appliquée aux hausses du PFU.",
+        notes="Part d'une hausse perdue parce que moins de dividendes sont versés. Pour une baisse : voir la ligne suivante.",
+    ),
+    ParameterEntry(
+        id="pfu_cut_return",
+        category="behavioural",
+        label="Dividendes versés en plus après une baisse du PFU",
+        value=PFU_CUT_ASYMMETRY,
+        unit="part de ce qu'une hausse ferait perdre",
+        epistemic_status="sourced",
+        bounds=shared_range("comp.pfu.asym_baisse"),
+        source=(
+            "budget_fr_sim_test comp.pfu.asym_baisse (décision de Patrick, 25 décembre 2026) : les dividendes ont réagi "
+            "deux fois moins à la baisse de 2018 qu'à la hausse de 2013 (élasticités de 2,1 et 4,2)"
+        ),
+        notes=(
+            "Une baisse coûte donc 17,5 % de moins que son montant brut. Vaut 0 dans le scénario très pessimiste. "
+            "Aucun paquet publié n'utilise ce levier."
+        ),
     ),
     ParameterEntry(
         id="age_erosion_share",

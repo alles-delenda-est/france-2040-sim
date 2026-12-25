@@ -34,6 +34,7 @@ from france_2040.macro.apu_e1_e12 import (
     find_restructuring,
     project_apu_e1_e12,
 )
+from france_2040.macro.dividend_response import dividend_response_share
 from france_2040.macro.growth_effects import (
     JOBS_CHANNEL,
     EffectSize,
@@ -82,7 +83,6 @@ from france_2040.parameters import (
     BENEFIT_TAX_RETURN_SHARE,
     EQUINOXE_SAVINGS_MD,
     IR_BEHAVIOURAL_EROSION_SHARE,
-    PFU_BEHAVIOURAL_EROSION_SHARE,
     REFERENCE_LEGAL_AGE,
     SHARED_YIELD_TO_2026,
     TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
@@ -272,10 +272,14 @@ def _estimate_lever_impacts_2026_md(
     is_shifting_share = profit_shifting_share(
         levers.get("is_impots_prod", 0.0), very_pessimistic=sigma_zero_floor
     )
+    # Flat tax: fewer dividends paid out after a rise, half as strong a reaction to a cut
+    pfu_share = dividend_response_share(
+        levers.get("pfu_delta", 0.0), very_pessimistic=sigma_zero_floor
+    )
     # Income tax: symmetric, avoidance and timing only; lost activity is in growth_effects.py
     behav_leak = (
         -static_by_lever["ir_bareme_delta"] * IR_BEHAVIOURAL_EROSION_SHARE
-        - max(0.0, static_by_lever["pfu_delta"]) * PFU_BEHAVIOURAL_EROSION_SHARE
+        - static_by_lever["pfu_delta"] * pfu_share
         - static_by_lever["is_impots_prod"] * is_shifting_share
     )
     # Behavioural erosion on the age lever (-20% of its savings) is applied year by year in
@@ -297,6 +301,8 @@ def _estimate_lever_impacts_2026_md(
             cost *= net_share(_TAX_KIND_OF_LEVER[lid])
         elif lid == "is_impots_prod":  # so does a corporate tax cut: some profits come back
             cost *= 1.0 - is_shifting_share
+        elif lid == "pfu_delta":  # and a flat-tax cut: more dividends are paid out
+            cost *= 1.0 - pfu_share
         mode = financement.get(lid, "deficit")
         if mode == "tva":
             tva_fund_needed += cost
