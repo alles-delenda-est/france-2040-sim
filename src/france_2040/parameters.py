@@ -3,13 +3,16 @@
 Every static fiscal yield, pension sensitivity, Tier-3 assumption, behavioural erosion share,
 and uncertainty band multiplier used across the orchestrator, pension module, and web export
 is defined here once with its epistemic status ("sourced" vs "assumption"), plausible bounds,
-and provenance aligned with ``budget_fr_sim_test`` (``src/engine/params.js``) and ``CapiModel``.
+and provenance. Values shared with ``budget_fr_sim_test`` are read from its export, never retyped
+(``shared_assumptions.py``); the pension transitions come from ``CapiModel``.
 """
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from typing import Literal
+
+from france_2040.shared_assumptions import shared_growth_effect, shared_value
 
 EpistemicStatus = Literal["sourced", "assumption"]
 
@@ -29,18 +32,18 @@ class ParameterEntry:
 
 # ---------------------------------------------------------------------------------------------
 # 1. Static Tier-1 fiscal yields (2026 EUR Md/yr at full ramp, per +1 unit of lever)
-# Reconciled with budget_fr_sim_test/src/engine/params.js & DGFiP / PLF 2026 / DSS
+# shared_value(...): read from budget_fr_sim_test, which expresses them in 2025 euros and applies them
+# to 2025 GDP. simulator.py applies them to 2026 GDP, so measures are about 2.8 % too small as a share
+# of GDP (docs/OPEN_CALIBRATION_ITEMS.md). The others: DGFiP / PLF 2026 / DSS
 # ---------------------------------------------------------------------------------------------
 YIELD_AF_DEPLAFONNEMENT_MD: float = 1.0
 YIELD_AF_PREMIER_ENFANT_REF_MD: float = 3.2  # cost at +0.16 BMAF
 YIELD_IR_PLAFOND_QF_MD_PER_MULT: float = 1.9  # cost per +1.0 multiplier above 1.0
-YIELD_IR_BAREME_MD_PER_PCT: float = 1.0  # reconciled from 0.95 -> budget_fr_sim_test rend.ir
+YIELD_IR_BAREME_MD_PER_PCT: float = shared_value("rend.ir")
 YIELD_PFU_MD_PER_PT: float = 0.45
-YIELD_TVA_NORMAL_MD_PER_PT: float = 7.5  # reconciled from 5.6 -> budget_fr_sim_test & tax_financing
-YIELD_COTIS_PATRONALES_MD_PER_PT: float = (
-    7.4  # reconciled from 7.8 -> budget_fr_sim_test rend.cotis
-)
-YIELD_CSG_ALL_BASES_MD_PER_PT: float = 17.0  # reconciled from 11.2 -> budget_fr_sim_test rend.csg
+YIELD_TVA_NORMAL_MD_PER_PT: float = shared_value("rend.tva_normal")
+YIELD_COTIS_PATRONALES_MD_PER_PT: float = shared_value("rend.cotis")
+YIELD_CSG_ALL_BASES_MD_PER_PT: float = shared_value("rend.csg")
 YIELD_ARE_MD_PER_PCT: float = 0.37
 # RGDU redesign (lever smic_rgdu_slope): the static cost is computed by
 # france_2040.macro.rgdu_cost from the sourced inputs below (decision 2026-12-22: linear relief
@@ -57,7 +60,7 @@ RGDU_SMIC_NET_MONTHLY_2023_EUR: float = 1_383.08  # SMIC net from 1 May 2023
 # General relief envelope, 2026 law: 75.4 Md EUR in 2024 (vie-publique 295634), 76.8 for 2025.
 RGDU_RELIEF_ENVELOPE_MD: float = 75.0
 YIELD_DMTO_MD_PER_PT: float = 0.138
-YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = 2.6  # matches budget_fr_sim_test rend.is
+YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = shared_value("rend.is")
 PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et moyens costing
 
 # ---------------------------------------------------------------------------------------------
@@ -68,8 +71,8 @@ EQUINOXE_SAVINGS_MD: float = 17.7
 # Gross direct pensions paid a year by monthly pension: up to 1,800 EUR, 2,000, 2,500, 3,000, 4,000
 # and above. DREES 2026 edition, chart 4a (end 2020), raised to 2026: docs/HOUSEHOLD_PENSION_CUTS.md
 EQUINOXE_PENSIONS_BY_BRACKET_MD: tuple[float, ...] = (121.1, 27.3, 66.3, 50.9, 54.3, 49.3)
-AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP: float = 4.95  # reconciled from 9.5 -> rend.age_legal.hausse
-AGE_LEGAL_COST_MD_PER_YEAR_DOWN: float = 3.90  # budget_fr_sim_test rend.age_legal.baisse
+AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP: float = shared_value("rend.age_legal.hausse")
+AGE_LEGAL_COST_MD_PER_YEAR_DOWN: float = shared_value("rend.age_legal.baisse")
 PENSION_INDEXATION_MD_PER_PP: float = 4.35  # reconciled from 8.2 (1 pp uniform on ~435 Md base)
 SWEDEN_COST_FACTOR: float = 0.45  # unsourced reduced-form Sweden PPM transition factor
 
@@ -90,15 +93,15 @@ FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive 
 IR_BEHAVIOURAL_EROSION_SHARE: float = 0.11
 PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
 # VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition).
-# VAT: share of the yield lost to extra fraud (budget_fr_sim_test comp.theta.tva), and share paid
+# VAT: share of the yield lost to extra fraud (read from budget_fr_sim_test), and share paid
 # back from the next year because pensions and benefits follow prices (IPP 2025, table A2.3).
 # CSG (decision 2026-12-24): total response 0.034 (Neisser 2021, at the rate after the rise) minus
 # 0.022 of lost work, already counted in GROWTH_EFFECT_RANGES. Same rule as income tax above.
-VAT_LEAKAGE_SHARE: float = 0.03
+VAT_LEAKAGE_SHARE: float = shared_value("comp.theta.tva")
 CSG_AVOIDANCE_SHARE: float = 0.012
 VAT_INDEXATION_CLAWBACK_SHARE: float = 0.20
 REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
-AGE_EROSION_SHARE: float = 0.20  # budget_fr_sim_test comp.offset.age_legal
+AGE_EROSION_SHARE: float = shared_value("comp.offset.age_legal")
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
 # Share of the gross saving lost that way (decision 2026-12-24, IPP Note 129, figure 1):
 BENEFIT_TAX_RETURN_SHARE: float = 0.21  # all pensions 21.3 %; also applied to an ARE cut
@@ -112,16 +115,18 @@ HIGH_PENSION_TAX_RETURN_SHARE: float = 0.32  # pensions above 3,000 EUR a month:
 HOUSING_FULL_INTENSITY_STARTS_PER_YEAR: int = 100_000
 
 # Low / central / high size of each effect, in % of GDP per unit of the lever, once in full effect.
-# A cut and a rise of the same tax have the same size and opposite signs. Tax, unemployment and
-# legal-age values: budget_fr_sim_test engine (2026-12-23). The other four: see the entries below.
+# A cut and a rise of the same tax have the same size and opposite signs. shared_growth_effect(...):
+# read from budget_fr_sim_test. The others: see the entries below. The corporate-tax value comes from
+# this repository's evidence review (docs/CORPORATE_TAX_EFFECT.md); budget_fr_sim_test uses 0.04.
 GROWTH_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
-    "cotis_patronales_delta": (0.11, 0.18, 0.29),  # per point
-    "csg_activite_delta": (0.14, 0.24, 0.38),  # per point, all bases
-    "tva_normal": (0.07, 0.12, 0.19),  # per point of the standard rate
-    "ir_bareme_delta": (0.015, 0.038, 0.069),  # per % of the income-tax schedule
+    "cotis_patronales_delta": shared_growth_effect("cotis_patronales", digits=2),  # per point
+    "csg_activite_delta": shared_growth_effect("csg", digits=2),  # per point, all bases
+    "tva_normal": shared_growth_effect("tva_normal", digits=2),  # per point of the standard rate
+    "ir_bareme_delta": shared_growth_effect("ir", digits=3),  # per % of the income-tax schedule
     "is_impots_prod": (0.04, 0.10, 0.20),  # per point (2.6 Md EUR)
-    "travail_assurance_chomage": (0.017, 0.032, 0.049),  # per % of generosity
-    "age_legal": (0.30, 0.50, 0.70),  # per year
+    # per % of generosity
+    "travail_assurance_chomage": shared_growth_effect("travail_assurance_chomage", digits=3),
+    "age_legal": shared_growth_effect("age_legal", digits=2),  # per year
     # Bozio-Wasmer (2024) central scenario, close to this design: "+9 460" FTE ("une neutralite en
     # emploi", ~+0.03 % of GDP) plus 2.7-5.5 Md EUR of extra wage bill from productivity, of
     # "ampleur incertaine" (at most ~0.1-0.2 % of GDP). 0.10 credits the first fully, the second in
@@ -133,7 +138,7 @@ GROWTH_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
 }
 
 # Read by macro/risk_premium.py (central slope and estimation range): single source.
-RISK_PREMIUM_DEFAULT_SLOPE_BP: float = 3.0
+RISK_PREMIUM_DEFAULT_SLOPE_BP: float = shared_value("dette.beta")
 # Share of the frontier AI productivity gain that France captures (macro/ai_productivity.py):
 # starting value, cap, and weight of each reform lever in the lift between the two. No source
 # identifies the weights: evidence and limits in docs/AI_CAPTURE.md.

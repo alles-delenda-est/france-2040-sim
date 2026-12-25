@@ -11,6 +11,7 @@ from france_2040.parameters import (  # noqa: F401
     PENSION_ALLOWANCE_REMOVAL_MD,
     PENSION_INDEXATION_MD_PER_PP,
 )
+from france_2040.shared_assumptions import shared_value
 
 # Canonical French metropolitan household perimeter (aligned with policyengine-fr 2025/2026)
 N_HOUSEHOLDS: int = 31_700_000
@@ -40,7 +41,7 @@ FINANCEMENT_MODES: tuple[FinancementMode, ...] = (
     "depenses",
 )
 
-# 2025/2026 consolidated Maastricht APU baseline anchors (Md EUR, budget_fr_sim_test E1-E12)
+# 2025/2026 consolidated Maastricht APU baseline anchors (Md EUR)
 GDP_2026_MD: float = 3_075.0
 # Gross Maastricht debt at the START of 2026 = end-2025 stock: 115.7 % of 2025 GDP (Insee,
 # comptes nationaux, 29 May 2026; 2025 GDP ~2,990 Md EUR from the 152.5 Md EUR = 5.1 % deficit)
@@ -59,12 +60,13 @@ REF_INFLATION: float = 0.020  # 2.0%/yr baseline CPI
 # - the PLF assumes a 10-year OAT of 4.2 % end-2026 / 4.3 % end-2027; TEC10 4.49 % (17 Dec 2026).
 # Short bills (BTF) issue lower, but are a small share of the stock. See docs/RISK_PREMIUM.md.
 RATE_STAR: float = 0.0375
-SPREAD_DEBT_RATIO_REF: float = 1.157  # debt ratio at which RATE_STAR applies (end-2025)
-DEBT_INERTIA_M: float = 8.45  # Average debt maturity (years)
+# Debt ratio at which RATE_STAR applies (end-2025). shared_value: read from budget_fr_sim_test.
+SPREAD_DEBT_RATIO_REF: float = shared_value("base.dette.ratio_2025") / 100.0
+DEBT_INERTIA_M: float = shared_value("dette.M")  # Average debt maturity (years)
 FISCAL_MULTIPLIER: float = 0.45  # short-run multiplier on discretionary consolidation
-EPS_DEMAND: float = 0.60
-EPS_OFFRE: float = 0.436
-DEMAND_PERSISTENCE_LAMBDA: float = 0.70
+EPS_DEMAND: float = shared_value("fisc.eps")  # budget balance per point of GDP, demand
+EPS_OFFRE: float = shared_value("fisc.eps_offre")  # same, for lasting effects on GDP
+DEMAND_PERSISTENCE_LAMBDA: float = shared_value("dem.lambda")
 
 # Household built land & real estate baseline (Insee Comptes de patrimoine)
 HOUSEHOLD_LAND_VALUE_MD: float = 4_221.0

@@ -31,6 +31,8 @@ from france_2040.parameters import (
     GROWTH_EFFECT_RANGES,
     VAT_INDEXATION_CLAWBACK_SHARE,
     VAT_LEAKAGE_SHARE,
+    YIELD_CSG_ALL_BASES_MD_PER_PT,
+    YIELD_TVA_NORMAL_MD_PER_PT,
 )
 
 TaxKind = Literal["tva", "tva_assiette", "csg"]
@@ -54,7 +56,7 @@ class TaxFinancingParams:
 
 
 TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
-    # VAT, standard 20 % rate. Yield: DG Trésor via budget_fr_sim_test params (7.5 Md/pt).
+    # VAT, standard 20 % rate. Yield: DG Trésor, read from budget_fr_sim_test (7.5 Md/pt).
     # That yield is already net of the VAT paid by public bodies (8.9 Md/pt gross).
     # Leakage: EU VAT compliance gap (EC DG TAXUD), 0.03. Clawback through pension and benefit
     # revaluation: IPP (June 2025) finds 21 % of the net yield of one point on all four rates at 0.80
@@ -63,7 +65,7 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
     # Incidence: policyengine-fr microsimulation, static (before the indexation offset).
     "tva": TaxFinancingParams(
         label="TVA (taux normal)",
-        yield_md_per_pt_2025=7.5,
+        yield_md_per_pt_2025=YIELD_TVA_NORMAL_MD_PER_PT,
         leakage_share=VAT_LEAKAGE_SHARE,
         indexation_clawback_share=VAT_INDEXATION_CLAWBACK_SHARE,
         sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1],
@@ -91,7 +93,9 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         yield_md_per_pt_2025=0.53,
         leakage_share=0.05,
         indexation_clawback_share=VAT_INDEXATION_CLAWBACK_SHARE,
-        sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1] * 0.53 / 7.5,
+        sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1]
+        * 0.53
+        / YIELD_TVA_NORMAL_MD_PER_PT,
         sigma_lag_years=5.0,
         validated_max_pts=100.0,
         incidence_pct_income_per_pt=(
@@ -115,7 +119,7 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
     # per point, lag 5 years. No CPI effect. Incidence: policyengine-fr, static.
     "csg": TaxFinancingParams(
         label="CSG (toutes assiettes)",
-        yield_md_per_pt_2025=17.0,
+        yield_md_per_pt_2025=YIELD_CSG_ALL_BASES_MD_PER_PT,
         leakage_share=CSG_AVOIDANCE_SHARE,
         indexation_clawback_share=0.0,
         sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["csg_activite_delta"][1],

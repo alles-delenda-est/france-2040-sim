@@ -12,6 +12,8 @@
   - `lvt_housing.py`: Mode (a) equal-yield & Mode (b) incremental LVT with exact post-capitalisation base solver & `absorption_loyers` coupled to PLU/ZAN deregulation.
   - `pensions.py`: Single-pocket `CapiModel` port + CPI-indexed transfers + ESA 2010 HLM/CDC financing classification + `2057–2075` macro solvency tail.
   - `apu_e1_e12.py`: 3-bloc Maastricht APU E1–E12 loop (`M = 8.45y`, `β = 3 bp/pt`) & exact cause decomposition (`< 1e-6`).
+- `src/france_2040/shared_assumptions.py`: economic values read from `budget_fr_sim_test`, their source (`data/economic-assumptions.json`, exact copy at a pinned commit). Never retype or edit them here: change them there, then `python -m france_2040.sync_shared_assumptions <commit>`.
+- `src/france_2040/engine_comparison.py`: the same simple reforms in both models; every difference is listed with its cause.
 - `web/`: React 19 + Vite 7 Campaign Atlas rendering the deterministic export (no Monte Carlo) and displaying T1/T2/T3 badges on every lever.
 - `web/src/decisions.json`: the decision register, shown on the Atlas and in `docs/METHODOLOGIE.md`.
 - `src/france_2040/doc_tables.py`: writes the result, assumption and decision tables in `docs/`.
