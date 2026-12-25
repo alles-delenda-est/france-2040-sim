@@ -44,7 +44,7 @@ export default function TransitionTaxPanel({ tax, bandLabel }) {
   const uncoveredYears = tax.years.filter((y, i) => (uncovered[i] ?? 0) > 0)
   const uncoveredTotal = uncovered.reduce((a, v) => a + (v > 0 ? v : 0), 0)
   const repaidTotal = (tax.uncovered_repaid_md_by_year ?? []).reduce((a, v) => a + v, 0)
-  // One decimal only when it matters: 20 %, but 1,2 %
+  // One decimal only when it matters: 20 %, but 0,3 %
   const pct = (share) => fmt(100 * share, Number.isInteger(Math.round(1000 * share) / 10) ? 0 : 1)
   return (
     <section className="transition-tax" aria-labelledby="transition-tax-title">

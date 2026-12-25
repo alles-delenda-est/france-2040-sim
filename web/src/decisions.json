@@ -148,7 +148,7 @@
     "choix": "Un effet bas, central et haut par réforme, avec sa source. Les hausses de TVA, de CSG et d'impôt sur le revenu freinent la croissance.",
     "raison": "Les anciennes valeurs n'étaient pas documentées, et seules les baisses d'impôt comptaient. Logement, énergie et immigration restent des hypothèses.",
     "doc": "GROWTH_EFFECTS.md",
-    "parametres": { "growth_vat": 0.12, "growth_csg": 0.24, "growth_cotis": 0.18, "growth_legal_age": 0.5, "growth_energy": 0.1, "growth_immigration": 0.2 }
+    "parametres": { "growth_vat": 0.12, "growth_cotis": 0.18, "growth_legal_age": 0.5, "growth_energy": 0.1, "growth_immigration": 0.2 }
   },
   {
     "date": "2026-12-23",
@@ -182,10 +182,10 @@
   {
     "date": "2026-12-24",
     "sujet": "Rendement net de la TVA et de la CSG",
-    "choix": "Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation fiscale, au lieu de 3 %.",
+    "choix": "Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation fiscale, au lieu de 3 %. (0,3 % depuis le 25 décembre : voir plus bas.)",
     "raison": "Le modèle déduisait déjà ces pertes pour la bascule chilienne, mais pas pour les autres hausses. L'Institut des politiques publiques trouve 21 % pour l'indexation. Pour la CSG, l'ancienne valeur comptait deux fois le travail en moins.",
     "doc": "TRANSITION_TAX_FINANCING.md",
-    "parametres": { "vat_indexation_clawback": 0.2, "vat_leakage": 0.03, "csg_avoidance": 0.012 }
+    "parametres": { "vat_indexation_clawback": 0.2, "vat_leakage": 0.03 }
   },
   {
     "date": "2026-12-24",
@@ -333,5 +333,13 @@
     "raison": "Les dividendes ont réagi deux fois moins à la baisse de 2018 qu'à la hausse de 2013. Même règle que notre autre simulateur. Avant, rien ne revenait après une baisse. Aucun paquet publié n'utilise ce levier.",
     "doc": "INCOME_TAX_RESPONSE.md",
     "parametres": { "pfu_behavioural_erosion": 0.35, "pfu_cut_return": 0.5 }
+  },
+  {
+    "date": "2026-12-25",
+    "sujet": "CSG : effet sur le travail",
+    "choix": "Un point de CSG en plus abaisse le PIB de 0,50 % à long terme, au lieu de 0,40 : 0,34 par les heures travaillées et 0,16 par les emplois. L'optimisation fiscale passe de 1,2 à 0,3 % du rendement (à confirmer).",
+    "raison": "Un salarié perd tout le point sur son salaire, même si 30 % de la recette vient des retraités et du capital. Le travail en moins étant davantage compté dans le PIB, il en reste moins à compter en optimisation. Même règle que notre autre simulateur. Aucune conclusion ne change : la dette du paquet complet en 2056 passe de 75 à 77 % du PIB.",
+    "doc": "GROWTH_EFFECTS.md",
+    "parametres": { "growth_csg": 0.34, "csg_avoidance": 0.003 }
   }
 ]

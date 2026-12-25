@@ -1,7 +1,7 @@
 """VAT and CSG are counted net wherever they appear: as levers, as the financing of a tax cut and
 as the financing of the Chile transition (docs/TRANSITION_TAX_FINANCING.md).
 
-VAT loses 3 % of its yield to fraud, and CSG 1.2 % to avoidance: the work lost to CSG is in the growth
+VAT loses 3 % of its yield to fraud, and CSG 0.3 % to avoidance: the work lost to CSG is in the growth
 effects, not here. VAT also raises prices, and the pensions and benefits indexed on them take back
 20 % of the yield from the following year.
 """
@@ -56,9 +56,9 @@ def test_vat_rise_worked_example():
 
 
 def test_csg_rise_loses_only_avoidance():
-    """+1.5 points, 2025 euros: 25.5 bn gross, 0.306 lost to avoidance; CSG does not raise prices."""
+    """+1.5 points, 2025 euros: 25.5 bn gross, 0.077 lost to avoidance; CSG does not raise prices."""
     _, tier2, _, _ = _flows({"csg_activite_delta": 1.5})
-    assert tier2["tax_leakage"] == pytest.approx(-0.306 * UP)
+    assert tier2["tax_leakage"] == pytest.approx(-0.0765 * UP)
     assert tier2["vat_indexation"] == 0.0
 
 
@@ -199,7 +199,7 @@ def test_the_household_table_receives_the_gross_points(monkeypatch):
     assert indexation_total_md(seen["vat_points"]) == pytest.approx(-tier2["vat_indexation"] / UP)
     assert indexation_total_md(seen["vat_points"]) == pytest.approx(5.041, abs=1e-3)
     call({"cotis_patronales_delta": -2.0}, {"cotis_patronales_delta": "csg"})
-    assert seen["levers"]["csg_activite_delta"] == pytest.approx(2 * 7.4 / 0.988 / 17.0, abs=1e-3)
+    assert seen["levers"]["csg_activite_delta"] == pytest.approx(2 * 7.4 / 0.997 / 17.0, abs=1e-3)
 
 
 def test_one_value_in_the_catalogue_and_in_the_model():

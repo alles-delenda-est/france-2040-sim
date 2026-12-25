@@ -156,7 +156,7 @@ def _preset(preset_id: str, **options) -> SimulationRequest:
 
 
 @pytest.mark.parametrize(
-    ("preset_id", "year"), [("consolidation_classique", 2052), ("choc_offre_etat", 2053)]
+    ("preset_id", "year"), [("consolidation_classique", 2051), ("choc_offre_etat", 2053)]
 )
 def test_no_discount_while_debt_keeps_rising(panel, preset_id, year):
     """Both lower debt by more than 10 points, but debt rises every year: full premium."""
@@ -193,18 +193,18 @@ def test_prudent_band_verdicts_and_weight_of_the_discount(monkeypatch, panel):
         return -result.apu_rows[-1].maastricht_balance_pct_gdp, result.is_solvent_2056
 
     flagship, chile = "paquet_complet_2040", "paquet_complet_variante_chili"
-    assert deficit_2056(flagship, "prudent") == (pytest.approx(4.42, abs=0.05), False)
-    assert deficit_2056(chile, "prudent") == (pytest.approx(6.98, abs=0.05), False)
+    assert deficit_2056(flagship, "prudent") == (pytest.approx(4.64, abs=0.05), False)
+    assert deficit_2056(chile, "prudent") == (pytest.approx(7.91, abs=0.05), False)
     assert "En bande prudente, elle ne stabilise pas la dette." in PRESET_BY_ID[chile].tagline
     for preset in (flagship, chile):
         for band in ("central", "ambitieux"):
             assert deficit_2056(preset, band)[1], (preset, band)
     # Reduced VAT rates pay for the switch: docs/RISK_PREMIUM.md, point 3
     paid = {"pension_transition_financement": "tva_assiette"}
-    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(5.5, abs=0.05), False)
+    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(6.0, abs=0.05), False)
     monkeypatch.setattr(simulator, "CREDIBLE_DEBT_CUT_PTS", 1e9)
-    assert deficit_2056(chile, "prudent") == (pytest.approx(8.06, abs=0.05), False)
-    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(6.6, abs=0.05), False)
+    assert deficit_2056(chile, "prudent") == (pytest.approx(8.69, abs=0.05), False)
+    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(7.2, abs=0.05), False)
 
 
 def test_a_restructured_debt_is_never_called_stabilised(monkeypatch, panel):
