@@ -3,6 +3,11 @@
 from __future__ import annotations
 
 from france_2040.config import N_HOUSEHOLDS
+from france_2040.parameters import (
+    CAPITAL_INCOME_SHARE_TOP_0_1,
+    CAPITAL_INCOME_TOTAL_MEUR,
+    IFI_YIELD_TARGET_MEUR,
+)
 
 from .base import CalibrationTables
 
@@ -42,17 +47,43 @@ class PublishedTablesAdapter:
                 "salaires_declares_meur": 1_045_000.0,
                 "pensions_brutes_meur": 435_000.0,
                 "sol_menages_meur": 4_221_000.0,
-                # Rental income declared on income-tax returns (revenus 2023), DGFiP statistics
-                # as reported by Moneyvox (Apr. 2024): ~30 Md EUR. IFI households declare
-                # 23,200 EUR of rental income on average, other households 500 EUR (DGFiP,
-                # IFI 2024, via Moneyvox). Secondary sources: to verify against DGFiP tables.
-                # Likely NET of charges; the bridge passes it to policyengine-fr as gross rents
-                # with no charges, so disposable income gets the net amount, but small
-                # landlords (micro-foncier) also get the 30 % allowance: their income tax is
-                # slightly understated (review 2026-12-21).
+                # Rental income declared on income-tax returns (revenus 2023): ~30 Md EUR NET
+                # taxable income (after the micro-foncier allowance or real charges, and after
+                # rental deficits), DGFiP Statistiques n°32 (2025). The bridge passes it to
+                # policyengine-fr as income under the real regime with no charges, so both the
+                # taxable and the disposable amount equal it (review 2026-12-22).
+                # IFI households declare 33,200 EUR of rental income on average (DGFiP
+                # Statistiques n°45, 2026, Tableau 2, revenus 2024; the 23,200 EUR once used
+                # came from a press summary).
                 "revenus_fonciers_meur": 30_000.0,
-                "revenus_fonciers_moyen_foyers_ifi_eur": 23_200.0,
-                "foyers_ifi": 186_000.0,
+                "revenus_fonciers_moyen_foyers_ifi_eur": 33_200.0,
+                # Capital income in policyengine-fr's PFU base (revenus_capital): dividends,
+                # interest and other RCM plus capital gains on securities declared to income
+                # tax, gross. DGFiP Statistiques n°41 (2025): RCM 53 -> 70 Md EUR and gains
+                # 15 -> 19 Md EUR (revenus 2023 -> 2024, the 2024 jump partly brought forward
+                # before the CDHR). 80 Md EUR, range 68-89. Exempt or imputed income (life
+                # insurance, PEA, regulated savings) is not in this base.
+                "revenus_capital_meur": CAPITAL_INCOME_TOTAL_MEUR,
+                # Shares by household gross income (France Strategie 2023: the top 0.1 % of
+                # foyers declare 62 % of dividends, the top 1 % 96 %; the top 0.01 % 70 % of
+                # ordinary securities gains; DGFiP Analyses n°8 / Insee FPS 2025: RCM = 47 %
+                # of the top 0.1 %'s declared income). Bottom 90 % gets the remaining 7 %.
+                "revenus_capital_part_top_0_1": CAPITAL_INCOME_SHARE_TOP_0_1,
+                "revenus_capital_part_p99_p99_9": 0.32,
+                "revenus_capital_part_p90_p99": 0.11,
+                # IFI 2024 (DGFiP Statistiques n°33, 2025): 186,094 foyers, 2,159 M EUR; share
+                # of foyers and mean IFI paid by net taxable base (1.3-2.57 / 2.57-5 / 5-10 /
+                # over 10 M EUR).
+                "foyers_ifi": 186_094.0,
+                "ifi_meur": IFI_YIELD_TARGET_MEUR,
+                "ifi_part_foyers_1_3_2_57m": 0.740,
+                "ifi_part_foyers_2_57_5m": 0.205,
+                "ifi_part_foyers_5_10m": 0.044,
+                "ifi_part_foyers_10m_plus": 0.0114,
+                "ifi_moyen_1_3_2_57m_eur": 5_336.0,
+                "ifi_moyen_2_57_5m_eur": 17_462.0,
+                "ifi_moyen_5_10m_eur": 49_124.0,
+                "ifi_moyen_10m_plus_eur": 168_878.0,
                 "ir_net_meur": 95_000.0,
                 "taxe_fonciere_meur": 31_129.0,
                 "thrs_meur": 3_017.0,

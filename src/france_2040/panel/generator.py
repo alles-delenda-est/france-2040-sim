@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
 
 from france_2040.adapters import CalibrationSourceAdapter, CalibrationTables, PublishedTablesAdapter
 from france_2040.config import N_SAMPLE, START_YEAR
+from france_2040.parameters import (
+    REAL_ESTATE_SHARE_HALF_WEALTH_EUR,
+    REAL_ESTATE_SHARE_MIDDLE,
+    REAL_ESTATE_SHARE_TOP_ASYMPTOTE,
+)
 
 from .allocation import ADOPTED_40K_STRATA
 from .raking import raked_weights_and_validate
@@ -112,6 +118,8 @@ class SyntheticPanel:
     revenus_capital: np.ndarray
     revenus_fonciers: np.ndarray
     patrimoine_net: np.ndarray
+    patrimoine_immobilier: np.ndarray
+    patrimoine_financier: np.ndarray
     valeur_terrain: np.ndarray
     age_ref: np.ndarray
     n_children: np.ndarray
@@ -184,6 +192,93 @@ def _calibrate_rental_income(
             hi = mid
     x = np.where(w_pos > 0.0, x0 ** (0.5 * (lo + hi)), 0.0)
     return x * (total_eur / float(np.sum(weights * x)))
+
+
+# Household gross-income fractiles for capital income, from the top: top 0.1 %, P99-P99.9,
+# P90-P99, bottom 90 % (lower bounds of the cumulative weight share).
+_CAPITAL_FRACTILE_FLOORS: tuple[float, ...] = (0.999, 0.99, 0.90, 0.0)
+
+
+def _calibrate_capital_income(
+    base: np.ndarray,
+    other_income: np.ndarray,
+    weights: np.ndarray,
+    *,
+    total_eur: float,
+    top_shares: tuple[float, float, float],
+) -> np.ndarray:
+    """Capital income with a given total and given shares for the top 0.1 %, P99-P99.9 and
+    P90-P99 of households by gross income (other income + capital income); the bottom 90 % get
+    the rest. Within each group it is proportional to ``base`` (the generator's draw), so the
+    ordering inside a group is kept. Groups depend on the result, so the scaling is iterated
+    until group membership stops changing."""
+    shares = (*top_shares, 1.0 - math.fsum(top_shares))
+    if not (np.isfinite(total_eur) and total_eur > 0.0) or min(shares) <= 1e-9:
+        raise ValueError("capital income needs a positive total and shares summing below 1")
+    if not (np.all(np.isfinite(base)) and np.all(base >= 0.0)):
+        raise ValueError("capital income base must be finite and non-negative")
+    if not np.all(np.isfinite(other_income)):
+        raise ValueError("other_income must be finite")
+    base_mass = float(np.sum(weights * base))
+    if base_mass <= 0.0:
+        raise ValueError("capital income base must have positive weighted sum")
+    total_w = float(np.sum(weights))
+    cap = base * (total_eur / base_mass)
+    group = np.full(base.size, -1, dtype=np.int64)
+    for _ in range(50):
+        order = np.argsort(other_income + cap, kind="mergesort")
+        # Weight share strictly below each household, so a household belongs to the group
+        # where its own weight starts.
+        below = np.empty(base.size, dtype=np.float64)
+        below[order] = (np.cumsum(weights[order]) - weights[order]) / total_w
+        floors = _CAPITAL_FRACTILE_FLOORS
+        new_group = np.select(
+            [below >= f for f in floors[:-1]], list(range(len(floors) - 1)), len(floors) - 1
+        )
+        if np.array_equal(new_group, group):
+            return cap
+        group = new_group
+        for g, share in enumerate(shares):
+            m = group == g
+            mass = float(np.sum(weights[m] * base[m]))
+            if mass <= 0.0:
+                raise ValueError(f"no capital income base in group {g} to carry its share")
+            cap = np.where(m, base * (share * total_eur / mass), cap)
+    raise RuntimeError("capital income calibration did not converge")
+
+
+def _split_real_estate_and_financial_wealth(
+    wealth: np.ndarray,
+    is_owner: np.ndarray,
+    *,
+    share_middle: float = REAL_ESTATE_SHARE_MIDDLE,
+    share_top: float = REAL_ESTATE_SHARE_TOP_ASYMPTOTE,
+    half_wealth_eur: float = REAL_ESTATE_SHARE_HALF_WEALTH_EUR,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Split net wealth into real-estate and financial/business wealth.
+
+    For owners, the real-estate share follows ``share_top + (share_middle - share_top) /
+    (1 + W / half_wealth_eur)``, so both components are strictly increasing in ``W`` and sum
+    identically to ``W``. Non-owners hold zero real estate and 100 % financial wealth.
+    """
+    if not (
+        0.0 < share_top <= share_middle <= 1.0
+        and np.isfinite(half_wealth_eur)
+        and half_wealth_eur > 0.0
+    ):
+        raise ValueError("invalid real-estate wealth share parameters")
+    w = np.asarray(wealth, dtype=np.float64)
+    if not (np.all(np.isfinite(w)) and np.all(w >= 0.0)):
+        raise ValueError("wealth must be finite and non-negative")
+    owner_mask = np.asarray(is_owner, dtype=bool)
+    s_re = np.where(
+        owner_mask,
+        share_top + (share_middle - share_top) / (1.0 + w / half_wealth_eur),
+        0.0,
+    )
+    re_wealth = s_re * w
+    fin_wealth = w - re_wealth
+    return re_wealth, fin_wealth
 
 
 def build_synthetic_panel(
@@ -323,9 +418,8 @@ def build_synthetic_panel(
         pension_retraite *= tables.macro_targets_2026["pensions_brutes_meur"] / raw_pen_meur
     # Household pensions are capped at the rule-based maximum (review 2026-12-21: before, a
     # retired household's whole earned income became pension, so the top 0.1 % averaged
-    # 598 kEUR a year of pensions). The excess is capital income -- top retirees live mainly on
-    # capital -- and the other pensions are rescaled so the national total is unchanged.
-    pension_excess = np.zeros(n_tot, dtype=np.float64)
+    # 598 kEUR a year of pensions). The other pensions are rescaled so the national total is
+    # unchanged; the excess is dropped (capital income is calibrated on its own, below).
     pen_target = tables.macro_targets_2026["pensions_brutes_meur"] * 1e6
     pen_cap = MAX_HOUSEHOLD_PENSION_EUR
     for _ in range(50):
@@ -333,7 +427,6 @@ def build_synthetic_panel(
         if float(np.sum(w_design * over)) < 1e-6 * pen_target:
             break
         pension_retraite = pension_retraite - over
-        pension_excess += over
         free = (pension_retraite > 0.0) & (pension_retraite < pen_cap)
         free_mass = float(np.sum(w_design[free] * pension_retraite[free]))
         if free_mass <= 0.0:
@@ -345,10 +438,6 @@ def build_synthetic_panel(
     else:
         raise RuntimeError("pension cap did not converge")
     pension_retraite = np.minimum(pension_retraite, pen_cap)
-    revenus_capital = (
-        np.maximum(income_eur * cap_share, 0.03 * np.maximum(wealth_eur - 120_000.0, 0.0) * 0.25)
-        + pension_excess
-    )
 
     # Tenure & spatial land stratum
     r_ten = rng.random(n_tot)
@@ -360,8 +449,19 @@ def build_synthetic_panel(
     ).astype(np.int32)
     is_tight_zone = rng.random(n_tot) < tables.tight_zone_share
 
-    # Land value: concentrated in owners; scaled to hit ~4,221 MdEUR household land base
-    raw_land = np.where(is_owner, 0.46 * wealth_eur, 0.0)
+    # Split net wealth into real-estate vs. financial/business assets (Insee HVP / DINA):
+    # land is keyed on real estate, and the shape of capital income on financial wealth.
+    patrimoine_immobilier, patrimoine_financier = _split_real_estate_and_financial_wealth(
+        wealth_eur, is_owner
+    )
+    # Shape of capital income within each income group; its level is calibrated below.
+    capital_base = np.maximum(
+        income_eur * cap_share,
+        0.03 * np.maximum(patrimoine_financier - 50_000.0, 0.0) * 0.25,
+    )
+
+    # Land value: concentrated in owners' real estate; scaled to hit ~4,221 MdEUR land base.
+    raw_land = patrimoine_immobilier.copy()
     raw_land_meur = float(np.sum(w_design * raw_land)) / 1e6
     if raw_land_meur > 0:
         raw_land *= tables.macro_targets_2026["sol_menages_meur"] / raw_land_meur
@@ -392,6 +492,22 @@ def build_synthetic_panel(
         top_mean_eur=tables.macro_targets_2026["revenus_fonciers_moyen_foyers_ifi_eur"],
         top_share=tables.macro_targets_2026["foyers_ifi"] / tables.n_households,
     )
+    # Capital income (the PFU base) to the DGFiP declared total and its concentration by
+    # household gross income, on the final weights (review 2026-12-22: before, a share of
+    # income plus the capped-pension excess gave 266 Md EUR, 14 % of it to the top 0.1 %,
+    # against ~80 Md EUR and ~50 %).
+    t = tables.macro_targets_2026
+    revenus_capital = _calibrate_capital_income(
+        capital_base,
+        salaire_brut + pension_retraite + revenus_fonciers,
+        raked_w,
+        total_eur=t["revenus_capital_meur"] * 1e6,
+        top_shares=(
+            t["revenus_capital_part_top_0_1"],
+            t["revenus_capital_part_p99_p99_9"],
+            t["revenus_capital_part_p90_p99"],
+        ),
+    )
 
     return SyntheticPanel(
         year=START_YEAR,
@@ -407,6 +523,8 @@ def build_synthetic_panel(
         revenus_capital=revenus_capital,
         revenus_fonciers=revenus_fonciers,
         patrimoine_net=wealth_eur,
+        patrimoine_immobilier=patrimoine_immobilier,
+        patrimoine_financier=patrimoine_financier,
         valeur_terrain=raw_land,
         age_ref=age_ref,
         n_children=n_children,

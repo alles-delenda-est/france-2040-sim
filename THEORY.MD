@@ -87,7 +87,7 @@ too small.
   zero inside general government" was true of the transfer, not of the gap it fills. Corrected, the switch stabilises debt in
   the central band, and the reason given for choosing Équinoxe 2025 on 18 December no longer holds as stated. First-year test: the switch costs
   the contributions that leave, no more. Calibrate only against GitHub `main`: a stale local copy had been used first.
-- **The top 0.1 % "gain" was a panel artefact.** Unrealistic pensions and rents hid taxes missing from the
+- **The top 0.1 % "gain" was mostly a panel artefact.** Unrealistic pensions and rents hid taxes missing from the
   panel; two errors had cancelled out. Fixing one alone made the result worse.
 - **Costings that depend on hourly pay need a full-time-equivalent distribution.** The minimum-wage lever
   was announced at 2.4 bn and really cost about 32 bn as first defined. It was redefined (about 2.1 bn).
@@ -105,6 +105,16 @@ too small.
   fitted with the 20.5 inside, so the two have to move together.
 - **Name a scenario for what it assumes.** The "prudent floor" removed every gain; once it also counted
   every cost, calling it prudent misled readers. It is now the very pessimistic case.
+- **Calibrate a tax to its payers and brackets, not just its total (2026-12-22).** The panel's capital
+  income was 3x too high (266 vs ~80 bn PFU base) yet concentrated only 14 % in the top 0.1 %; its IFI
+  hit 2.2 bn with 78,000 payers instead of 186,000, so the top 0.1 % by income paid 62 % instead of
+  ~23 %. Ranking deciles on Insee-concept disposable income (before property/wealth taxes) also kept
+  asset-rich, cash-poor households out of D1.
+- **Split real-estate and financial wealth (2026-12-23).** Keying land on `0.46 * wealth_eur` gave the
+  top 0.1 % ~80 % real estate. A declining real-estate share (`s_re = 0.20 + 0.55 / (1 + W / 3 M€)` for
+  owners) cuts top-0.1 % land from ~7.7 to ~3.2 M€ and reveals a mild regressive tilt at the very top,
+  shows that abolishing the IFI outweighs the land tax for large property owners, and what the household
+  table leaves out: company land (the rate is neutral for all owners together) and some income outside the PFU base.
 
 ## Open questions
 
@@ -113,8 +123,10 @@ too small.
   policyengine-fr's labour-supply responses could check the labour-tax values.
 - **AI:** should readers be able to vary the starting share (0.72)? Deferred, and less pressing now that AI gains are off by default.
 - **Household table:** it counts the pensions lost to a later legal age but not the wages earned instead, and
-  the panel has too many high pensions. Capital income, rents and IFI are not yet calibrated (PR `#26`). The main benefit
-  expected from the minimum-wage reform, better pay progression, is not modelled.
+  the panel has too many high pensions. Capital income, rents, IFI and wealth composition are now calibrated
+  to DGFiP and Insee; top wages remain overstated (about 1.2 M€ per household in the top 0.1 %, roughly twice the
+  tax data), and the CSG on income outside the PFU base is missing. The main benefit expected from the minimum-wage reform,
+  better pay progression, is not modelled.
 - **Crises:** the thresholds are choices, and the model says nothing about what a restructuring would do to the economy. A crisis at
   today's debt level, for political reasons, is not modelled. Nor are the Commission's stress tests.
 - **Final 2027 budget:** the path dates from before it was adopted. Update it once, in the shared file, with the Commission's spring forecast.

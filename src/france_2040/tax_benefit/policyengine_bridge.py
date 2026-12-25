@@ -15,7 +15,6 @@ from france_2040.panel.generator import SyntheticPanel
 from france_2040.parameters import (
     EMPLOYER_SSC_WAGE_PASS_THROUGH,
     EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS,
-    IFI_DECLARED_SHARE_OF_MARKET,
     IFI_LAND_SHARE_MAIN_RESIDENCE,
     IFI_LAND_SHARE_OTHER_PROPERTY,
     IFI_RENTAL_GROSS_YIELD,
@@ -105,33 +104,160 @@ def _property_market_values(panel: SyntheticPanel) -> tuple[np.ndarray, np.ndarr
     return rp, other
 
 
-def _property_tax_inputs(panel: SyntheticPanel) -> dict[str, np.ndarray]:
-    """Per-household property inputs for policyengine-fr, so the taxes an LVT swap replaces
-    are all present: IFI (declared values), transfer duties (DMTO, annualised) and the
-    second-home tax (THRS). The two are allocated to the published household totals:
-    policyengine-fr would compute DMTO on the IFI inputs, which are declared values (~1/3 of
-    market), so they are passed directly. DMTO is spread by market value: an expected annual
-    burden (~0.18 % of value, i.e. ~5.8 % duty x 3.1 % turnover), not the cash paid by movers.
-    THRS falls on other property above 50 kEUR, as in policyengine-fr's archetypes.
+# IFI 2024 brackets of net taxable base (EUR) and their keys in the published targets.
+_IFI_BRACKETS: tuple[tuple[float, float, str], ...] = (
+    (1_300_000.0, 2_570_000.0, "1_3_2_57m"),
+    (2_570_000.0, 5_000_000.0, "2_57_5m"),
+    (5_000_000.0, 10_000_000.0, "5_10m"),
+    (10_000_000.0, float("inf"), "10m_plus"),
+)
+_IFI_THRESHOLD_EUR = 1_300_000.0
+# Payers' bases start this far above a bracket floor: policyengine-fr stores inputs in float32
+# and recomputes the base, which could round a base a few cents above 1.3 M EUR down to it.
+_IFI_FLOOR_MARGIN_EUR = 100.0
+_IFI_MAIN_RESIDENCE_ABATEMENT = 0.30
+
+
+def _ifi_due(base: np.ndarray) -> np.ndarray:
+    """IFI on a net taxable base, as policyengine-fr computes it (CGI art. 977: barème from
+    0.8 M EUR once the base exceeds 1.3 M EUR, decote up to 1.4 M EUR; no 75 % income cap).
+    Used only to calibrate the bases; the bridge test checks it against the engine."""
+    b = np.asarray(base, dtype=np.float64)
+    tax = (
+        0.005 * np.clip(b - 800_000.0, 0.0, 500_000.0)
+        + 0.007 * np.clip(b - 1_300_000.0, 0.0, 1_270_000.0)
+        + 0.010 * np.clip(b - 2_570_000.0, 0.0, 2_430_000.0)
+        + 0.0125 * np.clip(b - 5_000_000.0, 0.0, 5_000_000.0)
+        + 0.015 * np.maximum(b - 10_000_000.0, 0.0)
+    )
+    decote = np.where(
+        (b > _IFI_THRESHOLD_EUR) & (b < 1_400_000.0), np.maximum(17_500.0 - 0.0125 * b, 0.0), 0.0
+    )
+    return np.where(b > _IFI_THRESHOLD_EUR, np.maximum(tax - decote, 0.0), 0.0)
+
+
+def _ifi_taxable_bases(
+    property_rank_value: np.ndarray, weights: np.ndarray, targets: dict[str, float]
+) -> np.ndarray:
+    """Net taxable IFI base per household, calibrated to DGFiP's IFI 2024 by bracket.
+
+    The ``foyers_ifi`` households with the most property pay; they are split into the four
+    DGFiP brackets of net taxable base by their published shares, in property order. Within a
+    bracket the base rises with property rank (a power curve between the bracket bounds; a
+    Pareto tail above 10 M EUR) whose parameter is set so the bracket's mean IFI equals the
+    mean DGFiP reports as paid. Calibrating to tax paid, not to the declared base, absorbs the
+    75 % income cap and gift reductions policyengine-fr does not model. Other households keep
+    their property value, scaled together below the threshold if needed (they pay no IFI).
     """
-    rp, other = _property_market_values(panel)
+    n_payers = float(targets["foyers_ifi"])
+    shares = np.array([targets[f"ifi_part_foyers_{k}"] for *_, k in _IFI_BRACKETS])
+    mean_tax = [float(targets[f"ifi_moyen_{k}_eur"]) for *_, k in _IFI_BRACKETS]
+    if not (n_payers > 0.0 and np.all(shares > 0.0) and min(mean_tax) > 0.0):
+        raise ValueError("IFI targets must be positive")
+    shares = shares / shares.sum()
+    value = np.maximum(np.asarray(property_rank_value, dtype=np.float64), 0.0)
+    if float(np.sum(weights[value > 0.0])) < n_payers:
+        raise ValueError("fewer households with property than IFI payers")
+
+    order = np.argsort(-value, kind="mergesort")
+    rank_mid = np.empty(value.size, dtype=np.float64)  # weighted households above, mid-point
+    rank_mid[order] = np.cumsum(weights[order]) - 0.5 * weights[order]
+    q = rank_mid / n_payers  # 0 = most property; payers have q < 1
+    base = np.zeros(value.size, dtype=np.float64)
+    hi_edge = 0.0
+    for j in range(len(_IFI_BRACKETS) - 1, -1, -1):  # from the top bracket down
+        lo_b, hi_b, key = _IFI_BRACKETS[j]
+        lo_edge, hi_edge = hi_edge, 1.0 if j == 0 else hi_edge + shares[j]
+        m = (q >= lo_edge) & (q < hi_edge)
+        if not np.any(m):
+            raise ValueError(f"no panel household in IFI bracket {key}")
+        u = np.clip(1.0 - (q[m] - lo_edge) / (hi_edge - lo_edge), 0.0, 1.0 - 1e-9)
+        wm = weights[m]
+
+        if np.isinf(hi_b):
+
+            def curve(t: float, u: np.ndarray = u, lo: float = lo_b) -> np.ndarray:
+                return (lo + _IFI_FLOOR_MARGIN_EUR) * (1.0 - u) ** (-1.0 / t)  # Pareto
+
+            t_lo, t_hi = 1.05, 60.0
+        else:
+
+            def curve(
+                t: float, u: np.ndarray = u, lo: float = lo_b, hi: float = hi_b
+            ) -> np.ndarray:
+                lo_m = lo + _IFI_FLOOR_MARGIN_EUR
+                return lo_m + (hi - lo_m) * u ** np.exp(t)  # power curve, exponent e^t
+
+            t_lo, t_hi = -8.0, 8.0
+
+        def mean_due(t: float, wm: np.ndarray = wm, curve=curve) -> float:
+            return float(np.sum(wm * _ifi_due(curve(t))) / np.sum(wm))
+
+        # Mean IFI falls as the parameter rises (bases pushed towards the bracket floor).
+        if not mean_due(t_hi) <= mean_tax[j] <= mean_due(t_lo):
+            raise ValueError(f"IFI bracket {key}: mean {mean_tax[j]:.0f} EUR unreachable")
+        for _ in range(100):
+            t_mid = 0.5 * (t_lo + t_hi)
+            if mean_due(t_mid) > mean_tax[j]:
+                t_lo = t_mid
+            else:
+                t_hi = t_mid
+        base[m] = curve(0.5 * (t_lo + t_hi))
+
+    payers = q < 1.0
+    others = ~payers
+    top_other = float(np.max(value[others])) if np.any(others) else 0.0
+    scale = min(1.0, 0.999 * _IFI_THRESHOLD_EUR / top_other) if top_other > 0.0 else 1.0
+    base[others] = value[others] * scale
+    return base
+
+
+def _property_tax_inputs(
+    panel: SyntheticPanel, rows: np.ndarray | None = None, weights: np.ndarray | None = None
+) -> dict[str, np.ndarray]:
+    """Per-household property inputs for policyengine-fr, so the taxes an LVT swap replaces
+    are all present: IFI (net taxable values), transfer duties (DMTO, annualised) and the
+    second-home tax (THRS). They are calibrated on ``rows`` with ``weights`` (the records the
+    engine runs, default the whole panel); other entries are 0.
+
+    IFI: see ``_ifi_taxable_bases`` (DGFiP 2024 payers and tax by bracket). DMTO and THRS are
+    allocated to their published household totals: DMTO by market value, as an expected annual
+    burden (~0.18 % of value, i.e. ~5.8 % duty x 3.1 % turnover), not the cash paid by movers;
+    THRS on other property above 50 kEUR, as in policyengine-fr's archetypes.
+    """
+    if (rows is None) != (weights is None):
+        raise ValueError("pass rows and their weights together (sample weights must be rescaled)")
+    rows = np.arange(panel.n_records) if rows is None else np.asarray(rows)
+    w = panel.weights if weights is None else np.asarray(weights, dtype=np.float64)
+    if w.shape != rows.shape:
+        raise ValueError("weights must have one entry per row")
+    rp_all, other_all = _property_market_values(panel)
+    rp, other = rp_all[rows], other_all[rows]
     targets = PublishedTablesAdapter().load_tables().macro_targets_2026
     for key in ("dmto_meur", "thrs_meur"):
         if not targets.get(key, 0.0) > 0.0:
             raise ValueError(f"published target {key!r} missing or not positive")
-    w = panel.weights
     market = rp + other
     second_homes = np.where(other > _THRS_MIN_OTHER_PROPERTY_EUR, other, 0.0)
     bases = (float(np.sum(w * market)), float(np.sum(w * second_homes)))
     if min(bases) <= 0.0:
         raise ValueError("panel has no property to carry DMTO or THRS")
-    dmto = targets["dmto_meur"] * 1e6 * market / bases[0]
-    thrs = targets["thrs_meur"] * 1e6 * second_homes / bases[1]
+    # IFI base at market value (main residence after its 30 % abatement), then calibrated;
+    # both inputs are scaled by the same factor so policyengine-fr rebuilds the same base.
+    ifi_market = (1.0 - _IFI_MAIN_RESIDENCE_ABATEMENT) * rp + other
+    taxable = _ifi_taxable_bases(ifi_market, w, targets)
+    factor = np.divide(taxable, ifi_market, out=np.zeros_like(taxable), where=ifi_market > 0.0)
+
+    def full(x: np.ndarray) -> np.ndarray:
+        out = np.zeros(panel.n_records, dtype=np.float64)
+        out[rows] = x
+        return out
+
     return {
-        "ifi_rp": IFI_DECLARED_SHARE_OF_MARKET * rp,
-        "ifi_other": IFI_DECLARED_SHARE_OF_MARKET * other,
-        "dmto": dmto,
-        "thrs": thrs,
+        "ifi_rp": full(factor * rp),
+        "ifi_other": full(factor * other),
+        "dmto": full(targets["dmto_meur"] * 1e6 * market / bases[0]),
+        "thrs": full(targets["thrs_meur"] * 1e6 * second_homes / bases[1]),
     }
 
 
@@ -199,9 +325,11 @@ COVERAGE_NOTE = (
     "surtout les allègements entre niveaux de salaire) transmise aux salaires nets (hypothèse, voir le catalogue des paramètres). Déciles de niveau de vie (revenu disponible par unité de "
     "consommation, seuils calculés sur les personnes ; classement et dénominateurs des % sur le "
     "revenu disponible au sens de l'Insee, avant impôts fonciers et IFI, dont les variations "
-    "restent incluses dans l'impact de la réforme). L'IFI du panel reproduit le rendement "
-    "(2,2 Md€) avec trop peu de redevables trop riches : l'effet de sa suppression est "
-    "surestimé en haut de la distribution."
+    "restent incluses dans l'impact de la réforme). Revenus du capital : base du PFU "
+    "déclarée (~80 Md€, concentration DGFiP), hors revenus exonérés (assurance-vie, PEA, "
+    "livrets). IFI calé sur la DGFiP 2024 (186 000 redevables, 2,2 Md€, impôt moyen par "
+    "tranche). Limite connue : les plus hauts salaires du panel sont probablement surestimés, "
+    "ce qui réduit un peu la part de revenu perdue en haut de la distribution."
 )
 
 
@@ -471,7 +599,7 @@ def compute_panel_incidence_with_policyengine(
     is_tail_sub = panel.is_modelled_tail[idx]
 
     y_str = str(year)
-    prop = _property_tax_inputs(panel)
+    prop = _property_tax_inputs(panel, idx, w_sub)
     n_sub = idx.size
     uc = np.zeros(n_sub, dtype=np.float64)
     n_persons = np.zeros(n_sub, dtype=np.float64)
@@ -548,7 +676,11 @@ def compute_panel_incidence_with_policyengine(
         foyers[fid] = {
             "declarants": adult_ids,
             "personnes_a_charge": child_ids,
+            # The panel's rents are DGFiP's net taxable amount: pass them under the real
+            # regime with no charges, so taxable = disposable = that amount (the default micro
+            # regime would take another 30 % off).
             "revenus_fonciers_bruts": {y_str: float(panel.revenus_fonciers[k])},
+            "regime_micro_foncier": {y_str: False},
             # Property wealth, so IFI is computed (and its abolition in S2_IFI/S3_IFI counts).
             "patrimoine_immobilier_residence_principale": {y_str: float(prop["ifi_rp"][k])},
             "patrimoine_immobilier_autre": {y_str: float(prop["ifi_other"][k])},
@@ -717,7 +849,7 @@ def compute_panel_incidence_with_policyengine(
 
     # VAT: the incidence table (% of disposable income per point, by niveau-de-vie decile) gives
     # the pattern across deciles; its total is scaled to the households' part of the budget yield
-    # (on the panel the raw table alone gives ~59 % of the yield, against 75.8 %).
+    # (on the panel the raw table alone gives ~54 % of the yield, against 75.8 %).
     vat_pct_per_pt = np.asarray(params_for("tva").incidence_pct_income_per_pt, dtype=np.float64)
     vat_raw_per_pt = (vat_pct_per_pt[decile_idx] / 100.0) * np.maximum(ndv_insee, 0.0)
     raw_total_md = float(np.sum(w_sub * vat_raw_per_pt)) / 1e9

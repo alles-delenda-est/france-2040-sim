@@ -107,10 +107,9 @@
   {
     "date": "2026-12-21",
     "sujet": "Ménages les plus aisés",
-    "choix": "Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés.",
-    "raison": "Le gain affiché pour les 0,1 % les plus aisés venait d'un défaut du panel, pas de la réforme.",
-    "doc": "METHODOLOGIE.md",
-    "parametres": { "ifi_declared_share_of_market": 0.345 }
+    "choix": "Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés. (IFI recalé par tranche le 25 décembre : voir plus bas.)",
+    "raison": "Le gain affiché pour les 0,1 % les plus aisés venait en grande partie d'un défaut du panel. (Un petit gain subsiste dans « Choc d'offre » : voir plus bas.)",
+    "doc": "METHODOLOGIE.md"
   },
   {
     "date": "2026-12-22",
@@ -341,5 +340,18 @@
     "raison": "Un salarié perd tout le point sur son salaire, même si 30 % de la recette vient des retraités et du capital. Le travail en moins étant davantage compté dans le PIB, il en reste moins à compter en optimisation. Même calcul que notre autre simulateur, sans sa simulation des ménages. Avec la trajectoire par défaut, aucune conclusion ne change : la dette du paquet complet en 2056 passe de 75 à 77 % du PIB, et certaines dates de crise avancent d'un ou deux ans. En revanche, dans le scénario très pessimiste mesuré contre le plan du gouvernement, le paquet complet ne stabilise plus la dette, de peu.",
     "doc": "GROWTH_EFFECTS.md",
     "parametres": { "growth_csg": 0.34, "csg_avoidance": 0.003 }
+  },
+  {
+    "date": "2026-12-25",
+    "sujet": "Panel de ménages : capital, loyers, IFI et patrimoine (à confirmer)",
+    "choix": "Revenus du capital calés sur 80 Md€ (base PFU, 50 % aux 0,1 %), loyers passés au régime réel (30 Md€ nets), IFI calé par tranche (186 094 foyers, 2 159 M€) et patrimoine séparé entre immobilier et financier (asymptote immobilière 20 %).",
+    "raison": "Le panel portait 266 Md€ de revenus du capital et ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total. Les plus grandes fortunes étant surtout financières, la taxe sur le sol leur prend moins qu'affiché avant : les 0,1 % les plus aisés perdent 1,1 % de leur revenu avec le paquet complet, au lieu de 3,9 %, et gagnent 0,1 % avec « Choc d'offre », surtout parce que l'IFI y est supprimé.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": {
+      "ifi_rendement_cible": 2159.0,
+      "revenus_capital_total": 80.0,
+      "revenus_capital_part_top_0_1": 0.5,
+      "part_immobilier_haut_patrimoine": 0.2
+    }
   }
 ]
