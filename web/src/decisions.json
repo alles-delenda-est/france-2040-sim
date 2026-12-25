@@ -263,7 +263,7 @@
     "date": "2026-12-24",
     "sujet": "Une seule trajectoire sans réforme",
     "choix": "La même que dans notre autre simulateur, année par année. Déficits de la Commission jusqu'en 2028 (5,5, 5,4 et 5,7 % du PIB), puis coût du vieillissement, et autres dépenses en hausse de 0,03 point de PIB par an. Croissance de 1,05 % et inflation de 1,85 % à partir de 2028.",
-    "raison": "Les deux sites montraient deux avenirs différents pour le même pays. Sans réforme, la dette atteint maintenant 150 % du PIB en 2036 et 171 % en 2040, au lieu de 142 et 155 %.",
+    "raison": "Les deux sites montraient deux avenirs différents pour le même pays. Sans réforme, la dette atteint maintenant 150 % du PIB en 2036 et 171 % en 2040, au lieu de 142 et 155 %. (151 et 173 % depuis le 25 décembre : voir plus bas.)",
     "doc": "DECISION_NO_REFORM_PATH.md",
     "constantes": { "REF_REAL_GROWTH": 0.0105, "REF_INFLATION": 0.0185 }
   },
@@ -311,5 +311,12 @@
     "raison": "Les dépenses publiques de santé sont d'environ 268 Md€ : 1 % ne peut pas en valoir 6. En bande prudente, le paquet complet et la variante chilienne ne stabilisent plus la dette.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "tier3_ondam_pp": 2.752534 }
+  },
+  {
+    "date": "2026-12-25",
+    "sujet": "Taxes sur les carburants et le gaz",
+    "choix": "Sans réforme, leurs recettes baissent peu à peu : 0,3 point de PIB de moins en 2040 et 0,5 en 2050, comme dans notre autre simulateur.",
+    "raison": "Les voitures et le chauffage passent à l'électricité. Garder ces recettes constantes cachait une partie du problème. Le paquet complet stabilise toujours la dette en bande centrale, mais il a besoin d'environ 80 % des économies supposées, au lieu de 63.",
+    "doc": "REFERENCE_PATH.md"
   }
 ]

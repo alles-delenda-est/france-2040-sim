@@ -57,29 +57,29 @@ ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible bu
 
 | Scenario | Option | Φ | AI gain 2040, % GDP | Debt 2040, % GDP | Debt 2056, % GDP |
 |---|---|---|---|---|---|
-| Supply shock | no effect | 0.62 | 1.80 | 136.3 | 203.9 |
-| | **central** | 0.74 | 2.16 | 134.4 | 195.8 |
-| | high | 0.77 | 2.24 | 134.0 | 194.2 |
-| Full package | no effect | 0.62 | 1.80 | 84.0 | 43.2 |
-| | **central** | 0.79 | 2.30 | 81.8 | 37.3 |
-| | high | 0.83 | 2.40 | 81.4 | 36.1 |
+| Supply shock | no effect | 0.62 | 1.80 | 138.6 | 219.7 |
+| | **central** | 0.74 | 2.16 | 136.7 | 211.2 |
+| | high | 0.77 | 2.24 | 136.3 | 209.4 |
+| Full package | no effect | 0.62 | 1.80 | 86.1 | 53.1 |
+| | **central** | 0.79 | 2.30 | 84.0 | 47.2 |
+| | high | 0.83 | 2.40 | 83.5 | 46.0 |
 
 The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040 debt moves by about 2 points and 2056 debt
 by up to 10. **No conclusion depends on it**, in any band.
 
 **Counting AI gains at all matters more than their size.** They lower the full package's 2040 debt by about 10 points, and the share of the assumed
-savings it needs from 63 to 27 %. In the prudent band they decide the verdict: it stabilises debt with them, not without. They delay the restructuring without reform from 2049 to 2052.
+savings it needs from 80 to 44 %. In the prudent band it does not stabilise debt, with or without them. They delay the restructuring without reform from 2049 to 2051.
 
 **The starting value moves the no-reform path too.** Debt in 2040, central band, % of GDP
-(computed on 2026-12-24; the health-saving correction of the next day adds 2 points to the supply shock and 4 to 5 to the packages, and leaves the ranges as they are):
+(computed on 2026-12-25):
 
 | Result | Starting value 0.50 | 0.62 | 0.83 | Range | Range of the options, no effect to high |
 |---|---|---|---|---|---|
-| No reform | 162.3 | 160.2 | 156.7 | 5.6 | — |
-| Supply shock | 133.4 | 132.5 | 131.0 | 2.4 | 2.3 |
-| Supply shock, gap to no reform | 28.9 | 27.7 | 25.7 | 3.2 | 2.3 |
-| Full package | 77.7 | 77.3 | 76.7 | 1.0 | 2.5 |
-| Chile variant | 110.2 | 109.8 | 109.0 | 1.2 | 2.8 |
+| No reform | 164.7 | 162.7 | 159.1 | 5.6 | — |
+| Supply shock | 137.6 | 136.7 | 135.2 | 2.4 | 2.3 |
+| Supply shock, gap to no reform | 27.1 | 25.9 | 23.9 | 3.2 | 2.3 |
+| Full package | 84.3 | 84.0 | 83.3 | 1.0 | 2.6 |
+| Chile variant | 117.1 | 116.7 | 115.9 | 1.2 | 2.8 |
 
 The Atlas says this but does not offer the starting value as an option yet.
 

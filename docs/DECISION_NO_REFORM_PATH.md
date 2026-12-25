@@ -3,7 +3,10 @@
 **Status: decided by Patrick on 24 December 2026, all six choices as proposed. In place in both simulators and in CapiModel's crisis rule.**
 Current figures are in [METHODOLOGIE](METHODOLOGIE.md), section 2. The rest of this page is the note he decided on; "today" means before the change.
 
-**What differs from the test runs below, now that it is built:**
+**Since 25 December, the path also counts the slow loss of fuel and gas taxes** (decided for the budget simulator, `#103`): debt without reform is 150.7 % of GDP in 2036 and
+173.4 % in 2040, and the restructuring comes in 2049, or 2043 if markets panic ([REFERENCE_PATH](REFERENCE_PATH.md)). The figures below date from the day before.
+
+**What differed from the test runs below, once it was built:**
 
 | | Test runs | **Built** | Why |
 |---|---|---|---|
