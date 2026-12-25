@@ -80,8 +80,9 @@ export default function MethodSummary({ parameters, flagship }) {
               handicapés, absentes du panel, n&apos;y figurent pas.
             </li>
             <li>
-              Les gains de l&apos;IA ne sont comptés que si vous le demandez. Leur ampleur et la part qu&apos;en capte la France sont des hypothèses, comme{' '}
-              {assumptions} des {catalogue.length} paramètres du catalogue.
+              Les gains de l&apos;IA ne sont comptés que si vous le demandez. Leur ampleur est une hypothèse, comme{' '}
+              {assumptions} des {catalogue.length} paramètres du catalogue. La part qu&apos;en obtient la France est calculée
+              à partir d&apos;un graphique de l&apos;OCDE.
             </li>
             <li>
               Le modèle suppose que les prêteurs s&apos;arrêtent à partir d&apos;un certain niveau de dette ou de taux. Ces

@@ -29,7 +29,7 @@ AI_FRONTIER_PEAK_PP: dict[EpistemicBand, float] = {
 
 PHI_STATUS_QUO: float = AI_CAPTURE_STATUS_QUO
 # Upper bound on capture (assumption, < 1.0: docs/AI_CAPTURE.md). It is a cap, not a target: with the
-# levers as wired since 2026-12-22 (RGDU excluded), the highest reachable rate is ~0.81.
+# levers as wired since 2026-12-22 (RGDU excluded), the highest reachable rate is ~0.83.
 PHI_CEILING: float = AI_CAPTURE_CEILING
 
 # How far the reform levers move the capture rate. No source identifies the weights, so readers
@@ -73,7 +73,7 @@ def compute_capture_rate_phi(
     epl_reform: float,
     preset: AiCapturePreset = DEFAULT_AI_CAPTURE,
 ) -> float:
-    """Compute French capture rate Φ ∈ [0.62, 0.85] without double-counting EPL.
+    """Compute French capture rate Φ ∈ [0.72, 0.85] without double-counting EPL.
 
     Weights: product/energy/datacenter deregulation (#24) 0.50, EPL (#10) 0.325, unemployment
     insurance (#11) 0 since 2026-12-23 (no evidence found; its 0.175 moved to EPL, which has the
@@ -85,7 +85,7 @@ def compute_capture_rate_phi(
     (``GROWTH_EFFECT_RANGES``), so counting it here too would double-count.
 
     The RGDU's former weight (0.175 of the lift) is deliberately NOT moved to another lever, so the
-    highest rate the simulator can reach is 0.62 + 0.23 x 0.825 = 0.81, below ``PHI_CEILING``.
+    highest rate the simulator can reach is 0.72 + 0.13 x 0.825 = 0.83, below ``PHI_CEILING``.
     The argument is kept for sensitivity runs.
 
     ``preset`` scales the whole lift (see ``AI_CAPTURE_LIFT_MULTIPLIER``).

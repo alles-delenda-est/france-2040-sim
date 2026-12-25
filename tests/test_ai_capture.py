@@ -29,16 +29,16 @@ def _phi(levers, option):
     return compute_capture_rate_phi(**ai_capture_scores(levers), preset=option)
 
 
-# Worked examples, by hand: 0.62 + 0.23 x multiplier x (0.50 D + 0.325 E)
+# Worked examples, by hand: 0.72 + 0.13 x multiplier x (0.50 D + 0.325 E)
 @pytest.mark.parametrize(
     ("preset_id", "option", "expected"),
     [
-        ("statu_quo", "haute", 0.62),
-        ("choc_offre_etat", "nulle", 0.62),
-        ("choc_offre_etat", "centrale", 0.743625),  # lift 0.50 x 0.75 + 0.325 x 0.50 = 0.5375
-        ("choc_offre_etat", "haute", 0.769848),  # lift 0.5375 / 0.825
-        ("paquet_complet_2040", "centrale", 0.791063),  # lift 0.50 + 0.325 x 0.75 = 0.74375
-        ("paquet_complet_2040", "haute", 0.827348),
+        ("statu_quo", "haute", 0.72),
+        ("choc_offre_etat", "nulle", 0.72),
+        ("choc_offre_etat", "centrale", 0.789875),  # lift 0.50 x 0.75 + 0.325 x 0.50 = 0.5375
+        ("choc_offre_etat", "haute", 0.804697),  # lift 0.5375 / 0.825
+        ("paquet_complet_2040", "centrale", 0.816688),  # lift 0.50 + 0.325 x 0.75 = 0.74375
+        ("paquet_complet_2040", "haute", 0.837197),
     ],
 )
 def test_capture_rate_worked_examples(preset_id, option, expected):
@@ -48,7 +48,7 @@ def test_capture_rate_worked_examples(preset_id, option, expected):
 def test_high_option_reaches_the_ceiling_only_at_full_strength():
     full = {"energie_deregulation": 1.0, "travail_licenciement": 1.0}
     assert _phi(full, "haute") == pytest.approx(PHI_CEILING)
-    assert _phi(full, "centrale") == pytest.approx(0.80975)
+    assert _phi(full, "centrale") == pytest.approx(0.82725)
     assert _phi(full, "nulle") == pytest.approx(PHI_STATUS_QUO)
 
 
@@ -94,10 +94,11 @@ def test_unknown_option_is_refused_and_reference_follows_the_request(panel):
 def test_capture_parameters_are_catalogued_as_assumptions():
     ids = ("status_quo", "ceiling", "weight_dereg", "weight_are", "weight_epl")
     entries = [PARAMETER_BY_ID[f"ai_capture_{i}"] for i in ids]
+    # The starting value is an OECD ratio; the rest has no source
+    assert [e.epistemic_status for e in entries] == ["sourced"] + 4 * ["assumption"]
     for e in entries:
-        assert e.epistemic_status == "assumption"
         assert e.bounds[0] <= e.value <= e.bounds[1]
-    assert [e.value for e in entries] == [0.62, 0.85, 0.50, 0.0, 0.325]
+    assert [e.value for e in entries] == [0.72, 0.85, 0.50, 0.0, 0.325]
     assert set(AI_CAPTURE_LABELS) == set(AI_CAPTURE_LIFT_MULTIPLIER)
 
 
@@ -111,8 +112,8 @@ def test_presets_set_unemployment_insurance_and_employment_protection_alike():
 def test_each_lever_uses_its_own_weight():
     """Unequal intensities, so swapping #10 and #11 (equal in every preset) would be caught."""
     levers = {"travail_assurance_chomage": -5.0, "travail_licenciement": 1.0}
-    # 0.62 + 0.23 x (0 x 0.25 + 0.325 x 1.0)
-    assert _phi(levers, "centrale") == pytest.approx(0.69475)
+    # 0.72 + 0.13 x (0 x 0.25 + 0.325 x 1.0)
+    assert _phi(levers, "centrale") == pytest.approx(0.76225)
 
 
 def test_reference_must_use_the_same_option(panel):
@@ -134,7 +135,7 @@ def test_export_shows_every_band_and_option():
     for band, options in sens.items():
         assert list(options) == ["nulle", "centrale", "haute"]
         rates = [o["capture_rate"] for o in options.values()]
-        assert rates == pytest.approx([0.62, 0.743625, 0.769848], abs=1e-6)
+        assert rates == pytest.approx([0.72, 0.789875, 0.804697], abs=1e-6)
         gains = [o["ai_gain_2040_pct"] for o in options.values()]
         assert gains[0] < gains[1] < gains[2]
         # The central option is the scenario shown when the reader counts AI gains

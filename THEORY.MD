@@ -91,8 +91,8 @@ too small.
   panel; two errors had cancelled out. Fixing one alone made the result worse.
 - **Costings that depend on hourly pay need a full-time-equivalent distribution.** The minimum-wage lever
   was announced at 2.4 bn and really cost about 32 bn as first defined. It was redefined (about 2.1 bn).
-- **AI capture is an assumption, not a finding.** No source gives the share of AI gains France captures,
-  or how reforms raise it. Employment protection has the best evidence, so it took over the weight of
+- **AI capture is mostly an assumption.** The OECD gives France 72 % of the US gains (since 2026-12-25), but no source says
+  how reforms raise that share. Employment protection has the best evidence, so it took over the weight of
   unemployment insurance, which has none.
 - **A tax cannot be good for growth when cut and neutral when raised (2026-12-23).** The first growth
   coefficients were undocumented and one-sided: cuts raised GDP, VAT and CSG rises cost nothing, and the
@@ -111,7 +111,7 @@ too small.
 - **Growth coefficients:** housing (0.08), energy (0.10) and immigration (0.20) are mostly assumptions, chosen by
   Patrick. Energy and immigration still have no checkable unit.
   policyengine-fr's labour-supply responses could check the labour-tax values.
-- **AI:** should readers be able to vary the starting share (0.62)? Deferred, and less pressing now that AI gains are off by default.
+- **AI:** should readers be able to vary the starting share (0.72)? Deferred, and less pressing now that AI gains are off by default.
 - **Household table:** it counts the pensions lost to a later legal age but not the wages earned instead, and
   the panel has too many high pensions. Capital income, rents and IFI are not yet calibrated (PR `#26`). The main benefit
   expected from the minimum-wage reform, better pay progression, is not modelled.

@@ -99,7 +99,7 @@ Every tax-cut lever (#3, #5, #6, #8, #9, #12, #19, #23) carries an explicit `fin
      - **Central:** `+0.30 pp/yr` TFP peak (~3% cumulative level gain, OECD/Bergeaud/IMF European midpoint)
      - **Ambitieux:** `+0.65 pp/yr` TFP peak (~6.5% cumulative level gain, OECD G7 rapid-adoption upper bound)
      - **AI = 0 toggle:** hard zero-AI floor.
-   - Capture rate $\Phi$ starts at `0.62` and is capped at `0.85` (assumption; never `1.0`), raised by energy/compute/product-market deregulation (#24, weight 0.50) and EPL reform (#10, 0.325); unemployment insurance (#11) has no weight since 2026-12-23 (no evidence found); the RGDU redesign (#12) has no capture effect since 2026-12-22 (plausible but unquantified, and already counted in its labour-wedge effect). The RGDU weight is not reassigned, so the levers can reach at most ~`0.81`. No source identifies these weights; readers see low / central / high options (`docs/AI_CAPTURE.md`).
+   - Capture rate $\Phi$ starts at `0.72` (OECD ratio of France to the United States, since 2026-12-25; `0.62` before) and is capped at `0.85` (assumption; never `1.0`), raised by energy/compute/product-market deregulation (#24, weight 0.50) and EPL reform (#10, 0.325); unemployment insurance (#11) has no weight since 2026-12-23 (no evidence found); the RGDU redesign (#12) has no capture effect since 2026-12-22 (plausible but unquantified, and already counted in its labour-wedge effect). The RGDU weight is not reassigned, so the levers can reach at most ~`0.83`. No source identifies these weights; readers see low / central / high options (`docs/AI_CAPTURE.md`).
 
 ---
 

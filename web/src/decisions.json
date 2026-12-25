@@ -175,10 +175,9 @@
   {
     "date": "2026-12-23",
     "sujet": "Part des gains de l'IA captée sans réforme",
-    "choix": "Reste à 62 %. Laisser le lecteur la faire varier est reporté.",
+    "choix": "Reste à 62 %. Laisser le lecteur la faire varier est reporté. (Relevée à 72 % le 25 décembre : voir plus bas.)",
     "raison": "Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés.",
-    "doc": "AI_CAPTURE.md",
-    "parametres": { "ai_capture_status_quo": 0.62 }
+    "doc": "AI_CAPTURE.md"
   },
   {
     "date": "2026-12-24",
@@ -318,5 +317,13 @@
     "choix": "Sans réforme, leurs recettes baissent peu à peu : 0,3 point de PIB de moins en 2040 et 0,5 en 2050, comme dans notre autre simulateur.",
     "raison": "Les voitures et le chauffage passent à l'électricité. Garder ces recettes constantes cachait une partie du problème. Le paquet complet stabilise toujours la dette en bande centrale, mais il a besoin d'environ 80 % des économies supposées, au lieu de 63.",
     "doc": "REFERENCE_PATH.md"
+  },
+  {
+    "date": "2026-12-25",
+    "sujet": "Part des gains de l'IA : 72 %",
+    "choix": "Sans réforme, la France obtient 72 % des gains de productivité que l'IA apporte au pays le plus avancé (62 à 82 %), au lieu de 62 %. Même valeur dans notre autre simulateur.",
+    "raison": "C'est le rapport entre les gains attendus en France et aux États-Unis, calculé à partir d'un graphique de l'OCDE. L'ancienne valeur n'avait pas de source. Cela ne change que les résultats avec l'option IA.",
+    "doc": "AI_CAPTURE.md",
+    "parametres": { "ai_capture_status_quo": 0.72 }
   }
 ]

@@ -162,7 +162,7 @@ Balance / debt, % of GDP.
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
 this case. In the central and ambitious bands, all four do. In the prudent band, none does: the deficit in 2056 is between 5.3 and
-7.0 % of GDP, for a limit of 3 %. With AI gains counted, still none does (4.3 to 5.1 %).
+7.0 % of GDP, for a limit of 3 %. With AI gains counted, still none does (4.2 to 5.1 %).
 
 The tax is needed until 2044. After that the levies on funded capital cover the whole cost.
 

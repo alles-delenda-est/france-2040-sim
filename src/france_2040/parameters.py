@@ -178,9 +178,10 @@ UNEMPLOYMENT_BENEFITS_PER_GDP_PCT: float = (
 # Read by macro/risk_premium.py (central slope and estimation range): single source.
 RISK_PREMIUM_DEFAULT_SLOPE_BP: float = shared_value("dette.beta")
 # Share of the frontier AI productivity gain that France captures (macro/ai_productivity.py):
-# starting value, cap, and weight of each reform lever in the lift between the two. No source
-# identifies the weights: evidence and limits in docs/AI_CAPTURE.md.
-AI_CAPTURE_STATUS_QUO: float = 0.62
+# starting value, cap, and weight of each reform lever in the lift between the two. The starting value
+# is read from budget_fr_sim_test (Patrick, 2026-12-25: 0.72, OECD ratio of France's gains to the US's). No
+# source identifies the cap or the weights: evidence and limits in docs/AI_CAPTURE.md.
+AI_CAPTURE_STATUS_QUO: float = shared_value("ia.captation")
 AI_CAPTURE_CEILING: float = 0.85
 AI_CAPTURE_WEIGHT_DEREG: float = 0.50
 # Unemployment insurance's 0.175 moved to EPL (Patrick, 2026-12-23): no evidence links benefit
@@ -1040,18 +1041,18 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         label="Captation des gains de l'IA sans réforme (Φ)",
         value=AI_CAPTURE_STATUS_QUO,
         unit="part du gain frontière",
-        epistemic_status="assumption",
-        bounds=(0.50, 0.83),
+        epistemic_status="sourced",
+        bounds=shared_range("ia.captation"),
         source=(
-            "Aucune source ne donne ce chiffre. Repère : OCDE (Filippucci et al. 2025), adoption "
-            "de l'IA en 2034 de 15–50 % en France, Italie, Japon contre 30–60 % aux États-Unis, "
-            "Canada, Royaume-Uni, Allemagne"
+            "OCDE (Filippucci, Gal, Laengle et Schief, 2025) : gains annuels de productivité dus à l'IA "
+            "en France, rapportés à ceux des États-Unis, 0,717 / 0,993 point si l'adoption est moyenne. "
+            "Valeurs mesurées sur la figure 2 de la note SUERF n° 1283 ; budget_fr_sim_test ia.captation"
         ),
         notes=(
-            "Bornes : rapport des bas (15/30) et des hauts (50/60) de fourchette. S'applique aussi "
-            "au statu quo. Pèse surtout sur l'écart avec le statu quo : sur ces bornes, l'écart de "
-            "dette 2040 entre le choc d'offre et le statu quo varie de 3,2 points de PIB, contre 2,3 "
-            "entre les options « sans effet » et « poids relevés » (bande centrale)."
+            "Bornes : adoption lente (0,253 / 0,410) et rapide (1,051 / 1,282). S'applique aussi "
+            "au statu quo. Le calcul suppose que la trajectoire des gains est celle du pays le plus avancé. "
+            "Sa valeur centrale vient en partie d'estimations pour l'Europe : l'écart avec les États-Unis est "
+            "peut-être compté deux fois, et les gains centraux sont peut-être trop bas."
         ),
     ),
     ParameterEntry(
@@ -1068,7 +1069,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         ),
         notes=(
             "Un plafond, pas une cible : avec les poids centraux, les leviers atteignent au plus "
-            "0,81. Le FMI ne donne pas le chiffre de 0,85 ; bornes conventionnelles, au-dessus de "
+            "0,83. Le FMI ne donne pas le chiffre de 0,85 ; bornes conventionnelles, au-dessus de "
             "celles de la valeur sans réforme."
         ),
     ),
