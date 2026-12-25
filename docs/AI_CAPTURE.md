@@ -49,6 +49,9 @@ ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible bu
 
 ## How much it matters (central band, borrowing)
 
+*Computed on 2026-12-23, before benefit savings were counted net of the tax they lose. The Atlas shows the current
+figures; the differences between options are almost unchanged.*
+
 | Scenario | Option | Φ | AI gain 2040, % GDP | Debt 2040, % GDP | Debt 2056, % GDP |
 |---|---|---|---|---|---|
 | Supply shock | no effect | 0.62 | 1.80 | 126.2 | 153.6 |

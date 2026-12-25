@@ -57,6 +57,7 @@ from france_2040.panel.transitions import step_panel_year
 from france_2040.parameters import (
     AGE_EROSION_SHARE,
     BAND_MULTIPLIERS,
+    BENEFIT_TAX_RETURN_SHARE,
     IR_BEHAVIOURAL_EROSION_SHARE,
     PFU_BEHAVIOURAL_EROSION_SHARE,
     RGDU_SUPPLY_GDP_PCT_AT_FULL_INTENSITY,
@@ -189,7 +190,8 @@ def _estimate_lever_impacts_2026_md(
         * YIELD_COTIS_PATRONALES_MD_PER_PT,
         "csg_activite_delta": levers.get("csg_activite_delta", 0.0) * YIELD_CSG_ALL_BASES_MD_PER_PT,
         "travail_assurance_chomage": -levers.get("travail_assurance_chomage", 0.0)
-        * YIELD_ARE_MD_PER_PCT,
+        * YIELD_ARE_MD_PER_PCT
+        * (1.0 - BENEFIT_TAX_RETURN_SHARE),
         # Not linear in intensity: computed on the Insee EQTP wage distribution (macro/rgdu_cost).
         "smic_rgdu_slope": -rgdu_static_cost_md(levers.get("smic_rgdu_slope", 0.0)),
         # Disable #19 DMTO standalone when LVT mode (a) is active
@@ -412,10 +414,10 @@ def run_simulation(
         ramp_t3 = 0.0 if idx == 0 else min(1.0, idx / 6.0)
         ramp_sup = 0.0 if idx == 0 else min(1.0, idx / 8.0)
 
-        ex_ante_y = (total_t1_full * ramp + total_t3_full * ramp_t3) * gdp_scale + pension_rows[
-            idx
-        ].reform_effect_md
-        pension_reform_series.append(pension_rows[idx].reform_effect_md)
+        # Pension cuts net of the tax they lose: that is also what retirees lose (demand)
+        pension_net_y = pension_rows[idx].reform_effect_md - pension_rows[idx].tax_return_md
+        ex_ante_y = (total_t1_full * ramp + total_t3_full * ramp_t3) * gdp_scale + pension_net_y
+        pension_reform_series.append(pension_net_y)
 
         # Funded-pension transition: diverted contributions leave general government. Debt-
         # financed by default; optionally financed by a VAT/CSG rise (which IS contractionary).

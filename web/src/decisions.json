@@ -40,7 +40,7 @@
     "date": "2026-12-18",
     "sujet": "Retraites du paquet complet",
     "choix": "Réforme Équinoxe seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison.",
-    "raison": "Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075 et décide à elle seule du résultat.",
+    "raison": "Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075. Elle ajoute environ 40 points de PIB de dette en 2040.",
     "doc": "PENSION_TRANSITION_CALIBRATION.md"
   },
   {
@@ -146,6 +146,14 @@
       "ai_capture_weight_epl": 0.325,
       "ai_capture_weight_are": 0.0
     }
+  },
+  {
+    "date": "2026-12-23",
+    "sujet": "Économies sur les pensions et le chômage",
+    "choix": "Comptées après les impôts perdus : 20 % en moins en général, 38 % en moins sur les pensions élevées que vise Équinoxe.",
+    "raison": "Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "benefit_tax_return_share": 0.2, "high_pension_tax_return_share": 0.38 }
   },
   {
     "date": "2026-12-23",

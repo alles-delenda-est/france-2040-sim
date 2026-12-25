@@ -21,14 +21,14 @@ too small.
 - **Interest is the amplifier.** Deficit → debt → premium → higher rate on all refinanced debt. The
   premium mainly decides how badly the *status quo* explodes; a package that keeps debt near today's
   level is barely affected.
-- **Three assumptions carry the flagship.** Its central result (60 % of GDP of debt in 2040) rests on
+- **Three assumptions carry the flagship.** Its central result (64 % of GDP of debt in 2040) rests on
   growth effects of the reforms (about 4 % of GDP), assumed spending savings, and AI gains (about 2.3 %).
-  In the central band debt stabilises even with none of the savings (about 61 % of GDP in 2056). At the
-  prudent floor, with no growth effect and no AI, it stabilises only if about 45 % of the savings are
-  delivered. Growth and savings are therefore substitutes: the package fails when both disappoint.
+  In the central band debt stabilises even with none of the savings (about 70 % of GDP in 2056). At the
+  prudent floor, with no growth effect and no AI, it stabilises only if about 56 % of the savings are
+  delivered: with half of them it fails. Growth and savings are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
-  keeps paying legacy pensions. The transition debt is never repaid within the horizon. The package
-  stabilises debt at the floor with Équinoxe alone and fails when the Chile switch is added.
+  keeps paying legacy pensions. The transition debt is never repaid within the horizon. Adding
+  it to Équinoxe raises debt in every case.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
   the interest snowball. A tax pays as you go, but at rates never observed (about 51 VAT points or
   23 CSG points in 2027).
@@ -53,6 +53,9 @@ too small.
 
 ## Key discoveries
 
+- **A gross saving is not a saving.** Cutting a taxable pension also cuts income tax and CSG: 20 % of the
+  saving on average, 38 % on high pensions. Booking it gross made the flagship pass the floor. Ask of
+  every euro saved: what does the State stop collecting?
 - **The first reference explosion came from interest** (rate 4.38 % on 3,620 Md€), not from policy. It
   still explodes today, but for a documented reason: r > g with an ageing drift and a debt premium.
 - **The government plan contains about 3 points of GDP of unvoted effort.** Measuring a package against it
@@ -70,7 +73,7 @@ too small.
 - **The largest growth driver was the least documented (2026-12-23).** The reform growth coefficients date
   from the first commit, are not in the catalogue and were labelled "sourced". Tax cuts raise growth in
   the packages, but their VAT and CSG rises do not lower it (only the transition tax does). With
-  budget_fr_sim_test's values the flagship's 2040 debt goes from 60 % to about 65 % of GDP, or 72 % without
+  budget_fr_sim_test's values the flagship's 2040 debt goes from 64 % to about 68 % of GDP, or 75 % without
   the housing, energy and immigration effects, which have no equivalent there. The central conclusion holds.
 
 ## Open questions

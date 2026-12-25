@@ -10,9 +10,21 @@ from __future__ import annotations
 
 import pytest
 
-from france_2040.config import EQUINOXE_SAVINGS_MD, REF_INFLATION, REF_REAL_GROWTH
+from france_2040.config import (
+    DEMAND_PERSISTENCE_LAMBDA,
+    EQUINOXE_SAVINGS_MD,
+    FISCAL_MULTIPLIER,
+    REF_INFLATION,
+    REF_REAL_GROWTH,
+)
 from france_2040.macro.pensions import project_pension_module
 from france_2040.panel.generator import build_synthetic_panel
+from france_2040.parameters import (
+    BENEFIT_TAX_RETURN_SHARE,
+    HIGH_PENSION_TAX_RETURN_SHARE,
+    PENSION_INDEXATION_MD_PER_PP,
+    YIELD_ARE_MD_PER_PCT,
+)
 from france_2040.simulator import SimulationRequest, run_simulation
 
 Y2030, Y2035, Y2040 = 4, 9, 14
@@ -52,20 +64,54 @@ def test_funded_transition_costs_more_debt_than_equinoxe_alone(panel, reference)
 
 
 def test_equinoxe_has_a_single_value(panel, reference):
-    """At full ramp, the Équinoxe effect in the debt path equals the config constant."""
+    """At full ramp, pensions paid fall by the config constant and the debt path books that
+    amount net of the tax lost on high pensions."""
     eq = _run(panel, reference, {"pension_mode": EQUINOXE})
     t = Y2040
     expected = EQUINOXE_SAVINGS_MD * (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** t
     assert eq.pension_summary.rows[t].reform_effect_md == pytest.approx(expected, rel=1e-9)
-    assert eq.apu_rows[t].cause_ex_ante_vs_ref_md == pytest.approx(expected, abs=1e-2)
+    net = expected * (1.0 - HIGH_PENSION_TAX_RETURN_SHARE)
+    assert eq.apu_rows[t].cause_ex_ante_vs_ref_md == pytest.approx(net, abs=1e-2)
+
+
+def test_benefit_cuts_are_booked_net_of_the_tax_they_lose(panel, reference):
+    """Worked example, 2026 Md EUR at full ramp (2040):
+    | lever                        | gross | return | net   |
+    | indexation, -2.5 points      | 10.88 | 20 %   |  8.70 |
+    | Equinoxe                     | 20.50 | 38 %   | 12.71 |
+    | unemployment benefits, -15 % |  5.55 | 20 %   |  4.44 |
+    A rise in a benefit is symmetric: part of its cost comes back as tax."""
+    scale = (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** Y2040
+    net = 1.0 - BENEFIT_TAX_RETURN_SHARE
+    cases = [
+        ({"indexation_pensions": -2.5}, 2.5 * PENSION_INDEXATION_MD_PER_PP * net, 8.70),
+        ({"indexation_pensions": 1.0}, -PENSION_INDEXATION_MD_PER_PP * net, -3.48),
+        ({"pension_mode": EQUINOXE}, 20.5 * (1.0 - HIGH_PENSION_TAX_RETURN_SHARE), 12.71),
+        ({"travail_assurance_chomage": -15.0}, 15.0 * YIELD_ARE_MD_PER_PCT * net, 4.44),
+    ]
+    for levers, formula, by_hand in cases:
+        assert formula == pytest.approx(by_hand, abs=0.01)
+        got = _run(panel, reference, levers).apu_rows[Y2040].cause_ex_ante_vs_ref_md / scale
+        assert got == pytest.approx(by_hand, abs=0.01), levers
+
+
+def test_swedish_automatic_cuts_also_lose_tax():
+    s = project_pension_module(
+        pension_mode=2, age_legal=64.0, indexation_pensions_pp=0.0, hlm_cdc_annual_md=0.0
+    )
+    cut = [r for r in s.rows if r.abm_factor < 1.0]
+    assert cut
+    for r in cut:
+        assert r.tax_return_md == pytest.approx(BENEFIT_TAX_RETURN_SHARE * r.reform_effect_md)
 
 
 def test_every_pension_euro_reaches_the_public_accounts(panel, reference):
-    """Conservation: the ex-ante cause equals the module's reform effect + transition cost,
-    year by year. The intra-APU state transfer is a memo and must not appear."""
+    """Conservation: the ex-ante cause equals the module's reform effect, net of the
+    tax lost, + transition cost, year by year. The intra-APU state transfer is a memo and must not appear."""
     chile = _run(panel, reference, {"pension_mode": CHILE})
     for row, prow in zip(chile.apu_rows, chile.pension_summary.rows):
-        booked = prow.reform_effect_md + prow.transition_cost_md + prow.tauk_sweep_md
+        booked = prow.reform_effect_md - prow.tax_return_md
+        booked += prow.transition_cost_md + prow.tauk_sweep_md
         assert row.cause_ex_ante_vs_ref_md == pytest.approx(booked, abs=1e-2)
     assert any(p.state_transfer_memo_md > 0 for p in chile.pension_summary.rows)
 
@@ -190,3 +236,22 @@ def test_levies_never_exceed_outstanding_transition_debt():
     assert hi.peak_debt_md < lo.peak_debt_md
     for a, b in zip(hi.rows, lo.rows, strict=True):
         assert a.transition_debt_md <= b.transition_debt_md + 1e-6
+
+
+def test_tiers_and_demand_use_the_net_saving(panel, reference):
+    """The 2040 tiers equal the balance causes, and demand falls by the net cut, not the gross."""
+    levers = {"indexation_pensions": -2.5, "pension_mode": 1.0, "travail_assurance_chomage": -15.0}
+    res = _run(panel, reference, levers)
+    row = res.apu_rows[14]
+    scale = (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** 14
+    causes = row.cause_ex_ante_vs_ref_md + row.cause_behav_vs_ref_md + row.cause_supply_vs_ref_md
+    tiers = res.tier_breakdown_2040_md
+    total = sum(v for k, v in tiers.items() if k != "tier3_haircut")
+    assert total == pytest.approx(causes / scale, abs=0.05)
+    # Demand: multiplier x yearly change of the net ex-ante effect, as a share of GDP
+    level, expected = 0.0, 0.0
+    for r in res.apu_rows[:15]:
+        ratio = r.ex_ante_md / r.yb_md
+        expected = DEMAND_PERSISTENCE_LAMBDA * expected + FISCAL_MULTIPLIER * (ratio - level)
+        level = ratio
+    assert row.yd_pct == pytest.approx(-100.0 * expected, abs=1e-3)
