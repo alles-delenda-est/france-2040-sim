@@ -275,7 +275,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         supports_financement=False,
         is_financing_only=False,
         summary="0=Statu quo, 1=Équinoxe, 2=Suède NDC+PPM, 3=Chili financé (conservation poche unique + queue 2075).",
-        citation="CapiModel v2.1 (PR #69, #70, #71) ; COR juin 2026",
+        citation="CapiModel (jusqu'à la PR #78) ; COR juin 2026",
     ),
     LeverSpec(
         id="age_legal",
@@ -503,10 +503,7 @@ LEVERS: tuple[LeverSpec, ...] = (
             "sur les pensions à l'IR (≈ 5,0 Md€ en 2026 ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10). "
             "Distinct des réductions progressives de pensions Équinoxe (17,7 Md€, pension_mode)."
         ),
-        citation=(
-            "CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025) ; "
-            "CapiModel A0 = 7,0 Md€"
-        ),
+        citation=("CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025)"),
     ),
 )
 

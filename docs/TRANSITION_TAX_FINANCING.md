@@ -154,22 +154,21 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −8.5 % / 175.5 % | −23.7 % / 290.1 % | — |
-| Standard VAT rate rise | −6.8 % / 150.3 % | −14.4 % / 219.7 % | 51.3 / 15.3 / 3.0 / 22.9 points |
-| Removing reduced VAT rates | −7.9 % / 167.6 % | −20.5 % / 265.4 % | 100.0 / 100.0 / 43.4 / 100.0 % aligned |
-| CSG rise | −6.7 % / 148.9 % | −13.9 % / 215.6 % | 22.2 / 5.3 / 1.0 / 7.9 points |
+| Borrowing | −7.9 % / 168.9 % | −13.4 % / 237.0 % | — |
+| Standard VAT rate rise | −6.4 % / 146.8 % | −10.4 % / 191.5 % | 44.5 / 14.9 / 2.2 / 0.0 points |
+| Removing reduced VAT rates | −7.3 % / 162.0 % | −11.7 % / 218.8 % | 100.0 / 100.0 / 32.1 / 0.0 % aligned |
+| CSG rise | −6.4 % / 145.5 % | −10.2 % / 189.5 % | 19.3 / 5.1 / 0.8 / 0.0 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
-this case. In the central band, all three taxes do; borrowing does not.
+this case. In the central and prudent bands, all four do.
 
-The second rise in the mid-2050s comes from the levies on funded capital: they fall to about 30 % of diverted
-contributions from 2053, while the transition cost is still about 75 %.
+The tax is needed until 2044. After that the levies on funded capital cover the whole cost.
 
 ## Limits, to read before quoting these numbers
 
-- **The rates in the first years, and again from 2053, are far outside any observed range.** About 51 VAT points or
-  22 CSG points in 2027.
+- **The rates in the first years are far outside any observed range.** About 45 VAT points or
+  19 CSG points in 2027.
   Leakage that rises with the rate, cross-border shopping and evasion at such rates are not modelled. The Atlas flags
   every year beyond the validated range. In practice a tax-financed switch would need to be phased in, or combined
   with borrowing.
@@ -195,8 +194,7 @@ obligation under the EU VAT Directive (arts. 132 and 135), and rents are partly 
 
 **Ceiling.** Full alignment yields at most **53 Md€** (2025 euros). It is a hard limit: whatever
 the tax cannot cover is **borrowed**. Spare levy capacity on the funded accounts repays that
-borrowing when there is any. In the Chile run there is almost none (about 4 Md€ of the 1.9 tn€),
-because the levies are already absorbed by the transition cost.
+borrowing when there is any. In the Chile run (very pessimistic case) it repays 446 Md€ of the 721 Md€ borrowed.
 - Conseil des prélèvements obligatoires (Feb 2023): 47 Md€ forgone through all reduced rates,
   of which only 17 Md€ is classed as tax expenditure. Scaled to 2025 household consumption
   (×1.13), this gives 53 Md€ (medium confidence).

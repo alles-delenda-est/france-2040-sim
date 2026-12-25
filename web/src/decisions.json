@@ -33,14 +33,14 @@
     "date": "2026-12-17",
     "sujet": "Financement de la transition vers la capitalisation",
     "choix": "Emprunt par défaut. Pour la variante chilienne, le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG.",
-    "raison": "Une hausse d'impôt évite la dette de transition, mais à des taux jamais observés : environ 51 points de TVA la première année. La fin des taux réduits ne suffit pas, le reste est emprunté.",
+    "raison": "Une hausse d'impôt évite la dette de transition, mais à des taux jamais observés : environ 45 points de TVA la première année. La fin des taux réduits ne suffit pas, le reste est emprunté.",
     "doc": "TRANSITION_TAX_FINANCING.md"
   },
   {
     "date": "2026-12-18",
     "sujet": "Retraites du paquet complet",
     "choix": "Réforme Équinoxe seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison.",
-    "raison": "Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075. Elle ajoute environ 40 points de PIB de dette en 2040.",
+    "raison": "Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075. Elle ajoute environ 40 points de PIB de dette en 2040. (Ce calcul a été corrigé le 24 décembre : voir plus bas.)",
     "doc": "PENSION_TRANSITION_CALIBRATION.md"
   },
   {
@@ -262,5 +262,12 @@
     "raison": "Le modèle ne comptait que les heures travaillées. Ces valeurs, tirées d'une étude de l'OCDE, ont été retenues pour notre autre simulateur le 23 décembre.",
     "doc": "GROWTH_EFFECTS.md",
     "parametres": { "jobs_cotis": 0.12, "jobs_csg": 0.16 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Bascule chilienne : coût compté une seule fois (à confirmer)",
+    "choix": "Seul ce que la bascule change est compté. Deux doublons disparaissent : la part des retraites que l'État paie déjà, et la fin de l'abattement de 10 %. La variante stabilise maintenant la dette en bande centrale.",
+    "raison": "La trajectoire sans réforme contient déjà les 56 Md€ que l'État ajoute aux cotisations en 2027. La variante garde une dette plus élevée que le paquet complet, qui reste le paquet principal tant que ce choix n'est pas revu.",
+    "doc": "PENSION_TRANSITION_CALIBRATION.md"
   }
 ]
