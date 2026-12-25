@@ -21,14 +21,14 @@ too small.
 - **Interest is the amplifier.** Deficit → debt → premium → higher rate on all refinanced debt. The
   premium mainly decides how badly the *status quo* explodes; a package that keeps debt near today's
   level is barely affected.
-- **Three assumptions carry the flagship.** Its central result (64 % of GDP of debt in 2040) rests on
-  growth effects of the reforms (about 4 % of GDP), assumed spending savings, and AI gains (about 2.3 %).
-  In the central band debt stabilises even with none of the savings (about 70 % of GDP in 2056). At the
-  prudent floor, with no growth effect and no AI, it stabilises only if about 56 % of the savings are
-  delivered: with half of them it fails. Growth and savings are therefore substitutes: the package fails when both disappoint.
+- **Three assumptions carry the flagship.** Its central result (71 % of GDP of debt in 2040) rests on
+  growth effects of the reforms (about 2.6 % of GDP, tax rises deducted), assumed spending savings, and AI
+  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (89 % of GDP in
+  2056). In the very pessimistic case it needs about 74 % of them: with half it fails. Growth and savings
+  are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
-  keeps paying legacy pensions. The transition debt is never repaid within the horizon. Adding
-  it to Équinoxe raises debt in every case.
+  keeps paying legacy pensions. The transition debt is never repaid within the horizon. Added
+  to Équinoxe and borrowed for, it no longer stabilises debt even in the central band.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
   the interest snowball. A tax pays as you go, but at rates never observed (about 51 VAT points or
   23 CSG points in 2027).
@@ -44,8 +44,8 @@ too small.
 1. Fix honesty problems before adding features. One concern per PR, reviewed by Patrick.
 2. Catalogue every economic parameter with a source or an "assumption" flag. Where no source gives a
    value, show a central case **and** options the reader can compare. Patrick picks the central value.
-3. Show sensitivity rather than hide it: floor, stress view, premium presets, financing options, AI
-   options, wage pass-through.
+3. Show sensitivity rather than hide it: very pessimistic case, premium presets, financing options, AI
+   and corporate-tax options, wage pass-through.
 4. Keep the upstream models (CapiModel, policyengine-fr, budget_fr_sim_test) authoritative. Port their
    results; do not re-derive them.
 5. Make documentation fail loudly. Tables and quoted parameter values are generated or tested, because
@@ -54,7 +54,7 @@ too small.
 ## Key discoveries
 
 - **A gross saving is not a saving.** Cutting a taxable pension also cuts income tax and CSG: 20 % of the
-  saving on average, 38 % on high pensions. Booking it gross made the flagship pass the floor. Ask of
+  saving on average, 38 % on high pensions. Booking it gross made the flagship pass the severe test. Ask of
   every euro saved: what does the State stop collecting?
 - **The first reference explosion came from interest** (rate 4.38 % on 3,620 Md€), not from policy. It
   still explodes today, but for a documented reason: r > g with an ageing drift and a debt premium.
@@ -70,17 +70,17 @@ too small.
 - **AI capture is an assumption, not a finding.** No source gives the share of AI gains France captures,
   or how reforms raise it. Employment protection has the best evidence, so it took over the weight of
   unemployment insurance, which has none.
-- **The largest growth driver was the least documented (2026-12-23).** The reform growth coefficients date
-  from the first commit, are not in the catalogue and were labelled "sourced". Tax cuts raise growth in
-  the packages, but their VAT and CSG rises do not lower it (only the transition tax does). With
-  budget_fr_sim_test's values the flagship's 2040 debt goes from 64 % to about 68 % of GDP, or 75 % without
-  the housing, energy and immigration effects, which have no equivalent there. The central conclusion holds.
+- **A tax cannot be good for growth when cut and neutral when raised (2026-12-23).** The first growth
+  coefficients were undocumented and one-sided: cuts raised GDP, VAT and CSG rises cost nothing, and the
+  energy effect cited a paper on AI, already counted elsewhere. Sourced, two-sided values cut the reform
+  growth of the flagship from 4.0 % to 2.6 % of GDP. Its conclusion holds; the Chile variant's does not.
+- **Name a scenario for what it assumes.** The "prudent floor" removed every gain; once it also counted
+  every cost, calling it prudent misled readers. It is now the very pessimistic case.
 
 ## Open questions
 
-- **Growth coefficients:** which source for each? Labour taxes can use policyengine-fr's labour-supply
-  responses with budget_fr_sim_test's conversion to GDP. For corporate tax
-  (0.20 here, 0.04 there) the evidence review recommends 0.10, not yet adopted. Housing, energy and immigration have no equivalent in the linked models.
+- **Growth coefficients:** housing (0.40), energy (0.10) and immigration (0.20) are mostly assumptions,
+  for Patrick to confirm. policyengine-fr's labour-supply responses could check the labour-tax values.
 - **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
   gap to the status quo.
 - **Household table:** it leaves out the Équinoxe pension cuts (20.5 bn a year) and the higher retirement

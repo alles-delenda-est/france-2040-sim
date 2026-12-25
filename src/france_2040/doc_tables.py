@@ -18,9 +18,18 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from france_2040.macro.growth_effects import CHANNELS
+
 ROOT = Path(__file__).resolve().parents[2]
 DOCS: dict[str, tuple[str, ...]] = {
-    "METHODOLOGIE.md": ("resultats", "menages", "croissance", "decisions", "hypotheses"),
+    "METHODOLOGIE.md": (
+        "resultats",
+        "menages",
+        "croissance",
+        "effets-croissance",
+        "decisions",
+        "hypotheses",
+    ),
     "RISK_PREMIUM.md": ("risk-premium",),
     "TRANSITION_TAX_FINANCING.md": ("transition",),
     "PENSION_TRANSITION_CALIBRATION.md": ("pension-headline",),
@@ -67,8 +76,8 @@ def _resultats(export: dict[str, Any]) -> str:
             + [" / ".join("oui" if v["is_solvent_2056"] else "non" for v in (central, floor))]
         )
     return _table(
-        ["Paquet", "Central, 2040", "Central, 2056", "Plancher prudent, 2056"]
-        + ["Test sans économies, 2056", "Dette stabilisée (central / plancher)"],
+        ["Paquet", "Central, 2040", "Central, 2056", "Très pessimiste, 2056"]
+        + ["Très pessimiste sans économies, 2056", "Dette stabilisée (central / très pessimiste)"],
         rows,
     )
 
@@ -78,10 +87,25 @@ def _croissance(export: dict[str, Any]) -> str:
     for s in export["scenarios"].values():
         ch = s["bands"]["central"]["gdp_channels_2040_pct"]
         ai = ch["ai_tfp_level"]
-        skip = ("ai_tfp_level", "cyclical_demand", "total_vs_ref_pct", "gdp_gain_md_eur")
-        supply = sum(v for k, v in ch.items() if k not in skip)
-        rows.append([s["label"], _num(supply, 2, fr=True), _num(ai, 2, fr=True)])
-    return _table(["Paquet", "Réformes, % du PIB", "Gains de l'IA, % du PIB"], rows)
+        reforms = sum(ch[k] for k in CHANNELS if k != "household_taxes")
+        taxes = ch["household_taxes"]
+        cells = [_num(v, 2, sign=True, fr=True) for v in (reforms, taxes, ai)]
+        rows.append([s["label"], *cells])
+    return _table(["Paquet", "Réformes", "TVA, CSG et impôt sur le revenu", "Gains de l'IA"], rows)
+
+
+def _effets_croissance(export: dict[str, Any]) -> str:
+    rows = []
+    for p in export["parameters"]:
+        if p["category"] != "growth":
+            continue
+        values = (p["bounds"][0], p["value"], p["bounds"][1])
+        cells = [_num(v, 3, fr=True).rstrip("0").rstrip(",") for v in values]
+        label = p["label"].removeprefix("Effet sur le PIB : ")
+        label = label[0].upper() + label[1:]
+        status = "hypothèse" if p["epistemic_status"] == "assumption" else "sourcé"
+        rows.append([label, p["unit"], *cells, status])
+    return _table(["Réforme", "Unité", "Bas", "Central", "Haut", "Statut"], rows)
 
 
 def _menages(export: dict[str, Any]) -> str:
@@ -165,6 +189,7 @@ def render_tables(root: Path = ROOT) -> dict[str, str]:
     return {
         "resultats": _resultats(export),
         "croissance": _croissance(export),
+        "effets-croissance": _effets_croissance(export),
         "menages": _menages(export),
         "hypotheses": _hypotheses(export),
         "decisions": _decisions(decisions),

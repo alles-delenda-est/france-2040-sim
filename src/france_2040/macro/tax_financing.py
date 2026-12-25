@@ -23,6 +23,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from france_2040.parameters import GROWTH_EFFECT_RANGES
+
 TaxKind = Literal["tva", "tva_assiette", "csg"]
 TAX_KINDS: tuple[TaxKind, ...] = ("tva", "tva_assiette", "csg")
 
@@ -55,7 +57,7 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         yield_md_per_pt_2025=7.5,
         leakage_share=0.03,
         indexation_clawback_share=0.20,
-        sigma_gdp_pct_per_pt=-0.12,
+        sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1],
         sigma_lag_years=5.0,
         validated_max_pts=5.0,
         incidence_pct_income_per_pt=(0.41, 0.40, 0.38, 0.38, 0.38, 0.37, 0.36, 0.34, 0.32, 0.21),
@@ -80,7 +82,7 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         yield_md_per_pt_2025=0.53,
         leakage_share=0.05,
         indexation_clawback_share=0.20,
-        sigma_gdp_pct_per_pt=-0.12 * 0.53 / 7.5,
+        sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1] * 0.53 / 7.5,
         sigma_lag_years=5.0,
         validated_max_pts=100.0,
         incidence_pct_income_per_pt=(
@@ -107,7 +109,7 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         yield_md_per_pt_2025=17.0,
         leakage_share=0.03,
         indexation_clawback_share=0.0,
-        sigma_gdp_pct_per_pt=-0.24,
+        sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["csg_activite_delta"][1],
         sigma_lag_years=5.0,
         validated_max_pts=4.0,
         incidence_pct_income_per_pt=(0.08, 0.26, 0.63, 1.04, 1.13, 1.10, 1.14, 1.13, 1.09, 1.23),
@@ -135,11 +137,14 @@ def project_tax_financing(
     kind: str,
     net_need_md: list[float],
     gdp_scale_vs_2025: list[float],
+    *,
+    supply_cost_multiplier: float = 1.0,
 ) -> list[TaxFinancingYear]:
     """Year-by-year gross tax, rate points and supply cost for a given net need.
 
     `net_need_md[i]` is the cost the tax must cover in year i (>= 0, nominal Md EUR);
     `gdp_scale_vs_2025[i]` converts the 2025 yield per point to year-i euros.
+    `supply_cost_multiplier` scales the central supply cost to the band's value.
     The clawback starts in the second consecutive year the tax is in force (revaluation lag).
     The supply cost adjusts gradually (1/lag of the gap each year), so it peaks a year or two
     after the rate does and fades as the rate falls. The tax is fixed in euros: the supply loss
@@ -165,7 +170,7 @@ def project_tax_financing(
             points = p.hard_max_pts
             gross = points * p.yield_md_per_pt_2025 * scale
             uncovered = need - gross * net_share
-        target = p.sigma_gdp_pct_per_pt * points
+        target = p.sigma_gdp_pct_per_pt * supply_cost_multiplier * points
         supply += (target - supply) / p.sigma_lag_years
         out.append(
             TaxFinancingYear(

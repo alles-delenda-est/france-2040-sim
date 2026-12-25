@@ -708,3 +708,7 @@ select {
     max-width: 100%;
   }
 }
+
+.tier-bar-row strong {
+  white-space: nowrap;
+}

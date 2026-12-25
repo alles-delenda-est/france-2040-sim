@@ -9,7 +9,7 @@
   {
     "date": "2026-12-17",
     "sujet": "Économies de dépenses supposées (T3)",
-    "choix": "Comptées à 50 % dans le plancher prudent, et à 0 % dans un test de résistance affiché à côté.",
+    "choix": "Comptées à 50 % dans le scénario très pessimiste, et à 0 % dans une variante affichée à côté.",
     "raison": "Aucun modèle ne les justifie : ce sont des hypothèses.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "floor_tier3_haircut": 0.5 }
@@ -154,6 +154,45 @@
     "raison": "Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "benefit_tax_return_share": 0.2, "high_pension_tax_return_share": 0.38 }
+  },
+  {
+    "date": "2026-12-23",
+    "sujet": "Effets des réformes sur la croissance",
+    "choix": "Un effet bas, central et haut par réforme, avec sa source. Les hausses de TVA, de CSG et d'impôt sur le revenu freinent la croissance.",
+    "raison": "Les anciennes valeurs n'étaient pas documentées, et seules les baisses d'impôt comptaient. Logement, énergie et immigration restent des hypothèses.",
+    "doc": "GROWTH_EFFECTS.md",
+    "parametres": {
+      "growth_vat": 0.12,
+      "growth_csg": 0.24,
+      "growth_cotis": 0.18,
+      "growth_legal_age": 0.5,
+      "growth_housing": 0.4,
+      "growth_energy": 0.1,
+      "growth_immigration": 0.2
+    }
+  },
+  {
+    "date": "2026-12-23",
+    "sujet": "Impôt sur les sociétés et croissance",
+    "choix": "+0,10 % de PIB par point de baisse, au lieu de 0,20. L'Atlas montre aussi 0,04 et 0,20.",
+    "raison": "0,20 est le haut de la fourchette retenue : la baisse se paierait entièrement elle-même.",
+    "doc": "CORPORATE_TAX_EFFECT.md",
+    "parametres": { "growth_corporate": 0.1 }
+  },
+  {
+    "date": "2026-12-23",
+    "sujet": "Optimisation de l'impôt sur le revenu (à confirmer)",
+    "choix": "11 % d'une hausse est perdue en optimisation, au lieu de 20 %.",
+    "raison": "L'ancienne valeur citait par erreur un autre paramètre. L'effet sur l'activité est maintenant compté dans la croissance. Aucun paquet publié n'utilise ce levier.",
+    "doc": "GROWTH_EFFECTS.md",
+    "parametres": { "ir_behavioural_erosion": 0.11 }
+  },
+  {
+    "date": "2026-12-23",
+    "sujet": "Scénario très pessimiste",
+    "choix": "L'ancien « plancher prudent » compte maintenant le coût des hausses de TVA, de CSG et d'impôt sur le revenu pour la croissance, et change de nom.",
+    "raison": "Il ne retient aucun gain, compte ces coûts au plus haut et la moitié des économies : c'est un cas très défavorable, pas une hypothèse prudente.",
+    "doc": "GROWTH_EFFECTS.md"
   },
   {
     "date": "2026-12-23",

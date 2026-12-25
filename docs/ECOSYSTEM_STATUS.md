@@ -33,7 +33,7 @@ weekend-review (standalone audit log & process rules)
 | `#6`, `#7`, `#9`, `#11`, `#12` | 18 Dec | Chile transition calibrated to CapiModel; borrowing, VAT or CSG financing; Équinoxe flagship; reduced-rate removal |
 | `#10`, `#13` | 18 Dec | Risk premium without cap; base rate 3.75 % |
 | `#8`, `#14`, `#17`–`#20` | 18–20 Dec | CI (including the policyengine-fr tests), pre-alpha banners removed, export refuses to drop the household table, mobile layout |
-| `#15`, `#16` | 19 Dec | Parameter catalogue, 50 % haircut on assumed savings at the floor, land-tax ceiling reported; couples and children in the household engine |
+| `#15`, `#16` | 19 Dec | Parameter catalogue, 50 % haircut on assumed savings in the severe case, land-tax ceiling reported; couples and children in the household engine |
 | `#21`–`#24` | 23 Dec | Complete household table, realistic top tail, IFI / transfer duties / second-home tax, wage pass-through options |
 | `#25`, `#27` | 23 Dec | Linear minimum-wage relief (about 2.1 bn); AI-capture options |
 
@@ -42,8 +42,8 @@ are not repeated here.
 
 Next:
 - `#26` needs `main` merged in and its export rebuilt before review.
-- The growth coefficients need a source (item 10 of
-  [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md)), in a separate PR.
+- Patrick to confirm the three weakest growth values (item 10 of
+  [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md)).
 
 ## Watchers and scheduled jobs
 

@@ -98,7 +98,7 @@ The public accounts (APU) run the same flows through the simulator's debt dynami
 issuance rate rises by 3 bp per point of debt/GDP above 115.7 % (the default preset, with no cap; see
 RISK_PREMIUM.md), and that
 higher rate applies to **all** public debt, not only the transition's. Chile mode alone, against
-Équinoxe alone (prudent floor, AI = 0, HLM 20 Md€/yr, no other levers):
+Équinoxe alone (very pessimistic case, AI = 0, HLM 20 Md€/yr, no other levers):
 
 | Reference | Extra public debt, 2040 | Extra public debt, 2056 | Average rate on all debt, 2056 (Chile vs Équinoxe) |
 |---|---|---|---|
@@ -108,7 +108,7 @@ higher rate applies to **all** public debt, not only the transition's. Chile mod
 **The risk-premium assumption is one of the most important parameters in the model.** Its
 sourced presets and sensitivity are in RISK_PREMIUM.md.
 
-## Effect on the headline (prudent floor, AI = 0, full package)
+## Effect on the headline (very pessimistic case, full package)
 
 *Generated from the published export (`python -m france_2040.doc_tables`); a test fails if it is out of date.*
 
@@ -118,15 +118,16 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe (flagship) | −2.8 % / 113.8 % | −3.5 % / 109.7 % |
-| commission | Chile switch (variant) | −6.3 % / 157.9 % | −15.5 % / 218.7 % |
-| officiel | Équinoxe (flagship) | +2.0 % / 71.1 % | +2.9 % / 10.7 % |
-| officiel | Chile switch (variant) | −0.6 % / 111.0 % | −3.7 % / 77.9 % |
+| commission | Équinoxe (flagship) | −3.6 % / 121.5 % | −5.3 % / 131.8 % |
+| commission | Chile switch (variant) | −7.4 % / 166.8 % | −19.3 % / 252.7 % |
+| officiel | Équinoxe (flagship) | +1.3 % / 77.7 % | +1.9 % / 25.3 % |
+| officiel | Chile switch (variant) | −1.5 % / 118.9 % | −4.8 % / 96.3 % |
 <!-- /table:pension-headline -->
 
-**The Chile switch adds about 40 points of GDP of debt by 2040.** The flagship uses Équinoxe alone since
-2026-12-18 for this reason. At that date the package stabilised debt at the floor with Équinoxe alone. Since
-2026-12-23, pension savings are counted net of the tax they lose, and it no longer does (Commission reference).
+**The Chile switch adds 41 to 45 points of GDP of debt by 2040.** The flagship uses Équinoxe alone since
+2026-12-18 for this reason. At that date the package stabilised debt in this case with Équinoxe alone. Since
+2026-12-23, pension savings are net of the tax they lose and tax rises cost growth: it no longer does. The
+switch, financed by borrowing, now fails in the central band too.
 
 ## Tax-financed option
 

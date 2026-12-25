@@ -1,4 +1,4 @@
-"""CLI exporter producing deterministic & side-by-side Prudent/AI=0 Atlas JSON."""
+"""CLI exporter: deterministic Atlas JSON, with the very pessimistic case beside each result."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from france_2040.macro.ai_productivity import (
     ai_capture_scores,
     compute_capture_rate_phi,
 )
+from france_2040.macro.growth_effects import CORPORATE_EFFECT_LABELS, GAIN_SIZE
 from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
 from france_2040.macro.risk_premium import (
     DEFAULT_RISK_PREMIUM,
@@ -26,7 +27,6 @@ from france_2040.macro.risk_premium import LABELS as RP_LABELS
 from france_2040.panel.allocation import build_40k_allocation
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.parameters import (
-    BAND_MULTIPLIERS,
     FLOOR_TIER3_HAIRCUT,
     export_parameter_catalogue,
 )
@@ -76,7 +76,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         )
 
     def premium_sensitivity(preset) -> dict[str, object]:
-        """The prudent floor (default reference, borrowing) under every risk-premium preset,
+        """The very pessimistic case (default reference, borrowing) under every risk-premium preset,
         each measured against a reference computed with the SAME premium."""
         is_ref = preset.id == "statu_quo"
         out: dict[str, object] = {}
@@ -120,7 +120,31 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             for band in BANDS
         }
 
-    # Reference paths shown in the warning: prudent floor, AI = 0, i.e. no assumption that
+    def corporate_effect_sensitivity(preset) -> dict[str, object] | None:
+        """Every band under each size of the corporate-tax effect on GDP (decision 2026-12-23);
+        None when the package does not touch corporate tax. The no-reform path has no such effect,
+        so the usual reference applies."""
+        if not preset.levers.get("is_impots_prod", 0.0):
+            return None
+
+        def headline(band, size) -> dict[str, object]:
+            req = SimulationRequest(
+                levers=preset.levers,
+                financement=preset.financement,
+                band=band,
+                corporate_effect=size,
+            )
+            res = run_simulation(req, panel=panel, reference_result=ref_for(req))
+            return {
+                **_headline(res),
+                "gdp_effect_2040_pct": res.gdp_channels_2040_pct["corporate_capital_is"],
+            }
+
+        return {
+            band: {size: headline(band, size) for size in CORPORATE_EFFECT_LABELS} for band in BANDS
+        }
+
+    # Reference paths shown in the warning: very pessimistic case, AI = 0, i.e. no assumption that
     # appears in no official source (this is also what is checked against the sources)
     floor_refs = {v: ref_for(floor_request(PRESETS[0], v, "deficit")) for v in REFERENCE_VARIANTS}
 
@@ -128,7 +152,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
     scenarios_out: dict[str, object] = {}
 
     def run_set(preset, transition_fin: str, with_microsim: bool) -> dict[str, object]:
-        """All bands, the prudent floor and the floor under each reference, for one choice of
+        """All bands, the very pessimistic case and that case under each reference, for one choice of
         how the funded-pension transition is financed."""
         is_ref = preset.id == "statu_quo"
         bands_out: dict[str, object] = {}
@@ -181,6 +205,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             **main,
             "risk_premium_sensitivity": premium_sensitivity(preset),
             "ai_capture_sensitivity": ai_capture_sensitivity(preset),
+            "corporate_effect_sensitivity": corporate_effect_sensitivity(preset),
         }
         # A funded-pension transition can be financed by borrowing (default), a rise in the
         # standard VAT rate, the removal of the reduced VAT rates (capped: the rest is borrowed)
@@ -199,18 +224,21 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         scenarios_out[preset.id] = entry
 
     return {
-        "schema_version": "1.10.0",
+        "schema_version": "2.0.0",
         "reference_default": DEFAULT_REFERENCE_VARIANT,
         "risk_premium_default": DEFAULT_RISK_PREMIUM,
         "risk_premium_presets": {k: RP_LABELS[k] for k in RISK_PREMIUM_PRESETS},
         "risk_premium_empirical_debt_max_pct": 100.0 * EMPIRICAL_DEBT_RANGE_MAX,
         "ai_capture_default": DEFAULT_AI_CAPTURE,
         "ai_capture_labels": AI_CAPTURE_LABELS,
-        "band_multipliers": BAND_MULTIPLIERS,
+        "corporate_effect_labels": CORPORATE_EFFECT_LABELS,
+        # Row highlighted in the Atlas: the size used for a CUT, as in every published package
+        "corporate_effect_default": GAIN_SIZE,
         "floor_tier3_haircut": FLOOR_TIER3_HAIRCUT,
         "reference_paths": {v: _headline(r) for v, r in floor_refs.items()},
         "reference_paths_assumptions": (
-            "prudent band, AI = 0, σ = 0, Tier-3 haircut 50 % (stress view 0 %)"
+            "very pessimistic case: AI = 0, no growth gain from reforms, growth cost of tax rises "
+            "at its high value, half of the assumed savings (stress view: none)"
         ),
         "panel_meta": {
             "n_sample": alloc["total_records"],

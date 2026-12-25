@@ -8,6 +8,7 @@
 - `src/france_2040/tax_benefit/`: Canonical bridge importing `policyengine-fr` directly (no duplicated French tax-benefit statutes).
 - `src/france_2040/macro/`:
   - `ai_productivity.py`: Transitory saturating AI TFP ramp (`Prudent / Central / Ambitieux / AI=0`) × capture rate `Φ` (0.62 status quo, capped at 0.85; ~0.81 is the most the levers can reach).
+  - `growth_effects.py`: low / central / high effect of each reform on GDP; tax rises cost growth; no gains in the very pessimistic case.
   - `lvt_housing.py`: Mode (a) equal-yield & Mode (b) incremental LVT with exact post-capitalisation base solver & `absorption_loyers` coupled to PLU/ZAN deregulation.
   - `pensions.py`: Single-pocket `CapiModel` port + CPI-indexed transfers + ESA 2010 HLM/CDC financing classification + `2057–2075` macro solvency tail.
   - `apu_e1_e12.py`: 3-bloc Maastricht APU E1–E12 loop (`M = 8.45y`, `β = 3 bp/pt`) & exact cause decomposition (`< 1e-6`).
@@ -32,4 +33,5 @@
 ## Rules
 - Never merge restricted microdata (`data/restricted/`) into the repository.
 - Never double-count EPL, AI public-sector productivity, or LVT tax-swap efficiency across modules.
-- Always display side-by-side `Prudent / AI = 0` results and enforce the `≥ 30` unweighted records reporting guard.
+- Always display the very pessimistic case (`sigma_zero_floor`) side by side; never call it "prudent" or "cautious".
+- Enforce the `≥ 30` unweighted records reporting guard.

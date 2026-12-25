@@ -63,7 +63,7 @@ export default function ReferenceWarning({ referencePaths, referenceDefault, sce
       <div className="table-scroll">
         <table className="reference-table">
           <caption>
-            En % du PIB · toutes les colonnes : plancher prudent, sans gain IA
+            En % du PIB · toutes les colonnes : scénario très pessimiste, sans gain de l&apos;IA
           </caption>
           <thead>
             <tr>
