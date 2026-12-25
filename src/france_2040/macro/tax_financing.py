@@ -122,8 +122,8 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         unit_label="% d'alignement",
     ),
     # CSG, all bases (activity 67 %, replacement incomes 22 %, capital 11 % of a marginal
-    # point; CCSS Oct 2026). Yield: FIPECO 17 Md/pt. Leakage 0.012: avoidance only, because the
-    # labour-supply response is booked separately in sigma. Supply: -0.24 % GDP
+    # point; CCSS Oct 2026). Yield: FIPECO 17 Md/pt. Leakage 0.003: avoidance only, because the
+    # labour-supply response is booked separately in sigma. Supply: -0.34 % GDP
     # per point, lag 5 years. No CPI effect. Incidence: policyengine-fr, static.
     "csg": TaxFinancingParams(
         label="CSG (toutes assiettes)",

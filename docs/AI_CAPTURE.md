@@ -69,15 +69,15 @@ comes from an IMF estimate for Europe, which already includes some of that lag. 
 | Supply shock | no effect | 0.72 | 2.09 | 137.1 | 212.8 |
 | | **central** | 0.79 | 2.29 | 136.0 | 208.1 |
 | | high | 0.80 | 2.34 | 135.8 | 207.1 |
-| Full package | no effect | 0.72 | 2.09 | 84.8 | 49.7 |
-| | **central** | 0.82 | 2.37 | 83.7 | 46.4 |
-| | high | 0.84 | 2.43 | 83.4 | 45.6 |
+| Full package | no effect | 0.72 | 2.09 | 85.6 | 51.4 |
+| | **central** | 0.82 | 2.37 | 84.4 | 48.1 |
+| | high | 0.84 | 2.43 | 84.1 | 47.4 |
 
 The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040 debt moves by about 1 point and 2056 debt
 by up to 6. **No conclusion depends on it**, in any band.
 
 **Counting AI gains at all matters more than their size.** They lower the full package's 2040 debt by about 10 points, and the share of the assumed
-savings it needs from 80 to 43 %. In the prudent band it does not stabilise debt, with or without them. They delay the restructuring without reform from 2049 to 2052.
+savings it needs from 82 to 45 %. In the prudent band it does not stabilise debt, with or without them. They delay the restructuring without reform from 2049 to 2052.
 
 **The starting value moves the no-reform path too.** Debt in 2040, central band, % of GDP
 (computed on 2026-12-25):
@@ -87,8 +87,8 @@ savings it needs from 80 to 43 %. In the prudent band it does not stabilise debt
 | No reform | 162.7 | 161.0 | 159.3 | 3.4 | — |
 | Supply shock | 136.7 | 136.0 | 135.3 | 1.4 | 1.3 |
 | Supply shock, gap to no reform | 25.9 | 25.0 | 24.0 | 1.9 | 1.3 |
-| Full package | 84.0 | 83.7 | 83.3 | 0.7 | 1.5 |
-| Chile variant | 116.7 | 116.3 | 115.9 | 0.8 | 1.6 |
+| Full package | 84.7 | 84.4 | 84.0 | 0.6 | 1.5 |
+| Chile variant | 117.5 | 117.1 | 116.8 | 0.7 | 1.6 |
 
 The Atlas says this but does not offer the starting value as an option yet.
 

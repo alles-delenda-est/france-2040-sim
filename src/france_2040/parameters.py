@@ -111,10 +111,11 @@ PFU_CUT_ASYMMETRY: float = shared_value("comp.pfu.asym_baisse")
 # VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition).
 # VAT: share of the yield lost to extra fraud (read from budget_fr_sim_test), and share paid
 # back from the next year because pensions and benefits follow prices (IPP 2025, table A2.3).
-# CSG (decision 2026-12-24): total response 0.034 (Neisser 2021, at the rate after the rise) minus
-# 0.022 of lost work, already counted in GROWTH_EFFECT_RANGES. Same rule as income tax above.
+# CSG (rule of 2026-12-24): total response 0.034 (Neisser 2021, at the rate after the rise) minus
+# 0.031 of lost work, already counted in GROWTH_EFFECT_RANGES. Same rule as income tax above. It was
+# 0.012 until 2026-12-25, when the growth effect started counting the full point a worker loses.
 VAT_LEAKAGE_SHARE: float = shared_value("comp.theta.tva")
-CSG_AVOIDANCE_SHARE: float = 0.012
+CSG_AVOIDANCE_SHARE: float = 0.003
 VAT_INDEXATION_CLAWBACK_SHARE: float = shared_value("comp.offset.tva_indexation")
 # Corporate tax: profits moved abroad (macro/profit_shifting.py), read from budget_fr_sim_test.
 IS_RATE_TODAY_PCT: float = shared_value("comp.tau0.is")
@@ -566,9 +567,10 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         bounds=(0.0, 0.03),
         source="Neisser (2021), tableau 8 ; budget_fr_sim_test comp.theta.csg (part non réelle)",
         notes=(
-            "Réponse totale 0,034, moins 0,022 de travail en moins (compté dans les effets sur le "
-            "PIB) : 0,012. Remplace 0,03, qui comptait ce travail deux fois. Bornes : 0 si toute "
-            "la réponse vient du travail, environ 0,03 si aucune part n'en vient. "
+            "Réponse totale 0,034, moins 0,031 de travail en moins (compté dans les effets sur le "
+            "PIB) : 0,003. Remplace 0,012 depuis le 2026-12-25, car l'effet sur le PIB est plus "
+            "fort. Bornes : 0 si toute la réponse vient du travail, environ 0,03 si aucune part "
+            "n'en vient. "
             "Avec le coût de croissance haut (bande prudente, scénario très pessimiste), le calcul "
             "donnerait 0 : la perte y est donc un peu surestimée."
         ),
@@ -731,8 +733,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "(0,15 à 0,40), Elminejad et al. (2023)"
         ),
         notes=(
-            "Une hausse abaisse le PIB. Compté depuis le 2026-12-23, y compris quand la CSG "
-            "finance une baisse d'impôt."
+            "Une hausse abaisse le PIB, y compris quand la CSG finance une baisse d'impôt. "
+            "Remplace 0,24 depuis le 2026-12-25 : un salarié perd tout le point de CSG sur son "
+            "salaire, même si 30 % de la recette vient des retraités et du capital."
         ),
     ),
     ParameterEntry(

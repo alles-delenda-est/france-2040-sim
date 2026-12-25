@@ -68,7 +68,7 @@ def test_values_read_from_the_shared_file():
     assert (config.EPS_DEMAND, config.EPS_OFFRE) == (0.6, 0.436)
     ranges = parameters.GROWTH_EFFECT_RANGES
     assert ranges["cotis_patronales_delta"] == (0.11, 0.18, 0.29)
-    assert ranges["csg_activite_delta"] == (0.14, 0.24, 0.38)
+    assert ranges["csg_activite_delta"] == (0.20, 0.34, 0.54)
     assert ranges["tva_normal"] == (0.07, 0.12, 0.19)
     assert ranges["ir_bareme_delta"] == (0.015, 0.038, 0.069)
     assert ranges["travail_assurance_chomage"] == (0.017, 0.032, 0.049)
@@ -97,7 +97,7 @@ def test_the_units_are_the_expected_ones(name, unit):
 
 def test_growth_effects_are_sizes_without_a_sign():
     assert shared_assumptions()["effets_pib"]["csg"]["offre"]["value"] < 0
-    assert shared_growth_effect("csg", digits=3) == (0.142, 0.236, 0.378)
+    assert shared_growth_effect("csg", digits=3) == (0.201, 0.335, 0.537)
 
 
 def test_a_path_is_not_a_single_value():

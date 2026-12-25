@@ -200,7 +200,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale la CSG sur toutes les assiettes. Compté à 98,8 % de son rendement (1,2 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,40 % à long terme (valeur centrale), dont 0,16 par les emplois perdus.",
+        summary="Décale la CSG sur toutes les assiettes. Compté à 99,7 % de son rendement (0,3 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,50 % à long terme (valeur centrale), dont 0,16 par les emplois perdus.",
         citation="policyengine_fr make_csg_all_bases_delta_reform",
     ),
     LeverSpec(

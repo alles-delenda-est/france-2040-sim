@@ -9,9 +9,9 @@ of VAT was worth more as a lever than as financing.
 | Per point | VAT | CSG |
 |---|---|---|
 | Yield | 7.50 Md€ | 17.00 Md€ |
-| Lost to fraud (VAT, 3 %) or avoidance (CSG, 1.2 %) | −0.23 | −0.20 |
+| Lost to fraud (VAT, 3 %) or avoidance (CSG, 0.3 %) | −0.23 | −0.05 |
 | Paid back through indexed pensions and benefits (20 %), from the next year | −1.50 | 0 |
-| **Net, full effect** | **5.78** | **16.80** |
+| **Net, full effect** | **5.78** | **16.95** |
 
 **Full package, 2026 euros a year, to check by hand:**
 
@@ -21,23 +21,27 @@ of VAT was worth more as a lever than as financing.
 | VAT that finances the minimum-wage relief, gross | 2.14 / (1 − 0.03 − 0.20) | 2.78 |
 | Fraud on VAT | 25.92 × 3 % | −0.78 |
 | Indexation | 25.92 × 20 % | −5.18 |
-| Avoidance on CSG (17.0 in 2025 = 17.49 in 2026) | 1.5 × 17.49 × 1.2 % | −0.31 |
-| **Change in the balance** | 2.78 − 2.14 − 0.78 − 5.18 − 0.31 | **−5.64** (rounding included) |
+| Avoidance on CSG (17.0 in 2025 = 17.49 in 2026) | 1.5 × 17.49 × 0.3 % | −0.08 |
+| **Change in the balance** | 2.78 − 2.14 − 0.78 − 5.18 − 0.08 | **−5.40** |
 
 The rate that finances a tax cut is set so that what is left covers the whole cost: 0.36 point of VAT for the relief, instead of 0.28.
 Indexation follows the rise with a one-year lag: 25 % of the full amount in 2028, 100 % from 2031. The rate is set for full
 indexation, so it collects a little too much until then. A cut in VAT or CSG works the same
 way, with the opposite sign. Demand falls with the net tax only.
 
-**Why 1.2 % for CSG (confirmed by Patrick on 2026-12-24).** The total response is about 3.4 % at the rate after the rise: our calculation from the mean
-elasticity in Neisser (2021), 0.296. That includes people working less, and 2.2 points of it are already counted as lower growth (−0.24 % of GDP per point). What is left is avoidance: 1.2 %. The
-source model, `budget_fr_sim_test`, has applied the same rule since 18 November. Until now this simulator used 3 % for the Chile transition, which
-counted the lost work twice. Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is a debt range of about 0.3 point.
-Two reasons why the true value may be lower: the median elasticity (0.203) leaves only about 0.1 %; the prudent band and the very pessimistic
-case use a higher growth cost (−0.38), which leaves 0, but we keep 1.2 % there too. In the other
-direction, the household simulation of `budget_fr_sim_test` finds about 6 %. Jobs lost to the tax are counted on top (−0.16 % of GDP per
-point) and change nothing here: the studies behind the 3.4 % cover people who have a job. `budget_fr_sim_test` does the same.
-VAT is different: its 3 % measures fraud only.
+**Why 0.3 % for CSG.** The total response is about 3.4 % at the rate after the rise: our calculation from the mean elasticity in
+Neisser (2021), 0.296. That includes people working less, and 3.1 points of it are already counted as lower growth (−0.34 % of GDP per
+point × 9.2 % of CSG). What is left is avoidance: 0.3 %. Patrick confirmed the rule on 2026-12-24, with 1.2 % at the time. The rule gives
+0.3 % since 2026-12-25, because the growth effect went from −0.24 to −0.34; **the new value is for Patrick to confirm**. Keeping 1.2 %
+would count the same lost work twice. `budget_fr_sim_test` applies the same rule and gets 0.3 % (without its household simulation, which finds about 6 %).
+
+The 0.3 % is worked out for a rise of one point. The same rule gives 0.1 % for half a point, 0.5 % for the package's 1.5 points, nothing for a cut, and
+about 9 % for the 19 points of the Chile switch in 2027. We keep one share for all of them (see the limits below).
+
+Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is a debt range of about 0.3 point. With the
+median elasticity (0.203), or the higher growth cost of the prudent band and the very pessimistic case (−0.54), nothing is left; we keep
+0.3 % there too. Jobs lost to the tax are counted on top (−0.16 % of GDP per point) and change nothing here: the studies behind the
+3.4 % cover people who have a job. VAT is different: its 3 % measures fraud only.
 
 **Why 20 % for indexation.** The Institut des politiques publiques ([June 2025](https://www.ipp.eu/wp-content/uploads/2025/06/chapitre_2_fiscalite_web.pdf),
 tables 2.1 and A2.3) simulates one more point on all VAT rates. Md€:
@@ -104,9 +108,9 @@ The two taxes now differ in five ways. Code: `src/france_2040/macro/tax_financin
 | | VAT (standard 20 % rate) | CSG (all bases) | Source | Confidence |
 |---|---|---|---|---|
 | Yield, 2025 € | 7.5 Md€ | 17.0 Md€ | DG Trésor via budget_fr_sim_test `params.js`; FIPECO | Medium |
-| Leakage (never collected) | 3 % | 1.2 % | EU VAT compliance gap (EC DG TAXUD); Neisser (2021), without the lost work, which is booked below | Medium |
+| Leakage (never collected) | 3 % | 0.3 % | EU VAT compliance gap (EC DG TAXUD); Neisser (2021), without the lost work, which is booked below | Medium |
 | Clawback through CPI indexation (from year 2) | 20 % of yield | 0 | IPP (June 2025): 21 % at a pass-through of 0.80, see above | Medium |
-| Long-run GDP level effect | −0.12 % | −0.24 % | budget_fr_sim_test `sigma-fiscal.md` (e_L = 0.25). Builds up over 5 years (partial adjustment) | Medium |
+| Long-run GDP level effect | −0.12 % | −0.34 % | budget_fr_sim_test `sigma-fiscal.md` (e_L = 0.25; CSG: its section 11). Builds up over 5 years (partial adjustment) | Medium |
 | Long-run effect on GDP through jobs | 0 | −0.16 % | budget_fr_sim_test, from Bassanini and Duval (2006). Two thirds after 10 years; lost jobs also cost unemployment benefits. High case: −0.08 and −0.32 | Medium |
 | Short-run demand multiplier | 0.45 | 0.45 | Same for both on purpose. Mésange gives VAT 0.32 vs CSG 0.41; Coenen et al. give the opposite order. No stable difference | — |
 | Burden by decile, D1…D10 (% of disposable income) | 0.41 0.40 0.38 0.38 0.38 0.37 0.36 0.34 0.32 0.21 | 0.08 0.26 0.63 1.04 1.13 1.10 1.14 1.13 1.09 1.23 | policyengine-fr microsimulation, static | Medium |
@@ -124,14 +128,14 @@ demand impulse uses the net tax. The supply effect is added to the structural GD
 | VAT gross | 100 / 0.97 = 103.1 Md€ | 100 / (1 − 0.03 − 0.20) = 129.9 Md€ |
 | VAT points | 103.1 / 7.5 = 13.7 | 129.9 / 7.5 = 17.3 |
 | VAT supply effect | −0.12 × 13.7 / 5 = −0.33 % of GDP | −0.33 + (−0.12 × 17.3 + 0.33) / 5 = −0.68 % |
-| CSG gross | 100 / 0.988 = 101.2 Md€ | 101.2 Md€ |
-| CSG points | 101.2 / 17 = 6.0 | 6.0 |
-| CSG supply effect | −0.24 × 5.95 / 5 = −0.29 % | −0.29 + (−1.43 + 0.29) / 5 = −0.51 % |
-| CSG jobs effect | −0.16 × 5.95 / 10 = −0.10 % | −0.10 + (−0.95 + 0.10) / 10 = −0.18 % |
+| CSG gross | 100 / 0.997 = 100.3 Md€ | 100.3 Md€ |
+| CSG points | 100.3 / 17 = 5.9 | 5.9 |
+| CSG supply effect | −0.34 × 5.90 / 5 = −0.40 % | −0.40 + (−2.01 + 0.40) / 5 = −0.72 % |
+| CSG jobs effect | −0.16 × 5.90 / 10 = −0.09 % | −0.09 + (−0.94 + 0.09) / 10 = −0.18 % |
 
-Per **gross** euro raised, CSG costs more growth in the long run: −0.024 % of GDP per Md€ (−0.014 without jobs), against −0.016 % for VAT.
-Per **net** euro the two are close (CSG −0.024, VAT −0.021), because fraud and the clawback mean about 28 % more gross revenue from VAT for
-the same net need. The largest difference is **who pays**: VAT is regressive and reaches pensioners, while CSG spares the bottom
+Per **gross** euro raised, CSG costs more growth in the long run: −0.029 % of GDP per Md€ (−0.020 without jobs), against −0.016 % for VAT.
+Per **net** euro the gap is smaller (CSG −0.030, VAT −0.021), because fraud and the clawback mean about 29 % more gross revenue from VAT for
+the same net need. Until 2026-12-25 the two were close: the CSG effect left out part of what a worker loses. The largest difference is **who pays**: VAT is regressive and reaches pensioners, while CSG spares the bottom
 two deciles.
 
 Timing details:
@@ -154,15 +158,15 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −9.9 % / 182.5 % | restructured in 2050 | — |
-| Standard VAT rate rise | −8.0 % / 157.4 % | restructured in 2055 | 44.6 / 14.9 / 2.2 / 0.0 points |
-| Removing reduced VAT rates | −9.2 % / 174.8 % | restructured in 2052 | 100.0 / 100.0 / 32.2 / 0.0 % aligned |
-| CSG rise | −7.9 % / 156.0 % | −18.7 % / 259.3 % | 19.3 / 5.1 / 0.8 / 0.0 points |
+| Borrowing | −10.1 % / 184.4 % | restructured in 2050 | — |
+| Standard VAT rate rise | −8.2 % / 159.2 % | restructured in 2055 | 44.6 / 14.9 / 2.2 / 0.0 points |
+| Removing reduced VAT rates | −9.4 % / 176.7 % | restructured in 2051 | 100.0 / 100.0 / 32.2 / 0.0 % aligned |
+| CSG rise | −8.7 % / 164.1 % | restructured in 2054 | 19.2 / 5.1 / 0.8 / 0.0 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in
-this case. In the central and ambitious bands, all four do. In the prudent band, none does: the deficit in 2056 is between 5.3 and
-7.0 % of GDP, for a limit of 3 %. With AI gains counted, still none does (4.2 to 5.1 %).
+this case. In the central and ambitious bands, all four do. In the prudent band, none does: the deficit in 2056 is between 5.7 and
+7.9 % of GDP, for a limit of 3 %. With AI gains counted, still none does (4.6 to 5.5 %).
 
 The tax is needed until 2044. After that the levies on funded capital cover the whole cost.
 
