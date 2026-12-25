@@ -303,5 +303,13 @@
     "choix": "Les rendements partagés avec notre autre simulateur, exprimés en euros de 2025, sont relevés de 2,9 % pour être appliqués à 2026.",
     "raison": "Les mêmes réformes pesaient un peu moins ici que là-bas. Les dix réformes types donnent maintenant le même résultat dans les deux modèles.",
     "doc": "METHODOLOGIE.md"
+  },
+  {
+    "date": "2026-12-25",
+    "sujet": "Économies sur la santé",
+    "choix": "1 % de dépenses de santé en moins vaut 2,75 Md€ par an, comme dans notre autre simulateur, au lieu de 6.",
+    "raison": "Les dépenses publiques de santé sont d'environ 268 Md€ : 1 % ne peut pas en valoir 6. En bande prudente, le paquet complet et la variante chilienne ne stabilisent plus la dette.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "tier3_ondam_pp": 2.752534 }
   }
 ]

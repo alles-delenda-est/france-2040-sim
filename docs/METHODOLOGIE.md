@@ -255,6 +255,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-24 | **Gains de l'IA : une option** | Ils ne sont plus comptés par défaut, ni sans réforme ni avec les paquets. Le lecteur peut les ajouter. | Nous ne connaissons aucune projection officielle française qui les inclue. Comptés d'office, ils cachaient une partie du problème. | [DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md) |
 | 2026-12-24 | **Évitement de l'impôt sur le revenu** | 10 % d'une hausse échappe à l'impôt (de 3 à 20 %), dans nos deux simulateurs. Même part pour une baisse. Valable quand tous les taux varient ensemble. | Une revue des études situe la valeur entre 3 et 20 %. Pour la seule tranche à 45 %, ce serait environ 35 %. Aucun paquet publié n'utilise ce levier. | [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md) |
 | 2026-12-24 | **Montants en euros de 2026** | Les rendements partagés avec notre autre simulateur, exprimés en euros de 2025, sont relevés de 2,9 % pour être appliqués à 2026. | Les mêmes réformes pesaient un peu moins ici que là-bas. Les dix réformes types donnent maintenant le même résultat dans les deux modèles. | ce document |
+| 2026-12-25 | **Économies sur la santé** | 1 % de dépenses de santé en moins vaut 2,75 Md€ par an, comme dans notre autre simulateur, au lieu de 6. | Les dépenses publiques de santé sont d'environ 268 Md€ : 1 % ne peut pas en valoir 6. En bande prudente, le paquet complet et la variante chilienne ne stabilisent plus la dette. | ce document |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -281,7 +282,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Facteur de coût de transition Suède NDC+PPM | 0,45 part cotis. détournées | 0,25 à 0,7 |
 | Bénéfices ramenés en France par une baisse de l'IS | 0,5 part de ce qu'une hausse ferait partir | 0 à 1 |
 | Économie administrative T3 par unité (#20) | 4,2 Md€/unité | 2 à 5 |
-| Dépenses de santé : 1 % de moins que la trajectoire (#21) | 2,753 Md€ par % | 2,65 à 2,753 |
+| Dépenses de santé : 1 % de moins que la trajectoire (#21) | 2,753 Md€ par % | 2,726 à 2,753 |
 | Réallocation régalien / éducation T3 (#22) | 3,5 Md€/unité | 1,5 à 4,5 |
 | Part des économies supposées réalisée dans le scénario très pessimiste | 0,5 part réalisée | 0 à 1 |
 | Effet sur le PIB par l'emploi : TVA, taux normal | 0 % du PIB par point | 0 à 0,08 |

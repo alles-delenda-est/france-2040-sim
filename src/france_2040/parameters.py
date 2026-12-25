@@ -650,12 +650,12 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=TIER3_ONDAM_MD_PER_PP,
         unit="Md€ par %",
         epistemic_status="assumption",
-        bounds=(2.65, TIER3_ONDAM_MD_PER_PP),
+        bounds=(2.65 * SHARED_YIELD_TO_2026, TIER3_ONDAM_MD_PER_PP),
         source=(
             "1 % des dépenses publiques de santé : 267,6 Md€ en 2025 (Insee), lu dans le fichier "
             "partagé du simulateur budgétaire ; bas : 1 % de l'ONDAM (environ 265 Md€)"
         ),
-        notes="Remplace 6,0, plus du double de 1 % de la dépense, sans source. Que l'économie soit"
+        notes="Remplace 6,0, plus du double de 1 % de la dépense, que la source citée ne justifiait pas. Que l'économie soit"
         " réalisable reste une hypothèse. Comptée à 50 % dans le scénario très pessimiste, à 0 % dans sa variante sans économies.",
     ),
     ParameterEntry(

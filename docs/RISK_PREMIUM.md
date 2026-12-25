@@ -13,7 +13,7 @@ The numbers are read from the shared file of `budget_fr_sim_test`, not typed her
    2027–2056 by at least 10 points of GDP. The lower premium applies only in years after debt has stopped rising, and up to 200 % of GDP.
    **It matters most for the Chile variant in the prudent band.** Its debt stays between 130 and 150 % of GDP for years. With the lower
    premium its 2056 deficit is 5.0 % of GDP; with the ordinary one it would be 6.3 %. Debt is not stabilised in either case (limit 3 %). The
-   same holds there when the reduced VAT rates pay for the switch (2.55 against 3.25 %). The full package does not need it in any band: its
+   same holds there when the reduced VAT rates pay for the switch (4.1 against 5.0 %). The full package does not need it in any band: its
    debt falls below 119 %, where there is no premium at all.
 4. **The total rate stops at 15 %.** This is a limit of the calculation, not a forecast.
 5. **If markets panic** (preset `panique`), the premium above 150 % of GDP is 0.25 point for each point of debt above 150 % (0.05 for a credible
