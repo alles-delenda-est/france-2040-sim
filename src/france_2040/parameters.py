@@ -966,7 +966,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="assumption",
         bounds=None,
         source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
-        notes="Bande prudente : la variante chilienne ne stabilise la dette que grâce à cette remise.",
+        notes="Bande prudente : sans cette remise, le déficit 2056 de la variante chilienne passerait de 5,0 à 6,3 % du PIB.",
     ),
     ParameterEntry(
         id="credible_debt_cut_min",

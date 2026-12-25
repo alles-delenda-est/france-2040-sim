@@ -195,6 +195,7 @@ def test_prudent_band_verdicts_and_weight_of_the_discount(monkeypatch, panel):
     flagship, chile = "paquet_complet_2040", "paquet_complet_variante_chili"
     assert deficit_2056(flagship, "prudent") == (pytest.approx(3.50, abs=0.05), False)
     assert deficit_2056(chile, "prudent") == (pytest.approx(5.02, abs=0.05), False)
+    assert "En bande prudente, elle ne stabilise pas la dette." in PRESET_BY_ID[chile].tagline
     for preset in (flagship, chile):
         for band in ("central", "ambitieux"):
             assert deficit_2056(preset, band)[1], (preset, band)
