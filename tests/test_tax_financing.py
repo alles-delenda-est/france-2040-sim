@@ -28,10 +28,13 @@ def test_worked_example_vat_and_csg():
     assert csg[1].points == pytest.approx(5.954, abs=1e-3)
     # Supply cost builds up over 5 years (partial adjustment): yr1 = sigma*points/5
     assert vat[0].supply_gdp_pct == pytest.approx(-0.12 * 13.746 / 5, abs=1e-3)
-    assert csg[0].supply_gdp_pct == pytest.approx(-0.24 * 5.954 / 5, abs=1e-3)
+    # CSG also costs jobs, 0.16 % of GDP per point over 10 years
+    assert csg[0].supply_gdp_pct == pytest.approx(-0.286 - 0.16 * 5.954 / 10, abs=1e-3)
     # Year 2: the supply cost moves 1/5 of the way towards the new target
     assert vat[1].supply_gdp_pct == pytest.approx(-0.330 + (-0.12 * 17.316 + 0.330) / 5, abs=2e-3)
-    assert csg[1].supply_gdp_pct == pytest.approx(-0.286 + (-0.24 * 5.954 + 0.286) / 5, abs=2e-3)
+    hours = -0.286 + (-0.24 * 5.954 + 0.286) / 5
+    jobs = -0.0953 + (-0.16 * 5.954 + 0.0953) / 10
+    assert csg[1].supply_gdp_pct == pytest.approx(hours + jobs, abs=2e-3)
     # Net revenue always equals the need
     for t in vat + csg:
         assert t.gross_md - t.leakage_md - t.clawback_md == pytest.approx(100.0, abs=1e-9)

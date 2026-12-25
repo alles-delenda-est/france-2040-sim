@@ -10,17 +10,22 @@ from france_2040.levers import LEVER_BY_ID
 from france_2040.macro.growth_effects import (
     CHANNELS,
     GAIN_SIZE,
+    JOBS_CHANNEL,
     by_channel,
     growth_effects_pct,
+    jobs_effects_pct,
 )
-from france_2040.macro.tax_financing import TAX_FINANCING
+from france_2040.macro.tax_financing import gdp_cost_pct_per_pt, project_tax_financing
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.parameters import (
     GROWTH_EFFECT_RANGES,
     HOUSING_FULL_INTENSITY_STARTS_PER_YEAR,
+    JOBS_EFFECT_RANGES,
     PARAMETER_CATALOGUE,
+    UNEMPLOYMENT_BENEFITS_PER_GDP_PCT,
 )
 from france_2040.presets import PRESET_BY_ID
+from france_2040.shared_assumptions import shared_value
 from france_2040.simulator import SimulationRequest, run_simulation
 
 FLOOR = {"band": "prudent", "ai_enabled": False, "sigma_zero_floor": True, "tier3_haircut": 0.5}
@@ -65,13 +70,86 @@ def test_full_package_worked_example(case):
     assert tuple(got.values()) == pytest.approx(WORKED[case], abs=6e-4)
 
 
+# Jobs, same package: employer contributions 3.5 pts x 0.12 = +0.42, CSG 1.5 x 0.16 = -0.24, VAT
+# 0 in the central case and 3.371 x 0.08 = -0.27 in the high one.
+WORKED_JOBS = {
+    "very pessimistic": -0.27 - 1.5 * 0.32,
+    "prudent": 3.5 * 0.06 - 0.27 - 1.5 * 0.32,
+    "central": 0.42 - 0.24,
+    "ambitieux": 3.5 * 0.25 - 1.5 * 0.08,
+}
+
+
+@pytest.mark.parametrize("case", WORKED_JOBS)
+def test_full_package_worked_example_for_jobs(case):
+    p = PRESET_BY_ID["paquet_complet_2040"]
+    worst = case == "very pessimistic"
+    got = jobs_effects_pct(
+        p.levers,
+        "prudent" if worst else case,
+        vat_financing_md=2.14 / 0.77,
+        very_pessimistic=worst,
+    )
+    assert sum(got.values()) == pytest.approx(WORKED_JOBS[case], abs=6e-4)
+
+
+def test_jobs_also_save_unemployment_benefits(panel):
+    """One point less of employer contributions, in the long run:
+    | step                            | calculation                           | result          |
+    | jobs                            | 0.12 % of GDP                         |                 |
+    | unemployment                    | 0.12 / (0.85 / 0.918)                 | -0.13 point     |
+    | benefits saved                  | 0.13 x 37.2 bn / 8.2, net of 21 % tax | 0.016 % of GDP  |"""
+    ref = _run(panel, {}, ai_enabled=False)
+    res = run_simulation(
+        SimulationRequest(
+            levers={"cotis_patronales_delta": -1.0}, financement={}, ai_enabled=False
+        ),
+        panel=panel,
+        reference_result=ref,
+    )
+    last = res.apu_rows[-1]
+    assert last.ys_pct == pytest.approx(0.18 + 0.12, abs=1e-4)
+    points = 0.12 / (0.85 / (1 - 0.082))
+    saved = points * 37.2 / 8.2 * 0.79 / 2991 * 100
+    assert 0.12 * UNEMPLOYMENT_BENEFITS_PER_GDP_PCT == pytest.approx(saved)
+    assert saved == pytest.approx(0.0155, abs=1e-4)
+    assert last.cause_behav_vs_ref_md == pytest.approx(saved / 100 * last.yb_md, rel=1e-3)
+    # They follow the jobs: half of them after 4 of the 8 years
+    y2030 = res.apu_rows[4]
+    assert y2030.cause_behav_vs_ref_md == pytest.approx(saved / 200 * y2030.yb_md, rel=1e-3)
+
+
+def test_unemployment_insurance_and_legal_age_are_not_counted_twice():
+    """Their growth effect is already an effect on jobs."""
+    assert not {"travail_assurance_chomage", "age_legal"} & JOBS_EFFECT_RANGES.keys()
+    assert not any(
+        jobs_effects_pct(
+            {"travail_assurance_chomage": -10.0, "age_legal": 65.0}, "central"
+        ).values()
+    )
+
+
+def test_transition_tax_costs_jobs_over_ten_years():
+    """A constant CSG point: hours close 1/5 of the gap each year, jobs 1/10."""
+    assert shared_value("emploi.u.lag.coin") == 10
+    csg = project_tax_financing("csg", [17.0 * 0.988] * 40, [1.0] * 40)
+    assert csg[0].points == pytest.approx(1.0)
+    assert csg[0].jobs_gdp_pct == pytest.approx(-0.016)
+    assert csg[0].supply_gdp_pct == pytest.approx(-0.24 / 5 - 0.016)
+    assert csg[-1].supply_gdp_pct == pytest.approx(-0.40, abs=3e-3)
+    vat = project_tax_financing("tva", [7.5] * 40, [1.0] * 40)
+    assert all(y.jobs_gdp_pct == 0.0 for y in vat)
+
+
 def test_simulator_uses_these_effects_including_the_financing_taxes(panel):
     p = PRESET_BY_ID["paquet_complet_2040"]
     res = _run(panel, p.levers, p.financement)
     channels = tuple(res.gdp_channels_2040_pct[c] for c in CHANNELS)
     assert channels == pytest.approx(WORKED["central"], abs=2e-3)
     y2040 = res.apu_rows[14]
-    assert y2040.ys_pct - y2040.ai_tfp_level_pct == pytest.approx(sum(channels), abs=5e-3)
+    jobs = res.gdp_channels_2040_pct[JOBS_CHANNEL]
+    assert jobs == pytest.approx(WORKED_JOBS["central"], abs=2e-3)
+    assert y2040.ys_pct - y2040.ai_tfp_level_pct == pytest.approx(sum(channels) + jobs, abs=5e-3)
 
 
 @pytest.mark.parametrize("lever", [k for k in GROWTH_EFFECT_RANGES if k != "age_legal"])
@@ -117,9 +195,9 @@ def test_vat_rise_lowers_long_run_gdp_and_erodes_its_own_yield(panel):
         reference_result=ref,
     )
     last, base = res.apu_rows[-1], ref.apu_rows[-1]
-    assert last.ys_pct == pytest.approx(-2 * 0.19)
+    assert last.ys_pct == pytest.approx(-2 * (0.19 + 0.08))  # hours, and jobs in the high case
     # The balance loses about 0.44 euro per euro of lost GDP
-    assert last.cause_supply_vs_ref_md == pytest.approx(-EPS_OFFRE * 0.0038 * base.yb_md, rel=1e-3)
+    assert last.cause_supply_vs_ref_md == pytest.approx(-EPS_OFFRE * 0.0054 * base.yb_md, rel=1e-3)
     assert last.maastricht_balance_md > base.maastricht_balance_md
 
 
@@ -154,16 +232,19 @@ def test_transition_tax_cost_is_counted_once_and_shown(panel, case, kind):
     ch = res.gdp_channels_2040_pct
     assert ch["transition_tax"] < 0.0
     # The lines of the Atlas breakdown add up to the GDP gap of 2040
-    shown = sum(ch[c] for c in (*CHANNELS, "transition_tax", "ai_tfp_level", "cyclical_demand"))
+    lines = (*CHANNELS, JOBS_CHANNEL, "transition_tax", "ai_tfp_level", "cyclical_demand")
+    shown = sum(ch[c] for c in lines)
     assert shown == pytest.approx(ch["total_vs_ref_pct"], abs=8e-3)
     # Same points of tax in every band: the cost follows the band's value, 5-year build-up
+    # for hours worked and 10-year build-up for jobs
     tax = res.transition_tax
     size = {"prudent": 2, "central": 1, "ambitieux": 0}[case["band"]]
     lever = {"tva": "tva_normal", "csg": "csg_activite_delta"}[kind]
-    expected, level = [], 0.0
+    expected, hours, jobs = [], 0.0, 0.0
     for points in tax["points_by_year"]:
-        level += (-GROWTH_EFFECT_RANGES[lever][size] * points - level) / 5.0
-        expected.append(level)
+        hours += (-GROWTH_EFFECT_RANGES[lever][size] * points - hours) / 5.0
+        jobs += (-JOBS_EFFECT_RANGES[lever][size] * points - jobs) / 10.0
+        expected.append(hours + jobs)
     assert tax["supply_gdp_pct_by_year"] == pytest.approx(expected, abs=3e-3)
     # Borrowing raises no tax
     assert _run(panel, p.levers, p.financement).gdp_channels_2040_pct["transition_tax"] == 0.0
@@ -191,22 +272,21 @@ def test_corporate_effect_option(panel):
 
 
 def test_transition_taxes_use_the_same_coefficients(panel):
-    assert TAX_FINANCING["tva"].sigma_gdp_pct_per_pt == -GROWTH_EFFECT_RANGES["tva_normal"][1]
-    assert (
-        TAX_FINANCING["csg"].sigma_gdp_pct_per_pt == -GROWTH_EFFECT_RANGES["csg_activite_delta"][1]
-    )
+    assert gdp_cost_pct_per_pt("tva") == (-0.12, 0.0)
+    assert gdp_cost_pct_per_pt("csg") == (-0.24, -0.16)
     p = PRESET_BY_ID["paquet_complet_variante_chili"]
 
     def sigma(kind, **kw):
         res = _run(panel, p.levers, p.financement, pension_transition_financement=kind, **kw)
         # The transition tax is not counted a second time in the levers' channel
         borrowed = _run(panel, p.levers, p.financement, **kw)
-        levers_only = borrowed.gdp_channels_2040_pct["household_taxes"]
-        assert res.gdp_channels_2040_pct["household_taxes"] == levers_only
+        for channel in ("household_taxes", JOBS_CHANNEL):
+            levers_only = borrowed.gdp_channels_2040_pct[channel]
+            assert res.gdp_channels_2040_pct[channel] == levers_only
         return res.transition_tax["params"]["sigma_gdp_pct_per_pt"]
 
-    assert sigma("csg") == pytest.approx(-0.24)
-    assert sigma("tva", **FLOOR) == pytest.approx(-0.19)
+    assert sigma("csg") == pytest.approx(-0.24 - 0.16)
+    assert sigma("tva", **FLOOR) == pytest.approx(-0.19 - 0.08)
     assert sigma("tva_assiette", band="ambitieux") == pytest.approx(-0.07 * 0.53 / 7.5, abs=1e-5)
 
 
@@ -219,6 +299,10 @@ def test_every_effect_is_catalogued_and_shown_once():
     )
     for low, central, high in GROWTH_EFFECT_RANGES.values():
         assert 0.0 <= low < central < high
+    jobs = [p for p in PARAMETER_CATALOGUE if p.category == "jobs"]
+    assert sorted((p.bounds[0], p.value, p.bounds[1]) for p in jobs) == sorted(
+        JOBS_EFFECT_RANGES.values()
+    )
     # IMF WP/25/104: all business-regulation reforms together, at most 0.7 % of GDP
     permits = ("logement_offre_plu", "energie_deregulation")
     assert sum(GROWTH_EFFECT_RANGES[k][1] for k in permits) <= 0.7

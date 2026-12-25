@@ -30,10 +30,12 @@ from france_2040.macro.ai_productivity import (
 )
 from france_2040.macro.apu_e1_e12 import YearlyApuRow, project_apu_e1_e12
 from france_2040.macro.growth_effects import (
+    JOBS_CHANNEL,
     EffectSize,
     by_channel,
+    effect_size,
     growth_effects_pct,
-    tax_cost_multiplier,
+    jobs_effects_pct,
     validate_corporate_effect,
 )
 from france_2040.macro.lvt_housing import (
@@ -55,6 +57,7 @@ from france_2040.macro.risk_premium import (
 )
 from france_2040.macro.tax_financing import (
     TAX_KINDS,
+    gdp_cost_pct_per_pt,
     incidence_by_decile,
     net_share,
     params_for,
@@ -74,6 +77,7 @@ from france_2040.parameters import (
     TIER3_ADMIN_SAVINGS_MD_PER_UNIT,
     TIER3_ONDAM_MD_PER_PP,
     TIER3_REGALIEN_ED_MD_PER_UNIT,
+    UNEMPLOYMENT_BENEFITS_PER_GDP_PCT,
     YIELD_AF_DEPLAFONNEMENT_MD,
     YIELD_AF_PREMIER_ENFANT_REF_MD,
     YIELD_ARE_MD_PER_PCT,
@@ -306,6 +310,15 @@ def _estimate_lever_impacts_2026_md(
             corporate_effect=corporate_effect,
         )
     )
+    supply_channels[JOBS_CHANNEL] = sum(
+        jobs_effects_pct(
+            levers,
+            band,
+            vat_financing_md=vat_financing_md,
+            csg_financing_md=csg_financing_md,
+            very_pessimistic=sigma_zero_floor,
+        ).values()
+    )
 
     return (
         static_by_lever,
@@ -373,6 +386,7 @@ def run_simulation(
     fin_series: list[float] = []
     behav_series: list[float] = []
     ys_struct_series: list[float] = []
+    benefits_series: list[float] = []  # unemployment benefits saved by the jobs created (Md)
     ai_level_series: list[float] = []
     demand_series: list[float] = []  # contractionary impulse, Md EUR
     cons_ratio_series: list[float] = []  # discretionary consolidation, share of GDP
@@ -412,7 +426,7 @@ def run_simulation(
     # up over time (macro/tax_financing.py).
     tax_kind = request.pension_transition_financement
     tax_years = None
-    supply_multiplier = 1.0  # growth cost of that tax, relative to its central value
+    cost_size: EffectSize = "centrale"  # growth cost of that tax
     uncovered_debt = 0.0  # principal borrowed when a capped tax cannot cover the need
     repaid_series: list[float] = []  # spare levy capacity used to repay it, by year
     if tax_kind != "deficit":
@@ -424,14 +438,10 @@ def run_simulation(
         scales_2025 = [
             (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** (idx + 1) for idx in range(n_years)
         ]
-        supply_multiplier = tax_cost_multiplier(
-            "csg_activite_delta" if tax_kind == "csg" else "tva_normal",
-            request.band,
-            very_pessimistic=request.sigma_zero_floor,
+        cost_size = effect_size(
+            request.band, is_gain=False, very_pessimistic=request.sigma_zero_floor
         )
-        tax_years = project_tax_financing(
-            tax_kind, net_needs, scales_2025, supply_cost_multiplier=supply_multiplier
-        )
+        tax_years = project_tax_financing(tax_kind, net_needs, scales_2025, cost_size=cost_size)
 
     for idx, _y in enumerate(years):
         # Equation E2: ex-ante fiscal measures are indexed to reference nominal GDP Yb(t)
@@ -482,8 +492,14 @@ def run_simulation(
         tauk_series.append(sweep_y)
         debt_only_series.append(pension_rows[idx].hlm_financing_md)
         fin_y = total_fin_full * ramp * gdp_scale + fin_y_pension
+        # Jobs created or lost by taxes on labour also change unemployment benefits
+        jobs_pct = supply_channels[JOBS_CHANNEL] * ramp_sup
+        if tax_years is not None:
+            jobs_pct += tax_years[idx].jobs_gdp_pct
+        benefits_series.append(UNEMPLOYMENT_BENEFITS_PER_GDP_PCT * jobs_pct / 100.0 * yb_idx)
         behav_y = (
             total_behav_full * ramp * gdp_scale
+            + benefits_series[idx]
             - AGE_EROSION_SHARE * (pension_rows[idx].age_effect_md)
             - tax_erosion_y
         )
@@ -618,6 +634,7 @@ def run_simulation(
             pension_reform_series[idx_2040] / gdp_scale_2040
             + sum(tier2_fiscal.values())
             - AGE_EROSION_SHARE * pension_summary.rows[idx_2040].age_effect_md / gdp_scale_2040
+            + benefits_series[idx_2040] / gdp_scale_2040
             + row_2040.cause_supply_vs_ref_md / gdp_scale_2040,
             2,
         ),
@@ -674,14 +691,12 @@ def run_simulation(
         final_panel_summary=final_panel_summary,
         is_solvent_2056=is_solvent,
         transition_tax=_transition_tax_summary(
-            tax_kind, tax_years, years, repaid_series, supply_multiplier
+            tax_kind, tax_years, years, repaid_series, cost_size
         ),
     )
 
 
-def _transition_tax_summary(
-    kind, tax_years, years, repaid, supply_multiplier
-) -> dict[str, object] | None:
+def _transition_tax_summary(kind, tax_years, years, repaid, cost_size) -> dict[str, object] | None:
     """What the user needs to judge a tax-financed transition: the rate, the burden by
     decile in the peak year and later, and whether the rate is beyond the validated range."""
     if tax_years is None:
@@ -710,7 +725,7 @@ def _transition_tax_summary(
             "yield_md_per_pt_2025": p.yield_md_per_pt_2025,
             "leakage_share": p.leakage_share,
             "indexation_clawback_share": p.indexation_clawback_share,
-            "sigma_gdp_pct_per_pt": round(p.sigma_gdp_pct_per_pt * supply_multiplier, 5),
+            "sigma_gdp_pct_per_pt": round(sum(gdp_cost_pct_per_pt(kind, cost_size)), 5),
         },
         "years_beyond_validated_range": [
             y for y, pt in zip(years, points, strict=True) if pt > p.validated_max_pts

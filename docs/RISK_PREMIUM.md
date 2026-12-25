@@ -30,7 +30,7 @@ in the first years is slightly negative: −9.5 bp under `centrale`, −6.4 unde
 |---|---|---|---|
 | Slope | 3 bp, unsourced | 0 / 2 / **3** / 6 bp, sourced | Literature |
 | Cap | +400 bp | **none** | We found no source for a cap. The ECB's TPI is conditional: its criteria include compliance with the EU fiscal framework, including the Council's recommendations under an excessive deficit procedure, which France is under (press reports, medium confidence). It cannot be assumed to cap French spreads |
-| Floor | −150 bp | −50 bp | A large discount below today's rate is implausible while the euro-area long rate is ~4 %. The floor binds below ~99 % of GDP (`centrale`) or ~107 % (`elevee`); with the default preset it binds in the flagship (every band), in the Chile variant (every band) and in the supply-shock package (ambitious band), once debt has fallen that far |
+| Floor | −150 bp | −50 bp | A large discount below today's rate is implausible while the euro-area long rate is ~4 %. The floor binds below ~99 % of GDP (`centrale`) or ~107 % (`elevee`); with the default preset it binds in the flagship (every band), in the Chile variant (central and ambitious bands) and in the supply-shock package (ambitious band), once debt has fallen that far |
 | Like-for-like | — | A scenario is always measured against a reference computed **with the same premium** (`reference_key`) | Otherwise the premium would be counted as a policy effect |
 | Range warning | — | Years with debt > 200 % of GDP are flagged (`debt_beyond_empirical_range`) | The slopes were estimated on far lower debt |
 
@@ -52,21 +52,21 @@ would have stopped at 7.75 %.
 <!-- table:risk-premium -->
 | Preset | Status quo | Flagship (Équinoxe) | Chile variant | Status quo passes 200 % of GDP |
 |---|---|---|---|---|
-| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −5.4 % / 135.3 % (max 0 bp) | −11.8 % / 193.8 % (max 0 bp) | 2049 |
-| `faible` | −19.2 % / 280.9 % (max 292 bp) | −5.8 % / 138.3 % (max 34 bp) | −16.0 % / 230.8 % (max 198 bp) | 2047 |
-| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −6.0 % / 140.2 % (max 55 bp) | −20.1 % / 259.9 % (max 372 bp) | 2046 |
-| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −7.0 % / 147.2 % (max 147 bp) | −64.6 % / 470.4 % (max 1,741 bp) | 2044 |
+| `aucune` | −12.4 % / 236.2 % (max 0 bp) | −6.3 % / 148.8 % (max 0 bp) | −12.8 % / 207.8 % (max 0 bp) | 2049 |
+| `faible` | −19.2 % / 280.9 % (max 292 bp) | −7.2 % / 155.6 % (max 66 bp) | −18.2 % / 253.1 % (max 238 bp) | 2047 |
+| **`centrale` (default)** | −25.1 % / 313.2 % (max 517 bp) | −7.8 % / 159.8 % (max 109 bp) | −23.7 % / 290.1 % (max 452 bp) | 2046 |
+| `elevee` | −70.8 % / 500.6 % (max 1,885 bp) | −10.4 % / 176.5 % (max 303 bp) | −93.7 % / 588.4 % (max 2,125 bp) | 2044 |
 <!-- /table:risk-premium -->
 
 Each cell: balance / debt in 2056, % of GDP, and the highest premium reached. The flagship uses
 Équinoxe; the Chile switch is the preset `paquet_complet_variante_chili`.
 
 Reading:
-- **The premium mostly decides how badly the no-reform path explodes.** Even in this very pessimistic case the
-  flagship keeps debt within about 30 points of today's level under every preset, so it is little affected: 135–147 % of GDP.
-- **The Chile variant is exposed.** Its debt passes 200 % of GDP under the default preset, and the
-  premium adds about 66 points of debt by 2056 (193.8 % without it, 259.9 % with it).
-- The old +400 bp cap would now bind on the status quo, and on the Chile variant under `elevee`.
+- **The premium mostly decides how badly the no-reform path explodes.** The flagship is far less affected: from no premium
+  to the highest, its debt moves by about 30 points, against more than 250 for the status quo.
+- **The Chile variant is exposed.** Its debt passes 200 % of GDP even without a premium, and the
+  default premium adds more than 80 points by 2056.
+- The old +400 bp cap would now bind on the status quo and on the Chile variant, under `centrale` and `elevee`.
 - The Atlas shows this table for every scenario.
 
 ## Market check (mid-December 2026)

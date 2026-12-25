@@ -254,5 +254,13 @@
     "raison": "L'ancien montant venait d'une note de CapiModel, corrigée depuis : son code et les données de la DREES donnent environ 17,7 Md€. Et notre panel de ménages compte trop de pensions élevées.",
     "doc": "HOUSEHOLD_PENSION_CUTS.md",
     "parametres": { "equinoxe_savings": 17.7 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Emplois liés aux impôts sur le travail",
+    "choix": "Un point de cotisations patronales en moins ajoute 0,12 % au PIB par les emplois créés ; un point de CSG en plus en retire 0,16 %. Les allocations chômage économisées ou versées sont comptées.",
+    "raison": "Le modèle ne comptait que les heures travaillées. Ces valeurs, tirées d'une étude de l'OCDE, ont été retenues pour notre autre simulateur le 23 décembre.",
+    "doc": "GROWTH_EFFECTS.md",
+    "parametres": { "jobs_cotis": 0.12, "jobs_csg": 0.16 }
   }
 ]

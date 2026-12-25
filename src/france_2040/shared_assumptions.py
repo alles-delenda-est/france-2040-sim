@@ -15,7 +15,7 @@ import re
 from functools import cache
 from math import isfinite
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 DATA_FILE = Path(__file__).parent / "data" / "economic-assumptions.json"
 SOURCE_FILE = DATA_FILE.with_name("economic-assumptions.source.json")
@@ -40,11 +40,13 @@ def _is_number(value: Any) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool) and isfinite(value)
 
 
-def used_names() -> tuple[set[str], set[str]]:
-    """Parameters and growth effects that this package reads, found in its own source code."""
+def used_names() -> tuple[set[str], set[tuple[str, str]]]:
+    """Parameters, and growth effects as (lever, part), that this package reads: found in its own
+    source code."""
     code = "\n".join(p.read_text("utf-8") for p in Path(__file__).parent.rglob("*.py"))
     parameters = set(re.findall(r'\bshared_value\(\s*"([^"]+)"', code))
-    return parameters, set(re.findall(r'\bshared_growth_effect\(\s*"([^"]+)"', code))
+    effects = re.findall(r'\bshared_growth_effect\(\s*"([^"]+)"([^)]*)\)', code)
+    return parameters, {(x, "emploi" if '"emploi"' in rest else "offre") for x, rest in effects}
 
 
 def validate_used_values(data: Any) -> None:
@@ -64,10 +66,10 @@ def validate_used_values(data: Any) -> None:
     bad = [n for n in parameters if not _is_number(read("parametres", n, "value"))]
     # The model divides by the yields
     bad += [n for n in parameters if n.startswith("rend.") and read("parametres", n, "value") == 0]
-    for lever in effects:
-        sizes = [read("effets_pib", lever, "offre", size) for size in ("low", "value", "high")]
+    for lever, part in effects:
+        sizes = [read("effets_pib", lever, part, size) for size in ("low", "value", "high")]
         if not all(map(_is_number, sizes)):
-            bad.append(lever)
+            bad.append(f"{lever} ({part})")
     if bad:
         raise ValueError(f"economic-assumptions.json: missing, zero or not a number: {sorted(bad)}")
 
@@ -86,13 +88,15 @@ def shared_value(parameter: str) -> float:
     return float(value)
 
 
-def shared_growth_effect(lever: str, *, digits: int) -> tuple[float, float, float]:
-    """Low, central and high size of the lasting effect on GDP: hours worked and investment, or jobs
-    for unemployment insurance and the legal age.
+def shared_growth_effect(
+    lever: str, *, digits: int, part: Literal["offre", "emploi"] = "offre"
+) -> tuple[float, float, float]:
+    """Low, central and high size of the effect on GDP, in % per unit of the lever, without sign.
 
-    In % of GDP per unit of the lever, without sign. Rounded, because the estimates are not known
-    to more than one or two significant figures.
+    ``part``: "offre" = through hours worked and investment (or jobs, for unemployment insurance and
+    the legal age); "emploi" = through the jobs that depend on the cost of labour. They add up. Rounded, because the estimates are not known to more than
+    one or two significant figures.
     """
-    effect = shared_assumptions()["effets_pib"][lever]["offre"]
+    effect = shared_assumptions()["effets_pib"][lever][part]
     low, central, high = (round(abs(effect[k]), digits) for k in ("low", "value", "high"))
     return low, central, high

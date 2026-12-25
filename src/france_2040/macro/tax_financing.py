@@ -8,7 +8,8 @@ uncovered). They differ in four sourced ways; see docs/TRANSITION_TAX_FINANCING.
 2. Leakage: part of the statutory yield is never collected (fraud, avoidance).
 3. Indexation clawback (VAT only): VAT raises consumer prices; pensions and CPI-indexed
    benefits are revalued, so part of the yield is paid back out from the second year.
-4. Long-run supply cost: each point lowers the GDP level, building up over ~5 years.
+4. Long-run supply cost: each point lowers the GDP level, building up over ~5 years. CSG also costs
+   jobs, more slowly (10 years), and therefore unemployment benefits.
 
 The short-run demand multiplier is deliberately the SAME for both: French and euro-area
 estimates disagree on the sign of the difference (Mésange vs Coenen et al.), so the model
@@ -26,17 +27,23 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from france_2040.macro.growth_effects import EffectSize, size_index
 from france_2040.parameters import (
     CSG_AVOIDANCE_SHARE,
     GROWTH_EFFECT_RANGES,
+    JOBS_EFFECT_RANGES,
     VAT_INDEXATION_CLAWBACK_SHARE,
     VAT_LEAKAGE_SHARE,
     YIELD_CSG_ALL_BASES_MD_PER_PT,
     YIELD_TVA_NORMAL_MD_PER_PT,
 )
+from france_2040.shared_assumptions import shared_value
 
 TaxKind = Literal["tva", "tva_assiette", "csg"]
 TAX_KINDS: tuple[TaxKind, ...] = ("tva", "tva_assiette", "csg")
+# The jobs effect closes 1/10 of the gap each year (two thirds after 10 years). The source reaches
+# the full effect in 10 years, in a straight line.
+JOBS_LAG_YEARS = shared_value("emploi.u.lag.coin")
 
 
 @dataclass(frozen=True)
@@ -45,7 +52,8 @@ class TaxFinancingParams:
     yield_md_per_pt_2025: float  # Md EUR per +1 pt of rate, 2025 euros
     leakage_share: float  # share of statutory yield not collected
     indexation_clawback_share: float  # share of yield paid back via CPI indexation (year 2+)
-    sigma_gdp_pct_per_pt: float  # long-run GDP level effect, % per +1 pt (negative = loss)
+    lever: str  # the lever whose growth and jobs effects it shares (parameters.py)
+    lever_pts: float  # points of that lever that one point of this tax is worth, in revenue
     sigma_lag_years: float  # years for the supply effect to build up (partial adjustment)
     validated_max_pts: float  # beyond this the elasticities are extrapolated far out of sample
     incidence_pct_income_per_pt: tuple[float, ...]  # D1..D10, % of disposable income per pt
@@ -68,7 +76,8 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         yield_md_per_pt_2025=YIELD_TVA_NORMAL_MD_PER_PT,
         leakage_share=VAT_LEAKAGE_SHARE,
         indexation_clawback_share=VAT_INDEXATION_CLAWBACK_SHARE,
-        sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1],
+        lever="tva_normal",
+        lever_pts=1.0,
         sigma_lag_years=5.0,
         validated_max_pts=5.0,
         incidence_pct_income_per_pt=(0.41, 0.40, 0.38, 0.38, 0.38, 0.37, 0.36, 0.34, 0.32, 0.21),
@@ -93,9 +102,8 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         yield_md_per_pt_2025=0.53,
         leakage_share=0.05,
         indexation_clawback_share=VAT_INDEXATION_CLAWBACK_SHARE,
-        sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["tva_normal"][1]
-        * 0.53
-        / YIELD_TVA_NORMAL_MD_PER_PT,
+        lever="tva_normal",
+        lever_pts=0.53 / YIELD_TVA_NORMAL_MD_PER_PT,
         sigma_lag_years=5.0,
         validated_max_pts=100.0,
         incidence_pct_income_per_pt=(
@@ -122,7 +130,8 @@ TAX_FINANCING: dict[TaxKind, TaxFinancingParams] = {
         yield_md_per_pt_2025=YIELD_CSG_ALL_BASES_MD_PER_PT,
         leakage_share=CSG_AVOIDANCE_SHARE,
         indexation_clawback_share=0.0,
-        sigma_gdp_pct_per_pt=-GROWTH_EFFECT_RANGES["csg_activite_delta"][1],
+        lever="csg_activite_delta",
+        lever_pts=1.0,
         sigma_lag_years=5.0,
         validated_max_pts=4.0,
         incidence_pct_income_per_pt=(0.08, 0.26, 0.63, 1.04, 1.13, 1.10, 1.14, 1.13, 1.09, 1.23),
@@ -134,6 +143,14 @@ def params_for(kind: str) -> TaxFinancingParams:
     if kind not in TAX_FINANCING:
         raise ValueError(f"unknown transition tax {kind!r}; expected one of {TAX_KINDS}")
     return TAX_FINANCING[kind]  # type: ignore[index]
+
+
+def gdp_cost_pct_per_pt(kind: str, size: EffectSize = "centrale") -> tuple[float, float]:
+    """Long-run effect of one point on the level of GDP, in % (negative = loss): through hours
+    worked, and through jobs."""
+    p, i = params_for(kind), size_index(size)
+    hours = -GROWTH_EFFECT_RANGES[p.lever][i] * p.lever_pts
+    return hours, -JOBS_EFFECT_RANGES[p.lever][i] * p.lever_pts
 
 
 def net_share(kind: str) -> float:
@@ -148,7 +165,8 @@ class TaxFinancingYear:
     leakage_md: float  # not collected
     clawback_md: float  # paid back through indexation
     points: float  # points of rate applied (capped at hard_max_pts)
-    supply_gdp_pct: float  # cumulative GDP level effect, %
+    supply_gdp_pct: float  # cumulative GDP level effect, %, jobs included
+    jobs_gdp_pct: float  # of which through jobs
     uncovered_md: float = 0.0  # net need the tax cannot cover (stays as borrowing)
 
 
@@ -157,23 +175,24 @@ def project_tax_financing(
     net_need_md: list[float],
     gdp_scale_vs_2025: list[float],
     *,
-    supply_cost_multiplier: float = 1.0,
+    cost_size: EffectSize = "centrale",
 ) -> list[TaxFinancingYear]:
     """Year-by-year gross tax, rate points and supply cost for a given net need.
 
     `net_need_md[i]` is the cost the tax must cover in year i (>= 0, nominal Md EUR);
     `gdp_scale_vs_2025[i]` converts the 2025 yield per point to year-i euros.
-    `supply_cost_multiplier` scales the central supply cost to the band's value.
+    `cost_size`: low, central or high growth cost (the band's).
     The clawback starts in the second consecutive year the tax is in force (revaluation lag).
     The supply cost adjusts gradually (1/lag of the gap each year), so it peaks a year or two
-    after the rate does and fades as the rate falls. The tax is fixed in euros: the supply loss
+    after the rate does and fades as the rate falls; jobs react more slowly than hours. The tax is fixed in euros: the supply loss
     reaches the public accounts through the automatic stabilisers, not by shrinking the base.
     """
     if len(net_need_md) != len(gdp_scale_vs_2025):
         raise ValueError("net_need_md and gdp_scale_vs_2025 must have the same length")
     p = params_for(kind)
     out: list[TaxFinancingYear] = []
-    supply = 0.0
+    hours_per_pt, jobs_per_pt = gdp_cost_pct_per_pt(kind, cost_size)
+    hours = jobs = 0.0
     years_in_force = 0
     for need, scale in zip(net_need_md, gdp_scale_vs_2025, strict=True):
         if need < 0.0 or scale <= 0.0:
@@ -189,15 +208,16 @@ def project_tax_financing(
             points = p.hard_max_pts
             gross = points * p.yield_md_per_pt_2025 * scale
             uncovered = need - gross * net_share
-        target = p.sigma_gdp_pct_per_pt * supply_cost_multiplier * points
-        supply += (target - supply) / p.sigma_lag_years
+        hours += (hours_per_pt * points - hours) / p.sigma_lag_years
+        jobs += (jobs_per_pt * points - jobs) / JOBS_LAG_YEARS
         out.append(
             TaxFinancingYear(
                 gross_md=gross,
                 leakage_md=gross * p.leakage_share,
                 clawback_md=gross * claw,
                 points=points,
-                supply_gdp_pct=supply,
+                supply_gdp_pct=hours + jobs,
+                jobs_gdp_pct=jobs,
                 uncovered_md=uncovered,
             )
         )

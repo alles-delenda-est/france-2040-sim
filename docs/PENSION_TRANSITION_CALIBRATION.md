@@ -119,10 +119,10 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe (flagship) | −4.0 % / 124.0 % | −6.0 % / 140.2 % |
-| commission | Chile switch (variant) | −7.6 % / 168.5 % | −20.1 % / 259.9 % |
-| officiel | Équinoxe (flagship) | +1.0 % / 80.0 % | +1.5 % / 31.2 % |
-| officiel | Chile switch (variant) | −1.7 % / 120.5 % | −5.1 % / 100.5 % |
+| commission | Équinoxe (flagship) | −4.7 % / 130.2 % | −7.8 % / 159.8 % |
+| commission | Chile switch (variant) | −8.5 % / 175.5 % | −23.7 % / 290.1 % |
+| officiel | Équinoxe (flagship) | +0.4 % / 85.5 % | +0.8 % / 43.4 % |
+| officiel | Chile switch (variant) | −2.4 % / 126.7 % | −6.3 % / 117.0 % |
 <!-- /table:pension-headline -->
 
 **The Chile switch adds 40 to 45 points of GDP of debt by 2040.** The flagship uses Équinoxe alone since
@@ -165,7 +165,7 @@ There are two humps:
 - **Équinoxe is 17.7 Md€ since 2026-12-24.** CapiModel's run contains its own Équinoxe cuts, so the total must not move.
   The 2.8 Md€ that Équinoxe no longer saves (2026 euros, reached in ten years) are taken off the cost of the switch
   (`CHILE_FIT_EQUINOXE_MD`). In 2040: 566 − 2.8 × 1.031¹⁴ = **561 Md€** instead of 566. The memo debt does not change.
-  The Chile variant therefore improves slightly when Équinoxe saves less (2040 debt 113.1 % instead of 113.5): the total is the
+  The Chile variant therefore improves slightly when Équinoxe saves less (2040 debt 113.1 % instead of 113.5 when this was changed): the total is the
   same, but less of it is a pension cut, so less tax is lost and demand falls less.
 - **The levies are the whole story.** CapiModel's debt stays moderate until the 2050s only
   because the State takes back 90–100 % of the diverted contributions through levies. The

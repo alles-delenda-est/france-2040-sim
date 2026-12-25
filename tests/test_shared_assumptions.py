@@ -14,6 +14,7 @@ from france_2040 import config, parameters, sync_shared_assumptions
 from france_2040.engine_comparison import (
     KNOWN_GAPS,
     REFORMS,
+    TOLERANCE,
     compare_engines,
     compare_reference_paths,
 )
@@ -116,6 +117,7 @@ def _set(*path, value):
         _set("parametres", "rend.csg", "value", value="17"),
         _set("effets_pib", "csg", value=None),
         _set("effets_pib", "csg", "offre", value=-0.24),
+        _set("effets_pib", "csg", "emploi", value=None),
     ],
 )
 def test_an_import_that_would_stop_the_model_is_not_written(monkeypatch, capsys, change):
@@ -144,7 +146,7 @@ def test_an_import_in_another_encoding_is_refused(monkeypatch, encoding):
 def test_the_tool_knows_every_value_the_model_reads():
     names, effects = used_names()
     assert {"rend.csg", "comp.theta.tva", "dette.beta", "fisc.eps_offre"} <= names
-    assert {"csg", "ir", "tva_normal", "cotis_patronales", "age_legal"} <= effects
+    assert {("csg", "offre"), ("csg", "emploi"), ("is", "offre"), ("age_legal", "offre")} <= effects
     # The names are found in the source: every call must give its name as plain text
     package = DATA_FILE.parents[1]
     code = "\n".join(p.read_text("utf-8") for p in package.rglob("*.py"))
@@ -191,7 +193,8 @@ def test_the_two_models_agree_except_for_the_known_gaps():
     assert [r.reform for r in rows] == list(REFORMS)
     new = [r for r in rows if not r.agrees and r.reform not in KNOWN_GAPS]
     assert not new, f"new difference with budget_fr_sim_test: {new}"
-    gone = [r.reform for r in rows if r.agrees and r.reform in KNOWN_GAPS]
+    # Half the tolerance, so that a gap close to it does not come and go with rounding
+    gone = [r.reform for r in rows if r.gap <= TOLERANCE / 2 and r.reform in KNOWN_GAPS]
     assert not gone, f"these models now agree: remove from KNOWN_GAPS {gone}"
     for r in rows:
         if r.reform in KNOWN_GAPS:
@@ -203,7 +206,7 @@ def test_the_two_models_agree_except_for_the_known_gaps():
 
 
 def test_the_only_disagreement_on_whether_a_reform_helps_the_budget():
-    """A 10 % income-tax rise brings nothing in the long run there, and 0.11 % of GDP here."""
+    """A 10 % income-tax rise brings nothing in the long run there, and 0.04 % of GDP here."""
     opposite = [r for r in compare_engines() if r.primary_there * r.primary_here < 0]
     assert [r.reform for r in opposite] == ["ir_plus_10"]
     assert opposite[0].primary_there == pytest.approx(0.0, abs=0.01)

@@ -46,34 +46,17 @@ REFORMS: dict[str, tuple[str, dict[str, float]]] = {
     ),
 }
 
-_JOBS = "l'effet sur l'emploi des impôts sur le travail n'est compté que là-bas"
-_AVOIDANCE = "l'évitement de l'impôt y vient de la microsimulation, plus élevé"
-_BENEFITS = "la hausse des pensions et prestations indexées sur les prix n'est comptée qu'ici"
-_CORPORATE = (
-    "effet sur la croissance de 0,10 % du PIB par point ici (revue de la littérature), 0,04 là-bas"
-)
-_PROFITS_BACK = "en partie compensé par les bénéfices ramenés en France, comptés seulement là-bas"
-_PROFITS_AWAY = (
-    "en partie compensé par les bénéfices déplacés à l'étranger, comptés seulement là-bas"
-)
 # Reform -> size of the gap (here minus there: GDP in %, primary balance in points of GDP), and cause.
 # On top of these causes, amounts are 4 to 5 % smaller here before any reaction: same amount in euros
 # on a GDP one year later, and GDP raised by AI.
 KNOWN_GAPS: dict[str, tuple[float, float, str]] = {
-    "tva_normal_plus_1": (0.00, -0.05, _BENEFITS),
-    "csg_plus_1": (0.16, 0.10, f"{_JOBS} ; {_AVOIDANCE}"),
-    "ir_plus_10": (0.12, 0.12, f"{_JOBS} ; {_AVOIDANCE}"),
-    "is_moins_5": (
-        0.30,
-        0.12,
-        f"{_CORPORATE} ; {_PROFITS_BACK}",
+    "ir_plus_10": (
+        0.00,
+        0.05,
+        "l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici",
     ),
-    "is_plus_5": (
-        -0.30,
-        -0.05,
-        f"{_CORPORATE} ; {_PROFITS_AWAY}",
-    ),
-    "cotis_patronales_moins_1": (-0.13, -0.08, _JOBS),
+    "is_moins_5": (-0.01, -0.03, "les bénéfices ramenés en France ne sont comptés que là-bas"),
+    "is_plus_5": (0.01, 0.10, "les bénéfices déplacés à l'étranger ne sont comptés que là-bas"),
 }
 
 
@@ -86,11 +69,12 @@ class Comparison:
     primary_here: float
 
     @property
+    def gap(self) -> float:
+        return max(abs(self.gdp_there - self.gdp_here), abs(self.primary_there - self.primary_here))
+
+    @property
     def agrees(self) -> bool:
-        return (
-            abs(self.gdp_there - self.gdp_here) <= TOLERANCE
-            and abs(self.primary_there - self.primary_here) <= TOLERANCE
-        )
+        return self.gap <= TOLERANCE
 
 
 @dataclass(frozen=True)
@@ -139,7 +123,8 @@ def compare_engines() -> list[Comparison]:
                 gdp_there=there["pib_pct"],
                 gdp_here=100.0 * (here.gdp_md / base.gdp_md - 1.0),
                 primary_there=there["solde_primaire_pct"],
-                primary_here=here.primary_balance_pct_gdp - base.primary_balance_pct_gdp,
+                primary_here=100.0
+                * (here.primary_balance_md / here.gdp_md - base.primary_balance_md / base.gdp_md),
             )
         )
     return out

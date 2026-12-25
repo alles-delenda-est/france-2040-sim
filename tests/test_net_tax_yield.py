@@ -14,7 +14,12 @@ from france_2040 import simulator
 from france_2040.levers import LEVER_BY_ID
 from france_2040.macro.tax_financing import TAX_FINANCING, net_share
 from france_2040.panel.generator import build_synthetic_panel
-from france_2040.parameters import GROWTH_EFFECT_RANGES, PARAMETER_BY_ID
+from france_2040.parameters import (
+    GROWTH_EFFECT_RANGES,
+    JOBS_EFFECT_RANGES,
+    PARAMETER_BY_ID,
+    UNEMPLOYMENT_BENEFITS_PER_GDP_PCT,
+)
 from france_2040.presets import PRESET_BY_ID
 from france_2040.simulator import (
     SimulationRequest,
@@ -143,7 +148,14 @@ def test_the_losses_of_the_transition_tax_reach_the_accounts(kind):
     booked = [
         t.behav_md - b.behav_md for t, b in zip(taxed.apu_rows, borrowed.apu_rows, strict=True)
     ]
-    assert booked == pytest.approx([-x for x in lost], abs=0.03)
+    # CSG also costs jobs, so more unemployment benefits: 0.16 % of GDP per point, over 10 years
+    jobs, benefits = 0.0, []
+    for points, row in zip(tax["points_by_year"], taxed.apu_rows, strict=True):
+        jobs += (-JOBS_EFFECT_RANGES[TAX_FINANCING[kind].lever][1] * points - jobs) / 10.0
+        benefits.append(UNEMPLOYMENT_BENEFITS_PER_GDP_PCT * jobs / 100.0 * row.yb_md)
+    assert (min(benefits) < -1.0) == (kind == "csg")
+    expected = [b - x for x, b in zip(lost, benefits, strict=True)]
+    assert booked == pytest.approx(expected, abs=0.04)
 
 
 def test_the_household_table_receives_the_gross_points(monkeypatch):

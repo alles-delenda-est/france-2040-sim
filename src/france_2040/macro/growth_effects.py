@@ -4,6 +4,9 @@ Each lever has a low, central and high effect size (``parameters.GROWTH_EFFECT_R
 is a consistent mood about the reforms, not a common multiplier: the prudent band takes LOW gains
 and HIGH costs, the ambitious band the opposite. The very pessimistic case (``sigma_zero_floor``)
 counts no gain at all and keeps the costs at their high value (Patrick, 2026-12-23).
+
+Taxes on labour have a second effect, on the number of jobs (``JOBS_EFFECT_RANGES``), with the same
+rules. It is kept apart because each job created also saves unemployment benefits.
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ from typing import Literal
 from france_2040.config import EpistemicBand
 from france_2040.parameters import (
     GROWTH_EFFECT_RANGES,
+    JOBS_EFFECT_RANGES,
     YIELD_CSG_ALL_BASES_MD_PER_PT,
     YIELD_TVA_NORMAL_MD_PER_PT,
 )
@@ -48,6 +52,8 @@ CHANNELS: dict[str, tuple[str, ...]] = {
     "immigration_mix": ("immigration_selection",),
     "household_taxes": ("tva_normal", "csg_activite_delta", "ir_bareme_delta"),
 }
+# Jobs that depend on taxes on labour: one channel of its own, for all of them together.
+JOBS_CHANNEL = "labour_tax_jobs"
 # Levers whose RISE lowers GDP; for the others a higher setting raises it.
 _TAX_LIKE = frozenset(
     {
@@ -83,11 +89,9 @@ def effect_size(
     return (GAIN_SIZE if is_gain else COST_SIZE)[band]
 
 
-def tax_cost_multiplier(lever: str, band: EpistemicBand, *, very_pessimistic: bool) -> float:
-    """Growth cost of a tax rise relative to its central value (used by macro/tax_financing.py)."""
-    size = effect_size(band, is_gain=False, very_pessimistic=very_pessimistic)
-    values = GROWTH_EFFECT_RANGES[lever]
-    return values[_INDEX[size]] / values[1]
+def size_index(size: EffectSize) -> int:
+    """Position of a size in the (low, central, high) values."""
+    return _INDEX[size]
 
 
 def growth_effects_pct(
@@ -103,11 +107,52 @@ def growth_effects_pct(
 
     ``vat_financing_md`` and ``csg_financing_md`` are the VAT and CSG raised to pay for tax cuts:
     they cost growth like the levers do. The tax that finances the Chile transition is NOT
-    included: its cost is booked year by year in macro/tax_financing.py.
+    included: its cost is booked year by year in macro/tax_financing.py. Jobs that depend on taxes
+    on labour are not included either: see ``jobs_effects_pct``.
     """
+    return _effects_pct(
+        GROWTH_EFFECT_RANGES,
+        levers,
+        band,
+        vat_financing_md=vat_financing_md,
+        csg_financing_md=csg_financing_md,
+        very_pessimistic=very_pessimistic,
+        corporate_effect=corporate_effect,
+    )
+
+
+def jobs_effects_pct(
+    levers: Mapping[str, float],
+    band: EpistemicBand,
+    *,
+    vat_financing_md: float = 0.0,
+    csg_financing_md: float = 0.0,
+    very_pessimistic: bool = False,
+) -> dict[str, float]:
+    """The same, for the jobs that depend on taxes on labour. Adds up with ``growth_effects_pct``."""
+    return _effects_pct(
+        JOBS_EFFECT_RANGES,
+        levers,
+        band,
+        vat_financing_md=vat_financing_md,
+        csg_financing_md=csg_financing_md,
+        very_pessimistic=very_pessimistic,
+    )
+
+
+def _effects_pct(
+    ranges: Mapping[str, tuple[float, float, float]],
+    levers: Mapping[str, float],
+    band: EpistemicBand,
+    *,
+    vat_financing_md: float,
+    csg_financing_md: float,
+    very_pessimistic: bool,
+    corporate_effect: EffectSize | None = None,
+) -> dict[str, float]:
     validate_corporate_effect(corporate_effect)
     out: dict[str, float] = {}
-    for lever, values in GROWTH_EFFECT_RANGES.items():
+    for lever, values in ranges.items():
         setting = levers.get(lever, 64.0 if lever == "age_legal" else 0.0)
         if lever == "age_legal":
             # Same two-year floor below current law as macro/pensions.py and simulator.py
