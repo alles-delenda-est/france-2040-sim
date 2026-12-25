@@ -147,7 +147,7 @@ def test_simulator_passes_the_budget_totals(
 def test_household_table_carries_the_pension_cuts():
     """The gross totals are the budget's; households lose less, because their taxes fall too."""
     levers = {"csg_activite_delta": 1.0, "indexation_pensions": -2.5}
-    kw = {"year": 2025, "sample_stride": 20}
+    kw = {"year": 2025, "sample_stride": 20, "vat_points": 1.0}
     panel = build_synthetic_panel()
     before = compute_panel_incidence_with_policyengine(panel, levers, **kw)
     after = compute_panel_incidence_with_policyengine(
@@ -163,10 +163,12 @@ def test_household_table_carries_the_pension_cuts():
     # Other columns do not move
     assert after.r_stat_meur == before.r_stat_meur
     for old, new in zip(before.deciles, after.deciles, strict=True):
-        assert new["eur_yr_direct"] == old["eur_yr_direct"]
+        for column in ("eur_yr_direct", "eur_yr_tva", "eur_yr_tva_indexation"):
+            assert new[column] == old[column], column
         parts = (
             new["eur_yr_direct"]
             + new["eur_yr_tva"]
+            + new["eur_yr_tva_indexation"]
             + new["eur_yr_tvs_incr"]
             + new["eur_yr_equinoxe"]
             + new["eur_yr_age_legal"]

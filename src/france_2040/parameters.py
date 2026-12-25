@@ -150,6 +150,9 @@ LVT_MAX_RENT_ABSORPTION_SHARE: float = 0.92
 # businesses 19.4 %, associations 1.5 %). DG Tresor, "Analyse de la composition des recettes
 # de TVA" (Sept. 2025), 2022 data.
 VAT_HOUSEHOLD_SHARE: float = 0.651
+# The budget yield per point is net of the VAT paid by public bodies, so the household share of
+# that yield is 0.651 / (1 - 0.141) = 75.8 % (tax_benefit/household_vat.py).
+VAT_PUBLIC_BODIES_SHARE: float = 0.141
 EMPLOYER_SSC_WAGE_PASS_THROUGH: float = 0.5
 # Values a reader can pick for the household table's long-run view (decision 2026-12-21:
 # central 50 %, with 25 % and 75 % shown as options).
@@ -883,11 +886,21 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "finale ; IPP (2025) : ~68 %."
         ),
         notes=(
-            "Le tableau ménages répartit 65,1 % du rendement budgétaire de la TVA (7,5 Md€/pt) "
-            "entre déciles selon la table d'incidence. Écart connu : ce rendement exclut déjà la "
-            "TVA payée par les APU, alors que la part de 65,1 % la compte. La TVA des ménages est "
-            "donc sous-estimée d'environ 14 %."
+            "Le rendement budgétaire (7,5 Md€/pt) exclut déjà la TVA payée par les APU. Rapportée à "
+            "ce rendement, la part des ménages est de 65,1 / (100 − 14,1) = 75,8 %, soit 5,7 Md€ "
+            "par point, répartis entre déciles selon la table d'incidence."
         ),
+    ),
+    ParameterEntry(
+        id="vat_public_bodies_share",
+        category="household_incidence",
+        label="Part des recettes nettes de TVA payée par les administrations",
+        value=VAT_PUBLIC_BODIES_SHARE,
+        unit="part",
+        epistemic_status="sourced",
+        bounds=(0.12, 0.16),
+        source="DG Trésor, « Analyse de la composition des recettes de TVA » (sept. 2025), 2022",
+        notes="Sert à rapporter la part des ménages au rendement budgétaire, qui exclut cette TVA.",
     ),
     ParameterEntry(
         id="ifi_declared_share_of_market",

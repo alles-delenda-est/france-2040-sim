@@ -72,9 +72,25 @@ No conclusion changes. Full package, 2040 debt in the current model: 72.4 % with
 - higher pensions also pay more income tax and CSG. At the 21 % used elsewhere in the model, that gives back about 3 % of the yield, so
   these first two roughly cancel out;
 - inflation-linked government bonds and the minimum wage also follow prices;
-- in the other direction, higher prices raise nominal GDP, which lowers the debt ratio a little;
-- the household table shows what households pay in VAT, not the higher pensions and benefits that follow. That VAT is also about 14 % too
-  low ([OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md), item 12).
+- in the other direction, higher prices raise nominal GDP, which lowers the debt ratio a little.
+
+**In the household table** (since 2026-12-24, `tax_benefit/household_vat.py`). Md€ a year:
+
+| | One point of VAT | Full package (3.37 points) |
+|---|---|---|
+| Budget yield, net of the VAT paid by public bodies | 7.50 | 25.3 |
+| Paid by households: 65.1 / (100 − 14.1) = 75.8 % | 5.68 | 19.2 |
+| Given back by indexation: 20 % of the yield | 1.50 | 5.1 |
+| = rise of every pension and indexed benefit | +0.31 % | +1.03 % |
+| **Net loss of households** | **4.18** | **14.1** |
+
+Before, the table charged households 65.1 % of the yield (16.5 Md€ in the full package) and gave nothing back. The 65.1 % is their share of
+all VAT, public bodies included, while the yield leaves public bodies out. All pensions and indexed benefits (family allowances, RSA,
+activity bonus, minimum old-age pension) rise by the same percentage, as in reality. That percentage is close to the rise in prices that
+IPP's figures imply for 3.37 points: about 1.0 %. Limits:
+- it is a full-year figure: in the first year of a rise, nothing has been given back yet;
+- the panel has no housing benefit and no disability allowance (AAH), so the poorest get back a little too little;
+- the panel has too many high pensions, so the top tenth gets back too much.
 
 # Financing the pension transition by VAT or by CSG
 

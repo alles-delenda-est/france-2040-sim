@@ -86,7 +86,7 @@ def test_household_table_components_match_budget_totals(panel):
     """VAT, incremental land tax and the long-run wage view add up to their budget totals.
 
     One engine run checks every component, to keep CI time down (review 2026-12-21):
-    - VAT: households pay VAT_HOUSEHOLD_SHARE (65.1 %) of 7.5 bn per point;
+    - VAT: households pay 75.8 % of 7.5 bn per point, and get 20 % back through indexation;
     - incremental land tax: rate x household land value;
     - wages: pass-through x net share x the budget cost of the employer cut;
     - unemployment benefit: a 15 % cut now raises revenue (jobseekers receive ARE).
@@ -95,8 +95,6 @@ def test_household_table_components_match_budget_totals(panel):
 
     from france_2040.parameters import (
         NET_WAGE_SHARE_OF_GROSS,
-        VAT_HOUSEHOLD_SHARE,
-        YIELD_TVA_NORMAL_MD_PER_PT,
     )
 
     res = compute_panel_incidence_with_policyengine(
@@ -108,7 +106,15 @@ def test_household_table_components_match_budget_totals(panel):
         wage_pass_through=0.5,
         employer_saving_budget_md={"cotis_patronales_delta": 7.4},
     )
-    assert res.r_tva_meur == pytest.approx(VAT_HOUSEHOLD_SHARE * YIELD_TVA_NORMAL_MD_PER_PT * 1e3)
+    assert res.r_tva_meur == pytest.approx(7.5e3 * 0.651 / 0.859)
+    assert res.tva_indexation_meur == pytest.approx(0.20 * 7.5e3)
+    # One percentage for all pensions and benefits, close to the rise in prices (~0.3 % a point).
+    # Pensions, both spouses', are nine tenths of what is indexed on the panel.
+    pensions_md = float(np.sum(panel.weights * panel.pension_retraite)) / 1e9
+    assert 0.0025 < res.tva_indexation_rate < 0.0035
+    assert 0.85 < res.tva_indexation_rate * pensions_md / 1.5 < 0.97
+    for row in [*res.deciles, *res.pareto_tail]:
+        assert 0.0 < row["eur_yr_tva_indexation"] < -0.65 * row["eur_yr_tva"], row["id"]
     land_meur = float(np.sum(panel.weights * panel.valeur_terrain)) / 1e6
     assert res.r_lvt_incremental_meur == pytest.approx(0.005 * land_meur, rel=0.05)
     assert res.r_wage_pass_through_meur == pytest.approx(0.5 * NET_WAGE_SHARE_OF_GROSS * 7.4e3)
@@ -126,7 +132,12 @@ def test_household_table_components_match_budget_totals(panel):
     assert 5.0 < res.employer_saving_engine_md["cotis_patronales_delta"] < 9.0
     assert res.r_stat_meur > 1_000.0  # the ARE cut saves money; the employer cut is not in it
     for row in [*res.deciles, *res.pareto_tail]:
-        parts = row["eur_yr_direct"] + row["eur_yr_tva"] + row["eur_yr_tvs_incr"]
+        parts = (
+            row["eur_yr_direct"]
+            + row["eur_yr_tva"]
+            + row["eur_yr_tva_indexation"]
+            + row["eur_yr_tvs_incr"]
+        )
         assert row["eur_yr"] == pytest.approx(parts, abs=0.2)
         long_run = row["eur_yr"] + row["eur_yr_salaires_lt"]
         assert row["eur_yr_long_terme"] == pytest.approx(long_run, abs=0.2)

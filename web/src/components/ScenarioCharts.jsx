@@ -503,6 +503,13 @@ export default function ScenarioCharts({
                 <>
                   {' '}
                   · TVA ({fmtPts(microsim.vat_points)}) <strong>{fmtMd(microsim.r_tva_meur)}</strong>
+                  {microsim.tva_indexation_meur !== undefined && (
+                    <>
+                      {' '}
+                      · pensions et prestations qui suivent les prix{' '}
+                      <strong>{fmtMd(-microsim.tva_indexation_meur)}</strong>
+                    </>
+                  )}
                 </>
               )}
               {microsim.r_lvt_incremental_meur !== undefined && (
@@ -565,6 +572,9 @@ export default function ScenarioCharts({
                     <th>Δ %</th>
                     <th>dont impôts directs et prestations</th>
                     <th>dont TVA</th>
+                    <th title="Hausse des pensions et des prestations qui suivent les prix, à partir de la deuxième année.">
+                      dont revalorisation (prix)
+                    </th>
                     <th>dont taxe sol incr.</th>
                     <th>dont pensions Équinoxe</th>
                     <th title="Pensions non versées pendant les années de travail en plus. Les salaires gagnés ne sont pas comptés.">
@@ -589,6 +599,7 @@ export default function ScenarioCharts({
                       <td>{fmtPct(row.pct_ndv)}</td>
                       <td>{fmtEur(row.eur_yr_direct)}</td>
                       <td>{fmtEur(row.eur_yr_tva)}</td>
+                      <td>{fmtEur(row.eur_yr_tva_indexation)}</td>
                       <td>{fmtEur(row.eur_yr_tvs_incr)}</td>
                       <td>{fmtEur(row.eur_yr_equinoxe)}</td>
                       <td>{fmtEur(row.eur_yr_age_legal)}</td>
