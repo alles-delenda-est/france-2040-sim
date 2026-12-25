@@ -40,6 +40,16 @@ def test_worked_example_vat_and_csg():
         assert t.gross_md - t.leakage_md - t.clawback_md == pytest.approx(100.0, abs=1e-9)
 
 
+@pytest.mark.parametrize(
+    ("need", "scale"),
+    [(float("nan"), 1.0), (float("inf"), 1.0), (100.0, float("nan")), (100.0, float("inf"))],
+)
+def test_refuses_undefined_and_infinite_inputs(need, scale):
+    """A NaN used to pass the sign checks and spread to every later year."""
+    with pytest.raises(ValueError, match="must be finite"):
+        project_tax_financing("tva", [100.0, need], [1.0, scale])
+
+
 def test_zero_need_raises_nothing_and_rejects_bad_inputs():
     out = project_tax_financing("csg", [0.0, 0.0], [1.0, 1.1])
     assert all(t.gross_md == 0.0 and t.points == 0.0 for t in out)
