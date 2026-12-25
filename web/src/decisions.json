@@ -353,5 +353,13 @@
       "revenus_capital_part_top_0_1": 0.5,
       "part_immobilier_haut_patrimoine": 0.2
     }
+  },
+  {
+    "date": "2026-12-25",
+    "sujet": "Panel de ménages : plus hauts salaires (à confirmer)",
+    "choix": "Les 0,1 % de ménages aux plus hauts salaires reçoivent 1,9 % des salaires, au lieu de 3,3 %. La masse salariale ne change pas.",
+    "raison": "C'est la part mesurée par l'Insee entre salariés. Les 0,1 % de ménages aux plus hauts revenus gagnaient 1,2 M€ de salaires par an dans le panel, environ le double des données fiscales. Avec le paquet complet, les 1 % les plus aisés perdent maintenant 3,3 % de leur revenu, au lieu de 2,6 %, et les 0,1 % en perdent 0,7 %, au lieu de 1,1 %. Le premier chiffre est sans doute surestimé : le panel compte trop de pensions élevées.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "part_salaires_top_0_1": 0.019 }
   }
 ]

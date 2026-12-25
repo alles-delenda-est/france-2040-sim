@@ -328,8 +328,8 @@ COVERAGE_NOTE = (
     "restent incluses dans l'impact de la réforme). Revenus du capital : base du PFU "
     "déclarée (~80 Md€, concentration DGFiP), hors revenus exonérés (assurance-vie, PEA, "
     "livrets). IFI calé sur la DGFiP 2024 (186 000 redevables, 2,2 Md€, impôt moyen par "
-    "tranche). Limite connue : les plus hauts salaires du panel sont probablement surestimés, "
-    "ce qui réduit un peu la part de revenu perdue en haut de la distribution."
+    "tranche). Plus hauts salaires calés sur l'Insee. Limite connue : le panel compte trop peu de "
+    "retraités, donc des pensions trop élevées en moyenne."
 )
 
 
