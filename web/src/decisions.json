@@ -277,5 +277,13 @@
     "raison": "Même règle que notre autre simulateur (décision du 7 décembre). Sans elle, une hausse de 5 points rapportait ici deux fois plus qu'il n'est estimé là-bas.",
     "doc": "CORPORATE_TAX_EFFECT.md",
     "parametres": { "profit_shifting": 0.2, "profit_return": 0.5 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Impôt sur les sociétés : un effet plus lent",
+    "choix": "L'effet sur la croissance met 16 ans à être complet, au lieu de 8. Il commence un an après la réforme.",
+    "raison": "Les entreprises adaptent leurs investissements lentement. Dans Mésange, le modèle du Trésor et de l'Insee, 62 % de l'effet est là après 10 ans ; ici, 60 %. Même règle dans notre autre simulateur.",
+    "doc": "CORPORATE_TAX_EFFECT.md",
+    "parametres": { "corporate_build_up": 16 }
   }
 ]

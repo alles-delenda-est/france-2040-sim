@@ -9,6 +9,7 @@ from france_2040.config import EPS_OFFRE
 from france_2040.levers import LEVER_BY_ID
 from france_2040.macro.growth_effects import (
     CHANNELS,
+    CORPORATE_CHANNEL,
     GAIN_SIZE,
     JOBS_CHANNEL,
     by_channel,
@@ -145,7 +146,10 @@ def test_simulator_uses_these_effects_including_the_financing_taxes(panel):
     p = PRESET_BY_ID["paquet_complet_2040"]
     res = _run(panel, p.levers, p.financement)
     channels = tuple(res.gdp_channels_2040_pct[c] for c in CHANNELS)
-    assert channels == pytest.approx(WORKED["central"], abs=2e-3)
+    # The worked example gives lasting effects; in 2040 only the corporate one is incomplete (80 %)
+    reached = {c: 0.8 if c == CORPORATE_CHANNEL else 1.0 for c in CHANNELS}
+    expected = [v * reached[c] for c, v in zip(CHANNELS, WORKED["central"], strict=True)]
+    assert channels == pytest.approx(expected, abs=2e-3)
     y2040 = res.apu_rows[14]
     jobs = res.gdp_channels_2040_pct[JOBS_CHANNEL]
     assert jobs == pytest.approx(WORKED_JOBS["central"], abs=2e-3)
@@ -211,6 +215,39 @@ def test_effects_build_up_over_eight_years(panel):
     assert path[2034] == path[2056] == pytest.approx(-0.120, abs=1e-4)
 
 
+@pytest.mark.parametrize(
+    ("levers", "channel"),
+    [
+        ({"logement_offre_plu": 1.0}, "housing_plu_mobility"),
+        ({"cotis_patronales_delta": -2.0}, "labour_wedge"),
+        ({"travail_assurance_chomage": -10.0}, "labour_wedge"),
+        ({"energie_deregulation": 1.0}, "energy_industrial"),
+        ({"immigration_selection": 1.0}, "immigration_mix"),
+        ({"age_legal": 66.0}, "age_legal_participation"),
+    ],
+)
+def test_the_other_reforms_also_take_eight_years(panel, levers, channel):
+    res = _run(panel, levers, ai_enabled=False)
+    path = {r.year: r.ys_pct for r in res.apu_rows}
+    lasting = res.gdp_channels_2040_pct[channel] + res.gdp_channels_2040_pct[JOBS_CHANNEL]
+    assert lasting > 0
+    assert path[2030] == pytest.approx(lasting / 2, abs=2e-3)
+    assert path[2033] < path[2034]
+    assert path[2034] == path[2056] == pytest.approx(lasting, abs=2e-3)
+
+
+def test_the_corporate_effect_takes_sixteen_years(panel):
+    """Nothing for a year, then a straight line: 60 % after ten years (Mésange: 62 %), all in 2043."""
+    levers = {"is_impots_prod": -2.0}
+    rows = _run(panel, levers, ai_enabled=False).apu_rows
+    path = {r.year: r.ys_pct for r in rows}
+    assert path[2027] == path[2028] == 0.0  # 2027 is year 0 of the reform
+    assert path[2037] == pytest.approx(0.6 * 0.2, abs=1e-4)
+    assert path[2040] == pytest.approx(0.8 * 0.2, abs=1e-4)
+    assert path[2042] < path[2043]
+    assert path[2043] == path[2056] == pytest.approx(0.2, abs=1e-4)
+
+
 def test_a_cut_financed_by_csg_counts_both_effects(panel):
     """2 points of employer contributions: +0.36. They cost 14.8 bn, so 14.8 / 0.988 bn of CSG,
     or 0.88 point: -0.211."""
@@ -264,8 +301,9 @@ def test_corporate_effect_option(panel):
     def gdp(**kw):
         return _run(panel, levers, **kw).gdp_channels_2040_pct["corporate_capital_is"]
 
-    assert [gdp(corporate_effect=s) for s in ("basse", "centrale", "haute")] == [0.08, 0.2, 0.4]
-    assert [gdp(band=b) for b in ("prudent", "central", "ambitieux")] == [0.08, 0.2, 0.4]
+    # In 2040, 80 % of the lasting effect (0.08, 0.2 and 0.4) is there
+    assert [gdp(corporate_effect=s) for s in ("basse", "centrale", "haute")] == [0.064, 0.16, 0.32]
+    assert [gdp(band=b) for b in ("prudent", "central", "ambitieux")] == [0.064, 0.16, 0.32]
     assert gdp(corporate_effect="haute", **FLOOR) == 0.0
     with pytest.raises(ValueError, match="corporate_effect"):
         gdp(corporate_effect="forte")
@@ -335,6 +373,6 @@ def test_export_shows_the_corporate_options():
     assert scenarios["consolidation_classique"]["corporate_effect_sensitivity"] is None
     sc = scenarios["paquet_complet_2040"]
     for band, options in sc["corporate_effect_sensitivity"].items():
-        assert [o["gdp_effect_2040_pct"] for o in options.values()] == [0.08, 0.2, 0.4]
+        assert [o["gdp_effect_2040_pct"] for o in options.values()] == [0.064, 0.16, 0.32]
         shown = sc["bands"][band]["apu_rows"][-1]["debt_pct_gdp"]
         assert options[GAIN_SIZE[band]]["years"][-1]["debt_pct_gdp"] == shown

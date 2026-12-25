@@ -49,6 +49,7 @@ to pensioners in 2052, and two of the three levies stop. Otherwise they last unt
 | Allowance counted once | 111.7 % | −3.5 % / 81.2 % |
 | **State's share counted once too** | **106.1 %** | **+3.4 % / 38.8 %** |
 | Later the same day: profits moved abroad counted (corporate tax, all packages) | 105.9 % | +3.4 % / 38.3 % |
+| Corporate-tax effect on GDP spread over 16 years instead of 8 (all packages) | 106.5 % | +3.4 % / 38.9 % |
 
 The calibration matches CapiModel's **flows**, not its interest: France 2040 applies its own interest rule to the public accounts.
 
@@ -168,10 +169,10 @@ The hump at the start is there because 100 % of contributions are diverted at on
 
   | CapiModel setting | Debt 2056 | Stabilised, central / prudent |
   |---|---|---|
-  | As fitted | 38.3 % | yes / yes, but see below |
-  | Employment stays at 69 % (CapiModel: 75.9 % in eight years; the package counts its own job gains) | 48.2 % | yes / **no** |
-  | No income from the 340 Md€ of existing funds (part of it is already in the public accounts) | 41.0 % | yes / yes |
-  | Both | 59.6 % | yes / **no** |
+  | As fitted | 38.9 % | yes / yes, but see below |
+  | Employment stays at 69 % (CapiModel: 75.9 % in eight years; the package counts its own job gains) | 48.9 % | yes / **no** |
+  | No income from the 340 Md€ of existing funds (part of it is already in the public accounts) | 41.7 % | yes / yes |
+  | Both | 60.3 % | yes / **no** |
 
 - **"Stabilised" is judged in 2056, three years before two of the levies stop.** That takes about 2 points of GDP off the balance. The central
   band stays in surplus. The prudent band goes from −0.7 % to about −3 %, the limit used here, before the cost of the switch falls further.

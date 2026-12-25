@@ -4,7 +4,7 @@
 (``shared_assumptions.py``). They are run here too and compared in 2056, once both models have the
 reform fully in place. Before that they differ in timing: here taxes phase in over 4 years and
 growth effects over 8; there taxes apply in full from the first year, and growth effects take 3 to 10
-years. The table is in docs/METHODOLOGIE.md. ``tests/test_shared_assumptions.py`` fails when a
+years. The corporate tax takes 16 in both. The table is in docs/METHODOLOGIE.md. ``tests/test_shared_assumptions.py`` fails when a
 difference appears that is not in ``KNOWN_GAPS``, or when one listed there changes size or goes.
 """
 

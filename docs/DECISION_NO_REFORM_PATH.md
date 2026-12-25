@@ -60,6 +60,9 @@ is closer to it today (142), partly thanks to AI gains the Commission does not c
 **The point to weigh:** today the site can say that the full package stabilises debt even if none of the assumed savings happen. With the
 proposal it needs about half of them. That is a less comfortable message, and I think a more honest one.
 
+*These runs predate the slower corporate-tax effect (16 years instead of 8). Run again with it at each rate and with AI, the packages end 2056 with
+0 to 3 more points of debt, the 47 % becomes 48 %, and no verdict or crisis year changes.*
+
 If choice 5 is left out of both simulators instead: no-reform debt in 2056 is 345 and 349, the full package 37, and it needs 30 % of the savings
 (71 % in the prudent band). The Chile variant is then stabilised in the prudent band at 4.0 %, but not at 4.4 %.
 

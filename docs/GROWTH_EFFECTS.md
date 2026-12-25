@@ -19,7 +19,7 @@ unlikely: it is a stress test, not a cautious forecast.
 
 ## Values
 
-% of GDP, once the reform is fully in place (8 years). The generated table is in
+% of GDP, once the reform is fully in place (8 years; 16 for the corporate tax). The generated table is in
 [METHODOLOGIE](METHODOLOGIE.md#34-la-croissance).
 
 | Lever | Low / central / high | Before | Where it comes from |
@@ -113,9 +113,10 @@ studies disagree:
 - Jaumotte et al. (IMF 2016): migrants raise GDP per person, but skilled and low-skilled migrants do so equally. A shift
   at a fixed total then brings nothing: our low value.
 
-## Worked example: full package, 2040
+## Worked example: full package
 
-Central band. % of GDP.
+Central band. % of GDP, once every effect is complete. In 2040 only the corporate tax is not: 80 % of its +0.20 is there, so the total
+is +2.37 that year.
 
 | Effect | Calculation | Result |
 |---|---|---|
@@ -187,7 +188,7 @@ move: it counts no growth gain.
 
 The last line changes conclusion again, this time clearly.
 
-Corporate tax alone, full package, 2040 debt (current model): 74.2 % with 0.04, 73.6 % with 0.10, 72.5 % with 0.20. No option
+Corporate tax alone, full package, 2040 debt (current model): 74.4 % with 0.04, 74.1 % with 0.10, 73.5 % with 0.20 (80 % of the effect is there in 2040). No option
 changes a conclusion.
 
 ## Choices and limits
@@ -204,7 +205,7 @@ changes a conclusion.
 - **Not counted:** any growth effect of the flat tax on capital income, spending cuts (education and health included) or
   employment protection. Employment protection only acts through AI capture.
 - **Jobs and hours may overlap a little.** Both start from what a worker keeps after tax. `budget_fr_sim_test` adds them too.
-- Effects add up; interactions between reforms are ignored. All reach full strength after 8 years.
+- Effects add up; interactions between reforms are ignored. All reach full strength after 8 years, except the corporate tax (16 years since 2026-12-24).
 
 ## Sources
 

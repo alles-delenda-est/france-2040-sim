@@ -60,7 +60,7 @@ export default function HorizonPanel({ rows, referenceRows, band, isReference })
       </div>
       <small className="muted-note">
         La plupart des mesures montent en charge sur quatre ans, et leurs effets sur la croissance sur huit
-        ans environ : le résultat à un an dit peu de chose de l&apos;effet final. À 30 ans, c&apos;est un ordre de
+        à seize ans : le résultat à un an dit peu de chose de l&apos;effet final. À 30 ans, c&apos;est un ordre de
         grandeur, pas une prévision.
       </small>
     </section>
