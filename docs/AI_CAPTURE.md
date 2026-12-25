@@ -87,8 +87,8 @@ savings it needs from 82 to 45 %. In the prudent band it does not stabilise debt
 | No reform | 162.7 | 161.0 | 159.3 | 3.4 | — |
 | Supply shock | 136.7 | 136.0 | 135.3 | 1.4 | 1.3 |
 | Supply shock, gap to no reform | 25.9 | 25.0 | 24.0 | 1.9 | 1.3 |
-| Full package | 84.7 | 84.4 | 84.0 | 0.7 | 1.5 |
-| Chile variant | 117.5 | 117.1 | 116.8 | 0.8 | 1.7 |
+| Full package | 84.7 | 84.4 | 84.0 | 0.6 | 1.5 |
+| Chile variant | 117.5 | 117.1 | 116.8 | 0.7 | 1.6 |
 
 The Atlas says this but does not offer the starting value as an option yet.
 

@@ -50,7 +50,16 @@ jobs, which starts from total receipts. Checked by hand:
 | **Total** | | **−0.50 %** (was −0.40) |
 
 DG Trésor's Mésange model gives −0.45 % after 10 years and −0.50 % in the long run. Source: `budget_fr_sim_test`, `docs/sigma-fiscal.md`,
-section 11. Income tax keeps a similar reduction there: it is roughly offset by lower elasticities for hours alone.
+section 11.
+
+**The main counter-argument.** Income tax keeps a similar reduction (68.9 %). It is no more justified in itself, but elasticities for hours alone
+(0.15 to 0.18 instead of 0.25), used without the reduction, would give about the same income-tax value. The same argument applied to the CSG would give
+0.20 to 0.24, close to the old value. It is set aside for now because employer contributions and VAT also use 0.25 in full: a lower
+elasticity should be decided for all taxes on labour together.
+
+**What it changes in the results.** The full package's 2056 debt goes from 75 to 77 % of GDP, and some crisis dates come one or two years earlier. One
+verdict changes: in the very pessimistic case against the government's own path, the package no longer stabilises debt (deficit of 3.0 % in 2056, but debt
+still rises by 0.9 point in five years, for a limit of 0.5).
 
 ### Jobs that depend on taxes on labour
 

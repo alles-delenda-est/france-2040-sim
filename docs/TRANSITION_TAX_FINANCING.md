@@ -35,6 +35,9 @@ point × 9.2 % of CSG). What is left is avoidance: 0.3 %. Patrick confirmed the 
 0.3 % since 2026-12-25, because the growth effect went from −0.24 to −0.34; **the new value is for Patrick to confirm**. Keeping 1.2 %
 would count the same lost work twice. `budget_fr_sim_test` applies the same rule and gets 0.3 % (without its household simulation, which finds about 6 %).
 
+The 0.3 % is worked out for a rise of one point. The same rule gives 0.1 % for half a point, 0.5 % for the package's 1.5 points, nothing for a cut, and
+about 9 % for the 19 points of the Chile switch in 2027. We keep one share for all of them (see the limits below).
+
 Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is a debt range of about 0.3 point. With the
 median elasticity (0.203), or the higher growth cost of the prudent band and the very pessimistic case (−0.54), nothing is left; we keep
 0.3 % there too. Jobs lost to the tax are counted on top (−0.16 % of GDP per point) and change nothing here: the studies behind the

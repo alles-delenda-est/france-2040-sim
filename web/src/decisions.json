@@ -315,7 +315,7 @@
     "date": "2026-12-25",
     "sujet": "Taxes sur les carburants et le gaz",
     "choix": "Sans réforme, leurs recettes baissent peu à peu : 0,3 point de PIB de moins en 2040 et 0,5 en 2050, comme dans notre autre simulateur.",
-    "raison": "Les voitures et le chauffage passent à l'électricité. Garder ces recettes constantes cachait une partie du problème. Le paquet complet stabilise toujours la dette en bande centrale, mais il a besoin d'environ 80 % des économies supposées, au lieu de 63.",
+    "raison": "Les voitures et le chauffage passent à l'électricité. Garder ces recettes constantes cachait une partie du problème. Le paquet complet stabilise toujours la dette en bande centrale, mais il a besoin d'environ 80 % des économies supposées, au lieu de 63 (82 % avec le nouvel effet de la CSG : voir plus bas).",
     "doc": "REFERENCE_PATH.md"
   },
   {
@@ -338,7 +338,7 @@
     "date": "2026-12-25",
     "sujet": "CSG : effet sur le travail",
     "choix": "Un point de CSG en plus abaisse le PIB de 0,50 % à long terme, au lieu de 0,40 : 0,34 par les heures travaillées et 0,16 par les emplois. L'optimisation fiscale passe de 1,2 à 0,3 % du rendement (à confirmer).",
-    "raison": "Un salarié perd tout le point sur son salaire, même si 30 % de la recette vient des retraités et du capital. Le travail en moins étant davantage compté dans le PIB, il en reste moins à compter en optimisation. Même règle que notre autre simulateur. Aucune conclusion ne change : la dette du paquet complet en 2056 passe de 75 à 77 % du PIB.",
+    "raison": "Un salarié perd tout le point sur son salaire, même si 30 % de la recette vient des retraités et du capital. Le travail en moins étant davantage compté dans le PIB, il en reste moins à compter en optimisation. Même calcul que notre autre simulateur, sans sa simulation des ménages. Avec la trajectoire par défaut, aucune conclusion ne change : la dette du paquet complet en 2056 passe de 75 à 77 % du PIB, et certaines dates de crise avancent d'un ou deux ans. En revanche, dans le scénario très pessimiste mesuré contre le plan du gouvernement, le paquet complet ne stabilise plus la dette, de peu.",
     "doc": "GROWTH_EFFECTS.md",
     "parametres": { "growth_csg": 0.34, "csg_avoidance": 0.003 }
   }
