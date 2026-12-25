@@ -98,7 +98,6 @@ and is never netted as negative debt.
   time-varying growth path is a follow-up: it touches every GDP scaling in the model.
 - Figures to spot-check before public use:
   - the PLF 2027 deficits for 2028–29 (3.9 / 2.8) come from one secondary source;
-  - the Commission's 2028 deficit (5.7 %) was not found in a second source;
   - the HCFP finding that government growth forecasts for 2004–2023 exceeded outcomes by about
     1 point a year (study note 2024-2, quoted in the Coquerel report) was not checked against
     the note itself, so it is left off the Atlas warning.
