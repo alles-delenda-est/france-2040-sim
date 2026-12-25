@@ -96,7 +96,7 @@
   {
     "date": "2026-12-21",
     "sujet": "Tableau des ménages",
-    "choix": "Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee. Les baisses de pensions d'Équinoxe n'y sont pas.",
+    "choix": "Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee.",
     "raison": "L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "vat_household_share": 0.651 }
@@ -186,6 +186,13 @@
     "raison": "L'ancienne valeur citait par erreur un autre paramètre. L'effet sur l'activité est maintenant compté dans la croissance. Aucun paquet publié n'utilise ce levier.",
     "doc": "GROWTH_EFFECTS.md",
     "parametres": { "ir_behavioural_erosion": 0.11 }
+  },
+  {
+    "date": "2026-12-23",
+    "sujet": "Pensions dans le tableau des ménages",
+    "choix": "Le tableau compte maintenant les baisses de pensions d'Équinoxe et le recul de l'âge légal, après la baisse d'impôt qui les accompagne.",
+    "raison": "Sans elles, il sous-estimait les pertes des retraités aux pensions élevées. Les salaires gagnés en travaillant plus longtemps ne sont pas comptés.",
+    "doc": "HOUSEHOLD_PENSION_CUTS.md"
   },
   {
     "date": "2026-12-23",

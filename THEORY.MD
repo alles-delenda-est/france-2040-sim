@@ -83,8 +83,8 @@ too small.
   for Patrick to confirm. policyengine-fr's labour-supply responses could check the labour-tax values.
 - **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
   gap to the status quo.
-- **Household table:** it leaves out the Équinoxe pension cuts (20.5 bn a year) and the higher retirement
-  age, so it understates losses among high pensions. Capital income, rents and IFI are not yet calibrated (PR `#26`). The main benefit
+- **Household table:** it counts the pensions lost to a later legal age but not the wages earned instead, and
+  the panel has too many high pensions. Capital income, rents and IFI are not yet calibrated (PR `#26`). The main benefit
   expected from the minimum-wage reform, better pay progression, is not modelled.
 - **Crises:** the premium is smooth. The Commission's stress tests (r − g +1 point; a one-year shock) are
   not implemented.

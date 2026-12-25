@@ -42,26 +42,26 @@ Ce qu'il faut en retenir :
 
 Variation du revenu disponible, par décile de niveau de vie, réformes pleinement en place.
 
-> **Ce tableau est incomplet.** Il ne compte ni les réductions de pensions d'Équinoxe (20,5 Md€ par an à terme), ni le recul de l'âge légal. Il sous-estime donc les pertes des retraités aux pensions élevées.
+> **La perte due à l'âge légal est un maximum.** Le tableau compte les pensions non versées entre 64 ans et le nouvel âge, mais pas les salaires gagnés en travaillant plus longtemps.
 
 <!-- table:menages -->
-| Groupe | Effet direct | Long terme, salaires compris |
-|---|---|---|
-| D1 | −5,2 % | −5,0 % |
-| D2 | −5,1 % | −4,6 % |
-| D3 | −5,2 % | −4,5 % |
-| D4 | −4,7 % | −4,0 % |
-| D5 | −5,0 % | −4,1 % |
-| D6 | −5,6 % | −4,7 % |
-| D7 | −6,1 % | −5,4 % |
-| D8 | −6,3 % | −5,5 % |
-| D9 | −6,7 % | −6,0 % |
-| D10 | −5,4 % | −4,7 % |
-| 1 % les plus aisés | −4,4 % | −3,6 % |
-| 0,1 % les plus aisés | −3,5 % | −2,7 % |
+| Groupe | Effet direct | Dont pensions en moins | Long terme, salaires compris |
+|---|---|---|---|
+| D1 | −5,3 % | −0,1 % | −5,1 % |
+| D2 | −5,3 % | −0,2 % | −4,8 % |
+| D3 | −5,4 % | −0,2 % | −4,7 % |
+| D4 | −4,9 % | −0,2 % | −4,2 % |
+| D5 | −5,4 % | −0,4 % | −4,5 % |
+| D6 | −6,1 % | −0,5 % | −5,2 % |
+| D7 | −6,8 % | −0,8 % | −6,1 % |
+| D8 | −7,2 % | −1,0 % | −6,5 % |
+| D9 | −8,2 % | −1,5 % | −7,5 % |
+| D10 | −8,5 % | −3,0 % | −7,7 % |
+| 1 % les plus aisés | −6,4 % | −2,1 % | −5,7 % |
+| 0,1 % les plus aisés | −4,0 % | −0,6 % | −3,3 % |
 <!-- /table:menages -->
 
-L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
+L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Les pensions en moins sont comptées après la baisse d'impôt qui les accompagne. Détail : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md). Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
 
 ## 3. Comment le calcul fonctionne
 
@@ -164,7 +164,7 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-19 | **Rendements budgétaires** | Alignés sur budget_fr_sim_test : 7,5 Md€ par point de TVA (au lieu de 5,6), 17 Md€ par point de CSG (au lieu de 11,2), 4,95 Md€ par année d'âge légal (au lieu de 9,5). | Les anciennes valeurs étaient fausses ou mal définies : 11,2 ne couvrait que les revenus d'activité, 9,5 comptait deux années. | ce document |
 | 2026-12-19 | **Paramètres et niveaux de preuve** | Un catalogue public indique, pour chaque paramètre qu'il contient, s'il est sourcé ou supposé. Le niveau T1 s'appelle « chiffrage statutaire ». | Les effets budgétaires viennent de rendements unitaires, pas d'une microsimulation ; l'ancien libellé laissait croire l'inverse. | ce document |
 | 2026-12-19 | **Plafond de la taxe sur le sol** | Elle ne peut pas prélever plus de 92 % de la rente foncière. Tout manque à gagner est affiché. | Sans plafond, la formule donne des taux absurdes : environ 700 % de la valeur du sol par an à 99,5 % de la rente. | ce document |
-| 2026-12-21 | **Tableau des ménages** | Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee. Les baisses de pensions d'Équinoxe n'y sont pas. | L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement. | ce document |
+| 2026-12-21 | **Tableau des ménages** | Il inclut désormais la TVA, la taxe sur le sol qui finance les baisses de cotisations et l'assurance chômage. Classement par niveau de vie, comme l'Insee. | L'ancien tableau omettait une grande partie des impôts que les ménages paient réellement. | ce document |
 | 2026-12-21 | **Baisses de cotisations et salaires** | 50 % de la baisse finit par arriver dans les salaires. Options affichées : 25 % et 75 %. | Les études vont de presque 0 à 100 % : la valeur centrale est une hypothèse. | ce document |
 | 2026-12-21 | **Ménages les plus aisés** | Pensions plafonnées à 200 000 € par ménage, loyers calés sur 30 Md€ ; IFI, droits de mutation et taxe sur les résidences secondaires ajoutés. | Le gain affiché pour les 0,1 % les plus aisés venait d'un défaut du panel, pas de la réforme. | ce document |
 | 2026-12-22 | **Allègements de cotisations au voisinage du SMIC** | Allègement linéaire jusqu'à 2,5 SMIC, avec un taux au SMIC réduit de 4,05 points : environ 2,1 Md€ par an et +0,10 % de PIB. | Atténue la « smicardisation ». La première définition coûtait en réalité environ 32 Md€, et non 2,4. | ce document |
@@ -174,6 +174,7 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-23 | **Effets des réformes sur la croissance** | Un effet bas, central et haut par réforme, avec sa source. Les hausses de TVA, de CSG et d'impôt sur le revenu freinent la croissance. | Les anciennes valeurs n'étaient pas documentées, et seules les baisses d'impôt comptaient. Logement, énergie et immigration restent des hypothèses. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-23 | **Impôt sur les sociétés et croissance** | +0,10 % de PIB par point de baisse, au lieu de 0,20. L'Atlas montre aussi 0,04 et 0,20. | 0,20 est le haut de la fourchette retenue : la baisse se paierait entièrement elle-même. | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) |
 | 2026-12-23 | **Optimisation de l'impôt sur le revenu (à confirmer)** | 11 % d'une hausse est perdue en optimisation, au lieu de 20 %. | L'ancienne valeur citait par erreur un autre paramètre. L'effet sur l'activité est maintenant compté dans la croissance. Aucun paquet publié n'utilise ce levier. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
+| 2026-12-23 | **Pensions dans le tableau des ménages** | Le tableau compte maintenant les baisses de pensions d'Équinoxe et le recul de l'âge légal, après la baisse d'impôt qui les accompagne. | Sans elles, il sous-estimait les pertes des retraités aux pensions élevées. Les salaires gagnés en travaillant plus longtemps ne sont pas comptés. | [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) |
 | 2026-12-23 | **Scénario très pessimiste** | L'ancien « plancher prudent » compte maintenant le coût des hausses de TVA, de CSG et d'impôt sur le revenu pour la croissance, et change de nom. | Il ne retient aucun gain, compte ces coûts au plus haut et la moitié des économies : c'est un cas très défavorable, pas une hypothèse prudente. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-23 | **Part des gains de l'IA captée sans réforme** | Reste à 62 %. Laisser le lecteur la faire varier est reporté. | Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés. | [AI_CAPTURE](AI_CAPTURE.md) |
 <!-- /table:decisions -->
@@ -229,13 +230,13 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **3. La prime de risque est progressive.** Une crise de confiance serait plus brutale. Le modèle n'en simule pas.
 
-**4. Le tableau des ménages omet des mesures importantes** : réductions de pensions d'Équinoxe, recul de l'âge légal, services publics.
+**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Le panel compte aussi trop de pensions élevées : le total des réductions d'Équinoxe est juste, mais il est réparti sur trop de personnes. Deux autres répartitions, tirées de CapiModel, encadrent celle du tableau : avec l'une, le neuvième dixième est le plus touché (−9,0 % contre −8,0 % pour le dernier) ; avec l'autre, c'est le dernier (−8,5 % contre −8,0 %).
 
 **5. Le panel de ménages est synthétique.** Il compte trop peu de redevables de l'IFI, et trop riches : l'effet de sa suppression est surestimé en haut de la distribution. Une correction est en préparation.
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
-**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 20 % en général, 38 % pour les pensions élevées que vise Équinoxe. Elle ne tient pas compte des autres mesures d'un même paquet, comme la suppression de l'abattement de 10 %. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
+**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 20 % en général, 38 % pour les pensions élevées que vise Équinoxe. Pour Équinoxe, le calcul par ménage de `policyengine-fr` donne aussi 38 %, mais c'est une estimation haute, fondée sur le même barème. L'Institut des politiques publiques trouve environ 26 % pour les retraités au-dessus de 2 000 € par mois et 32 % au-dessus de 3 000 €. La valeur centrale reste à confirmer. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
 
 **8. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
 
@@ -246,7 +247,6 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 - Confirmer les trois effets de croissance les plus fragiles : logement, énergie, immigration (limite 1).
 - Pour les impôts sur le travail, comparer avec les réactions de l'offre de travail de `policyengine-fr`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
-- Ajouter les réductions de pensions d'Équinoxe au tableau des ménages.
 - Calibrer les revenus du capital, les loyers et l'IFI du panel sur les données fiscales (en cours).
 - Ajouter les tests de résistance de la Commission sur les taux d'intérêt.
 - Vérifications de sources restantes : [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md).
@@ -262,6 +262,7 @@ En anglais, avec sources et exemples chiffrés :
 | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) | Bascule chilienne, calage sur CapiModel |
 | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) | Financer la transition par la TVA ou la CSG |
 | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) | Effets des réformes sur la croissance : valeurs, sources, exemple chiffré |
+| [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) | Baisses de pensions dans le tableau des ménages : méthode, exemple chiffré |
 | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) | Effet de l'impôt sur les sociétés et des impôts de production sur le PIB : revue des études |
 | [AI_CAPTURE](AI_CAPTURE.md) | Part des gains de l'IA captée par la France |
 | [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md) | Sources à vérifier avant publication |

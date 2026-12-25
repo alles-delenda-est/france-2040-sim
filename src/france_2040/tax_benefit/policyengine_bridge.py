@@ -20,9 +20,11 @@ from france_2040.parameters import (
     IFI_LAND_SHARE_OTHER_PROPERTY,
     IFI_RENTAL_GROSS_YIELD,
     NET_WAGE_SHARE_OF_GROSS,
+    REFERENCE_LEGAL_AGE,
     VAT_HOUSEHOLD_SHARE,
     YIELD_TVA_NORMAL_MD_PER_PT,
 )
+from france_2040.tax_benefit.pension_cuts import PensionLosses, pension_losses
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,16 @@ class PolicyEngineBridgeResult:
     vat_scale_to_budget: float = 1.0
     lvt_incremental_rate: float = 0.0
     r_lvt_incremental_meur: float = 0.0
+    # Pension cuts (M EUR, + = lost by households, after the tax and benefits that change with
+    # them) and their gross totals. The shares give the tax returned, found by policyengine-fr.
+    r_equinoxe_meur: float = 0.0
+    equinoxe_gross_meur: float = 0.0
+    equinoxe_scale_to_budget: float = 0.0
+    equinoxe_tax_return_share: float | None = None
+    legal_age: float = REFERENCE_LEGAL_AGE
+    r_legal_age_meur: float = 0.0
+    legal_age_gross_meur: float = 0.0
+    legal_age_tax_return_share: float | None = None
     wage_pass_through: float = 0.0
     r_wage_pass_through_meur: float = 0.0
     # The wage view is proportional to the pass-through: totals and cells also carry the
@@ -156,9 +168,13 @@ COVERAGE_NOTE = (
     "Effet statique annuel par ménage, réformes pleinement en place (législation 2025). Inclus : impôts directs, cotisations et "
     "prestations calculés par policyengine-fr (dont l'ARE), la TVA (hausse de taux et TVA de "
     "financement : 65,1 % du rendement budgétaire, part payée par les ménages selon la DG "
-    "Trésor, répartie par la table d'incidence par décile de niveau de vie) et la taxe sur la valeur "
+    "Trésor, répartie par la table d'incidence par décile de niveau de vie), la taxe sur la valeur "
     "du sol incrémentale qui finance des baisses de cotisations (incidence statutaire : "
-    "propriétaires du sol). Non inclus : réductions de pensions Équinoxe et recul de l'âge légal, "
+    "propriétaires du sol), les réductions de pensions Équinoxe et le recul de l'âge légal "
+    "(totaux du budget, répartis selon les pensions du panel, nets des impôts et prestations qui "
+    "changent avec elles ; pour l'âge légal, nets aussi des 20 % reportés sur d'autres "
+    "prestations). Pour l'âge légal, les salaires gagnés en travaillant plus longtemps ne sont pas "
+    "comptés : la perte affichée est donc un maximum. Non inclus : "
     "économies de dépenses publiques, gains de croissance (réformes et IA), impôt sur les "
     "sociétés et impôts de production, cotisations et allègements employeurs (incidence sur "
     "l'employeur) dans la vue statutaire, report sur les loyers, effets de comportement et "
@@ -329,6 +345,46 @@ def _compose_reforms(lever_values: dict[str, float]):
     return CompositeFrance2040Reform, covered_levers
 
 
+# Couples: share of the household's pension held by the reference person and by the spouse
+_COUPLE_PENSION_SPLIT = (0.60, 0.40)
+
+
+def _pensions_by_person(panel: SyntheticPanel, idx: np.ndarray) -> np.ndarray:
+    """Gross yearly pension, EUR: row 0 = reference persons, row 1 = spouses (0 if none)."""
+    couple = panel.is_couple[idx].astype(bool)
+    total = np.asarray(panel.pension_retraite[idx], dtype=np.float64)
+    ref, spouse = _COUPLE_PENSION_SPLIT
+    return np.stack([np.where(couple, ref * total, total), np.where(couple, spouse * total, 0.0)])
+
+
+def _panel_pension_losses(
+    panel: SyntheticPanel, idx: np.ndarray, w_sub: np.ndarray, **totals: float
+) -> PensionLosses:
+    """Budget pension savings split between reference persons (row 0) and spouses (row 1)."""
+    age_ref = np.asarray(panel.age_ref[idx], dtype=np.float64)
+    return pension_losses(
+        _pensions_by_person(panel, idx),
+        np.stack([age_ref, np.maximum(20.0, age_ref - 1.0)]),
+        np.stack([w_sub, w_sub]),
+        **totals,
+    )
+
+
+def _pensions_after_loss(
+    pensions: np.ndarray, loss: np.ndarray, indexation_pensions_pp: float = 0.0
+) -> np.ndarray:
+    """Apply pension cuts before the indexation reform scales them back, clamped at zero."""
+    index_factor = 1.0 + indexation_pensions_pp / 100.0
+    if index_factor <= 0.0:
+        raise ValueError(f"indexation_pensions makes index_factor non-positive: {index_factor}")
+    return np.maximum(pensions - loss / index_factor, 0.0)
+
+
+def _tax_return_share(net_meur: float, gross_md: float) -> float | None:
+    """Share of a gross pension saving that households do not lose, because taxes fall too."""
+    return round(1.0 - net_meur / (1e3 * gross_md), 3) if gross_md != 0.0 else None
+
+
 def compute_panel_incidence_with_policyengine(
     panel: SyntheticPanel,
     lever_values: dict[str, float],
@@ -340,6 +396,9 @@ def compute_panel_incidence_with_policyengine(
     wage_pass_through: float = EMPLOYER_SSC_WAGE_PASS_THROUGH,
     employer_saving_budget_md: dict[str, float] | None = None,
     lvt_incremental_total_md: float | None = None,
+    equinoxe_total_md: float = 0.0,
+    legal_age: float = REFERENCE_LEGAL_AGE,
+    legal_age_total_md: float = 0.0,
 ) -> PolicyEngineBridgeResult:
     """Run statutory baseline vs composite reform on the calibrated panel via policyengine-fr.
 
@@ -356,6 +415,9 @@ def compute_panel_incidence_with_policyengine(
     ``employer_saving_budget_md`` (lever id -> employers' saving in the budget, Md EUR; negative
     for a contribution increase) sets each lever's total; policyengine-fr gives its distribution.
     ``lvt_incremental_total_md``, when given, sets the incremental land tax's total likewise.
+    ``equinoxe_total_md`` and ``legal_age_total_md`` (Md EUR a year, + = pensions saved) are gross
+    budget totals, split between people by ``pension_cuts.pension_losses``. They are applied last,
+    on top of the statutory reform, so the other columns do not depend on them.
     Households are ranked by niveau de vie (disposable income per consumption unit) with
     person-weighted cut-offs, as Insee does.
     """
@@ -427,13 +489,13 @@ def compute_panel_incidence_with_policyengine(
                 "age": {y_str: age_p},
                 "salaire_brut": {y_str: 0.60 * sal_tot - are_ref},
                 "allocation_chomage_brute": {y_str: are_ref},
-                "pension_retraite": {y_str: 0.60 * pen_tot},
+                "pension_retraite": {y_str: _COUPLE_PENSION_SPLIT[0] * pen_tot},
                 "revenus_capital": {y_str: 0.50 * cap_tot},
             }
             individus[sid] = {
                 "age": {y_str: max(20, age_p - 1)},
                 "salaire_brut": {y_str: 0.40 * sal_tot},
-                "pension_retraite": {y_str: 0.40 * pen_tot},
+                "pension_retraite": {y_str: _COUPLE_PENSION_SPLIT[1] * pen_tot},
                 "revenus_capital": {y_str: 0.50 * cap_tot},
             }
             adult_ids = [pid, sid]
@@ -580,7 +642,45 @@ def compute_panel_incidence_with_policyengine(
                 employer_scale[lid] = round(scale, 4)
                 employer_saving += scale * saving
 
+        # Pension cuts, one after the other: lower pensions, same reformed law. The engine finds
+        # the tax and means-tested benefits that change with them.
+        losses = _panel_pension_losses(
+            panel,
+            idx,
+            w_sub,
+            equinoxe_total_md=equinoxe_total_md,
+            legal_age=legal_age,
+            legal_age_total_md=legal_age_total_md,
+        )
+
+        def _income_with_lower_pensions(loss: np.ndarray) -> np.ndarray:
+            # The indexation reform scales the pensions given here, so the loss is scaled back:
+            # otherwise a 2.5 % under-indexation would also shrink the budget's total by 2.5 %.
+            lower = _pensions_after_loss(
+                pensions, loss, lever_values.get("indexation_pensions", 0.0)
+            )
+            for i in range(n_sub):
+                for row, prefix in enumerate(("p", "s")):
+                    person = individus.get(f"{prefix}{i}")
+                    if person is not None:
+                        person["pension_retraite"][y_str] = float(lower[row, i])
+            system = CountryTaxBenefitSystem(strict_years=False)
+            sim = SimulationBuilder().build_from_entities(
+                system if reform_cls is None else reform_cls(system), data
+            )
+            return np.asarray(sim.calculate("revenu_disponible", y_str), dtype=np.float64)
+
+        pensions = _pensions_by_person(panel, idx)
+        ndv_equinoxe = ndv_ref
+        if equinoxe_total_md != 0.0:
+            ndv_equinoxe = _income_with_lower_pensions(losses.equinoxe)
+        ndv_legal_age = ndv_equinoxe
+        if legal_age_total_md != 0.0:
+            ndv_legal_age = _income_with_lower_pensions(losses.equinoxe + losses.legal_age)
+
     delta_direct = ndv_ref - ndv_base
+    delta_equinoxe = ndv_equinoxe - ndv_ref
+    delta_legal_age = ndv_legal_age - ndv_equinoxe
     r_stat_meur = -float(np.sum(w_sub * delta_direct)) / 1e6 + 0.0
 
     # Rank by niveau de vie with person-weighted cut-offs (Insee definition).
@@ -606,7 +706,7 @@ def compute_panel_incidence_with_policyengine(
     raw_lvt_md = -float(np.sum(w_sub * delta_lvt)) / 1e9
     if lvt_incremental_total_md is not None and raw_lvt_md > 0.0:
         delta_lvt *= lvt_incremental_total_md / raw_lvt_md  # budget total, land-value split
-    delta_total = delta_direct + delta_vat + delta_lvt
+    delta_total = delta_direct + delta_vat + delta_lvt + delta_equinoxe + delta_legal_age
     # Long-run view only: the passed-on share of employer savings, as net pay (before IR).
     # Only private employees count above: policyengine-fr applies private-sector employer rates
     # to every wage, but civil servants and the self-employed do not pay them (a 1-pt cut saves
@@ -618,6 +718,8 @@ def compute_panel_incidence_with_policyengine(
     r_wage_meur = float(np.sum(w_sub * delta_wage)) / 1e6 + 0.0
     r_tva_meur = -float(np.sum(w_sub * delta_vat)) / 1e6 + 0.0
     r_lvt_inc_meur = -float(np.sum(w_sub * delta_lvt)) / 1e6 + 0.0
+    r_equinoxe_meur = -float(np.sum(w_sub * delta_equinoxe)) / 1e6 + 0.0
+    r_legal_age_meur = -float(np.sum(w_sub * delta_legal_age)) / 1e6 + 0.0
 
     def _cell(cell_id: str, mask: np.ndarray, *, tail: bool | None = None) -> dict:
         cnt = int(np.sum(mask))
@@ -637,6 +739,8 @@ def compute_panel_incidence_with_policyengine(
             "eur_yr_direct": round(mean(delta_direct), 1),
             "eur_yr_tva": round(mean(delta_vat), 1),
             "eur_yr_tvs_incr": round(mean(delta_lvt), 1),
+            "eur_yr_equinoxe": round(mean(delta_equinoxe), 1),
+            "eur_yr_age_legal": round(mean(delta_legal_age), 1),
             "pct_ndv": round(100.0 * mean_total / max(mean_base, 1.0), 3),
             "eur_yr_salaires_lt": round(mean(delta_wage), 1),
             "eur_yr_long_terme": round(mean_long_run, 1),
@@ -666,6 +770,14 @@ def compute_panel_incidence_with_policyengine(
         vat_scale_to_budget=vat_scale,
         lvt_incremental_rate=lvt_incremental_rate,
         r_lvt_incremental_meur=r_lvt_inc_meur,
+        r_equinoxe_meur=r_equinoxe_meur,
+        equinoxe_gross_meur=1e3 * equinoxe_total_md,
+        equinoxe_scale_to_budget=losses.equinoxe_scale,
+        equinoxe_tax_return_share=_tax_return_share(r_equinoxe_meur, equinoxe_total_md),
+        legal_age=legal_age,
+        r_legal_age_meur=r_legal_age_meur,
+        legal_age_gross_meur=1e3 * legal_age_total_md,
+        legal_age_tax_return_share=_tax_return_share(r_legal_age_meur, legal_age_total_md),
         wage_pass_through=wage_pass_through,
         r_wage_pass_through_meur=r_wage_meur,
         wage_pass_through_options=list(EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS),

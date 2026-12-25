@@ -16,7 +16,7 @@ Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web appli
 |---|---|
 | **« Méthode et principaux choix »** on the Atlas page | Short summary: method, decisions and limits, in French |
 | [`docs/METHODOLOGIE.md`](docs/METHODOLOGIE.md) | Full methodology in French: current results, how the calculation works, every decision with its reason, assumptions and known limits |
-| [`docs/REFERENCE_PATH.md`](docs/REFERENCE_PATH.md), [`RISK_PREMIUM.md`](docs/RISK_PREMIUM.md), [`PENSION_TRANSITION_CALIBRATION.md`](docs/PENSION_TRANSITION_CALIBRATION.md), [`TRANSITION_TAX_FINANCING.md`](docs/TRANSITION_TAX_FINANCING.md), [`AI_CAPTURE.md`](docs/AI_CAPTURE.md), [`GROWTH_EFFECTS.md`](docs/GROWTH_EFFECTS.md), [`CORPORATE_TAX_EFFECT.md`](docs/CORPORATE_TAX_EFFECT.md) | Technical notes: sources, worked examples, sensitivity |
+| [`docs/REFERENCE_PATH.md`](docs/REFERENCE_PATH.md), [`RISK_PREMIUM.md`](docs/RISK_PREMIUM.md), [`PENSION_TRANSITION_CALIBRATION.md`](docs/PENSION_TRANSITION_CALIBRATION.md), [`TRANSITION_TAX_FINANCING.md`](docs/TRANSITION_TAX_FINANCING.md), [`AI_CAPTURE.md`](docs/AI_CAPTURE.md), [`GROWTH_EFFECTS.md`](docs/GROWTH_EFFECTS.md), [`HOUSEHOLD_PENSION_CUTS.md`](docs/HOUSEHOLD_PENSION_CUTS.md), [`CORPORATE_TAX_EFFECT.md`](docs/CORPORATE_TAX_EFFECT.md) | Technical notes: sources, worked examples, sensitivity |
 | [`docs/OPEN_CALIBRATION_ITEMS.md`](docs/OPEN_CALIBRATION_ITEMS.md) | What still has to be verified |
 | [`THEORY.MD`](THEORY.MD) | Why the model is built this way |
 | [`docs/SPEC_V1.md`](docs/SPEC_V1.md), [`docs/REVIEW_2026-12-17.md`](docs/REVIEW_2026-12-17.md) | History: original specification and external review |

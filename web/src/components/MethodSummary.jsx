@@ -66,8 +66,9 @@ export default function MethodSummary({ parameters, flagship }) {
               croissance.
             </li>
             <li>
-              Le tableau des ménages ne compte ni les réductions de pensions d&apos;Équinoxe ni le recul de
-              l&apos;âge légal : il sous-estime les pertes des retraités aux pensions élevées.
+              Le tableau des ménages surestime les pertes dues à l&apos;âge légal : il compte les pensions non
+              versées, mais pas les salaires gagnés en travaillant plus longtemps. Avec Équinoxe, on ne sait pas
+              lequel des deux derniers dixièmes (D9 ou D10) perd le plus : cela dépend de la source retenue.
             </li>
             <li>
               Les gains de l&apos;IA et la part qu&apos;en capte la France sont des hypothèses, comme{' '}
