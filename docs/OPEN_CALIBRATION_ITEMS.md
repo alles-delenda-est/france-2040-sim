@@ -11,7 +11,8 @@ Items carried over from `weekend-review/france-2040/review_notes_round2.md` §I 
 7. **Insee national-accounts classification of OPH:** Confirm ESA 2010 general-government perimeter status for OPH social-housing asset sales (#16).
 9. **AI capture rate (2026-12-23):** no source identifies the starting value, the cap or the lever weights (`docs/AI_CAPTURE.md`). The unemployment-insurance weight moved to employment protection, which has the better evidence. Open: let readers vary the starting value (deferred by Patrick); catalogue the frontier AI path (0.10 / 0.30 / 0.65 points a year).
 10. **Growth effects of the reforms (values set 2026-12-23, [GROWTH_EFFECTS](GROWTH_EFFECTS.md)).** Remaining:
-    - **Patrick to decide** the housing value (0.40 at full intensity) and how many extra homes a year full intensity means. Energy and industrial permits (0.10) and skilled immigration (0.20): confirmed on 2026-12-24;
+    - housing (0.08 % for 100,000 more starts a year), energy and industrial permits (0.10) and skilled immigration (0.20): decided on 2026-12-24. For housing, the share of new homes taken by people who move for a job has no source, and the rents of the new homes are not counted;
+    - housing reaches full effect after 8 years here; the research note says 15, with 2 years of waiting;
     - **Patrick to confirm** the income-tax avoidance share, 11 % instead of 20 % (no published package uses it);
     - the growth gain of a later legal age starts in 2027, one year before the reform and its savings (older than this change);
     - corporate and production taxes share one coefficient; the evidence review recommends two;

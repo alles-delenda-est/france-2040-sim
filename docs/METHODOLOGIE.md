@@ -19,9 +19,9 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 |---|---|---|---|---|---|
 | Statu quo | −8,2 % / 155,1 % | −18,8 % / 263,5 % | −25,1 % / 313,2 % | −25,1 % / 313,2 % | non / non |
 | Consolidation classique | −6,0 % / 138,4 % | −11,2 % / 194,1 % | −18,6 % / 261,5 % | −21,5 % / 285,5 % | non / non |
-| Choc d'offre + Réforme de l'État | −4,9 % / 129,5 % | −8,2 % / 163,6 % | −20,9 % / 280,7 % | −25,8 % / 318,5 % | non / non |
-| Paquet complet France 2040 | +2,1 % / 72,8 % | +3,2 % / 8,2 % | −5,8 % / 137,9 % | −12,6 % / 207,7 % | oui / non |
-| Paquet complet — variante bascule chilienne | −0,4 % / 111,5 % | −3,1 % / 73,3 % | −20,3 % / 261,7 % | −33,7 % / 365,3 % | non / non |
+| Choc d'offre + Réforme de l'État | −5,1 % / 131,1 % | −8,7 % / 168,7 % | −20,9 % / 280,7 % | −25,8 % / 318,5 % | non / non |
+| Paquet complet France 2040 | +1,9 % / 74,5 % | +3,0 % / 11,9 % | −5,8 % / 137,9 % | −12,6 % / 207,7 % | oui / non |
+| Paquet complet — variante bascule chilienne | −0,7 % / 113,5 % | −3,3 % / 77,8 % | −20,3 % / 261,7 % | −33,7 % / 365,3 % | non / non |
 <!-- /table:resultats -->
 
 - **Central** : hypothèses centrales, avec les gains de l'IA.
@@ -30,10 +30,11 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 Ce qu'il faut en retenir :
-- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (93 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 137 % ou 127 %).
-- En bande prudente, il la stabilise aussi, à condition qu'environ 44 % des économies supposées se réalisent.
+- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (98 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 137 % ou 133 %).
+- En bande prudente, il la stabilise aussi, à condition qu'environ 45 % des économies supposées se réalisent.
 - Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 78 % de ces économies se réalisent.
-- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+2,1 points en cinq ans).
+- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+2,9 points en cinq ans).
+- Le choc d'offre ne la stabilise dans aucune bande. En bande ambitieuse, il s'en faut de peu : la dette baisse encore, mais le déficit de 2056 est de 3,06 % du PIB, pour une limite de 3 %.
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
 
 *(Seuils calculés le 24 décembre 2026.)*
@@ -102,9 +103,9 @@ Effet sur le PIB en 2040, en %, bande centrale :
 |---|---|---|---|
 | Statu quo | 0,00 | 0,00 | +1,80 |
 | Consolidation classique | 0,00 | −0,30 | +1,80 |
-| Choc d'offre + Réforme de l'État | +1,51 | −0,01 | +2,16 |
-| Paquet complet France 2040 | +3,31 | −0,76 | +2,30 |
-| Paquet complet — variante bascule chilienne | +3,31 | −0,76 | +2,30 |
+| Choc d'offre + Réforme de l'État | +1,27 | −0,01 | +2,16 |
+| Paquet complet France 2040 | +2,99 | −0,76 | +2,30 |
+| Paquet complet — variante bascule chilienne | +2,99 | −0,76 | +2,30 |
 <!-- /table:croissance -->
 
 - **Réformes.** Chaque levier a un effet bas, central et haut, atteint en 8 ans. Une hausse de TVA, de CSG, d'impôt sur le revenu, de cotisations ou d'impôt sur les sociétés coûte autant de croissance qu'une baisse en rapporte, y compris quand la TVA ou la CSG finance une autre mesure. La taxe sur le sol fait exception (section 7). La bande prudente retient les gains bas et les coûts hauts ; la bande ambitieuse, l'inverse. Détail et calculs : [GROWTH_EFFECTS](GROWTH_EFFECTS.md).
@@ -121,7 +122,7 @@ Effet sur le PIB en 2040, en %, bande centrale :
 | Assurance chômage | % du PIB par % de générosité | 0,017 | 0,032 | 0,049 | sourcé |
 | Âge légal | % du PIB par année | 0,3 | 0,5 | 0,7 | sourcé |
 | Effet d'offre durable de la refonte RGDU (intensité 1) | % du PIB | 0,03 | 0,1 | 0,2 | hypothèse |
-| Permis de construire (intensité 1) | % du PIB | 0,15 | 0,4 | 0,7 | hypothèse |
+| 100 000 logements de plus par an (intensité 1) | % du PIB | 0,05 | 0,08 | 0,6 | hypothèse |
 | Énergie et permis industriels, hors IA (intensité 1) | % du PIB | 0 | 0,1 | 0,3 | hypothèse |
 | Immigration plus qualifiée (intensité 1) | % du PIB | 0 | 0,2 | 0,45 | hypothèse |
 <!-- /table:effets-croissance -->
@@ -181,8 +182,9 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-23 | **Part des gains de l'IA captée sans réforme** | Reste à 62 %. Laisser le lecteur la faire varier est reporté. | Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés. | [AI_CAPTURE](AI_CAPTURE.md) |
 | 2026-12-24 | **Rendement net de la TVA et de la CSG** | Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation fiscale, au lieu de 3 %. | Le modèle déduisait déjà ces pertes pour la bascule chilienne, mais pas pour les autres hausses. L'Institut des politiques publiques trouve 21 % pour l'indexation. Pour la CSG, l'ancienne valeur comptait deux fois le travail en moins. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
 | 2026-12-24 | **Impôts perdus quand les pensions baissent** | 21 % de l'économie en général, et 32 % pour Équinoxe, au lieu de 20 % et 38 %. | L'Institut des politiques publiques le calcule à partir des pensions réelles (données administratives) : 21 % pour l'ensemble, 32 % au-dessus de 3 000 € par mois. Les 38 % venaient du barème de l'impôt : c'était une estimation haute. | [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) |
-| 2026-12-24 | **Croissance : énergie et immigration** | Valeurs confirmées : +0,10 % de PIB pour l'énergie et les permis industriels, +0,20 % pour une immigration plus qualifiée, à pleine intensité. | Aucune étude ne tranche : ce sont des hypothèses, placées dans la partie basse ou au milieu des repères disponibles. L'effet du logement reste à décider. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
+| 2026-12-24 | **Croissance : énergie et immigration** | Valeurs confirmées : +0,10 % de PIB pour l'énergie et les permis industriels, +0,20 % pour une immigration plus qualifiée, à pleine intensité. | Aucune étude ne tranche : ce sont des hypothèses, placées dans la partie basse ou au milieu des repères disponibles. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-24 | **TVA dans le tableau des ménages** | Les ménages paient 75,8 % du rendement budgétaire, au lieu de 65,1 %. La hausse des pensions et prestations qui suit les prix leur est rendue (20 % du rendement), au même taux pour toutes. | La part de 65,1 % porte sur toute la TVA, alors que le rendement budgétaire exclut celle que paient les administrations. Et le budget comptait déjà la revalorisation, pas le tableau des ménages. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
+| 2026-12-24 | **Croissance : logement** | La pleine intensité représente 100 000 logements commencés de plus par an, et ajoute 0,08 % au PIB (de 0,05 à 0,60 %), au lieu de 0,40 %. | L'ancienne valeur venait d'une réforme anglaise, sans équivalent en logements pour la France : avec le nouveau calcul, il en faudrait environ 500 000 de plus par an. La nouvelle est celle retenue pour notre autre simulateur : elle compte les actifs qui se rapprochent de meilleurs emplois. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -211,7 +213,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Réallocation régalien / éducation T3 (#22) | 3,5 Md€/unité | 1,5 à 4,5 |
 | Part des économies supposées réalisée dans le scénario très pessimiste | 0,5 part réalisée | 0 à 1 |
 | Effet d'offre durable de la refonte RGDU (intensité 1) | 0,1 % du PIB | 0,03 à 0,2 |
-| Effet sur le PIB : permis de construire (intensité 1) | 0,4 % du PIB | 0,15 à 0,7 |
+| Effet sur le PIB : 100 000 logements de plus par an (intensité 1) | 0,08 % du PIB | 0,05 à 0,6 |
 | Effet sur le PIB : énergie et permis industriels, hors IA (intensité 1) | 0,1 % du PIB | 0 à 0,3 |
 | Effet sur le PIB : immigration plus qualifiée (intensité 1) | 0,2 % du PIB | 0 à 0,45 |
 | Captation des gains de l'IA sans réforme (Φ) | 0,62 part du gain frontière | 0,5 à 0,83 |
@@ -226,9 +228,10 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 7. Limites à connaître avant de citer un chiffre
 
-**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 87 % du PIB au lieu de 73 %.
-- **Trois valeurs sont surtout des hypothèses** : permis de construire (transposé du Royaume-Uni), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 76 %.
-- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 72 à 73 %.
+**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 87 % du PIB au lieu de 75 %.
+- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 76 %.
+- **Logement** : la pleine intensité représente 100 000 logements commencés de plus par an, contre environ 320 000 aujourd'hui. Les loyers des nouveaux logements ne sont pas comptés : ils augmenteraient le PIB, mais presque pas les recettes.
+- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 73 à 75 %.
 - **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 31 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
@@ -250,7 +253,6 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 8. Questions ouvertes
 
-- Choisir l'effet du logement sur la croissance, et le nombre de logements par an qu'il suppose (limite 1). Ceux de l'énergie et de l'immigration sont confirmés.
 - Pour les impôts sur le travail, comparer avec les réactions de l'offre de travail de `policyengine-fr`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
 - Calibrer les revenus du capital, les loyers et l'IFI du panel sur les données fiscales (en cours).

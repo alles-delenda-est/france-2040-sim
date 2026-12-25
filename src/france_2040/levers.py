@@ -343,8 +343,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Accroît l'élasticité d'offre foncière, modère les loyers et réduit π_sub dans absorption_loyers. À pleine intensité, +0,40 % de PIB à long terme (hypothèse).",
-        citation="OBR (Royaume-Uni, mars 2025) ; FMI WP/25/104 ; LVTShift-FR FRANCE_2040_INTEGRATION.md §3",
+        summary="Accroît l'élasticité d'offre foncière, modère les loyers et réduit π_sub dans absorption_loyers. Pleine intensité : 100 000 logements commencés de plus par an, soit +0,08 % de PIB à long terme (hypothèse).",
+        citation="Combes et al. (2012) ; Greaney (2026) ; LVTShift-FR FRANCE_2040_INTEGRATION.md §3",
     ),
     LeverSpec(
         id="logement_loyers",
