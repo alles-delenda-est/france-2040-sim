@@ -1,8 +1,8 @@
 {
   "repo": "alles-delenda-est/budget_fr_sim_test",
   "path": "public/data/economic-assumptions.json",
-  "commit": "d28a40e49cc7c8568801b4904dd9f23517d60ac0",
-  "commitDate": "2026-12-24",
-  "fetchedAt": "2026-12-24",
-  "sha256": "4c51e7694e05f3e4f651524700779007fc4729071f1aa4fd48473df67d9257e4"
+  "commit": "860f8b1cb244ccb511565beca57fa03b0dbc98c8",
+  "commitDate": "2026-12-25",
+  "fetchedAt": "2026-12-25",
+  "sha256": "60827967f56deece747b82e6abff68b494e40b1c885e8d1a7e3d3673ec5e9851"
 }

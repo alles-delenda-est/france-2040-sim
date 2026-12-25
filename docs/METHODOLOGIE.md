@@ -17,11 +17,11 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 <!-- table:resultats -->
 | Paquet | Central, 2040 | Central, 2056 | Central avec gains de l'IA, 2056 | Très pessimiste, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
-| Statu quo | −10,5 % / 170,9 % | restructurée en 2049 | restructurée en 2052 | restructurée en 2049 | non / non |
-| Consolidation classique | −8,3 % / 155,3 % | restructurée en 2053 | −16,8 % / 240,8 % | restructurée en 2051 | non / non |
-| Choc d'offre + Réforme de l'État | −7,2 % / 146,1 % | −17,8 % / 248,5 % | −11,8 % / 195,8 % | restructurée en 2051 | non / non |
-| Paquet complet France 2040 | −0,3 % / 91,9 % | −0,9 % / 65,0 % | +1,1 % / 37,3 % | −12,1 % / 199,1 % | oui / non |
-| Paquet complet — variante bascule chilienne | −2,3 % / 125,7 % | −0,9 % / 97,9 % | +1,1 % / 68,3 % | restructurée en 2051 | oui / non |
+| Statu quo | −11,0 % / 173,4 % | restructurée en 2049 | restructurée en 2051 | restructurée en 2049 | non / non |
+| Consolidation classique | −8,8 % / 157,8 % | restructurée en 2052 | −19,2 % / 258,4 % | restructurée en 2051 | non / non |
+| Choc d'offre + Réforme de l'État | −7,6 % / 148,5 % | restructurée en 2055 | −13,7 % / 211,2 % | restructurée en 2050 | non / non |
+| Paquet complet France 2040 | −0,7 % / 94,1 % | −1,7 % / 75,2 % | +0,2 % / 47,2 % | −14,1 % / 215,5 % | oui / non |
+| Paquet complet — variante bascule chilienne | −2,7 % / 127,9 % | −1,8 % / 108,4 % | +0,2 % / 78,4 % | restructurée en 2050 | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -36,24 +36,24 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 <!-- table:restructuration -->
 | Paquet | Prudent | Central | Ambitieux | Très pessimiste | Très pessimiste sans économies |
 |---|---|---|---|---|---|
-| Statu quo | 2049 / 2044 | 2049 / 2044 | 2049 / 2044 | 2049 / 2044 | 2049 / 2044 |
-| Consolidation classique | 2053 / 2046 | 2053 / 2047 | 2054 / 2047 | 2051 / 2045 | 2050 / 2044 |
-| Choc d'offre + Réforme de l'État | 2055 / 2048 | non / 2050 | non / 2055 | 2051 / 2045 | 2049 / 2043 |
-| Paquet complet France 2040 | non | non | non | non / 2055 | 2054 / 2047 |
-| Paquet complet — variante bascule chilienne | non | non | non | 2051 / 2041 | 2047 / 2038 |
+| Statu quo | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 |
+| Consolidation classique | 2052 / 2045 | 2052 / 2046 | 2053 / 2046 | 2051 / 2045 | 2050 / 2044 |
+| Choc d'offre + Réforme de l'État | 2053 / 2047 | 2055 / 2049 | non / 2053 | 2050 / 2044 | 2049 / 2043 |
+| Paquet complet France 2040 | non | non | non | non / 2053 | 2053 / 2047 |
+| Paquet complet — variante bascule chilienne | non | non | non | 2050 / 2040 | 2046 / 2038 |
 <!-- /table:restructuration -->
 
 *Très pessimiste sans économies : le scénario très pessimiste, avec zéro économie de dépenses supposée.*
 
 Ce qu'il faut en retenir :
-- **Sans réforme, la dette devrait être restructurée vers 2049, ou 2044 si les marchés paniquent.**
-- **Le paquet complet stabilise la dette en bandes centrale et ambitieuse, mais pas en bande prudente** : le déficit de 2056 y est de 3,5 % du PIB, pour une limite de 3 %. Il évite la crise dans les trois bandes. Il a besoin des économies de dépenses supposées : environ 63 % en bande centrale et 9 % en bande ambitieuse. En comptant les gains de l'IA, 27 % suffisent en bande centrale, et 97 % en bande prudente.
-- **Dans le scénario très pessimiste, il ne la stabilise pas**, même si toutes les économies supposées se réalisent (déficit de 5,6 % du PIB en 2056).
-- **La consolidation classique et le choc d'offre ne la stabilisent dans aucune bande**, avec ou sans IA. Sans les gains de l'IA et sans panique des marchés, la consolidation classique retarde la crise de quelques années et le choc d'offre la repousse après 2056 en bandes centrale et ambitieuse, mais la dette y monte toujours.
+- **Sans réforme, la dette devrait être restructurée vers 2049, ou 2043 si les marchés paniquent.**
+- **Le paquet complet stabilise la dette en bandes centrale et ambitieuse, mais pas en bande prudente** : le déficit de 2056 y est de 4,4 % du PIB, pour une limite de 3 %. Il évite la crise dans les trois bandes. Il a besoin des économies de dépenses supposées : environ 80 % en bande centrale et 26 % en bande ambitieuse. En comptant les gains de l'IA, 44 % suffisent en bande centrale ; en bande prudente, même la totalité ne suffit pas.
+- **Dans le scénario très pessimiste, il ne la stabilise pas**, même si toutes les économies supposées se réalisent (déficit de 7,0 % du PIB en 2056).
+- **La consolidation classique et le choc d'offre ne la stabilisent dans aucune bande**, avec ou sans IA. Sans les gains de l'IA et sans panique des marchés, la consolidation classique retarde la crise de quelques années et le choc d'offre la repousse à 2055 en bande centrale, et après 2056 en bande ambitieuse, mais la dette y monte toujours.
 - **La bascule chilienne**, ajoutée à Équinoxe 2025 et financée par l'emprunt, stabilise aussi la dette en bandes centrale et ambitieuse, mais à un niveau plus élevé : en bande centrale, 34 points de PIB de plus en 2040, 33 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2031 à 2051, l'État reprend chaque année l'équivalent de 80 à 92 % des cotisations versées sur les comptes individuels.
-- **Ce résultat de la bascule est fragile.** En bande prudente, la dette n'est pas stabilisée : le déficit de 2056 est de 5,0 % du PIB, pour une limite de 3 %. Il serait de 6,3 % sans une hypothèse que nous avons choisie : une réforme crédible paie une prime de risque trois fois plus faible. Même en bande centrale, la dette n'est plus stabilisée si l'emploi reste à son niveau actuel, au lieu de monter à 75,9 % comme dans CapiModel.
+- **Ce résultat de la bascule est fragile.** En bande prudente, la dette n'est pas stabilisée : le déficit de 2056 est de 7,0 % du PIB, pour une limite de 3 %. Il serait de 8,1 % sans une hypothèse que nous avons choisie : une réforme crédible paie une prime de risque trois fois plus faible. Même en bande centrale, la dette n'est plus stabilisée si l'emploi reste à son niveau actuel, au lieu de monter à 75,9 % comme dans CapiModel.
 
-*(Seuils calculés le 25 décembre 2026, après correction des économies de santé : 1 % de la dépense vaut 2,75 Md€, et non 6. Cette correction change la conclusion en bande prudente, pour le paquet complet comme pour la bascule.)*
+*(Seuils calculés le 25 décembre 2026, après correction des économies de santé : 1 % de la dépense vaut 2,75 Md€, et non 6. Cette correction change la conclusion en bande prudente, pour le paquet complet comme pour la bascule. Ils tiennent aussi compte, depuis le même jour, de la baisse des recettes des taxes sur les carburants et le gaz : voir 3.1.)*
 
 ### Effet sur les ménages (paquet complet, bande centrale)
 
@@ -84,7 +84,7 @@ L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consom
 
 ### 3.1 La trajectoire sans réforme
 
-Elle est la même, année par année, que dans notre autre simulateur, [`budget_fr_sim_test`](https://github.com/alles-delenda-est/budget_fr_sim_test) (décision du 24 décembre 2026). Déficit de 5,5 % du PIB en 2026, 5,4 % en 2027 et 5,7 % en 2028, d'après la Commission européenne à politique inchangée. Ensuite, le solde hors intérêts évolue avec le coût du vieillissement, d'après le Conseil d'orientation des retraites et la Commission, et avec les autres dépenses, qui montent de 0,03 point de PIB par an. À partir de 2028, la croissance réelle est de 1,05 % par an et l'inflation de 1,85 %. Détail : [REFERENCE_PATH](REFERENCE_PATH.md) et [DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md).
+Elle est la même, année par année, que dans notre autre simulateur, [`budget_fr_sim_test`](https://github.com/alles-delenda-est/budget_fr_sim_test) (décision du 24 décembre 2026). Déficit de 5,5 % du PIB en 2026, 5,4 % en 2027 et 5,7 % en 2028, d'après la Commission européenne à politique inchangée. Ensuite, le solde hors intérêts évolue avec le coût du vieillissement, d'après le Conseil d'orientation des retraites et la Commission, et avec les autres dépenses, qui montent de 0,03 point de PIB par an. Il baisse aussi parce que les taxes sur les carburants et le gaz rapportent de moins en moins, à mesure que les voitures et le chauffage passent à l'électricité : 0,3 point de PIB en 2040, 0,5 en 2050. À partir de 2028, la croissance réelle est de 1,05 % par an et l'inflation de 1,85 %. Détail : [REFERENCE_PATH](REFERENCE_PATH.md) et [DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md).
 
 La prévision de la Commission pour 2027 compte déjà des mesures du projet de budget, pour environ 0,8 % du PIB. Elle date d'avant l'adoption du budget.
 
@@ -184,13 +184,13 @@ Le simulateur budgétaire `budget_fr_sim_test` porte sur les mêmes impôts. Il 
 <!-- table:comparaison-moteurs -->
 | Réforme | PIB (%) | Solde primaire (points de PIB) | Écart |
 |---|---|---|---|
-| TVA, taux normal : +1 point | −0,12 / −0,12 | +0,13 / +0,14 | non |
-| CSG : +1 point | −0,39 / −0,40 | +0,33 / +0,35 | non |
+| TVA, taux normal : +1 point | −0,12 / −0,12 | +0,13 / +0,13 | non |
+| CSG : +1 point | −0,39 / −0,40 | +0,32 / +0,35 | non |
 | Impôt sur le revenu : +10 % | −0,49 / −0,50 | +0,05 / +0,04 | non |
 | Impôt sur les sociétés : −5 points | +0,50 / +0,50 | −0,16 / −0,16 | non |
 | Impôt sur les sociétés : +5 points | −0,50 / −0,50 | +0,09 / +0,09 | non |
 | Cotisations patronales : −1 point | +0,31 / +0,30 | −0,07 / −0,09 | non |
-| Assurance chômage : −10 % | +0,32 / +0,32 | +0,25 / +0,25 | non |
+| Assurance chômage : −10 % | +0,32 / +0,32 | +0,26 / +0,25 | non |
 | Âge légal : +1 an | +0,50 / +0,50 | +0,37 / +0,37 | non |
 | Âge légal : −1 an | −0,50 / −0,50 | −0,35 / −0,35 | non |
 | Pensions : 1 point d'indexation en moins, une fois | 0,00 / 0,00 | +0,11 / +0,11 | non |
@@ -198,16 +198,16 @@ Le simulateur budgétaire `budget_fr_sim_test` porte sur les mêmes impôts. Il 
 
 Un test échoue si un nouvel écart apparaît.
 
-La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est restructurée dans les deux modèles. Pour une réforme, l'année de crise peut différer d'un an : deux des dix réformes types sont dans ce cas.
+La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est restructurée dans les deux modèles. Pour une réforme, l'année de crise peut différer d'un an : une des dix réformes types est dans ce cas, si les marchés paniquent.
 
 <!-- table:comparaison-trajectoires -->
 | Sans réforme | Dette, budget_fr_sim_test | Dette, France 2040 | Solde, budget_fr_sim_test | Solde, France 2040 |
 |---|---|---|---|---|
 | 2027 | 119,8 | 119,8 | −5,4 | −5,4 |
-| 2031 | 130,4 | 130,4 | −6,6 | −6,6 |
-| 2036 | 149,6 | 149,6 | −8,5 | −8,5 |
-| 2040 | 170,9 | 170,9 | −10,5 | −10,5 |
-| 2049 | 250,5 | 250,5 | −18,9 | −18,9 |
+| 2031 | 130,6 | 130,6 | −6,7 | −6,7 |
+| 2036 | 150,7 | 150,7 | −8,8 | −8,8 |
+| 2040 | 173,4 | 173,4 | −11,0 | −11,0 |
+| 2049 | 259,8 | 259,8 | −20,2 | −20,2 |
 <!-- /table:comparaison-trajectoires -->
 
 ## 4. Registre des décisions
@@ -249,13 +249,14 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-24 | **Bascule chilienne : coût compté une seule fois** | Seul ce que la bascule change est compté. Deux doublons disparaissent : la part des retraites que l'État paie déjà, et la fin de l'abattement de 10 %. La variante stabilise maintenant la dette en bande centrale. | La trajectoire sans réforme contient déjà les 56 Md€ que l'État ajoute aux cotisations en 2027. La variante garde une dette plus élevée que le paquet complet. Patrick a confirmé le 24 décembre qu'Équinoxe 2025, sans bascule, reste dans le paquet principal. | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) |
 | 2026-12-24 | **Impôt sur les sociétés et bénéfices déplacés** | Une hausse perd 20 à 24 % de son rendement, car des multinationales déplacent leurs bénéfices. Une baisse en ramène l'équivalent de 8 à 10 %. Rien ne revient dans le scénario très pessimiste. | Même règle que notre autre simulateur (décision du 7 décembre). Sans elle, une hausse de 5 points rapportait ici deux fois plus qu'il n'est estimé là-bas. | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) |
 | 2026-12-24 | **Impôt sur les sociétés : un effet plus lent** | L'effet sur la croissance met 16 ans à être complet, au lieu de 8. Il commence un an après la réforme. | Les entreprises adaptent leurs investissements lentement. Dans Mésange, le modèle du Trésor et de l'Insee, 62 % de l'effet est là après 10 ans ; ici, 60 %. Même règle dans notre autre simulateur. | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) |
-| 2026-12-24 | **Une seule trajectoire sans réforme** | La même que dans notre autre simulateur, année par année. Déficits de la Commission jusqu'en 2028 (5,5, 5,4 et 5,7 % du PIB), puis coût du vieillissement, et autres dépenses en hausse de 0,03 point de PIB par an. Croissance de 1,05 % et inflation de 1,85 % à partir de 2028. | Les deux sites montraient deux avenirs différents pour le même pays. Sans réforme, la dette atteint maintenant 150 % du PIB en 2036 et 171 % en 2040, au lieu de 142 et 155 %. | [DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md) |
+| 2026-12-24 | **Une seule trajectoire sans réforme** | La même que dans notre autre simulateur, année par année. Déficits de la Commission jusqu'en 2028 (5,5, 5,4 et 5,7 % du PIB), puis coût du vieillissement, et autres dépenses en hausse de 0,03 point de PIB par an. Croissance de 1,05 % et inflation de 1,85 % à partir de 2028. | Les deux sites montraient deux avenirs différents pour le même pays. Sans réforme, la dette atteint maintenant 150 % du PIB en 2036 et 171 % en 2040, au lieu de 142 et 155 %. (151 et 173 % depuis le 25 décembre : voir plus bas.) | [DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md) |
 | 2026-12-24 | **Taux des nouveaux emprunts** | 4,0 % avant la prime de risque, au lieu de 3,75 %. L'Atlas montre aussi 3,75 et 4,4 %. | Entre le taux moyen des émissions de 2026 hors bons du Trésor (3,71 %) et celui des marchés à la mi-décembre (environ 4,2 % selon notre calcul). CapiModel retient aussi 4 %. | [RISK_PREMIUM](RISK_PREMIUM.md) |
 | 2026-12-24 | **Crise de la dette** | Même règle dans nos trois modèles. La prime commence à 119 % du PIB et ne devient jamais négative. Elle est trois fois plus faible pour une réforme crédible, tant que la dette ne monte pas. Restructuration forcée quand la dette dépasse 250 % du PIB ou quand emprunter coûte 14,5 %. Le site donne cette date, et une date plus proche si les marchés paniquent, au lieu de chiffres de dette. | Personne ne prêterait à un État endetté à 370 % de son PIB. Les seuils sont des choix, pas des estimations. | [RISK_PREMIUM](RISK_PREMIUM.md) |
 | 2026-12-24 | **Gains de l'IA : une option** | Ils ne sont plus comptés par défaut, ni sans réforme ni avec les paquets. Le lecteur peut les ajouter. | Nous ne connaissons aucune projection officielle française qui les inclue. Comptés d'office, ils cachaient une partie du problème. | [DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md) |
 | 2026-12-24 | **Évitement de l'impôt sur le revenu** | 10 % d'une hausse échappe à l'impôt (de 3 à 20 %), dans nos deux simulateurs. Même part pour une baisse. Valable quand tous les taux varient ensemble. | Une revue des études situe la valeur entre 3 et 20 %. Pour la seule tranche à 45 %, ce serait environ 35 %. Aucun paquet publié n'utilise ce levier. | [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md) |
 | 2026-12-24 | **Montants en euros de 2026** | Les rendements partagés avec notre autre simulateur, exprimés en euros de 2025, sont relevés de 2,9 % pour être appliqués à 2026. | Les mêmes réformes pesaient un peu moins ici que là-bas. Les dix réformes types donnent maintenant le même résultat dans les deux modèles. | ce document |
 | 2026-12-25 | **Économies sur la santé** | 1 % de dépenses de santé en moins vaut 2,75 Md€ par an, comme dans notre autre simulateur, au lieu de 6. | Les dépenses publiques de santé sont d'environ 268 Md€ : 1 % ne peut pas en valoir 6. En bande prudente, le paquet complet et la variante chilienne ne stabilisent plus la dette. | ce document |
+| 2026-12-25 | **Taxes sur les carburants et le gaz** | Sans réforme, leurs recettes baissent peu à peu : 0,3 point de PIB de moins en 2040 et 0,5 en 2050, comme dans notre autre simulateur. | Les voitures et le chauffage passent à l'électricité. Garder ces recettes constantes cachait une partie du problème. Le paquet complet stabilise toujours la dette en bande centrale, mais il a besoin d'environ 80 % des économies supposées, au lieu de 63. | [REFERENCE_PATH](REFERENCE_PATH.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -309,16 +310,16 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 7. Limites à connaître avant de citer un chiffre
 
-**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 106 % du PIB au lieu de 92 %. Elle ne serait plus stabilisée, de peu : le déficit de 2056 serait de 3,15 % du PIB, pour une limite de 3 %, même si toutes les économies supposées se réalisent.
-- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 94 %.
+**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 108 % du PIB au lieu de 94 %. Elle ne serait plus stabilisée : le déficit de 2056 serait de 4,1 % du PIB, pour une limite de 3 %, même si toutes les économies supposées se réalisent.
+- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 96 %.
 - **Logement** : la pleine intensité représente 100 000 logements commencés de plus par an, contre environ 320 000 aujourd'hui. Les loyers des nouveaux logements ne sont pas comptés : ils augmenteraient le PIB, mais presque pas les recettes.
-- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 91,3 à 92,2 %.
+- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 93,5 à 94,4 %.
 - **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 30 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
-**2. Après 2028, la trajectoire sans réforme est une extrapolation.** La croissance y est constante à partir de 2028. En 2036, la dette y dépasse de 6 points celle que projette la Commission (144 % du PIB, d'après sa prévision de l'automne 2025).
+**2. Après 2028, la trajectoire sans réforme est une extrapolation.** La croissance y est constante à partir de 2028. En 2036, la dette y dépasse de 7 points celle que projette la Commission (144 % du PIB, d'après sa prévision de l'automne 2025).
 
-**3. Les dates de crise sont des ordres de grandeur.** Elles dépendent de seuils choisis. Avec un taux de 3,75 ou 4,4 % au lieu de 4,0 %, la restructuration sans réforme passe de 2049 à 2051 ou 2048. Le modèle ne simule pas ce que la crise ferait à l'économie, ni une crise politique sans lien avec la dette.
+**3. Les dates de crise sont des ordres de grandeur.** Elles dépendent de seuils choisis. Avec un taux de 3,75 ou 4,4 % au lieu de 4,0 %, la restructuration sans réforme passe de 2049 à 2050 ou 2047. Le modèle ne simule pas ce que la crise ferait à l'économie, ni une crise politique sans lien avec la dette.
 
 **4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées, donc le dernier dixième y récupère trop. Pour Équinoxe 2025, la baisse est répartie entre tranches de pension selon les données de la DREES. En proportion du revenu, le neuvième dixième perd un peu plus que le dernier (−8,3 % contre −7,6 %) ; en euros, le dernier perd bien plus. Cet ordre dépend de la part des pensions supérieures à 4 000 € par mois : avec les chiffres du code de CapiModel, ce serait −7,7 % contre −7,9 %.
 

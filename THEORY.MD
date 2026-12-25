@@ -16,15 +16,16 @@ too small.
 ## Operating theory
 
 - **The reference path decides the headline.** A package is scored against "no new policy", by default
-  the Commission's no-policy-change path to 2028, then ageing and other spending. It is the same, year by year, as in
+  the Commission's no-policy-change path to 2028, then ageing, other spending and fading fuel taxes. It is the same, year by year, as in
   `budget_fr_sim_test`. The government's plan is shown for comparison only. Every scenario is compared with a reference computed
   under the **same** assumptions (`reference_key`).
 - **Interest is the amplifier, and lenders are the limit.** Deficit → debt → premium → higher rate on all refinanced debt. Above 250 % of
-  GDP, or 14.5 % on new debt, the model stops and calls it a forced restructuring: around 2049 without reform, 2044 if markets panic. The
+  GDP, or 14.5 % on new debt, the model stops and calls it a forced restructuring: around 2049 without reform, 2043 if markets panic. The
   useful question is therefore not "how much debt in 2056" but "does the crisis come, and when".
-- **Two assumptions carry the flagship.** Its central result (92 % of GDP of debt in 2040, 65 % in 2056) rests on growth effects of the reforms
-  (about 2.4 % of GDP, tax rises deducted) and assumed spending savings. It needs about 63 % of those savings in the central band. In
-  the prudent band all of them are not enough (deficit of 3.5 % in 2056, limit 3 %). Without the growth effects it just misses (3.15 %). So the savings matter most, and the package fails when both disappoint.
+- **Two assumptions carry the flagship.** Its central result (94 % of GDP of debt in 2040, 75 % in 2056) rests on growth effects of the reforms
+  (about 2.4 % of GDP, tax rises deducted) and assumed spending savings. It needs about 80 % of those savings in the central band. In
+  the prudent band all of them are not enough (deficit of 4.4 % in 2056, limit 3 %). In the central band too, all of them are not enough without the growth effects (4.1 %). So the package
+  fails if either one clearly disappoints.
 - **AI is not part of the case.** AI gains are an option the reader can add, to the no-reform path and to the packages alike. They
   roughly halve the savings the flagship needs, which is why they must not be there by default.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
@@ -70,6 +71,9 @@ too small.
   still explodes today, but for a documented reason: r > g with an ageing drift and a debt premium.
 - **A unit can hide a doubled saving (2026-12-25).** The health lever said "%" but was worth 6.0 Md€ for each 1 % of a 268 Md€ budget. Running
   the same package in `budget_fr_sim_test` exposed it. Corrected to 2.75, it costs the flagship its prudent-band result.
+- **A tax can fade without any decision (2026-12-25).** Fuel and gas duties shrink as cars and heating go electric. The path without reform kept them
+  constant as a share of GDP, which hid half a point of GDP by 2050. Counting it costs every scenario the same amount, yet it raises the share of its
+  savings the flagship needs from 63 to 80 %.
 - **An impossible number is a missing rule (2026-12-24).** The site showed a debt of 264 % of GDP in 2056, and would have shown 370 % once AI gains
   were taken out. Nobody lends at that level. CapiModel already had a rule for it; the three models now share it, and the site gives a year instead.
 - **A comfortable result can rest on a default (2026-12-24).** The site said the flagship needed none of its savings in the central band. That came from

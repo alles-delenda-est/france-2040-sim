@@ -101,13 +101,13 @@ def test_higher_premium_brings_the_restructuring_forward(panel):
     assert all(r.risk_premium_bp == 0.0 for r in results["aucune"].apu_rows)
     years = {p: r.restructuring.year for p, r in results.items()}
     assert years == {
-        "aucune": 2055,
-        "faible": 2051,
+        "aucune": 2054,
+        "faible": 2050,
         "centrale": 2049,
-        "elevee": 2047,
-        "panique": 2044,
+        "elevee": 2046,
+        "panique": 2043,
     }
-    assert {r.restructuring_if_panic.year for r in results.values()} == {2044}
+    assert {r.restructuring_if_panic.year for r in results.values()} == {2043}
     usual = results["centrale"]
     assert (usual.restructuring.cause, usual.restructuring_if_panic.cause) == ("dette", "taux")
     assert usual.restructuring.debt_pct_gdp > 250.0
@@ -139,8 +139,8 @@ def test_base_rate_moves_the_date_and_the_reference(panel):
     )
     assert reference_request_for(high).base_rate == 0.044
     assert reference_key(low) != reference_key(high)
-    assert run_simulation(low, panel=panel).restructuring.year == 2051
-    assert run_simulation(high, panel=panel).restructuring.year == 2048
+    assert run_simulation(low, panel=panel).restructuring.year == 2050
+    assert run_simulation(high, panel=panel).restructuring.year == 2047
 
 
 def test_a_package_that_lowers_debt_enough_avoids_the_restructuring(panel):
@@ -156,7 +156,7 @@ def _preset(preset_id: str, **options) -> SimulationRequest:
 
 
 @pytest.mark.parametrize(
-    ("preset_id", "year"), [("consolidation_classique", 2053), ("choc_offre_etat", 2055)]
+    ("preset_id", "year"), [("consolidation_classique", 2052), ("choc_offre_etat", 2053)]
 )
 def test_no_discount_while_debt_keeps_rising(panel, preset_id, year):
     """Both lower debt by more than 10 points, but debt rises every year: full premium."""
@@ -193,18 +193,18 @@ def test_prudent_band_verdicts_and_weight_of_the_discount(monkeypatch, panel):
         return -result.apu_rows[-1].maastricht_balance_pct_gdp, result.is_solvent_2056
 
     flagship, chile = "paquet_complet_2040", "paquet_complet_variante_chili"
-    assert deficit_2056(flagship, "prudent") == (pytest.approx(3.50, abs=0.05), False)
-    assert deficit_2056(chile, "prudent") == (pytest.approx(5.02, abs=0.05), False)
+    assert deficit_2056(flagship, "prudent") == (pytest.approx(4.42, abs=0.05), False)
+    assert deficit_2056(chile, "prudent") == (pytest.approx(6.98, abs=0.05), False)
     assert "En bande prudente, elle ne stabilise pas la dette." in PRESET_BY_ID[chile].tagline
     for preset in (flagship, chile):
         for band in ("central", "ambitieux"):
             assert deficit_2056(preset, band)[1], (preset, band)
     # Reduced VAT rates pay for the switch: docs/RISK_PREMIUM.md, point 3
     paid = {"pension_transition_financement": "tva_assiette"}
-    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(4.1, abs=0.05), False)
+    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(5.5, abs=0.05), False)
     monkeypatch.setattr(simulator, "CREDIBLE_DEBT_CUT_PTS", 1e9)
-    assert deficit_2056(chile, "prudent") == (pytest.approx(6.30, abs=0.05), False)
-    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(5.0, abs=0.05), False)
+    assert deficit_2056(chile, "prudent") == (pytest.approx(8.06, abs=0.05), False)
+    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(6.6, abs=0.05), False)
 
 
 def test_a_restructured_debt_is_never_called_stabilised(monkeypatch, panel):

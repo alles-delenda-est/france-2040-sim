@@ -58,6 +58,15 @@ debt (4.7 %): 16.5 %. Average rate: 83.5 % × 2.242 % + 16.5 % × 4.0 % = 2.53 %
 | Pensions | COR June 2026, central scenario: balance from −0.2 % of GDP (2025) to −2.4 % (2070) | Read in `budget_fr_sim_test` |
 | Health and long-term care, less education | EC 2024 Ageing Report, France | Same |
 | Other public spending | +0.03 point a year | Our estimate from Eurostat data; range 0 to 0.09. The Commission has no such rise |
+| Fuel and gas taxes that fade | +0.10 in 2031, 0.22 in 2036, 0.31 in 2040, 0.50 in 2050 | `budget_fr_sim_test`, since 25 December 2026: 34.0 Md€ of excise duties in 2025 (1.14 % of GDP), on a tax base that shrinks with electric cars and heating. Range 32.3 to 34.0 |
+
+**Fuel and gas taxes, by hand.** Volumes sold fall by 38 % between 2025 and 2050 under current policies, while real GDP grows by 29 %: the base goes from 0.92 of its
+2025 share of GDP in 2028 to 0.48 in 2050. 1.14 % × (0.92 − 0.48) = 0.50 point, or about 19 Md€ in euros of 2025. Four limits:
+- Rates are assumed to follow prices. Frozen in euros, as they mostly have been, the loss would be 0.68 point in 2050.
+- If France met its climate targets, the loss would be 0.95 point in 2050. The budget simulator offers that path; this one does not.
+- A report of June 2026, read only through the press, quotes a loss of 15 to 30 Md€ in 2050. We could not check what it compares with. Here, receipts themselves fall by
+  about 13 Md€ between 2025 and 2050 in euros of 2025 (34.0 × 38 %); compared with receipts that would have followed GDP since 2028, the model removes about 19.
+- The loss is the same in every package. A reform that speeds up electric cars does not lose more.
 
 The pension sources conflict:
 - The COR has pension spending **rising** (14.1 % to 15.3 % of GDP by 2070), using Insee's lower
@@ -74,9 +83,9 @@ The COR is the national reference, the more recent of the two and the more prude
 | commission deficits 2026–28 | 5.50 / 5.40 / 5.70 | 5.5 / 5.4 / 5.7 |
 | officiel deficits 2026–29 | 5.32 / 4.99 / 4.10 / 3.05 | 5.4 / 5.0 / 3.9 / 2.8 (published with lower interest rates) |
 | commission interest 2026 / 2027 / 2028 / 2029 (Md€) | 77.6 / 91.9 / 105.5 / 119.3 | 79.2 / ~91 / >100 / >100 |
-| commission debt 2036 | 149.6 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
-| commission, forced restructuring | 2049, or 2044 if markets panic | Same years in `budget_fr_sim_test` |
-| officiel, 2056 | deficit 10.3 %, debt 179 % | extrapolation, no published source |
+| commission debt 2036 | 150.7 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
+| commission, forced restructuring | 2049, or 2043 if markets panic | Same years in `budget_fr_sim_test` |
+| officiel, 2056 | deficit 11.9 %, debt 192 % | extrapolation, no published source |
 
 **Like-for-like comparison.** Every scenario is measured against a reference built with the
 same reference path, uncertainty band and AI / floor settings (`reference_request_for()` in
@@ -90,7 +99,7 @@ and is never netted as negative debt.
 ## Limitations and figures to spot-check
 
 - **Growth is constant from 2028.** The Debt Sustainability Monitor uses 0.7 % a year to 2036, against 1.05 % here.
-- **Debt in 2036 is about 6 points above the Commission's projection** (144 %), which dates from its autumn 2025 forecast.
+- **Debt in 2036 is about 7 points above the Commission's projection** (144 %), which dates from its autumn 2025 forecast.
 - **The Commission's forecast predates the final budget**, adopted on 18 December. Its next forecast, in spring, should replace it, in one place:
   the shared file.
 - Figures to spot-check before public use:
