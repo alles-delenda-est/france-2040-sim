@@ -345,7 +345,7 @@
     "date": "2026-12-25",
     "sujet": "Panel de ménages : capital, loyers, IFI et patrimoine (à confirmer)",
     "choix": "Revenus du capital calés sur 80 Md€ (base PFU, 50 % aux 0,1 %), loyers passés au régime réel (30 Md€ nets), IFI calé par tranche (186 094 foyers, 2 159 M€) et patrimoine séparé entre immobilier et financier (asymptote immobilière 20 %).",
-    "raison": "Le panel portait 266 Md€ de revenus du capital et ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total. Les plus grandes fortunes étant surtout financières, la taxe sur le sol leur prend moins qu'affiché avant : les 0,1 % les plus aisés perdent 1,1 % de leur revenu avec le paquet complet, au lieu de 3,9 %, et gagnent 0,1 % avec « Choc d'offre ».",
+    "raison": "Le panel portait 266 Md€ de revenus du capital et ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total. Les plus grandes fortunes étant surtout financières, la taxe sur le sol leur prend moins qu'affiché avant : les 0,1 % les plus aisés perdent 1,1 % de leur revenu avec le paquet complet, au lieu de 3,9 %, et gagnent 0,1 % avec « Choc d'offre », surtout parce que l'IFI y est supprimé.",
     "doc": "METHODOLOGIE.md",
     "parametres": {
       "ifi_rendement_cible": 2159.0,
@@ -358,7 +358,7 @@
     "date": "2026-12-25",
     "sujet": "Panel de ménages : plus hauts salaires (à confirmer)",
     "choix": "Les 0,1 % de ménages aux plus hauts salaires reçoivent 1,9 % des salaires, au lieu de 3,3 %. La masse salariale ne change pas.",
-    "raison": "C'est la part mesurée par l'Insee entre salariés. Les 0,1 % de ménages aux plus hauts revenus gagnaient 1,2 M€ de salaires par an dans le panel, environ le double des données fiscales. Avec le paquet complet, les 1 % les plus aisés perdent maintenant 3,3 % de leur revenu, au lieu de 2,6 %, et les 0,1 % en perdent 0,7 %, au lieu de 1,1 %.",
+    "raison": "C'est la part mesurée par l'Insee entre salariés. Les 0,1 % de ménages aux plus hauts revenus gagnaient 1,2 M€ de salaires par an dans le panel, environ le double des données fiscales. Avec le paquet complet, les 1 % les plus aisés perdent maintenant 3,3 % de leur revenu, au lieu de 2,6 %, et les 0,1 % en perdent 0,7 %, au lieu de 1,1 %. Le premier chiffre est sans doute surestimé : le panel compte trop de pensions élevées.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "part_salaires_top_0_1": 0.019 }
   }
