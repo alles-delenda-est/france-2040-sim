@@ -59,6 +59,10 @@ CHILE_COST_RATIO_KNOTS: dict[int, float] = {
     2071: 0.262,
     2075: 0.214,
 }
+# The ratios above were fitted with Équinoxe savings of 20.5 Md EUR a year in this module, so that
+# the switch AND Équinoxe together match CapiModel, whose run includes its own Équinoxe cuts. If
+# EQUINOXE_SAVINGS_MD changes, the difference is taken off the cost of the switch and the total stays.
+CHILE_FIT_EQUINOXE_MD: float = 20.5
 # Levies on funded capital that repay the transition debt (30 % lambda levy on inflows,
 # tauK 2.5 % of the fund, levy on fund growth above 1 %/yr), as a share of diverted
 # contributions. They apply only while transition debt is outstanding.
@@ -180,9 +184,8 @@ def project_pension_module(
             -indexation_pensions_pp * PENSION_INDEXATION_MD_PER_PP * min(t / 4.0, 1.0)
         )
 
-        equinoxe_savings_md = (
-            (EQUINOXE_SAVINGS_MD * min(t / 10.0, 1.0)) if pension_mode in (1, 3) else 0.0
-        )
+        equinoxe_ramp = min(t / 10.0, 1.0)
+        equinoxe_savings_md = EQUINOXE_SAVINGS_MD * equinoxe_ramp if pension_mode in (1, 3) else 0.0
         state_transfer_memo_md = 45.0 * max(0.0, 1.0 - t / 48.0) if pension_mode == 3 else 0.0
 
         # Active pension contributions (~440 Md in 2026) grow with nominal WAGES: inflation +
@@ -205,7 +208,10 @@ def project_pension_module(
         ) * i_factor
         if pension_mode == 3:
             # Gross cost net of the PAYG run-off (CapiModel calibration, see above)
-            transition_cost_md = -interp_table(CHILE_COST_RATIO_KNOTS, y) * diverted_contrib_md
+            fit_gap_md = (CHILE_FIT_EQUINOXE_MD - EQUINOXE_SAVINGS_MD) * equinoxe_ramp * i_factor
+            transition_cost_md = (
+                -interp_table(CHILE_COST_RATIO_KNOTS, y) * diverted_contrib_md + fit_gap_md
+            )
             levy_capacity_md = interp_table(CHILE_LEVY_RATIO_KNOTS, y) * diverted_contrib_md
         else:
             # Sweden (4 % PPM pillar): SWEDEN_COST_FACTOR is explicitly tagged as `assumption`

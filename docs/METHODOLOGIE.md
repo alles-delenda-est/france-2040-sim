@@ -20,8 +20,8 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Statu quo | −8,2 % / 155,1 % | −18,8 % / 263,5 % | −25,1 % / 313,2 % | −25,1 % / 313,2 % | non / non |
 | Consolidation classique | −6,0 % / 138,4 % | −11,2 % / 194,1 % | −18,6 % / 261,5 % | −21,5 % / 285,5 % | non / non |
 | Choc d'offre + Réforme de l'État | −5,1 % / 131,1 % | −8,7 % / 168,7 % | −20,9 % / 280,7 % | −25,8 % / 318,5 % | non / non |
-| Paquet complet France 2040 | +1,9 % / 74,5 % | +3,0 % / 11,9 % | −5,8 % / 137,9 % | −12,6 % / 207,7 % | oui / non |
-| Paquet complet — variante bascule chilienne | −0,7 % / 113,5 % | −3,3 % / 77,8 % | −20,3 % / 261,7 % | −33,7 % / 365,3 % | non / non |
+| Paquet complet France 2040 | +1,9 % / 75,0 % | +2,9 % / 13,4 % | −6,0 % / 140,2 % | −12,8 % / 210,4 % | oui / non |
+| Paquet complet — variante bascule chilienne | −0,6 % / 113,1 % | −3,3 % / 76,9 % | −20,1 % / 259,9 % | −33,4 % / 363,0 % | non / non |
 <!-- /table:resultats -->
 
 - **Central** : hypothèses centrales, avec les gains de l'IA.
@@ -30,10 +30,10 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 Ce qu'il faut en retenir :
-- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (98 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 137 % ou 133 %).
-- En bande prudente, il la stabilise aussi, à condition qu'environ 45 % des économies supposées se réalisent.
-- Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 78 % de ces économies se réalisent.
-- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+2,9 points en cinq ans).
+- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (100 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 139 % ou 135 %).
+- En bande prudente, il la stabilise aussi, à condition qu'environ 47 % des économies supposées se réalisent.
+- Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 80 % de ces économies se réalisent.
+- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+2,7 points en cinq ans).
 - Le choc d'offre ne la stabilise dans aucune bande. En bande ambitieuse, il s'en faut de peu : la dette baisse encore, mais le déficit de 2056 est de 3,06 % du PIB, pour une limite de 3 %.
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
 
@@ -55,11 +55,11 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 | D5 | −5,5 % | −0,4 % | −4,6 % |
 | D6 | −6,1 % | −0,5 % | −5,2 % |
 | D7 | −6,7 % | −0,8 % | −6,0 % |
-| D8 | −7,1 % | −1,0 % | −6,3 % |
-| D9 | −7,9 % | −1,5 % | −7,2 % |
-| D10 | −8,2 % | −3,0 % | −7,4 % |
-| 1 % les plus aisés | −6,3 % | −2,1 % | −5,5 % |
-| 0,1 % les plus aisés | −4,1 % | −0,6 % | −3,3 % |
+| D8 | −7,1 % | −1,0 % | −6,4 % |
+| D9 | −8,3 % | −1,8 % | −7,6 % |
+| D10 | −7,6 % | −2,5 % | −6,9 % |
+| 1 % les plus aisés | −5,7 % | −1,4 % | −4,9 % |
+| 0,1 % les plus aisés | −3,9 % | −0,4 % | −3,2 % |
 <!-- /table:menages -->
 
 L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Les pensions en moins sont comptées après la baisse d'impôt qui les accompagne. Détail : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md). Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
@@ -131,7 +131,7 @@ Effet sur le PIB en 2040, en %, bande centrale :
 
 ### 3.5 Les retraites
 
-- **Équinoxe** (paquet complet et variante) : économies sur les pensions les plus élevées, 20,5 Md€ bruts par an à terme (hypothèse reprise de CapiModel), soit 13,9 Md€ après les impôts perdus, et suppression de l'abattement fiscal de 10 %.
+- **Équinoxe** (paquet complet et variante) : économies sur les pensions les plus élevées, 17,7 Md€ bruts par an à terme (taux de CapiModel, appliqués à la distribution des pensions de la DREES), soit 12,0 Md€ après les impôts perdus, et suppression de l'abattement fiscal de 10 %.
 - **Bascule chilienne** (variante, en plus d'Équinoxe) : toutes les cotisations vont sur des comptes individuels dès 2027, tandis que l'État continue de payer les pensions déjà acquises. Le calcul reproduit les flux de CapiModel. Détail : [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) et [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md).
 
 ### 3.6 La taxe sur le sol
@@ -185,6 +185,7 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-24 | **Croissance : énergie et immigration** | Valeurs confirmées : +0,10 % de PIB pour l'énergie et les permis industriels, +0,20 % pour une immigration plus qualifiée, à pleine intensité. | Aucune étude ne tranche : ce sont des hypothèses, placées dans la partie basse ou au milieu des repères disponibles. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-24 | **TVA dans le tableau des ménages** | Les ménages paient 75,8 % du rendement budgétaire, au lieu de 65,1 %. La hausse des pensions et prestations qui suit les prix leur est rendue (20 % du rendement), au même taux pour toutes. | La part de 65,1 % porte sur toute la TVA, alors que le rendement budgétaire exclut celle que paient les administrations. Et le budget comptait déjà la revalorisation, pas le tableau des ménages. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
 | 2026-12-24 | **Croissance : logement** | La pleine intensité représente 100 000 logements commencés de plus par an, et ajoute 0,08 % au PIB (de 0,05 à 0,60 %), au lieu de 0,40 %. | L'ancienne valeur venait d'une réforme anglaise, sans équivalent en logements pour la France : avec le nouveau calcul, il en faudrait environ 500 000 de plus par an. La nouvelle est celle retenue pour notre autre simulateur : elle compte les actifs qui se rapprochent de meilleurs emplois. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
+| 2026-12-24 | **Équinoxe : montant et répartition** | 17,7 Md€ d'économies brutes par an, au lieu de 20,5. Le tableau des ménages répartit la baisse entre tranches de pension selon la DREES : 56 % au-dessus de 4 000 € par mois, au lieu de 73 %. | L'ancien montant venait d'une note de CapiModel, corrigée depuis : son code et les données de la DREES donnent environ 17,7 Md€. Et notre panel de ménages compte trop de pensions élevées. | [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -206,7 +207,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Hypothèse | Valeur | Bornes plausibles |
 |---|---|---|
 | Coût statique refonte pente RGDU | 2,14 Md€ | 1 à 3,2 |
-| Économies progressives Équinoxe | 20,5 Md€ | 14 à 24 |
+| Économies progressives Équinoxe | 17,7 Md€ | 16,6 à 20,5 |
 | Facteur de coût de transition Suède NDC+PPM | 0,45 part cotis. détournées | 0,25 à 0,7 |
 | Économie administrative T3 par unité (#20) | 4,2 Md€/unité | 2 à 5 |
 | Sensibilité ONDAM T3 (#21) | 6 Md€/pp | 4,5 à 7 |
@@ -229,9 +230,9 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 ## 7. Limites à connaître avant de citer un chiffre
 
 **1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 87 % du PIB au lieu de 75 %.
-- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 76 %.
+- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 77 %.
 - **Logement** : la pleine intensité représente 100 000 logements commencés de plus par an, contre environ 320 000 aujourd'hui. Les loyers des nouveaux logements ne sont pas comptés : ils augmenteraient le PIB, mais presque pas les recettes.
-- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 73 à 75 %.
+- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 74 à 76 %.
 - **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 31 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
@@ -239,13 +240,13 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **3. La prime de risque est progressive.** Une crise de confiance serait plus brutale. Le modèle n'en simule pas.
 
-**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées. Le dernier dixième y récupère donc trop, et le total des réductions d'Équinoxe, qui est juste, est réparti sur trop de personnes. Deux autres répartitions, tirées de CapiModel, encadrent celle du tableau : avec l'une, le neuvième dixième est le plus touché (−8,7 % contre −7,7 % pour le dernier) ; avec l'autre, c'est le dernier (−8,2 % contre −7,8 %).
+**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées, donc le dernier dixième y récupère trop. Pour Équinoxe, la baisse est répartie entre tranches de pension selon les données de la DREES. En proportion du revenu, le neuvième dixième perd un peu plus que le dernier (−8,3 % contre −7,6 %) ; en euros, le dernier perd bien plus. Cet ordre dépend de la part des pensions supérieures à 4 000 € par mois : avec les chiffres du code de CapiModel, ce serait −7,7 % contre −7,9 %.
 
 **5. Le panel de ménages est synthétique.** Il compte trop peu de redevables de l'IFI, et trop riches : l'effet de sa suppression est surestimé en haut de la distribution. Une correction est en préparation.
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
-**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 21 % en général, 32 % pour Équinoxe. Ces valeurs viennent de calculs de l'Institut des politiques publiques sur les pensions réelles (données administratives) : 21 % pour l'ensemble, environ 26 % au-dessus de 2 000 € par mois et 32 % au-dessus de 3 000 €. Pour Équinoxe, le calcul par ménage de `policyengine-fr` donne 38 %, mais c'est une estimation haute, car le panel compte trop de pensions élevées. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
+**7. La part des économies sur les pensions perdue en impôts est une moyenne** : 21 % en général, 32 % pour Équinoxe. Ces valeurs viennent de calculs de l'Institut des politiques publiques sur les pensions réelles (données administratives) : 21 % pour l'ensemble, environ 26 % au-dessus de 2 000 € par mois et 32 % au-dessus de 3 000 €. Pour Équinoxe, le calcul par ménage de `policyengine-fr` donne 37 %, mais c'est une estimation haute : dans le panel, les retraités aux pensions élevées ont souvent d'autres revenus. Pour l'assurance chômage, `policyengine-fr` mesure plutôt 35 %. L'économie due au recul de l'âge légal n'est pas réduite : son effet total, croissance comprise, a été calé sur les simulations du Conseil d'orientation des retraites.
 
 **8. Le principal avantage attendu de la réforme des allègements n'est pas modélisé** : une meilleure progression des salaires.
 

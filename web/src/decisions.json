@@ -246,5 +246,13 @@
     "raison": "L'ancienne valeur venait d'une réforme anglaise, sans équivalent en logements pour la France : avec le nouveau calcul, il en faudrait environ 500 000 de plus par an. La nouvelle est celle retenue pour notre autre simulateur : elle compte les actifs qui se rapprochent de meilleurs emplois.",
     "doc": "GROWTH_EFFECTS.md",
     "parametres": { "growth_housing": 0.08 }
+  },
+  {
+    "date": "2026-12-24",
+    "sujet": "Équinoxe : montant et répartition",
+    "choix": "17,7 Md€ d'économies brutes par an, au lieu de 20,5. Le tableau des ménages répartit la baisse entre tranches de pension selon la DREES : 56 % au-dessus de 4 000 € par mois, au lieu de 73 %.",
+    "raison": "L'ancien montant venait d'une note de CapiModel, corrigée depuis : son code et les données de la DREES donnent environ 17,7 Md€. Et notre panel de ménages compte trop de pensions élevées.",
+    "doc": "HOUSEHOLD_PENSION_CUTS.md",
+    "parametres": { "equinoxe_savings": 17.7 }
   }
 ]

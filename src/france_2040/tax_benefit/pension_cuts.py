@@ -1,7 +1,8 @@
 """Who loses pension income: the Équinoxe cuts and a later legal age, person by person.
 
-The budget sets each measure's total; the household panel gives only its split between people,
-as for VAT and the incremental land tax. policyengine-fr then computes the income tax, CSG and
+The budget sets each measure's total. For Équinoxe, DREES also gives the split between pension
+brackets, because the panel has too many high pensions; the household panel gives only the split
+between people inside a bracket. policyengine-fr then computes the income tax, CSG and
 means-tested benefits that change with the lower pension (see ``policyengine_bridge``).
 """
 
@@ -11,7 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from france_2040.parameters import REFERENCE_LEGAL_AGE
+from france_2040.parameters import EQUINOXE_PENSIONS_BY_BRACKET_MD, REFERENCE_LEGAL_AGE
 
 # Équinoxe: share of the WHOLE gross pension withheld, by monthly pension (upper bound, rate).
 # CapiModel, src/simulation-engine.js, equinoxeRate.
@@ -25,11 +26,20 @@ EQUINOXE_BRACKETS: tuple[tuple[float, float], ...] = (
 )
 
 
+def _bracket_of(monthly_pension: np.ndarray) -> np.ndarray:
+    bounds = np.asarray([b for b, _ in EQUINOXE_BRACKETS[:-1]])
+    return np.searchsorted(bounds, np.asarray(monthly_pension, dtype=float), side="left")
+
+
 def equinoxe_rate(monthly_pension: np.ndarray) -> np.ndarray:
     """Share of a gross monthly pension withheld by the Équinoxe reform."""
-    bounds = np.asarray([b for b, _ in EQUINOXE_BRACKETS[:-1]])
-    rates = np.asarray([r for _, r in EQUINOXE_BRACKETS])
-    return rates[np.searchsorted(bounds, np.asarray(monthly_pension, dtype=float), side="left")]
+    return np.asarray([r for _, r in EQUINOXE_BRACKETS])[_bracket_of(monthly_pension)]
+
+
+def equinoxe_bracket_shares() -> np.ndarray:
+    """Share of the Équinoxe saving that comes from each bracket: rate x pensions paid (DREES)."""
+    saving = np.asarray([r for _, r in EQUINOXE_BRACKETS]) * EQUINOXE_PENSIONS_BY_BRACKET_MD
+    return saving / saving.sum()
 
 
 def legal_age_exposure(age: np.ndarray, legal_age: float) -> np.ndarray:
@@ -46,7 +56,7 @@ class PensionLosses:
     equinoxe: np.ndarray
     legal_age: np.ndarray
     # Budget total / total the rates give on the panel. Below 1: the panel has too many high
-    # pensions, and every cut is reduced in the same proportion.
+    # pensions, and cuts are reduced, bracket by bracket.
     equinoxe_scale: float
     # Average share of their pension lost by people between the two legal ages
     legal_age_share: float
@@ -63,7 +73,8 @@ def pension_losses(
 ) -> PensionLosses:
     """Split the budget totals (Md EUR a year, + = saving) between the people of the panel.
 
-    Équinoxe follows its rates. The legal-age saving falls on pensions paid between the two
+    Équinoxe: each bracket gets its DREES share of the total, then each person loses in proportion
+    to their pension. Read group averages, not individual cases. The legal-age saving falls on pensions paid between the two
     ages, in proportion: in reality a few people lose the whole pension of those years, so only
     group averages are meaningful. When ``legal_age < REFERENCE_LEGAL_AGE`` (negative
     ``legal_age_total_md``), the extra pension mass is likewise allocated over existing
@@ -80,12 +91,20 @@ def pension_losses(
     eq = np.zeros_like(pension, dtype=float)
     eq_scale = 0.0
     if equinoxe_total_md > 0.0:
+        bracket = _bracket_of(pension / 12.0)
         raw = pension * equinoxe_rate(pension / 12.0)
-        raw_md = float(np.sum(weights * raw)) / 1e9
-        if raw_md <= 0.0:
-            raise ValueError("no pension in the panel is high enough to carry the Équinoxe cut")
-        eq_scale = equinoxe_total_md / raw_md
-        eq = eq_scale * raw
+        raw_md = (
+            np.bincount(
+                bracket.ravel(), weights=(weights * raw).ravel(), minlength=len(EQUINOXE_BRACKETS)
+            )
+            / 1e9
+        )
+        target_md = equinoxe_total_md * equinoxe_bracket_shares()
+        if np.any((target_md > 0.0) & (raw_md <= 0.0)):
+            raise ValueError("an Équinoxe bracket has no pension in the panel to carry its cut")
+        scales = np.divide(target_md, raw_md, out=np.zeros_like(raw_md), where=raw_md > 0.0)
+        eq_scale = equinoxe_total_md / float(raw_md.sum())
+        eq = scales[bracket] * raw
     left = pension - eq
     if float(left.min(initial=0.0)) < 0.0:
         raise ValueError("the Équinoxe total exceeds the pensions it applies to")

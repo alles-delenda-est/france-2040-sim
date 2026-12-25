@@ -17,6 +17,7 @@ from france_2040.config import (
     REF_INFLATION,
     REF_REAL_GROWTH,
 )
+from france_2040.macro import pensions
 from france_2040.macro.pensions import project_pension_module
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.parameters import (
@@ -78,7 +79,7 @@ def test_benefit_cuts_are_booked_net_of_the_tax_they_lose(panel, reference):
     """Worked example, 2026 Md EUR at full ramp (2040):
     | lever                        | gross | return | net   |
     | indexation, -2.5 points      | 10.88 | 21 %   |  8.59 |
-    | Equinoxe                     | 20.50 | 32 %   | 13.94 |
+    | Equinoxe                     | 17.70 | 32 %   | 12.04 |
     | unemployment benefits, -15 % |  5.55 | 21 %   |  4.38 |
     A rise in a benefit is symmetric: part of its cost comes back as tax."""
     scale = (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** Y2040
@@ -86,7 +87,7 @@ def test_benefit_cuts_are_booked_net_of_the_tax_they_lose(panel, reference):
     cases = [
         ({"indexation_pensions": -2.5}, 2.5 * PENSION_INDEXATION_MD_PER_PP * net, 8.59),
         ({"indexation_pensions": 1.0}, -PENSION_INDEXATION_MD_PER_PP * net, -3.44),
-        ({"pension_mode": EQUINOXE}, 20.5 * (1.0 - HIGH_PENSION_TAX_RETURN_SHARE), 13.94),
+        ({"pension_mode": EQUINOXE}, 17.7 * (1.0 - HIGH_PENSION_TAX_RETURN_SHARE), 12.04),
         ({"travail_assurance_chomage": -15.0}, 15.0 * YIELD_ARE_MD_PER_PCT * net, 4.38),
     ]
     for levers, formula, by_hand in cases:
@@ -202,6 +203,21 @@ def test_chile_transition_reproduces_capimodel():
     # 100 % of contributions diverted from 2027 (scope-adjusted to CapiModel's 367 Md base)
     r2027 = next(r for r in s.rows if r.year == 2027)
     assert -r2027.transition_cost_md == pytest.approx(1.12 * 0.81 * 440.0 * 1.027, rel=0.01)
+
+
+def test_chile_total_does_not_depend_on_the_equinoxe_value(monkeypatch):
+    """The fit covers the switch and Équinoxe together. 2040, in 2026 Md EUR: Équinoxe 17.7 instead
+    of 20.5, so 2.8 less from Équinoxe and 2.8 less to pay for the switch."""
+    kw = {"pension_mode": 3, "age_legal": 64.0, "indexation_pensions_pp": 0.0}
+    now = project_pension_module(hlm_cdc_annual_md=20.0, **kw).rows
+    monkeypatch.setattr(pensions, "EQUINOXE_SAVINGS_MD", 20.5)
+    fitted = project_pension_module(hlm_cdc_annual_md=20.0, **kw).rows
+    for a, b in zip(now, fitted, strict=True):
+        assert a.transition_debt_md == pytest.approx(b.transition_debt_md, abs=0.02)
+    scale = (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** Y2040
+    a, b = now[Y2040], fitted[Y2040]
+    assert (b.reform_effect_md - a.reform_effect_md) / scale == pytest.approx(2.8)
+    assert (a.transition_cost_md - b.transition_cost_md) / scale == pytest.approx(2.8)
 
 
 def test_tax_financed_chile_has_the_same_net_balance_effect_as_equinoxe(panel, reference):

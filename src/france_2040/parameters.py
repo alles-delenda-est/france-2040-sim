@@ -63,7 +63,11 @@ PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et 
 # ---------------------------------------------------------------------------------------------
 # 2. Pension & age parameters (2026 EUR Md/yr)
 # ---------------------------------------------------------------------------------------------
-EQUINOXE_SAVINGS_MD: float = 20.5  # CapiModel equinoxeSavings (assumption)
+# Équinoxe: rates by pension bracket x pensions paid in each bracket (decision of 2026-12-24).
+EQUINOXE_SAVINGS_MD: float = 17.7
+# Gross direct pensions paid a year by monthly pension: up to 1,800 EUR, 2,000, 2,500, 3,000, 4,000
+# and above. DREES 2026 edition, chart 4a (end 2020), raised to 2026: docs/HOUSEHOLD_PENSION_CUTS.md
+EQUINOXE_PENSIONS_BY_BRACKET_MD: tuple[float, ...] = (121.1, 27.3, 66.3, 50.9, 54.3, 49.3)
 AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP: float = 4.95  # reconciled from 9.5 -> rend.age_legal.hausse
 AGE_LEGAL_COST_MD_PER_YEAR_DOWN: float = 3.90  # budget_fr_sim_test rend.age_legal.baisse
 PENSION_INDEXATION_MD_PER_PP: float = 4.35  # reconciled from 8.2 (1 pp uniform on ~435 Md base)
@@ -370,11 +374,19 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=EQUINOXE_SAVINGS_MD,
         unit="Md€",
         epistemic_status="assumption",
-        bounds=(14.0, 24.0),
-        source="CapiModel equinoxeSavings (critique.md)",
+        bounds=(16.6, 20.5),
+        source=(
+            "Taux de CapiModel appliqués à la distribution des pensions de la DREES (Les retraités "
+            "et les retraites, édition 2026, graphique 4a)"
+        ),
         notes=(
-            "Hypothèse paramétrique sur la réduction progressive des hautes pensions. Montant "
-            "brut (baisse des pensions versées) ; le retour en impôts (32 %) est déduit à part."
+            "Distribution lue sur le graphique (fin 2020) et portée à 2026. Le code de CapiModel "
+            "donne aussi 16,7 à 17,7 Md€, selon le nombre de retraités. Les pensions de réversion "
+            "ne sont pas comptées, et le graphique donne 7,2 % de pensions au-dessus de 3 000 €, "
+            "contre 8 % dans le texte de la DREES : le vrai montant est peut-être plus élevé (18,1 à "
+            "18,8 Md€ avec 7,5 à 8 %). Bas : sans la hausse de 2025-2026 ; haut : ancienne valeur "
+            "(note de CapiModel, corrigée depuis). Montant brut "
+            "(baisse des pensions versées) ; le retour en impôts (32 %) est déduit à part."
         ),
     ),
     ParameterEntry(

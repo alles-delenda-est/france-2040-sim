@@ -32,7 +32,7 @@ way, with the opposite sign. Demand falls with the net tax only.
 **Why 1.2 % for CSG (confirmed by Patrick on 2026-12-24).** The total response is about 3.4 % at the rate after the rise: our calculation from the mean
 elasticity in Neisser (2021), 0.296. That includes people working less, and 2.2 points of it are already counted as lower growth (−0.24 % of GDP per point). What is left is avoidance: 1.2 %. The
 source model, `budget_fr_sim_test`, has applied the same rule since 18 November. Until now this simulator used 3 % for the Chile transition, which
-counted the lost work twice. Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is 74.4 to 74.6 % of debt.
+counted the lost work twice. Range: 0 (all of it is lost work) to about 3 % (none is). For the full package in 2040, that is 74.9 to 75.2 % of debt.
 Three reasons why the true value may be lower: the median elasticity (0.203) leaves only about 0.1 %; the prudent band and the very pessimistic
 case use a higher growth cost (−0.38), which leaves 0, but we keep 1.2 % there too; and `budget_fr_sim_test` decided on 23 December to count
 more of the jobs lost to labour taxes in growth.
@@ -65,7 +65,7 @@ not be deducted again.
 | Chile variant, borrowing, central, 2056 | −2.8 / 68.8, not stabilised | −3.1 / 74.2, not stabilised |
 | Conventional consolidation, central, 2056 | −10.8 / 190.1, not stabilised | −11.2 / 194.0, not stabilised |
 
-No conclusion changes. Full package, 2040 debt in the current model: 74.1 % with 15 % paid back, 74.9 % with 25 %.
+No conclusion changes. Full package, 2040 debt in the current model: 74.6 % with 15 % paid back, 75.4 % with 25 %.
 
 **Left out:**
 - income-tax thresholds also follow prices. IPP puts that loss at 0.4 Md€ per point if wages do not follow, about 4 % of the yield;
@@ -151,10 +151,10 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −7.7 % / 168.9 % | −20.3 % / 261.7 % | — |
-| Standard VAT rate rise | −5.1 % / 135.1 % | −9.5 % / 170.7 % | 51.4 / 15.5 / 3.5 / 23.4 points |
-| Removing reduced VAT rates | −6.6 % / 157.6 % | −16.1 % / 226.5 % | 100.0 / 100.0 / 50.2 / 100.0 % aligned |
-| CSG rise | −4.6 % / 129.7 % | −8.2 % / 156.9 % | 22.2 / 5.3 / 1.2 / 8.0 points |
+| Borrowing | −7.6 % / 168.5 % | −20.1 % / 259.9 % | — |
+| Standard VAT rate rise | −5.1 % / 135.2 % | −9.6 % / 171.6 % | 51.3 / 15.3 / 3.0 / 22.9 points |
+| Removing reduced VAT rates | −6.6 % / 157.6 % | −16.1 % / 226.6 % | 100.0 / 100.0 / 43.4 / 100.0 % aligned |
+| CSG rise | −4.7 % / 129.9 % | −8.3 % / 158.2 % | 22.2 / 5.3 / 1.0 / 7.9 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in

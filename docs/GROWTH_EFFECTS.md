@@ -123,7 +123,8 @@ the correction of benefit savings the same day. VAT and CSG have been counted ne
 | Share of the savings needed there to stabilise debt | about 56 % | about 74 % |
 | Chile variant, 2056 | 49.5 %, stabilised | 68.8 %, **not stabilised** (debt rises again, by 1.4 point in five years) |
 
-**Housing alone, on 2026-12-24** (0.40 to 0.08, balance / debt, % of GDP):
+**Housing alone, on 2026-12-24** (0.40 to 0.08, balance / debt, % of GDP; before the Équinoxe savings went from 20.5 to 17.7 Md€ the
+same day, which adds about 0.5 point to the 2040 debt):
 
 | | Before | After |
 |---|---|---|
@@ -137,7 +138,7 @@ Only the last line changes conclusion, and by little: debt still falls (104.3 % 
 0.06 point. The top of the range causes it (0.60 instead of 0.70), not the central value. The very pessimistic case does not
 move: it counts no growth gain.
 
-Corporate tax alone, full package, 2040 debt (current model): 75.1 % with 0.04, 74.5 % with 0.10, 73.4 % with 0.20. No option
+Corporate tax alone, full package, 2040 debt (current model): 75.6 % with 0.04, 75.0 % with 0.10, 73.9 % with 0.20. No option
 changes a conclusion.
 
 ## Choices and limits
