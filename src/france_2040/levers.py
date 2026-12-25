@@ -308,7 +308,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=False,
         is_financing_only=False,
-        summary="Sous/sur-indexation uniforme des retraites. Le retour d'environ 20 % (IR, CSG, aides) est déduit.",
+        summary="Sous/sur-indexation uniforme des retraites. Le retour d'environ 21 % (IR, CSG, aides) est déduit.",
         citation="IPP Note n° 129 ; policyengine_fr make_pension_indexation_reform",
     ),
     LeverSpec(

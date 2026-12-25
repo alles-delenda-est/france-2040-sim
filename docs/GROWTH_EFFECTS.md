@@ -36,7 +36,10 @@ unlikely: it is a stress test, not a cautious forecast.
 | **Energy and industrial permits, AI excluded** | 0 / 0.10 / 0.30 | 0.45 | Assumption, see below |
 | **Skilled immigration** | 0 / 0.20 / 0.45 | 0.30 | Assumption, see below |
 
-### The three weakest values: Patrick to confirm
+### The three weakest values
+
+Patrick confirmed energy (0.10) and immigration (0.20) on 2026-12-24. Housing is still to be decided, with the number of extra
+homes a year that full intensity stands for.
 
 **Housing permits (0.40).** The UK Office for Budget Responsibility (March 2025) puts the English planning reform at
 +0.2 % of GDP by 2029-30 and "over 0.4 %" in 2034-35. It is a comparable reform in another country. The source formerly
@@ -93,9 +96,9 @@ the correction of benefit savings the same day. VAT and CSG have been counted ne
 | Share of the savings needed there to stabilise debt | about 56 % | about 74 % |
 | Chile variant, 2056 | 49.5 %, stabilised | 68.8 %, **not stabilised** (debt rises again, by 1.4 point in five years) |
 
-Corporate tax alone, full package, 2040 debt (current model): 73.7 % with 0.04, 73.0 % with 0.10, 72.0 % with 0.20. This does not
+Corporate tax alone, full package, 2040 debt (current model): 73.4 % with 0.04, 72.8 % with 0.10, 71.7 % with 0.20. This does not
 change the package's conclusion. One other result flips: in the ambitious band, the supply shock stabilises debt with 0.20
-(2056: −2.96 %, 102 %) but not with 0.10 (−3.21 %, 105 %) or 0.04. It is a near miss either way.
+(2056: −2.97 %, 102 %) but not with 0.10 (−3.21 %, 105 %) or 0.04. It is a near miss either way.
 
 ## Choices and limits
 

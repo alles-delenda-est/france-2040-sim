@@ -23,8 +23,8 @@ too small.
   level is barely affected.
 - **Three assumptions carry the flagship.** Its central result (73 % of GDP of debt in 2040) rests on
   growth effects of the reforms (about 2.5 % of GDP, tax rises deducted), assumed spending savings, and AI
-  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (94 % of GDP in
-  2056). In the very pessimistic case it needs about 80 % of them: with half it fails. Growth and savings
+  gains (about 2.3 %). In the central band debt stabilises even with none of the savings (93 % of GDP in
+  2056). In the very pessimistic case it needs about 78 % of them: with half it fails. Growth and savings
   are therefore substitutes: the package fails when both disappoint.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
   keeps paying legacy pensions. The transition debt is never repaid within the horizon. Added
@@ -53,8 +53,8 @@ too small.
 
 ## Key discoveries
 
-- **A gross saving is not a saving.** Cutting a taxable pension also cuts income tax and CSG: 20 % of the
-  saving on average, 38 % on high pensions. Booking it gross made the flagship pass the severe test. Ask of
+- **A gross saving is not a saving.** Cutting a taxable pension also cuts income tax and CSG: 21 % of the
+  saving on average, 32 % on high pensions. Booking it gross made the flagship pass the severe test. Ask of
   every euro saved: what does the State stop collecting?
 - **A gross tax is not a tax either (2026-12-24).** VAT raises prices, and indexed pensions and benefits take back
   20 % of it a year later. The model knew this for the Chile switch but not for its own VAT lever: the same tax was
@@ -82,8 +82,9 @@ too small.
 
 ## Open questions
 
-- **Growth coefficients:** housing (0.40), energy (0.10) and immigration (0.20) are mostly assumptions,
-  for Patrick to confirm. policyengine-fr's labour-supply responses could check the labour-tax values.
+- **Growth coefficients:** housing (0.40), energy (0.10) and immigration (0.20) are mostly assumptions.
+  Patrick confirmed the last two; housing needs a unit first (how many homes a year is "full"?).
+  policyengine-fr's labour-supply responses could check the labour-tax values.
 - **AI:** should readers be able to vary the starting share (0.62)? Deferred. It matters mainly for the
   gap to the status quo.
 - **Household table:** it counts the pensions lost to a later legal age but not the wages earned instead, and
