@@ -12,14 +12,15 @@ from france_2040.config import (
     GDP_2026_MD,
     PENSION_INDEXATION_MD_PER_PP,
     RATE_STAR,
-    REF_REAL_GROWTH,
+    REF_INFLATION,
     START_YEAR,
     TAIL_END_YEAR,
 )
-from france_2040.macro.reference_path import interp_table, pension_ageing_cost_pct
+from france_2040.macro.reference_path import gdp_index, interp_table, pension_ageing_cost_pct
 from france_2040.parameters import (
     BENEFIT_TAX_RETURN_SHARE,
     HIGH_PENSION_TAX_RETURN_SHARE,
+    SHARED_YIELD_TO_2026,
     SWEDEN_COST_FACTOR,
 )
 
@@ -38,6 +39,10 @@ from france_2040.parameters import (
 # 100 % of payroll pension contributions are diverted to funded accounts from 2027; the
 # engine's base is 367 Md EUR in 2027 vs this module's 452 Md EUR, hence the scope factor.
 CHILE_SCOPE: float = 0.81
+# CapiModel's wages grow by 0.7 % a year after inflation (2.0 %), when the ratios below were fitted
+# with GDP at +1.1 %: 0.4 point less than GDP. Kept relative to GDP, so that the switch costs the same
+# share of GDP on any growth and inflation path.
+CONTRIBUTIONS_VS_GDP_GROWTH: float = 1.027 / 1.031
 # Cost of the switch to the public accounts, against no reform (contributions lost, plus
 # recognition-bond redemptions, less the run-off of PAYG pensions), as a share of diverted contributions. HLM sale
 # proceeds are EXCLUDED here (they are ESA 2010 financing, lever #16, debt only).
@@ -135,8 +140,7 @@ def project_pension_module(
     indexation_pensions_pp: float,
     hlm_cdc_annual_md: float,
     real_return: float = 0.045,
-    inflation: float = 0.020,
-    real_growth: float = REF_REAL_GROWTH,
+    inflation: float = REF_INFLATION,
     rate_d: float = RATE_STAR,
 ) -> PensionTailSummary:
     """Project pension flows 2026–2075 and their effect on the consolidated public accounts.
@@ -174,7 +178,7 @@ def project_pension_module(
     for t, y in enumerate(years):
         # Nominal-GDP scaling, same convention as every other lever in the simulator, so a
         # measure held constant as a share of GDP gives no demand impulse
-        i_factor = (1.0 + inflation + real_growth) ** t
+        i_factor = gdp_index(y)
         # PAYG demographic drift: COR June 2026 pension-system balance, the SAME table the
         # reference path uses (macro/reference_path.py), in 2026-GDP-scale Md EUR
         demo_drift_md = -pension_ageing_cost_pct(y) / 100.0 * GDP_2026_MD
@@ -184,6 +188,7 @@ def project_pension_module(
         age_rate = (
             AGE_LEGAL_SAVINGS_MD_PER_YEAR if age_shift >= 0 else AGE_LEGAL_COST_MD_PER_YEAR_DOWN
         )
+        age_rate *= SHARED_YIELD_TO_2026  # read in 2025 euros
         age_savings_md = (age_shift * age_rate * min(max(t - 1, 0) / 6.0, 1.0)) if t >= 2 else 0.0
         index_savings_md = (
             -indexation_pensions_pp * PENSION_INDEXATION_MD_PER_PP * min(t / 4.0, 1.0)
@@ -193,9 +198,8 @@ def project_pension_module(
         equinoxe_savings_md = EQUINOXE_SAVINGS_MD * equinoxe_ramp if pension_mode in (1, 3) else 0.0
         state_transfer_memo_md = 45.0 * max(0.0, 1.0 - t / 48.0) if pension_mode == 3 else 0.0
 
-        # Active pension contributions (~440 Md in 2026) grow with nominal WAGES: inflation +
-        # 0.7% real (CapiModel's wage assumption), slightly below nominal GDP, deliberately
-        contrib_base_md = 440.0 * ((1.0 + inflation + 0.007) ** t)
+        # Active pension contributions (~440 Md in 2026) grow a little more slowly than GDP
+        contrib_base_md = 440.0 * i_factor * CONTRIBUTIONS_VS_GDP_GROWTH**t
         # Reforms act from 2027 (t >= 1), like every other lever
         capi_share = (
             0.0 if pension_mode in (0, 1) or t == 0 else (0.14 if pension_mode == 2 else 1.0)

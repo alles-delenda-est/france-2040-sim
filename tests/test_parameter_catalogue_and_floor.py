@@ -13,7 +13,12 @@ from france_2040.macro.pensions import project_pension_module
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.parameters import PARAMETER_BY_ID, PARAMETER_CATALOGUE
 from france_2040.presets import PRESET_BY_ID
-from france_2040.simulator import SimulationRequest, reference_request_for, run_simulation
+from france_2040.simulator import (
+    SimulationRequest,
+    _estimate_lever_impacts_2026_md,
+    reference_request_for,
+    run_simulation,
+)
 
 Y2040 = 2040 - 2026
 
@@ -43,7 +48,7 @@ def test_parameter_catalogue_reconciled_and_tagged():
     assert PARAMETER_BY_ID["age_legal_hausse_yield"].value == pytest.approx(4.95)
     assert PARAMETER_BY_ID["age_legal_baisse_cost"].value == pytest.approx(3.90)
     assert PARAMETER_BY_ID["pension_indexation_yield"].value == pytest.approx(4.35)
-    assert PARAMETER_BY_ID["ir_behavioural_erosion"].value == pytest.approx(0.11)
+    assert PARAMETER_BY_ID["ir_behavioural_erosion"].value == pytest.approx(0.10)
     assert PARAMETER_BY_ID["sweden_transition_cost_factor"].epistemic_status == "assumption"
 
 
@@ -62,8 +67,14 @@ def test_ir_behavioural_erosion_is_symmetric(panel, reference):
         reference_result=reference,
     )
     assert up.apu_rows[Y2040].behav_md == pytest.approx(-down.apu_rows[Y2040].behav_md, abs=1e-6)
-    # 10 % shift -> 10.0 Md static x 0.11 -> -1.1 Md in 2026 EUR (the growth cost comes on top)
-    assert up.tier_breakdown_2040_md["tier1_statutory_md"] == pytest.approx(10.0, abs=1e-2)
+    # 10 % shift: 10.0 Md in 2025 euros, 10.29 in 2026 euros. A tenth of it escapes the tax, 1.03 (the
+    # growth cost, and unemployment benefits for the jobs lost, come on top).
+    assert up.tier_breakdown_2040_md["tier1_statutory_md"] == pytest.approx(10.29, abs=1e-2)
+    for points in (10.0, -10.0):
+        _, tier2, *_ = _estimate_lever_impacts_2026_md(
+            {"ir_bareme_delta": points}, {}, "central", sigma_zero_floor=False, cap_rate=1.0
+        )
+        assert tier2["behavioural_erosion"] == pytest.approx(-0.1029 * points, abs=1e-3)
     assert up.apu_rows[Y2040].cause_behav_vs_ref_md < 0.0
     assert down.apu_rows[Y2040].cause_behav_vs_ref_md > 0.0
 
@@ -77,6 +88,16 @@ def test_age_legal_hausse_vs_baisse_asymmetry():
     )
     ratio = up.rows[Y2040].age_effect_md / (-down.rows[Y2040].age_effect_md)
     assert ratio == pytest.approx(4.95 / 3.90, rel=1e-6)
+
+
+def test_one_percent_of_health_spending_is_one_percent_of_the_budget(panel):
+    """267.6 Md in 2025 x 1.0286 x 1 % = 2.75 Md in 2026 euros, as in the budget simulator."""
+    entry = PARAMETER_BY_ID["tier3_ondam_pp"]
+    assert entry.value == pytest.approx(2.75, abs=0.005)
+    assert entry.bounds[0] <= entry.value <= entry.bounds[1]
+    res = run_simulation(SimulationRequest(levers={"ondam": -4.0}, financement={}), panel=panel)
+    savings = res.tier_breakdown_2040_md["tier3_assumed_savings_md"]  # 2026 euros
+    assert savings == pytest.approx(4 * 2.7525, abs=0.01)
 
 
 def test_tier3_haircut_scales_savings_and_keeps_spending_hikes(panel, reference):
@@ -128,7 +149,7 @@ def test_tier3_haircut_scales_savings_and_keeps_spending_hikes(panel, reference)
     t3_half = half.tier_breakdown_2040_md["tier3_assumed_savings_md"]
     t3_zero = zero.tier_breakdown_2040_md["tier3_assumed_savings_md"]
     assert t3_full > 0.0
-    assert t3_half == pytest.approx(0.5 * t3_full, rel=1e-4)
+    assert t3_half == pytest.approx(0.5 * t3_full, abs=0.01)  # both rounded to 0.01
     assert t3_zero == pytest.approx(0.0, abs=1e-4)
     assert half.apu_rows[-1].debt_md > full.apu_rows[-1].debt_md
     assert zero.apu_rows[-1].debt_md > half.apu_rows[-1].debt_md

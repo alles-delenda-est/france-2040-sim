@@ -18,7 +18,7 @@ from france_2040.shared_assumptions import shared_assumptions
 from france_2040.simulator import SimulationRequest, run_simulation
 
 YEAR = 2056
-PATH_YEARS = (2027, 2031, 2036, 2040, 2056)
+PATH_YEARS = (2027, 2031, 2036, 2040, 2049)  # 2049: forced debt restructuring, no figure after
 # Largest difference treated as agreement, in points of GDP. It covers rounding, and the reforms'
 # small effect on the GDP that the ratios are divided by.
 TOLERANCE = 0.03
@@ -47,15 +47,8 @@ REFORMS: dict[str, tuple[str, dict[str, float]]] = {
 }
 
 # Reform -> size of the gap (here minus there: GDP in %, primary balance in points of GDP), and cause.
-# On top of these causes, amounts are 4 to 5 % smaller here before any reaction: same amount in euros
-# on a GDP one year later, and GDP raised by AI.
-KNOWN_GAPS: dict[str, tuple[float, float, str]] = {
-    "ir_plus_10": (
-        0.00,
-        0.05,
-        "l'évitement de l'impôt y vient de la microsimulation : 24 % du rendement, 11 % ici",
-    ),
-}
+# Empty since 2026-12-24: both models read the same path without reform and the same parameters.
+KNOWN_GAPS: dict[str, tuple[float, float, str]] = {}
 
 
 @dataclass(frozen=True)

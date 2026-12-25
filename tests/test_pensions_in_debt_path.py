@@ -14,11 +14,10 @@ from france_2040.config import (
     DEMAND_PERSISTENCE_LAMBDA,
     EQUINOXE_SAVINGS_MD,
     FISCAL_MULTIPLIER,
-    REF_INFLATION,
-    REF_REAL_GROWTH,
 )
 from france_2040.macro import pensions
 from france_2040.macro.pensions import project_pension_module
+from france_2040.macro.reference_path import gdp_index
 from france_2040.panel.generator import build_synthetic_panel
 from france_2040.parameters import (
     BENEFIT_TAX_RETURN_SHARE,
@@ -69,7 +68,7 @@ def test_equinoxe_has_a_single_value(panel, reference):
     amount net of the tax lost on high pensions."""
     eq = _run(panel, reference, {"pension_mode": EQUINOXE})
     t = Y2040
-    expected = EQUINOXE_SAVINGS_MD * (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** t
+    expected = EQUINOXE_SAVINGS_MD * gdp_index(2040)
     assert eq.pension_summary.rows[t].reform_effect_md == pytest.approx(expected, rel=1e-9)
     net = expected * (1.0 - HIGH_PENSION_TAX_RETURN_SHARE)
     assert eq.apu_rows[t].cause_ex_ante_vs_ref_md == pytest.approx(net, abs=1e-2)
@@ -82,7 +81,7 @@ def test_benefit_cuts_are_booked_net_of_the_tax_they_lose(panel, reference):
     | Équinoxe 2025                | 17.70 | 32 %   | 12.04 |
     | unemployment benefits, -15 % |  5.55 | 21 %   |  4.38 |
     A rise in a benefit is symmetric: part of its cost comes back as tax."""
-    scale = (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** Y2040
+    scale = gdp_index(2040)
     net = 1.0 - BENEFIT_TAX_RETURN_SHARE
     cases = [
         ({"indexation_pensions": -2.5}, 2.5 * PENSION_INDEXATION_MD_PER_PP * net, 8.59),
@@ -188,10 +187,17 @@ def _chile_rows(**kw):
     return {r.year: r for r in project_pension_module(pension_mode=3, **settings).rows}
 
 
+def _slower_gdp(year):
+    """GDP here relative to CapiModel's, which grows by 3.1 % a year: 0.976 in 2040. The switch costs
+    the same share of GDP in both."""
+    return gdp_index(year) / 1.031 ** (year - 2026)
+
+
 def test_chile_transition_reproduces_capimodel():
     """Flows of CapiModel `chili_finance` (GitHub main b4ca178, PR #78) against its no-reform run:
     cost of the switch, and levies on the funds (tools/fit_chile_transition.mjs). At about CapiModel's
-    own borrowing rate, the debt follows too, although the sales of social housing differ a little."""
+    own borrowing rate less the difference in GDP growth, the debt follows too, although the sales of
+    social housing differ a little."""
     engine = {  # year: cost, levies, debt (Md EUR)
         2030: (376, 284, 833),
         2040: (460, 469, 1114),
@@ -200,17 +206,17 @@ def test_chile_transition_reproduces_capimodel():
         2058: (344, 519, 629),
         2060: (278, 269, 744),
     }
-    rows = _chile_rows(rate_d=0.045)
+    rows = _chile_rows(rate_d=0.043)
     for year, (cost, levies, debt) in engine.items():
         # Équinoxe 2025 is booked apart here, and is inside CapiModel's cost
         ramp = min((year - 2026) / 10, 1.0)
-        equinoxe = (
-            EQUINOXE_SAVINGS_MD * ramp * (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** (year - 2026)
-        )
-        assert -rows[year].transition_cost_md - equinoxe == pytest.approx(cost, abs=8.0), year
-        assert rows[year].levy_capacity_md == pytest.approx(levies, abs=6.0), year
+        equinoxe = EQUINOXE_SAVINGS_MD * ramp * gdp_index(year)
+        slower = _slower_gdp(year)
+        switch = -rows[year].transition_cost_md - equinoxe
+        assert switch / slower == pytest.approx(cost, abs=8.0), year
+        assert rows[year].levy_capacity_md / slower == pytest.approx(levies, abs=6.0), year
         if year != 2058:  # one year before the levies drop, the debts are not at the same point
-            assert rows[year].transition_debt_md == pytest.approx(debt, rel=0.06), year
+            assert rows[year].transition_debt_md / slower == pytest.approx(debt, rel=0.06), year
 
 
 def test_the_switch_is_charged_only_for_what_it_changes():
@@ -219,10 +225,12 @@ def test_the_switch_is_charged_only_for_what_it_changes():
     (56) is in the no-reform deficit. Équinoxe 2025, 1.8 that year, is booked apart.
 
     2040, by hand: CapiModel's whole bill is 550 without the end of the 10 % pension allowance, a lever
-    of its own here (543 with it). Less 90 already paid today, plus 27.1 of Équinoxe 2025: 487."""
+    of its own here (543 with it). Less 90 already paid today, plus 27.1 of Équinoxe 2025: 487. Here 2.4 %
+    less, like GDP."""
     rows = _chile_rows()
     assert -rows[2027].transition_cost_md == pytest.approx(367 - 15 + 1.8, abs=1.5)
-    assert -rows[2040].transition_cost_md == pytest.approx(550 - 90 + 27.1, abs=2.0)
+    cost = -rows[2040].transition_cost_md / _slower_gdp(2040)
+    assert cost == pytest.approx(550 - 90 + 27.1, abs=2.0)
 
 
 def test_chile_total_does_not_depend_on_the_equinoxe_value(monkeypatch):
@@ -234,7 +242,7 @@ def test_chile_total_does_not_depend_on_the_equinoxe_value(monkeypatch):
     fitted = project_pension_module(hlm_cdc_annual_md=20.0, **kw).rows
     for a, b in zip(now, fitted, strict=True):
         assert a.transition_debt_md == pytest.approx(b.transition_debt_md, abs=0.02)
-    scale = (1.0 + REF_INFLATION + REF_REAL_GROWTH) ** Y2040
+    scale = gdp_index(2040)
     a, b = now[Y2040], fitted[Y2040]
     assert (b.reform_effect_md - a.reform_effect_md) / scale == pytest.approx(2.8)
     assert (a.transition_cost_md - b.transition_cost_md) / scale == pytest.approx(2.8)
@@ -284,7 +292,7 @@ def test_tiers_and_demand_use_the_net_saving(panel, reference):
     }
     res = _run(panel, reference, levers)
     row = res.apu_rows[14]
-    scale = (1.0 + REF_REAL_GROWTH + REF_INFLATION) ** 14
+    scale = gdp_index(2040)
     causes = row.cause_ex_ante_vs_ref_md + row.cause_behav_vs_ref_md + row.cause_supply_vs_ref_md
     tiers = res.tier_breakdown_2040_md
     total = sum(v for k, v in tiers.items() if k != "tier3_haircut")

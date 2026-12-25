@@ -24,78 +24,84 @@ result.
 
 ## The two variants
 
-| % of GDP | 2026 | 2027 | 2028 | 2029 | After that |
+| Deficit, % of GDP | 2026 | 2027 | 2028 | 2029 | After that |
 |---|---|---|---|---|---|
-| **officiel**, deficit (PLF 2027) | 5.4 | 5.0 | 3.9 | 2.8 | 2029 primary balance held, plus ageing drift |
-| **commission**, deficit (EC autumn 2026, no-policy-change) | 5.5 | 5.4 | 5.7 | — | 2028 primary balance held, plus ageing drift (DSM convention) |
+| **commission** (default; EC autumn 2026, no-policy-change) | 5.5 | 5.4 | 5.7 | — | The primary balance (before interest) changes with ageing costs and other spending |
+| **officiel** (PLF 2027), comparison only | 5.4 | 5.0 | 3.9 | 2.8 | The primary balance changes by the same amount each year as in the default path |
 
-How the anchors are built:
-- The primary-balance anchors are the published deficit minus the interest charge this model
-  computes. They are fixed numbers, so a package can never change its own reference; a test
-  checks this.
-- There is **no official path after 2029**. The HCFP notes that the April 2026 progress report
-  (RAA) gave no trajectory beyond 2026. Every year after the anchors is a model extrapolation.
+**The default path is shared with `budget_fr_sim_test`, year by year** (decision of 24 December 2026,
+[DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md)). GDP in euros and the primary balance are read from its file, at a fixed
+version. This model then computes interest and debt with the same equations, so both give the same path. A test compares them.
 
-## Starting point and interest (`config.py`)
+- A package can never change its own reference: the primary balances are fixed numbers, and a test checks this.
+- **The Commission's 2027 deficit already counts draft-budget measures** worth about 0.8 % of GDP. It is not a path without any effort in 2027.
+- There is **no official path after 2029**. The HCFP notes that the April 2026 progress report (RAA) gave no trajectory beyond 2026.
+  Every later year is a model extrapolation.
+
+## Starting point, growth and interest
 
 | Parameter | Value | Source |
 |---|---|---|
-| Debt at the start of 2026 | 3,460 Md€ | End-2025 debt of 115.7 % of GDP (Insee, 29 May 2026). 2025 GDP ≈ 2,990 Md€, from the 152.5 Md€ = 5.1 % deficit. |
-| 2026 interest | 79.2 Md€ | PLF 2027 |
-| Issuance rate `RATE_STAR` | 3.75 % (4.38 % at first, then 3.5 % until 2026-12-18) | AFT average on 2026 medium/long-term issuance: 3.71 %. Reproduces 79 Md€ (2026), about 91 Md€ (2027, PLF 2027) and over 100 Md€ by 2028. See RISK_PREMIUM.md, "Base rate" |
-| Spread | +3 bp per point of debt above 115.7 %, no cap (default "centrale" preset) | Sourced presets 0 / 2 / 3 / 6 bp: see RISK_PREMIUM.md |
-| Real growth | 1.1 %/yr, constant | Close to the EC Ageing Report's potential growth for France; see the limitations |
+| Debt at the end of 2025 | 3,460.1 Md€ | 115.7 % of GDP (Insee, 29 May 2026) |
+| GDP 2026 | 3,077 Md€ | 2,991 Md€ in 2025, raised by the forecasts for 2026 |
+| Real growth, inflation | Forecasts for 2026–27, then 1.05 % and 1.85 % a year | Median of four institutions, sourced in `budget_fr_sim_test` |
+| Rate on new debt | 4.0 %, plus a premium above 119 % of GDP | [RISK_PREMIUM](RISK_PREMIUM.md) |
+| Average rate on all debt in 2025, average life | 1.9 %, 8.45 years | `budget_fr_sim_test` |
 
-The old values (debt 3,620 Md€, issuance rate 4.38 %) made interest climb to 27 % of GDP by
-2056. That interest is what drove the "−30 % deficit, 372 % debt" reference the external review
-flagged.
+**Interest by hand, 2027.** Debt rose from 3,460.1 to about 3,629 Md€ in 2026. The share of debt at the new rate is 1/8.45 plus the rise as a share of
+debt (4.7 %): 16.5 %. Average rate: 83.5 % × 2.242 % + 16.5 % × 4.0 % = 2.53 %. Interest: 2.53 % × 3,629 = 91.9 Md€.
 
-## Ageing drift (both variants, from 2030)
+## After 2028
 
-Ageing costs are in % of GDP relative to 2025.
+| Points of GDP | What it adds to the deficit | Source |
+|---|---|---|
+| Pensions | COR June 2026, central scenario: balance from −0.2 % of GDP (2025) to −2.4 % (2070) | Read in `budget_fr_sim_test` |
+| Health and long-term care, less education | EC 2024 Ageing Report, France | Same |
+| Other public spending | +0.03 point a year | Our estimate from Eurostat data; range 0 to 0.09. The Commission has no such rise |
+| Fuel and gas taxes that fade | +0.10 in 2031, 0.22 in 2036, 0.31 in 2040, 0.50 in 2050 | `budget_fr_sim_test`, since 25 December 2026: 34.0 Md€ of excise duties in 2025 (1.14 % of GDP), on a tax base that shrinks with electric cars and heating. Range 32.3 to 34.0 |
 
-| | 2030 | 2040 | 2045 | 2050 | 2056 | 2070 | Source |
-|---|---|---|---|---|---|---|---|
-| Pensions | 0.0 | 0.4 | 0.7 | 1.0 | 1.36 | 2.2 | COR June 2026, central: pension balance −0.2 (2025) to −2.4 (2070) |
-| Health + long-term care − education | interpolated | | −0.2 | | ≈ −0.07 | +0.1 | EC 2024 Ageing Report, France baseline |
+**Fuel and gas taxes, by hand.** Volumes sold fall by 38 % between 2025 and 2050 under current policies, while real GDP grows by 29 %: the base goes from 0.92 of its
+2025 share of GDP in 2028 to 0.48 in 2050. 1.14 % × (0.92 − 0.48) = 0.50 point, or about 19 Md€ in euros of 2025. Four limits:
+- Rates are assumed to follow prices. Frozen in euros, as they mostly have been, the loss would be 0.68 point in 2050.
+- If France met its climate targets, the loss would be 0.95 point in 2050. The budget simulator offers that path; this one does not.
+- A report of June 2026, read only through the press, quotes a loss of 15 to 30 Md€ in 2050. We could not check what it compares with. Here, receipts themselves fall by
+  about 13 Md€ between 2025 and 2050 in euros of 2025 (34.0 × 38 %); compared with receipts that would have followed GDP since 2028, the model removes about 19.
+- The loss is the same in every package. A reform that speeds up electric cars does not lose more.
 
 The pension sources conflict:
 - The COR has pension spending **rising** (14.1 % to 15.3 % of GDP by 2070), using Insee's lower
   fertility of about 1.45.
 - The EC Ageing Report has it **falling** (14.4 % to 13.6 %), using fertility of about 1.8.
 
-The COR is the national reference, the more recent of the two and the more prudent, so it is
-used here. The pension module (`macro/pensions.py`) uses **the same COR table**, so pension
-ageing costs have a single source.
+The COR is the national reference, the more recent of the two and the more prudent, so it is used here. The pension module
+(`macro/pensions.py`) keeps its own copy of the COR table, for its memo of the pension system only.
 
 ## Calibration check (tests)
 
-The checks use the reference **without the model's AI productivity boost** (prudent band, `ai_enabled=False`).
-No official source contains that boost.
-
 | Check | Model | Target |
 |---|---|---|
-| officiel deficits 2026–29 | 5.38 / 4.98 / 4.04 / 2.93 | 5.4 / 5.0 / 3.9 / 2.8 |
-| commission deficits 2026–28 | 5.48 / 5.48 / 5.86 | 5.5 / 5.4 / 5.7 |
-| Interest 2026 / 2027 / 2028 / 2029 (Md€), commission | 79.2 / 91.3 / 103.3 / 115.6 | 79.2 / ~91 / >100 / >100 |
-| commission debt 2036 | 147.4 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
-| Long run, 2056 | officiel: deficit 6.3 %, debt 140 %; commission: deficit 25.1 %, debt 313 % | extrapolation, no published source |
+| commission deficits 2026–28 | 5.50 / 5.40 / 5.70 | 5.5 / 5.4 / 5.7 |
+| officiel deficits 2026–29 | 5.32 / 4.99 / 4.10 / 3.05 | 5.4 / 5.0 / 3.9 / 2.8 (published with lower interest rates) |
+| commission interest 2026 / 2027 / 2028 / 2029 (Md€) | 77.6 / 91.9 / 105.5 / 119.3 | 79.2 / ~91 / >100 / >100 |
+| commission debt 2036 | 150.7 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
+| commission, forced restructuring | 2049, or 2043 if markets panic | Same years in `budget_fr_sim_test` |
+| officiel, 2056 | deficit 11.9 %, debt 192 % | extrapolation, no published source |
 
 **Like-for-like comparison.** Every scenario is measured against a reference built with the
 same reference path, uncertainty band and AI / floor settings (`reference_request_for()` in
 `simulator.py`). A mismatched reference raises an error. The scenario's AI assumption therefore
-appears in both runs and cancels out of the package's measured effect. The reference paths
-shown in the Atlas warning are the AI = 0 ones.
+appears in both runs. AI gains are an option, off by default since 24 December 2026: we know of no official French
+projection that counts them.
 
 Debt is floored at zero. Any surplus beyond that is reported in `surplus_beyond_zero_debt_md`
 and is never netted as negative debt.
 
 ## Limitations and figures to spot-check
 
-- **Growth is constant at 1.1 %.** The Commission expects 0.4 % (2026) and 0.6 % (2027), and the
-  DSM uses 0.7 % to 2036. Because of this, debt runs about 1–2.5 points of GDP below the
-  published paths in 2026–27, and the commission variant is still somewhat optimistic. A
-  time-varying growth path is a follow-up: it touches every GDP scaling in the model.
+- **Growth is constant from 2028.** The Debt Sustainability Monitor uses 0.7 % a year to 2036, against 1.05 % here.
+- **Debt in 2036 is about 7 points above the Commission's projection** (144 %), which dates from its autumn 2025 forecast.
+- **The Commission's forecast predates the final budget**, adopted on 18 December. Its next forecast, in spring, should replace it, in one place:
+  the shared file.
 - Figures to spot-check before public use:
   - the PLF 2027 deficits for 2028–29 (3.9 / 2.8) come from one secondary source;
   - the HCFP finding that government growth forecasts for 2004–2023 exceeded outcomes by about
@@ -103,9 +109,8 @@ and is never netted as negative debt.
     the note itself, so it is left off the Atlas warning.
 - After the last anchor (2029 for officiel, 2028 for commission), every value is a model
   extrapolation.
-- The 2056 values are model extrapolations. The commission variant explodes after about 2036
-  because r > g and the spread rises with debt. That is what "no policy change" means; it is not
-  a forecast.
+- The path explodes because r > g and the premium rises with debt. That is what "no policy change" means; it is not
+  a forecast. The Atlas stops the lines at the restructuring year.
 - For honesty: since the HCFP was created in 2013, next-year forecasts have been roughly
   unbiased, and the 2025 deficit came in 0.3 point better than forecast (HCFP opinion on the
   PLRG 2025). The optimism is concentrated in multi-year targets.

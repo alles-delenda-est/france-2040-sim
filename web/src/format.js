@@ -11,11 +11,32 @@ export function fmt(v, digits = 1) {
 
 export const BAND_LABELS = { prudent: 'prudente', central: 'centrale', ambitieux: 'ambitieuse' }
 
-// Debt is floored at zero: show the surplus beyond it, or options would look identical
-export const fmtDebt = (y) =>
-  y?.debt_pct_gdp < 0.05 && y?.surplus_beyond_zero_debt_md > 0
+// Year of forced debt restructuring (lenders stop) under the usual premium, and if markets panic.
+// The model gives no debt or balance after that year: they would have no meaning.
+export const crisisText = (r) => {
+  const [calm, panic] = [r?.restructuring_year, r?.restructuring_year_if_panic]
+  if (calm) {
+    const earlier = panic && panic !== calm ? ` (${panic} si les marchés paniquent)` : ''
+    return `restructuration forcée vers ${calm}${earlier}`
+  }
+  return panic ? `restructuration forcée vers ${panic} si les marchés paniquent` : null
+}
+
+// Same thing in a table column of its own
+export const crisisYears = (r) => {
+  const [calm, panic] = [r?.restructuring_year, r?.restructuring_year_if_panic]
+  if (calm) return panic && panic !== calm ? `vers ${calm} (${panic} si panique)` : `vers ${calm}`
+  return panic ? `non (${panic} si panique)` : 'non'
+}
+
+// Debt in % of GDP. Floored at zero: show the surplus beyond it, or options would look identical.
+// `r`: the run it belongs to, to name the restructuring year when there is no debt figure.
+export const fmtDebt = (y, r, digits = 1) => {
+  if (y && y.debt_pct_gdp === null && r?.restructuring_year) return `restructurée vers ${r.restructuring_year}`
+  return y?.debt_pct_gdp < 0.05 && y?.surplus_beyond_zero_debt_md > 0
     ? `0 (excédent ${fmt(y.surplus_beyond_zero_debt_md, 0)} Md€)`
-    : fmt(y?.debt_pct_gdp)
+    : fmt(y?.debt_pct_gdp, digits)
+}
 
 export const yearOf = (h, year) =>
   Array.isArray(h?.years) ? h.years.find((y) => y.year === year) ?? null : null

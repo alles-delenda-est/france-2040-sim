@@ -189,6 +189,13 @@ h4 {
   color: var(--muted);
 }
 
+/* Let a wide table inside scroll in its own box instead of widening the page on phones */
+.control-bar,
+.control-group {
+  min-width: 0;
+  max-width: 100%;
+}
+
 select {
   background: var(--surface);
   color: var(--text);

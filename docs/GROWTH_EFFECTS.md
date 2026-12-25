@@ -25,7 +25,7 @@ unlikely: it is a stress test, not a cautious forecast.
 | Lever | Low / central / high | Before | Where it comes from |
 |---|---|---|---|
 | Employer contributions, per point | 0.11 / 0.18 / 0.29 | 0.22 | `budget_fr_sim_test`, `docs/sigma-fiscal.md`: labour-supply elasticity 0.25 (0.15–0.40), Elminejad et al. (2023) |
-| CSG, per point | 0.14 / 0.24 / 0.38 | 0 | Same method |
+| CSG, per point | 0.20 / 0.34 / 0.54 | 0, then 0.24 | Same method. Since 2026-12-25 it counts the full point a worker loses (see below) |
 | Standard VAT rate, per point | 0.07 / 0.12 / 0.19 | 0 | Same method |
 | Income tax, per % of the schedule | 0.015 / 0.038 / 0.069 | 0 | Same engine, response by tax bracket. No published package uses this lever |
 | Corporate and production taxes, per point | 0.04 / **0.10** / 0.20 | 0.20 | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md). Production taxes alone: 0.02–0.19 |
@@ -35,6 +35,31 @@ unlikely: it is a stress test, not a cautious forecast.
 | **Housing: 100,000 more starts a year** | 0.05 / 0.08 / 0.60 | 0.65, then 0.40 | Assumption, see below |
 | **Energy and industrial permits, AI excluded** | 0 / 0.10 / 0.30 | 0.45 | Assumption, see below |
 | **Skilled immigration** | 0 / 0.20 / 0.45 | 0.30 | Assumption, see below |
+
+### CSG: the full point a worker loses
+
+About 30 % of the CSG comes from pensioners and capital. Until 2026-12-25 the effect on hours worked was reduced by that share. But someone who
+works loses the whole point on their own pay, whoever else pays the tax, so the reduction does not belong there. It stays in the effect on
+jobs, which starts from total receipts. Checked by hand:
+
+| Step | Calculation | Result |
+|---|---|---|
+| Net pay lost for one more point | 98.25 % × (6.8 / 9.2 × 0.70 + 2.4 / 9.2) / 0.57 | 1.34 % |
+| Hours worked | 1.34 % × elasticity 0.25 | −0.34 % of GDP (was −0.24) |
+| Jobs (next section, unchanged) | | −0.16 % |
+| **Total** | | **−0.50 %** (was −0.40) |
+
+DG Trésor's Mésange model gives −0.45 % after 10 years and −0.50 % in the long run. Source: `budget_fr_sim_test`, `docs/sigma-fiscal.md`,
+section 11.
+
+**The main counter-argument.** Income tax keeps a similar reduction (68.9 %). It is no more justified in itself, but elasticities for hours alone
+(0.15 to 0.18 instead of 0.25), used without the reduction, would give about the same income-tax value. The same argument applied to the CSG would give
+0.20 to 0.24, close to the old value. It is set aside for now because employer contributions and VAT also use 0.25 in full: a lower
+elasticity should be decided for all taxes on labour together.
+
+**What it changes in the results.** The full package's 2056 debt goes from 75 to 77 % of GDP, and some crisis dates come one or two years earlier. One
+verdict changes: in the very pessimistic case against the government's own path, the package no longer stabilises debt (deficit of 3.0 % in 2056, but debt
+still rises by 0.9 point in five years, for a limit of 0.5).
 
 ### Jobs that depend on taxes on labour
 
@@ -54,7 +79,7 @@ hours worked; these are about how many people have a job. The two add up.*
 - **Benefits.** Each job created also saves unemployment benefits, net of the tax they pay: 0.13 % of GDP for each 1 % of GDP
   gained through jobs. The model books the saving in the budget.
 - **VAT has no central effect**, because the OECD's wedge leaves out taxes on consumption. The high value assumes, without a source, that 30 %
-  of a rise falls on wages. It matters in the very pessimistic case: without it, the full package's 2056 debt would be 7 points lower.
+  of a rise falls on wages. It matters in the very pessimistic case: without it, the full package's 2056 debt would be about 10 points lower.
 - **Unemployment insurance and the legal age are not in this table:** their values above are already jobs effects.
 - **Timing.** The levers reach full effect in 8 years, like the others. The CSG that finances the Chile transition is
   slower: two thirds of the effect after 10 years.
@@ -116,7 +141,7 @@ studies disagree:
 ## Worked example: full package
 
 Central band. % of GDP, once every effect is complete. In 2040 only the corporate tax is not: 80 % of its +0.20 is there, so the total
-is +2.37 that year.
+is +2.22 that year.
 
 | Effect | Calculation | Result |
 |---|---|---|
@@ -125,21 +150,21 @@ is +2.37 that year.
 | Unemployment insurance | 15 % × 0.032 | +0.48 |
 | Legal age | 2.5 years × 0.50 | +1.25 |
 | Housing, corporate, energy, immigration | 0.08 + 2 × 0.10 + 0.10 + 0.75 × 0.20 | +0.53 |
-| VAT | (3 points + 0.37 to finance the relief) × −0.12 | −0.40 |
-| CSG | 1.5 points × −0.24 | −0.36 |
-| **Hours worked and investment** | | **+2.23** (+4.00 before 2026-12-23) |
+| VAT | (3 points + 0.36 to finance the relief) × −0.12 | −0.40 |
+| CSG | 1.5 points × −0.34 | −0.51 |
+| **Hours worked and investment** | | **+2.08** (+4.00 before 2026-12-23) |
 | Jobs, employer contributions | 3.5 points × 0.12 | +0.42 |
 | Jobs, CSG | 1.5 points × −0.16 | −0.24 |
-| **Total** | | **+2.41** |
+| **Total** | | **+2.26** |
 
 The 0.18 % of GDP gained through jobs also saves 0.18 × 0.13 = 0.02 % of GDP in unemployment benefits.
 
 | Band | Gains | Costs | Jobs | Total |
 |---|---|---|---|---|
-| Prudent | +1.55 | −1.21 | −0.54 | −0.20 |
-| Central | +2.99 | −0.76 | +0.18 | +2.41 |
-| Ambitious | +5.34 | −0.45 | +0.76 | +5.65 |
-| Very pessimistic case | 0 | −1.21 | −0.75 | −1.96 |
+| Prudent | +1.55 | −1.45 | −0.54 | −0.44 |
+| Central | +2.99 | −0.91 | +0.18 | +2.26 |
+| Ambitious | +5.34 | −0.54 | +0.76 | +5.56 |
+| Very pessimistic case | 0 | −1.45 | −0.75 | −2.20 |
 
 **In the prudent band the package no longer raises GDP.** Jobs count for less when contributions are cut (low value) than when
 CSG and VAT rise (high value).
@@ -188,20 +213,19 @@ move: it counts no growth gain.
 
 The last line changes conclusion again, this time clearly.
 
-Corporate tax alone, full package, 2040 debt (current model): 74.4 % with 0.04, 74.1 % with 0.10, 73.5 % with 0.20 (80 % of the effect is there in 2040). No option
+Corporate tax alone, full package, 2040 debt (current model): 95.2 % with 0.04, 94.8 % with 0.10, 94.2 % with 0.20 (80 % of the effect is there in 2040). No option
 changes a conclusion.
 
 ## Choices and limits
 
-- **Income tax: avoidance is now 11 % of the yield, not 20 %. Patrick to confirm.** Review and proposal (10 %, range 3 to 20 %): [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md). The catalogue cited the wrong parameter: the 20 % in
-  `budget_fr_sim_test` is the share of avoided tax that other taxes recover. Total response 0.35, minus 0.22 of real
-  activity (now a growth cost), leaves 0.13, of which 20 % is recovered. Range: 0 to 0.22, from the low and high cases of the same engine. No
-  published package uses this lever.
+- **Income tax: avoidance is 10 % of the yield (range 3 to 20 %), the same in `budget_fr_sim_test`.** Confirmed by Patrick on 24 December 2026, after a
+  review of the studies: [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md). It was 20 % until 23 December, by confusion with the share of avoided tax that
+  other taxes recover, then 11 %. No published package uses this lever.
 - **The tax that finances the Chile transition** has the same coefficients, but its cost follows its rate year by year
   (`macro/tax_financing.py`) and has its own line in the Atlas. It also takes the high value in the prudent band and the very pessimistic case.
-- **Tax rises assumed to cost no growth:** the land tax (25.9 Md€ in the full package: the supply of land is fixed) and the
-  end of the 10 % pension allowance (about 5 Md€: it falls on people who mostly no longer work). So even the very
-  pessimistic case leaves out about 31 Md€ of rises.
+- **Tax rises assumed to cost no growth:** the land tax (26.6 Md€ in the full package: the supply of land is fixed) and the
+  end of the 10 % pension allowance (3.7 Md€ on top of the draft budget: it falls on people who mostly no longer work). So even the very
+  pessimistic case leaves out about 30 Md€ of rises.
 - **Not counted:** any growth effect of the flat tax on capital income, spending cuts (education and health included) or
   employment protection. Employment protection only acts through AI capture.
 - **Jobs and hours may overlap a little.** Both start from what a worker keeps after tax. `budget_fr_sim_test` adds them too.

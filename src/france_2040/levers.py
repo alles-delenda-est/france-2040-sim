@@ -131,7 +131,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation fiscale.",
+        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 10 % du rendement échappent en plus à l'impôt.",
         citation="DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
     ),
     LeverSpec(
@@ -148,7 +148,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026). En cas de hausse, perte forfaitaire de 35 % pour les changements de comportement.",
+        summary="Décale le taux forfaitaire IR (12,8 % + 18,6 % PS LFSS 2026). Une hausse perd 35 % de son rendement, car moins de dividendes sont versés ; une baisse récupère 17,5 % de son coût.",
         citation="CGI art. 200 A ; LFSS 2026 art. 12 ; policyengine_fr make_pfu_delta_reform",
     ),
     LeverSpec(
@@ -200,7 +200,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale la CSG sur toutes les assiettes. Compté à 98,8 % de son rendement (1,2 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,40 % à long terme (valeur centrale), dont 0,16 par les emplois perdus.",
+        summary="Décale la CSG sur toutes les assiettes. Compté à 99,7 % de son rendement (0,3 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,50 % à long terme (valeur centrale), dont 0,16 par les emplois perdus.",
         citation="policyengine_fr make_csg_all_bases_delta_reform",
     ),
     LeverSpec(
@@ -405,7 +405,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         family="public_spending_growth",
         tier=3,
         secondary_tier=None,
-        unit="écart % vs dérive CE",
+        unit="% de la dépense de santé, par rapport à la dérive CE",
         min_val=-4.0,
         max_val=2.0,
         step=0.5,
@@ -500,7 +500,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         is_financing_only=False,
         summary=(
             "Volet fiscal du paquet Équinoxe 2025 : supprime tout ou partie de l'abattement de 10 % "
-            "sur les pensions à l'IR (≈ 5,0 Md€ en 2026 ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10). "
+            "sur les pensions à l'IR (≈ 5,0 Md€ en 2026, dont 1,3 déjà dans la trajectoire sans réforme ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10). "
             "Distinct des réductions progressives de pensions Équinoxe 2025 (17,7 Md€, pension_mode)."
         ),
         citation=("CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025)"),

@@ -17,6 +17,8 @@ export default function App() {
   const [presetId, setPresetId] = useState('paquet_complet_2040')
   const [band, setBand] = useState('central')
   const [transitionFin, setTransitionFin] = useState('deficit')
+  // Productivity gains from AI: too uncertain to be counted unless the reader asks for them
+  const [ai, setAi] = useState(false)
 
   useEffect(() => {
     fetch('./data/atlas-export.json')
@@ -47,29 +49,29 @@ export default function App() {
     )
   }
 
+  const withAi = (r) => (ai ? { ...r, bands: r.bands_with_ai } : r)
   const scenarioList = Object.values(data.scenarios)
   const baseScenario = data.scenarios[presetId] || scenarioList[0]
   // Funded-pension transition: borrowing (default) or tax financing, when the package has one
   const finOptions = baseScenario.transition_financing?.options
   const altResults = finOptions && transitionFin !== 'deficit' ? finOptions[transitionFin] : null
   // Household microsimulation is run for the borrowing case only; keep it on display
-  const activeScenario = altResults
-    ? {
-        ...baseScenario,
-        ...altResults,
-        bands: {
-          ...altResults.bands,
-          central: {
-            ...altResults.bands.central,
-            microsim: baseScenario.bands.central?.microsim ?? null,
-          },
-        },
-      }
-    : baseScenario
+  // (and without AI gains, which it does not use)
+  const chosen = withAi({ ...baseScenario, ...altResults })
+  const activeScenario = {
+    ...chosen,
+    bands: {
+      ...chosen.bands,
+      central: {
+        ...chosen.bands.central,
+        microsim: baseScenario.bands.central?.microsim ?? null,
+      },
+    },
+  }
 
   // The transition tax (rate, burden by decile) for the selected band, when a tax is chosen
-  const transitionTax = altResults?.bands?.[band]?.transition_tax ?? null
-  const statuQuo = data.scenarios.statu_quo
+  const transitionTax = (altResults && activeScenario.bands[band]?.transition_tax) ?? null
+  const statuQuo = withAi(data.scenarios.statu_quo)
 
   return (
     <main className="app-shell">
@@ -149,7 +151,7 @@ export default function App() {
           )}
 
           <div className="control-group">
-            <span id="band-label">Fourchette d&apos;incertitude (croissance + IA)</span>
+            <span id="band-label">Fourchette d&apos;incertitude (croissance{ai && ' + IA'})</span>
             <div className="filter-pills" role="group" aria-labelledby="band-label">
               {[
                 { id: 'prudent', label: 'Prudent' },
@@ -173,6 +175,30 @@ export default function App() {
               très pessimiste est toujours affiché à côté.
             </small>
           </div>
+
+          <div className="control-group">
+            <span id="ai-label">Gains de productivité de l&apos;IA</span>
+            <div className="filter-pills" role="group" aria-labelledby="ai-label">
+              {[
+                { on: false, label: 'Non comptés' },
+                { on: true, label: 'Comptés' },
+              ].map((o) => (
+                <button
+                  key={o.label}
+                  type="button"
+                  className={`pill-btn ${ai === o.on ? 'active' : ''}`}
+                  onClick={() => setAi(o.on)}
+                  aria-pressed={ai === o.on}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            <small className="muted-note">
+              Ces gains sont très incertains. Par défaut, ils ne sont comptés ni sans réforme ni avec les
+              réformes. « Comptés » les ajoute des deux côtés.
+            </small>
+          </div>
         </div>
       </header>
 
@@ -181,8 +207,8 @@ export default function App() {
       </div>
 
       <HorizonPanel
-        rows={activeScenario.bands[band]?.apu_rows}
-        referenceRows={statuQuo?.bands[band]?.apu_rows}
+        result={activeScenario.bands[band]}
+        reference={statuQuo?.bands[band]}
         band={band}
         isReference={activeScenario.id === 'statu_quo'}
       />
@@ -191,21 +217,28 @@ export default function App() {
         scenario={activeScenario}
         statuQuo={statuQuo}
         band={band}
+        ai={ai}
       />
 
       <RiskPremiumPanel
-        sensitivity={baseScenario.risk_premium_sensitivity}
+        premiums={baseScenario.risk_premium_sensitivity?.[band]}
+        baseRates={baseScenario.base_rate_sensitivity?.[band]}
+        baseRatePct={data.base_rate_pct}
+        limits={data.restructuring_limits}
+        band={band}
         presets={data.risk_premium_presets}
         defaultPreset={data.risk_premium_default}
         debtMaxPct={data.risk_premium_empirical_debt_max_pct}
       />
 
-      <AiCapturePanel
-        sensitivity={baseScenario.ai_capture_sensitivity?.[band]}
-        band={band}
-        labels={data.ai_capture_labels}
-        defaultOption={data.ai_capture_default}
-      />
+      {ai && (
+        <AiCapturePanel
+          sensitivity={baseScenario.ai_capture_sensitivity?.[band]}
+          band={band}
+          labels={data.ai_capture_labels}
+          defaultOption={data.ai_capture_default}
+        />
+      )}
 
       <CorporateEffectPanel
         sensitivity={baseScenario.corporate_effect_sensitivity?.[band]}

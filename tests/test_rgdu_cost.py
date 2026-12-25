@@ -173,7 +173,7 @@ def test_rgdu_lever_no_longer_moves_ai_capture_or_panel_reallocation():
 
 def test_rgdu_weight_in_ai_capture_is_not_reassigned():
     """Decision 2026-12-22/23: RGDU leaves the AI-capture rate and its weight goes to no other
-    lever, so #24 and #10 at full strength reach ~0.81, not PHI_CEILING (0.85)."""
+    lever, so #24 and #10 at full strength reach ~0.83, not PHI_CEILING (0.85)."""
     from france_2040.macro.ai_productivity import (
         PHI_CEILING,
         PHI_STATUS_QUO,
@@ -186,10 +186,10 @@ def test_rgdu_weight_in_ai_capture_is_not_reassigned():
         )
 
     assert phi(0.0, 0.0, 0.0, 0.0) == pytest.approx(PHI_STATUS_QUO)
-    # As the simulator calls it (rgdu_reform=0): 0.62 + 0.23 x (0.50 + 0.325)
-    assert phi(1.0, 1.0, 0.0, 1.0) == pytest.approx(0.80975)
-    # Flagship levers: 0.62 + 0.23 x (0.50 + 0.325 x 0.75)
-    assert phi(1.0, 0.75, 0.0, 0.75) == pytest.approx(0.7910625)
+    # As the simulator calls it (rgdu_reform=0): 0.72 + 0.13 x (0.50 + 0.325)
+    assert phi(1.0, 1.0, 0.0, 1.0) == pytest.approx(0.82725)
+    # Flagship levers: 0.72 + 0.13 x (0.50 + 0.325 x 0.75)
+    assert phi(1.0, 0.75, 0.0, 0.75) == pytest.approx(0.8166875)
     # Unemployment-insurance reform alone has no effect since 2026-12-23 (docs/AI_CAPTURE.md)
     assert phi(0.0, 1.0, 0.0, 0.0) == pytest.approx(PHI_STATUS_QUO)
     # Sensitivity runs can still switch the channel on; only then is the ceiling reached.

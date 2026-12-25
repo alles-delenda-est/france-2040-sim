@@ -1,8 +1,8 @@
 // How much the result depends on the assumed effect of corporate and production taxes on GDP:
-// the selected band (AI on, borrowing) under each size. Hidden when the package leaves them alone.
+// the selected band (no AI gains, borrowing) under each size. Hidden when the package leaves them alone.
 
 import DocLink from './DocLink.jsx'
-import { BAND_LABELS, fmt, fmtDebt, yearOf } from '../format.js'
+import { BAND_LABELS, crisisYears, fmt, fmtDebt, yearOf } from '../format.js'
 
 export default function CorporateEffectPanel({ sensitivity, labels, defaultOption, parameter, buildUp, band }) {
   if (!sensitivity || !labels) return null
@@ -22,7 +22,7 @@ export default function CorporateEffectPanel({ sensitivity, labels, defaultOptio
       </p>
       <div className="table-scroll">
         <table className="reference-table">
-          <caption>Bande {BAND_LABELS[band] ?? band}, IA active, financement par emprunt</caption>
+          <caption>Bande {BAND_LABELS[band] ?? band}, sans gains de l&apos;IA, financement par emprunt</caption>
           <thead>
             <tr>
               <th scope="col">Effet sur le PIB, par point</th>
@@ -31,6 +31,7 @@ export default function CorporateEffectPanel({ sensitivity, labels, defaultOptio
               <th scope="col">Dette 2040, % PIB</th>
               <th scope="col">Dette 2056, % PIB</th>
               <th scope="col">Dette stabilisée</th>
+              <th scope="col">Restructuration forcée</th>
             </tr>
           </thead>
           <tbody>
@@ -46,9 +47,10 @@ export default function CorporateEffectPanel({ sensitivity, labels, defaultOptio
                   </th>
                   <td>{fmt(s.gdp_effect_2040_pct, 2)}</td>
                   <td>{fmt(y40?.balance_pct_gdp, 2)}</td>
-                  <td>{fmt(y40?.debt_pct_gdp)}</td>
-                  <td>{fmtDebt(yearOf(s, 2056))}</td>
+                  <td>{fmtDebt(y40, s)}</td>
+                  <td>{fmtDebt(yearOf(s, 2056), s)}</td>
                   <td>{typeof s.is_solvent_2056 === 'boolean' ? (s.is_solvent_2056 ? 'oui' : 'non') : '–'}</td>
+                  <td>{crisisYears(s)}</td>
                 </tr>
               )
             })}
@@ -57,7 +59,7 @@ export default function CorporateEffectPanel({ sensitivity, labels, defaultOptio
       </div>
       <small className="muted-note">
         {buildUp?.value && (
-          <>L&apos;effet met {buildUp.value} ans à être complet ; le tableau montre ce qui est atteint en 2040. </>
+          <>L&apos;effet commence un an après la réforme et n&apos;est complet qu&apos;au bout de {buildUp.value} ans ; le tableau montre ce qui est atteint en 2040. </>
         )}
         Une hausse coûterait autant de croissance qu&apos;une baisse en rapporte. Le modèle ne distingue pas
         l&apos;impôt sur les sociétés des impôts de production, dont l&apos;effet est encore moins bien connu.

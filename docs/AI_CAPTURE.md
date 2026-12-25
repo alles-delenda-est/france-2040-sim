@@ -3,11 +3,15 @@
 *Review of 2026-12-23. Code: `macro/ai_productivity.py`; values: `parameters.py` (category
 `ai_capture`); reader options: "Sensibilité : les réformes accélèrent-elles les gains de l'IA ?".*
 
+> **Since 24 December 2026 AI gains are an option, off by default** (Patrick's decision). They are left out of the no-reform path and of the
+> packages alike, because we know of no official French projection that counts them. The reader can add them to both. Everything below
+> applies only when they are on.
+
 ## What the model assumes
 
 The AI productivity path of the frontier is multiplied by a French capture rate Φ:
 
-`Φ = 0.62 + 0.23 × k × (0.50 × D + 0.325 × E)`, capped at 0.85
+`Φ = 0.72 + 0.13 × k × (0.50 × D + 0.325 × E)`, capped at 0.85
 
 - **D**: energy, grid connections and permits (lever #24), 0 to 1.
 - **E**: employment-protection reform (#10), 0 to 1.
@@ -18,7 +22,7 @@ The AI productivity path of the frontier is multiplied by a French capture rate 
 protection (0.15 → 0.325; Patrick's decision, on this review's evidence). The sum of the weights is
 unchanged, so 0.325 is a reallocation, not an estimate. No published result changed, because every
 preset sets both levers to the same intensity (a test checks this). A scenario that set them
-differently would change, in both directions (central band, all other levers at status quo):
+differently would change, in both directions (central band, all other levers at status quo; computed on 23 December, with the former no-reform path and a starting value of 0.62):
 
 | Lever alone, at full strength | Φ before | Φ now | Debt 2056 before, % GDP | Debt 2056 now, % GDP |
 |---|---|---|---|---|
@@ -26,9 +30,9 @@ differently would change, in both directions (central band, all other levers at 
 | Unemployment insurance (#11) | 0.660 | 0.620 | 230.9 | 233.6 |
 
 The minimum-wage relief redesign (#12) is excluded (decision 2026-12-22). Its former weight (0.175)
-was not given to another lever, so the central case tops out at 0.81.
+was not given to another lever, so the central case tops out at 0.83.
 
-**No source identifies 0.62, 0.85 or any of the weights.** They come from the first version of the
+**No source identifies 0.85 or any of the weights.** They come from the first version of the
 model and were not in the parameter catalogue until this review.
 
 ## Evidence by lever
@@ -40,52 +44,58 @@ model and were not in the parameter catalogue until this review.
 | Unemployment insurance (#11) | 0 (was 0.175) | No study found on technology or AI adoption. IPP report 55 (2025), 2021 reform: more days worked, no effect detected on contract type, wages or career transitions (short horizon). Canton recommends flexibility *and* security for workers ("flexicurity"), which does not argue for lower benefits. | **None direct** |
 | Minimum-wage relief (#12) | excluded | Bozio-Wasmer (2024, p. 111): subsidised low-wage labour can lead firms to under-invest in technology, an effect they call very hard to identify empirically. Its productivity gain is already counted in the labour wedge (+0.10 % of GDP). | Mechanism only |
 
-**Starting value (0.62).** OECD (Filippucci, Gal, Laengle & Schief 2025) projects AI adoption by 2034
-at 15–50 % in France, Italy and Japan, against 30–60 % in the US, Canada, the UK and Germany. The
-ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible but not measured.
+**Starting value (0.72, range 0.62–0.82; Patrick, 2026-12-25).** It was 0.62, without a source. It is now read from `budget_fr_sim_test` (`ia.captation`).
+OECD (Filippucci, Gal, Laengle & Schief 2025) gives the yearly productivity gain from AI for each country. The values were measured on figure 2 of
+their SUERF brief, since the text does not give them:
+
+| Adoption | France, points a year | United States | Ratio |
+|---|---|---|---|
+| Slow | 0.253 | 0.410 | 0.62 |
+| **Medium** | **0.717** | **0.993** | **0.72** |
+| Fast | 1.051 | 1.282 | 0.82 |
+
+**One doubt: Europe's lag may be counted twice.** The ratio should multiply the gains of the leading country. But the central path here (0.30 point a year) partly
+comes from an IMF estimate for Europe, which already includes some of that lag. The central gains may then be too low.
 
 **Cap (0.85).** The IMF paper, formerly cited for it, does not give this figure. The catalogue bounds
 (0.83–0.95) are a convention, set above the range of the starting value.
 
 ## How much it matters (central band, borrowing)
 
-*Computed on 2026-12-24. The Atlas shows the current figures.*
+*Computed on 2026-12-25, with the starting value of 0.72, AI gains on and the common no-reform path. The Atlas shows the current figures.*
 
 | Scenario | Option | Φ | AI gain 2040, % GDP | Debt 2040, % GDP | Debt 2056, % GDP |
 |---|---|---|---|---|---|
-| Supply shock | no effect | 0.62 | 1.80 | 130.4 | 166.2 |
-| | **central** | 0.74 | 2.16 | 128.6 | 159.7 |
-| | high | 0.77 | 2.24 | 128.2 | 158.3 |
-| Full package | no effect | 0.62 | 1.80 | 76.2 | 16.0 |
-| | **central** | 0.79 | 2.30 | 74.1 | 10.8 |
-| | high | 0.83 | 2.40 | 73.7 | 9.7 |
+| Supply shock | no effect | 0.72 | 2.09 | 137.1 | 212.8 |
+| | **central** | 0.79 | 2.29 | 136.0 | 208.1 |
+| | high | 0.80 | 2.34 | 135.8 | 207.1 |
+| Full package | no effect | 0.72 | 2.09 | 85.6 | 51.4 |
+| | **central** | 0.82 | 2.37 | 84.4 | 48.1 |
+| | high | 0.84 | 2.43 | 84.1 | 47.4 |
 
-The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040
-debt moves by about 2 points and 2056 debt by up to 8. The full package brings its debt below 20 % of GDP by 2056
-under all three options.
+The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040 debt moves by about 1 point and 2056 debt
+by up to 6. **No conclusion depends on it**, in any band.
 
-**No conclusion depends on it any more.** Until jobs lost and created by labour taxes were counted (2026-12-24), the supply
-shock's debt was *stabilised* in the optimistic band under the high option only. It now is under all three (89 to 100 % of GDP
-in 2056). There is no such flip in the prudent or central bands. The Atlas table follows the band the reader selects.
+**Counting AI gains at all matters more than their size.** They lower the full package's 2040 debt by about 10 points, and the share of the assumed
+savings it needs from 82 to 45 %. In the prudent band it does not stabilise debt, with or without them. They delay the restructuring without reform from 2049 to 2052.
 
-**The starting value matters most for comparisons with the status quo**, because it moves the status
-quo too (2056 debt from 273 % to 248 % of GDP across its bounds, 0.50 to 0.83). Range of each result
-in the central band, in points of GDP:
+**The starting value moves the no-reform path too.** Debt in 2040, central band, % of GDP
+(computed on 2026-12-25):
 
-| Result | Starting value, 0.50 to 0.83 | Options, no effect to high |
-|---|---|---|
-| Supply shock, 2056 debt gap to status quo | 16.3 (110.0 to 93.7) | 7.9 |
-| Supply shock, own 2056 debt | 8.0 | 7.9 |
-| Full package, own 2040 debt | 1.0 | 2.5 |
-| Chile variant, own 2056 debt | 2.9 | 7.2 |
+| Result | Starting value 0.62 | 0.72 | 0.82 | Range | Range of the options, no effect to high |
+|---|---|---|---|---|---|
+| No reform | 162.7 | 161.0 | 159.3 | 3.4 | — |
+| Supply shock | 136.7 | 136.0 | 135.3 | 1.4 | 1.3 |
+| Supply shock, gap to no reform | 25.9 | 25.0 | 24.0 | 1.9 | 1.3 |
+| Full package | 84.7 | 84.4 | 84.0 | 0.6 | 1.5 |
+| Chile variant | 117.5 | 117.1 | 116.8 | 0.7 | 1.6 |
 
 The Atlas says this but does not offer the starting value as an option yet.
 
 ## Deferred
 
-**Letting readers vary the starting value too** (for example 0.50 / 0.62 / 0.75). It weighs most on
-comparisons with the status quo, but it changes every published figure. Patrick chose to wait
-(2026-12-23).
+**Letting readers vary the starting value too** (for example 0.62 / 0.72 / 0.82). It weighs most on
+comparisons with the status quo. Patrick chose to wait (2026-12-23). It matters less now that AI gains are off by default.
 
 ## Limits of this review
 

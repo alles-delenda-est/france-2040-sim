@@ -12,7 +12,12 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Literal
 
-from france_2040.shared_assumptions import shared_growth_effect, shared_value
+from france_2040.shared_assumptions import (
+    shared_growth_effect,
+    shared_range,
+    shared_reference,
+    shared_value,
+)
 
 EpistemicStatus = Literal["sourced", "assumption"]
 
@@ -32,15 +37,16 @@ class ParameterEntry:
 
 # ---------------------------------------------------------------------------------------------
 # 1. Static Tier-1 fiscal yields (2026 EUR Md/yr at full ramp, per +1 unit of lever)
-# shared_value(...): read from budget_fr_sim_test, which expresses them in 2025 euros and applies them
-# to 2025 GDP. simulator.py applies them to 2026 GDP, so measures are about 2.8 % too small as a share
-# of GDP (docs/OPEN_CALIBRATION_ITEMS.md). The others: DGFiP / PLF 2026 / DSS
+# Names in "rend." are read from budget_fr_sim_test, in 2025 euros. simulator.py raises them to
+# 2026 with SHARED_YIELD_TO_2026, so that they weigh the same share of GDP in both simulators.
+# The others are 2026 euros: DGFiP / PLF 2026 / DSS
 # ---------------------------------------------------------------------------------------------
+SHARED_YIELD_TO_2026: float = shared_reference("pib_md")[2026] / shared_value("base.pib.2025")
 YIELD_AF_DEPLAFONNEMENT_MD: float = 1.0
 YIELD_AF_PREMIER_ENFANT_REF_MD: float = 3.2  # cost at +0.16 BMAF
 YIELD_IR_PLAFOND_QF_MD_PER_MULT: float = 1.9  # cost per +1.0 multiplier above 1.0
 YIELD_IR_BAREME_MD_PER_PCT: float = shared_value("rend.ir")
-YIELD_PFU_MD_PER_PT: float = 0.45
+YIELD_PFU_MD_PER_PT: float = shared_value("rend.pfu")
 YIELD_TVA_NORMAL_MD_PER_PT: float = shared_value("rend.tva_normal")
 YIELD_COTIS_PATRONALES_MD_PER_PT: float = shared_value("rend.cotis")
 YIELD_CSG_ALL_BASES_MD_PER_PT: float = shared_value("rend.csg")
@@ -61,7 +67,11 @@ RGDU_SMIC_NET_MONTHLY_2023_EUR: float = 1_383.08  # SMIC net from 1 May 2023
 RGDU_RELIEF_ENVELOPE_MD: float = 75.0
 YIELD_DMTO_MD_PER_PT: float = 0.138
 YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = shared_value("rend.is")
-PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0  # CGI art. 158-5-a official Voies et moyens costing
+# Removal of the 10 % pension allowance: 5.0 Md EUR (CGI art. 158-5-a, Voies et moyens). The path
+# without reform already holds 1.2 to 1.4 of it: the draft 2027 budget capped the allowance at
+# 3,000 EUR per household, and the Commission's forecast counts that measure (press figures).
+PENSION_ALLOWANCE_IN_REFERENCE_MD: float = 1.3
+PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0 - PENSION_ALLOWANCE_IN_REFERENCE_MD
 
 # ---------------------------------------------------------------------------------------------
 # 2. Pension & age parameters (2026 EUR Md/yr)
@@ -80,25 +90,32 @@ SWEDEN_COST_FACTOR: float = 0.45  # unsourced reduced-form Sweden PPM transition
 # 3. Tier-3 assumed spending paths & their haircut in the very pessimistic case
 # ---------------------------------------------------------------------------------------------
 TIER3_ADMIN_SAVINGS_MD_PER_UNIT: float = 4.2
-TIER3_ONDAM_MD_PER_PP: float = 6.0
+# 1 % of public health spending (2025 euros in the shared file), as in the budget simulator
+TIER3_ONDAM_MD_PER_PP: float = shared_value("base.cofog.sante") / 100 * SHARED_YIELD_TO_2026
 TIER3_REGALIEN_ED_MD_PER_UNIT: float = 3.5
 FLOOR_TIER3_HAIRCUT: float = 0.5  # very pessimistic case: half of the positive Tier-3 savings
 
 # ---------------------------------------------------------------------------------------------
 # 4. Behavioural offsets, uncertainty bands & land ceiling guard
 # ---------------------------------------------------------------------------------------------
-# Income tax: share of a rise lost to avoidance and timing, on top of the growth cost (decision to
-# confirm, 2026-12-23): total response 0.35 (comp.theta.ir) minus 0.22 of real activity, now counted
-# in GROWTH_EFFECT_RANGES, minus the 20 % of the rest that other taxes recover (comp.recup.ir).
-IR_BEHAVIOURAL_EROSION_SHARE: float = 0.11
-PFU_BEHAVIOURAL_EROSION_SHARE: float = 0.35
+# Income tax: share of a rise lost because income escapes the tax, net of the 20 % that other taxes
+# recover (Patrick, 2026-12-24: 10 %, range 3 to 20 %, docs/INCOME_TAX_RESPONSE.md). Same share for a
+# cut. Only for a change of all rates together: about 35 % for the 45 % bracket alone. People working
+# less is not in it: that is counted in GROWTH_EFFECT_RANGES.
+IR_BEHAVIOURAL_EROSION_SHARE: float = shared_value("comp.theta.ir")
+# Flat tax on capital income: share of a rise lost because fewer dividends are paid out. A cut brings back
+# half as much (Patrick, 2026-12-25): dividends reacted half as strongly to the 2018 cut as to the 2013
+# rise (elasticities 2.1 and 4.2, docs/INCOME_TAX_RESPONSE.md).
+PFU_BEHAVIOURAL_EROSION_SHARE: float = shared_value("comp.theta.pfu")
+PFU_CUT_ASYMMETRY: float = shared_value("comp.pfu.asym_baisse")
 # VAT and CSG, wherever they appear (levers, financing of tax cuts, Chile transition).
 # VAT: share of the yield lost to extra fraud (read from budget_fr_sim_test), and share paid
 # back from the next year because pensions and benefits follow prices (IPP 2025, table A2.3).
-# CSG (decision 2026-12-24): total response 0.034 (Neisser 2021, at the rate after the rise) minus
-# 0.022 of lost work, already counted in GROWTH_EFFECT_RANGES. Same rule as income tax above.
+# CSG (rule of 2026-12-24): total response 0.034 (Neisser 2021, at the rate after the rise) minus
+# 0.031 of lost work, already counted in GROWTH_EFFECT_RANGES. Same rule as income tax above. It was
+# 0.012 until 2026-12-25, when the growth effect started counting the full point a worker loses.
 VAT_LEAKAGE_SHARE: float = shared_value("comp.theta.tva")
-CSG_AVOIDANCE_SHARE: float = 0.012
+CSG_AVOIDANCE_SHARE: float = 0.003
 VAT_INDEXATION_CLAWBACK_SHARE: float = shared_value("comp.offset.tva_indexation")
 # Corporate tax: profits moved abroad (macro/profit_shifting.py), read from budget_fr_sim_test.
 IS_RATE_TODAY_PCT: float = shared_value("comp.tau0.is")
@@ -166,9 +183,10 @@ UNEMPLOYMENT_BENEFITS_PER_GDP_PCT: float = (
 # Read by macro/risk_premium.py (central slope and estimation range): single source.
 RISK_PREMIUM_DEFAULT_SLOPE_BP: float = shared_value("dette.beta")
 # Share of the frontier AI productivity gain that France captures (macro/ai_productivity.py):
-# starting value, cap, and weight of each reform lever in the lift between the two. No source
-# identifies the weights: evidence and limits in docs/AI_CAPTURE.md.
-AI_CAPTURE_STATUS_QUO: float = 0.62
+# starting value, cap, and weight of each reform lever in the lift between the two. The starting value
+# is read from budget_fr_sim_test (Patrick, 2026-12-25: 0.72, OECD ratio of France's gains to the US's). No
+# source identifies the cap or the weights: evidence and limits in docs/AI_CAPTURE.md.
+AI_CAPTURE_STATUS_QUO: float = shared_value("ia.captation")
 AI_CAPTURE_CEILING: float = 0.85
 AI_CAPTURE_WEIGHT_DEREG: float = 0.50
 # Unemployment insurance's 0.175 moved to EPL (Patrick, 2026-12-23): no evidence links benefit
@@ -330,9 +348,16 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=PENSION_ALLOWANCE_REMOVAL_MD,
         unit="Md€",
         epistemic_status="sourced",
-        bounds=(4.5, 7.0),
-        source="DGFiP Voies et moyens Tome II (~4,96 Md€ 2025, ~5,3 Md€ 2026)",
-        notes="Évaluation officielle. Ne tient pas compte du plafond de 1 000 € par foyer voté en décembre 2026.",
+        bounds=(3.2, 4.1),
+        source=(
+            "DGFiP Voies et moyens Tome II (~4,96 Md€ 2025, ~5,3 Md€ 2026), moins 1,3 Md€ déjà dans "
+            "la trajectoire sans réforme"
+        ),
+        notes=(
+            "Le projet de budget 2027 plafonnait l'abattement à 3 000 € par foyer. La prévision de la "
+            "Commission en tient compte : 1,2 à 1,4 Md€ par an, selon la presse. La loi adoptée "
+            "retient 1 000 € : à revoir avec la prochaine prévision."
+        ),
     ),
     ParameterEntry(
         id="are_yield",
@@ -487,16 +512,20 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="ir_behavioural_erosion",
         category="behavioural",
-        label="Optimisation et report d'impôt sur l'IR, hors effet sur la croissance",
+        label="Impôt sur le revenu : part du rendement qui échappe à l'impôt",
         value=IR_BEHAVIOURAL_EROSION_SHARE,
         unit="part du flux",
         epistemic_status="sourced",
-        bounds=(0.0, 0.22),
-        source="Calcul sur budget_fr_sim_test : comp.theta.ir, offre.ir.*, comp.recup.ir",
+        bounds=(0.03, 0.20),
+        source=(
+            "budget_fr_sim_test comp.theta.ir (décision de Patrick, 24 décembre 2026) ; étude dans "
+            "docs/INCOME_TAX_RESPONSE.md"
+        ),
         notes=(
-            "Réponse totale 0,35, moins 0,22 d'activité réelle (comptée dans les effets sur le "
-            "PIB), dont 20 % récupérés sur d'autres impôts : 0,11. Remplace 0,20, qui citait par "
-            "erreur ce taux de récupération. Symétrique ; aucun paquet publié n'utilise ce levier."
+            "Net des 20 % récupérés sur d'autres impôts. Même part pour une hausse et une baisse, "
+            "quand tous les taux varient ensemble ; pour la seule tranche à 45 %, environ 35 %. Le "
+            "travail en moins est compté à part, dans les effets sur le PIB. Aucun paquet publié "
+            "n'utilise ce levier."
         ),
     ),
     ParameterEntry(
@@ -548,9 +577,10 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         bounds=(0.0, 0.03),
         source="Neisser (2021), tableau 8 ; budget_fr_sim_test comp.theta.csg (part non réelle)",
         notes=(
-            "Réponse totale 0,034, moins 0,022 de travail en moins (compté dans les effets sur le "
-            "PIB) : 0,012. Remplace 0,03, qui comptait ce travail deux fois. Bornes : 0 si toute "
-            "la réponse vient du travail, environ 0,03 si aucune part n'en vient. "
+            "Réponse totale 0,034, moins 0,031 de travail en moins (compté dans les effets sur le "
+            "PIB) : 0,003. Remplace 0,012 depuis le 2026-12-25, car l'effet sur le PIB est plus "
+            "fort. Bornes : 0 si toute la réponse vient du travail, environ 0,03 si aucune part "
+            "n'en vient. "
             "Avec le coût de croissance haut (bande prudente, scénario très pessimiste), le calcul "
             "donnerait 0 : la perte y est donc un peu surestimée."
         ),
@@ -606,7 +636,24 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         epistemic_status="sourced",
         bounds=(0.20, 0.50),
         source="DG Trésor / Bach et al. (2019) évaluation PFU",
-        notes="Érosion appliquée aux hausses du PFU.",
+        notes="Part d'une hausse perdue parce que moins de dividendes sont versés. Pour une baisse : voir la ligne suivante.",
+    ),
+    ParameterEntry(
+        id="pfu_cut_return",
+        category="behavioural",
+        label="Dividendes versés en plus après une baisse du PFU",
+        value=PFU_CUT_ASYMMETRY,
+        unit="part de ce qu'une hausse ferait perdre",
+        epistemic_status="sourced",
+        bounds=shared_range("comp.pfu.asym_baisse"),
+        source=(
+            "budget_fr_sim_test comp.pfu.asym_baisse (décision de Patrick, 25 décembre 2026) : les dividendes ont réagi "
+            "deux fois moins à la baisse de 2018 qu'à la hausse de 2013 (élasticités de 2,1 et 4,2)"
+        ),
+        notes=(
+            "Une baisse coûte donc 17,5 % de moins que son montant brut. Vaut 0 dans le scénario très pessimiste. "
+            "Aucun paquet publié n'utilise ce levier."
+        ),
     ),
     ParameterEntry(
         id="age_erosion_share",
@@ -633,13 +680,17 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ParameterEntry(
         id="tier3_ondam_pp",
         category="tier3",
-        label="Sensibilité ONDAM T3 (#21)",
+        label="Dépenses de santé : 1 % de moins que la trajectoire (#21)",
         value=TIER3_ONDAM_MD_PER_PP,
-        unit="Md€/pp",
+        unit="Md€ par %",
         epistemic_status="assumption",
-        bounds=(4.5, 7.0),
-        source="PLFSS masse ONDAM (~265 Md€) + hypothèse de réalisation normative",
-        notes="Comptée à 50 % dans le scénario très pessimiste, à 0 % dans sa variante sans économies.",
+        bounds=(2.65 * SHARED_YIELD_TO_2026, TIER3_ONDAM_MD_PER_PP),
+        source=(
+            "1 % des dépenses publiques de santé : 267,6 Md€ en 2025 (Insee), lu dans le fichier "
+            "partagé du simulateur budgétaire ; bas : 1 % de l'ONDAM (environ 265 Md€)"
+        ),
+        notes="Remplace 6,0, plus du double de 1 % de la dépense, que la source citée ne justifiait pas. Que l'économie soit"
+        " réalisable reste une hypothèse. Comptée à 50 % dans le scénario très pessimiste, à 0 % dans sa variante sans économies.",
     ),
     ParameterEntry(
         id="tier3_regalien_ed_unit",
@@ -692,8 +743,9 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "(0,15 à 0,40), Elminejad et al. (2023)"
         ),
         notes=(
-            "Une hausse abaisse le PIB. Compté depuis le 2026-12-23, y compris quand la CSG "
-            "finance une baisse d'impôt."
+            "Une hausse abaisse le PIB, y compris quand la CSG finance une baisse d'impôt. "
+            "Remplace 0,24 depuis le 2026-12-25 : un salarié perd tout le point de CSG sur son "
+            "salaire, même si 30 % de la recette vient des retraités et du capital."
         ),
     ),
     ParameterEntry(
@@ -919,6 +971,94 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes="Borne empirique signalée au-delà de 200 % du PIB ; pas de plafond TPI automatique.",
     ),
     ParameterEntry(
+        id="base_rate_new_debt",
+        category="sovereign_risk",
+        label="Taux des nouveaux emprunts avant la prime",
+        value=shared_value("dette.taux_base"),
+        unit="%",
+        epistemic_status="sourced",
+        bounds=shared_range("dette.taux_base"),
+        source="AFT, émissions 2026 (3,71 %) ; marchés mi-décembre (4,2 % environ)",
+        notes="Fourchette sourcée, valeur centrale choisie le 24 décembre 2026.",
+    ),
+    ParameterEntry(
+        id="risk_premium_start",
+        category="sovereign_risk",
+        label="Dette à partir de laquelle la prime commence",
+        value=shared_value("dette.seuil_prime"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="En dessous, aucune prime ni remise.",
+    ),
+    ParameterEntry(
+        id="risk_premium_slope_credible",
+        category="sovereign_risk",
+        label="Pente de la prime pour une réforme crédible",
+        value=shared_value("dette.beta_credible"),
+        unit="pb / pt dette",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Bande prudente : sans cette remise, le déficit 2056 de la variante chilienne passerait de 5,0 à 6,3 % du PIB.",
+    ),
+    ParameterEntry(
+        id="credible_debt_cut_min",
+        category="sovereign_risk",
+        label="Baisse de dette qui rend une réforme crédible",
+        value=shared_value("dette.credit.baisse_min"),
+        unit="pts de PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Dette moyenne 2027–2056, calculée sans prime.",
+    ),
+    ParameterEntry(
+        id="panic_start",
+        category="sovereign_risk",
+        label="Panique des marchés : dette à partir de laquelle la prime accélère",
+        value=shared_value("dette.panique.seuil"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Ne sert qu'à la seconde date de crise et à la ligne « panique ».",
+    ),
+    ParameterEntry(
+        id="panic_slope",
+        category="sovereign_risk",
+        label="Panique des marchés : pente de la prime",
+        value=shared_value("dette.panique.beta"),
+        unit="pb / pt dette",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="5 pb pour une réforme crédible.",
+    ),
+    ParameterEntry(
+        id="restructuring_debt",
+        category="sovereign_risk",
+        label="Restructuration forcée : niveau de dette",
+        value=shared_value("dette.restructuration.dette"),
+        unit="% PIB",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Le modèle ne donne plus de chiffre de dette après cette date.",
+    ),
+    ParameterEntry(
+        id="restructuring_rate",
+        category="sovereign_risk",
+        label="Restructuration forcée : taux des nouveaux emprunts",
+        value=shared_value("dette.restructuration.taux"),
+        unit="%",
+        epistemic_status="assumption",
+        bounds=None,
+        source="Choix commun aux trois modèles (docs/RISK_PREMIUM.md)",
+        notes="Atteint seulement en cas de panique des marchés dans les scénarios publiés.",
+    ),
+    ParameterEntry(
         id="empirical_debt_range_max",
         category="sovereign_risk",
         label="Seuil de domaine empirique dette / PIB",
@@ -935,18 +1075,18 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         label="Captation des gains de l'IA sans réforme (Φ)",
         value=AI_CAPTURE_STATUS_QUO,
         unit="part du gain frontière",
-        epistemic_status="assumption",
-        bounds=(0.50, 0.83),
+        epistemic_status="sourced",
+        bounds=shared_range("ia.captation"),
         source=(
-            "Aucune source ne donne ce chiffre. Repère : OCDE (Filippucci et al. 2025), adoption "
-            "de l'IA en 2034 de 15–50 % en France, Italie, Japon contre 30–60 % aux États-Unis, "
-            "Canada, Royaume-Uni, Allemagne"
+            "OCDE (Filippucci, Gal, Laengle et Schief, 2025) : gains annuels de productivité dus à l'IA "
+            "en France, rapportés à ceux des États-Unis, 0,717 / 0,993 point si l'adoption est moyenne. "
+            "Valeurs mesurées sur la figure 2 de la note SUERF n° 1283 ; budget_fr_sim_test ia.captation"
         ),
         notes=(
-            "Bornes : rapport des bas (15/30) et des hauts (50/60) de fourchette. S'applique aussi "
-            "au statu quo. Pèse surtout sur l'écart avec le statu quo : sur ces bornes, l'écart de "
-            "dette 2056 entre le choc d'offre et le statu quo varie de 17 points de PIB, contre 7,5 "
-            "entre les options « sans effet » et « poids relevés » (bande centrale)."
+            "Bornes : adoption lente (0,253 / 0,410) et rapide (1,051 / 1,282). S'applique aussi "
+            "au statu quo. Le calcul suppose que la trajectoire des gains est celle du pays le plus avancé. "
+            "Sa valeur centrale vient en partie d'estimations pour l'Europe : l'écart avec les États-Unis est "
+            "peut-être compté deux fois, et les gains centraux sont peut-être trop bas."
         ),
     ),
     ParameterEntry(
@@ -963,7 +1103,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         ),
         notes=(
             "Un plafond, pas une cible : avec les poids centraux, les leviers atteignent au plus "
-            "0,81. Le FMI ne donne pas le chiffre de 0,85 ; bornes conventionnelles, au-dessus de "
+            "0,83. Le FMI ne donne pas le chiffre de 0,85 ; bornes conventionnelles, au-dessus de "
             "celles de la valeur sans réforme."
         ),
     ),

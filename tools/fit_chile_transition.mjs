@@ -53,7 +53,8 @@ const S0_irDeduction = 0
 const whole = run('chili_finance', { S0_irDeduction, fiscalTransferMode: 'none' })
 const chile = run('chili_finance', { S0_irDeduction, fiscalTransferMode: 'full', transferByYear })
 
-// Same growth rates as macro/pensions.py: 2.0 % inflation, wages +0.7 %, GDP +1.1 %
+// CapiModel's growth rates: 2.0 % inflation, wages +0.7 %, GDP +1.1 %. The ratios are shares of the diverted
+// contributions; macro/pensions.py applies them to its own, slower GDP
 const diverted = (year) => 440 * 1.027 ** (year - 2026) * 0.81
 const equinoxeHere = (year) => equinoxe * Math.min((year - 2026) / 10, 1) * 1.031 ** (year - 2026)
 

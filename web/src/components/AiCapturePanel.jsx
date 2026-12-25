@@ -3,7 +3,7 @@
 // option. Hidden when no lever of the scenario moves the capture rate (all options identical).
 
 import DocLink from './DocLink.jsx'
-import { BAND_LABELS, fmt, fmtDebt, yearOf } from '../format.js'
+import { BAND_LABELS, crisisYears, fmt, fmtDebt, yearOf } from '../format.js'
 
 export default function AiCapturePanel({ sensitivity, labels, defaultOption, band }) {
   if (!sensitivity || !labels) return null
@@ -21,7 +21,7 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
       </p>
       <div className="table-scroll">
         <table className="reference-table">
-          <caption>Bande {BAND_LABELS[band] ?? band}, IA active, financement par emprunt</caption>
+          <caption>Bande {BAND_LABELS[band] ?? band}, gains de l&apos;IA comptés, financement par emprunt</caption>
           <thead>
             <tr>
               <th scope="col">Effet supposé des réformes</th>
@@ -31,6 +31,7 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
               <th scope="col">Dette 2040, % PIB</th>
               <th scope="col">Dette 2056, % PIB</th>
               <th scope="col">Dette stabilisée</th>
+              <th scope="col">Restructuration forcée</th>
             </tr>
           </thead>
           <tbody>
@@ -46,9 +47,10 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
                   <td>{fmt(100 * s.capture_rate, 0)} %</td>
                   <td>{fmt(s.ai_gain_2040_pct, 2)}</td>
                   <td>{fmt(y40?.balance_pct_gdp, 2)}</td>
-                  <td>{fmt(y40?.debt_pct_gdp)}</td>
-                  <td>{fmtDebt(yearOf(s, 2056))}</td>
+                  <td>{fmtDebt(y40, s)}</td>
+                  <td>{fmtDebt(yearOf(s, 2056), s)}</td>
                   <td>{typeof s.is_solvent_2056 === 'boolean' ? (s.is_solvent_2056 ? 'oui' : 'non') : '–'}</td>
+                  <td>{crisisYears(s)}</td>
                 </tr>
               )
             })}
@@ -61,7 +63,8 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
         causalité). Pour l&apos;énergie et les permis, le poids le plus élevé du modèle, nous
         n&apos;avons trouvé aucune étude directe. L&apos;assurance chômage n&apos;a plus de poids, faute
         d&apos;étude reliant l&apos;indemnisation à l&apos;adoption de l&apos;IA. La part captée sans réforme
-        (62 %) est aussi une hypothèse ; elle pèse surtout sur l&apos;écart avec le statu quo. « Dette
+        (72 %) est le rapport entre les gains attendus en France et aux États-Unis, calculé à partir
+        d&apos;un graphique de l&apos;OCDE (62 à 82 %) ; elle pèse surtout sur l&apos;écart avec le statu quo. « Dette
         stabilisée » : déficit ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Voir{' '}
         <DocLink file="AI_CAPTURE.md" />.
       </small>
