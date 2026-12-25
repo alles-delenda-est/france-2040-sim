@@ -7,6 +7,7 @@ from france_2040.parameters import (
     CAPITAL_INCOME_SHARE_TOP_0_1,
     CAPITAL_INCOME_TOTAL_MEUR,
     IFI_YIELD_TARGET_MEUR,
+    WAGE_SHARE_TOP_0_1,
 )
 
 from .base import CalibrationTables
@@ -45,6 +46,7 @@ class PublishedTablesAdapter:
             macro_targets_2026={
                 "menages_total": float(N_HOUSEHOLDS),
                 "salaires_declares_meur": 1_045_000.0,
+                "salaires_part_top_0_1": WAGE_SHARE_TOP_0_1,
                 "pensions_brutes_meur": 435_000.0,
                 "sol_menages_meur": 4_221_000.0,
                 # Rental income declared on income-tax returns (revenus 2023): ~30 Md EUR NET

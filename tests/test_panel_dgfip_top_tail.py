@@ -19,6 +19,7 @@ import pytest
 from france_2040.adapters import PublishedTablesAdapter
 from france_2040.panel.generator import (
     _calibrate_capital_income,
+    _compress_top_wages,
     _split_real_estate_and_financial_wealth,
     build_synthetic_panel,
 )
@@ -65,6 +66,59 @@ def test_capital_income_matches_dgfip_total_and_concentration(panel):
     assert 1.0e6 < np.sum(w[top] * cap[top]) / np.sum(w[top]) < 1.35e6
     bottom = below < 0.90
     assert np.sum(w[bottom] * cap[bottom]) / np.sum(w[bottom]) < 300.0
+
+
+def _wage_shares_by_own_rank(wages, weights):
+    m = wages > 0.0
+    o = np.argsort(-wages[m], kind="mergesort")
+    w, mass = weights[m][o], (weights[m] * wages[m])[o]
+    pop, cum = np.cumsum(w) / w.sum(), np.cumsum(mass) / mass.sum()
+    return {top: float(np.interp(top, pop, cum)) for top in (0.001, 0.01, 0.10)}
+
+
+def test_wage_concentration_matches_insee(panel):
+    """Insee, France portrait social 2025, figure 5: in 2022 the top 0.1 % of employees receive
+    1.9 % of the wage bill (the target) and the top 1 % receive 6.9 % (not targeted: a check).
+    Before: 3.3 % and 9.7 %."""
+    w, wages = panel.weights, panel.salaire_brut
+    shares = _wage_shares_by_own_rank(wages, w)
+    assert shares[0.001] == pytest.approx(TARGETS["salaires_part_top_0_1"], abs=0.0005)
+    assert shares[0.01] == pytest.approx(0.069, abs=0.004)
+    assert float(np.sum(w * wages)) / 1e6 == pytest.approx(
+        TARGETS["salaires_declares_meur"], rel=1e-3
+    )
+    # Second check, from DGFiP (IRCOM, 2024 incomes): the richest 31,700 tax households declare
+    # about 0.37 M EUR of wages and 0.12 of professional profits each; 0.6-0.65 gross in 2026.
+    top = _gross_income_fractile(panel) >= 0.999
+    assert 0.5e6 < np.sum(w[top] * wages[top]) / np.sum(w[top]) < 0.75e6
+
+
+def test_wage_compression_worked_example_and_bad_inputs():
+    """| wage (threshold 100) | exponent 0.5       |
+    |----------------------|--------------------|
+    | 50, 100              | unchanged          |
+    | 400                  | 100 x 4^0.5 = 200  |
+    """
+    rng = np.random.default_rng(0)
+    wages, w = rng.pareto(2.0, 50_000) + 1.0, np.ones(50_000)
+    before = _wage_shares_by_own_rank(wages, w)[0.001]
+    out = _compress_top_wages(wages, w, top_0_1_share=0.6 * before)
+    assert _wage_shares_by_own_rank(out, w)[0.001] == pytest.approx(0.6 * before, rel=1e-3)
+    assert np.sum(w * out) == pytest.approx(np.sum(w * wages))  # same wage bill
+    assert np.array_equal(np.argsort(out), np.argsort(wages))  # same order
+    low = wages < np.quantile(wages, 0.9)  # below the threshold: all scaled by one factor
+    assert np.ptp(out[low] / wages[low]) < 1e-12
+    # Zero wages (pensioners, inactive) stay at zero and are not counted as earners.
+    padded = _compress_top_wages(
+        np.r_[wages, np.zeros(9)], np.ones(50_009), top_0_1_share=0.6 * before
+    )
+    assert np.allclose(padded[:-9], out) and not np.any(padded[-9:])
+    with pytest.raises(ValueError, match="below the share"):  # it only lowers the top share
+        _compress_top_wages(wages, w, top_0_1_share=1.5 * before)
+    with pytest.raises(ValueError, match="cannot reach"):
+        _compress_top_wages(wages, w, top_0_1_share=0.0011)
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        _compress_top_wages(np.r_[wages[:-1], np.nan], w, top_0_1_share=0.6 * before)
 
 
 def test_capital_income_calibration_rejects_bad_inputs():

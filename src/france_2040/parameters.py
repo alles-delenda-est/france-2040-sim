@@ -226,6 +226,9 @@ IFI_YIELD_TARGET_MEUR: float = 2_159.0  # DGFiP Statistiques n°33, IFI 2024
 # decision 2026-12-22 (sources in the catalogue entries; other shares in published_tables).
 CAPITAL_INCOME_TOTAL_MEUR: float = 80_000.0
 CAPITAL_INCOME_SHARE_TOP_0_1: float = 0.50
+# Share of all wages (self-employed income included, as in the panel) received by the top 0.1 %
+# of earners: Insee, France portrait social 2025, figure 5 (2022, all employees).
+WAGE_SHARE_TOP_0_1: float = 0.019
 # Household net wealth split between real estate and financial/business assets (Insee HVP 2021
 # & Garbinti-Goupille-Lebret-Piketty 2021): for owners, real-estate share declines smoothly
 # with net wealth W as s_top + (s_mid - s_top) / (1 + W / W_half), keeping both real-estate
@@ -1262,6 +1265,28 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         notes=(
             "Avec P99-P99,9 : 32 %, P90-P99 : 11 %, 90 % du bas : 7 % (classement par revenu "
             "brut du ménage). Le panel en donnait 14 % aux 0,1 % avant la revue."
+        ),
+    ),
+    ParameterEntry(
+        id="part_salaires_top_0_1",
+        category="household_incidence",
+        label="Part des salaires reçue par les 0,1 % de ménages aux plus hauts salaires",
+        value=WAGE_SHARE_TOP_0_1,
+        unit="part",
+        epistemic_status="assumption",
+        bounds=(0.015, 0.023),
+        source=(
+            "Insee, France portrait social 2025, « Très hauts salaires », figure 5 : en 2022, les "
+            "0,1 % de salariés les mieux payés reçoivent 1,9 % de la masse salariale, et les 1 % "
+            "en reçoivent 6,9 %. DGFiP, IRCOM (revenus 2024, tableau national) : salaires par "
+            "tranche de revenu fiscal de référence"
+        ),
+        notes=(
+            "Hypothèse : la concentration mesurée entre salariés vaut entre ménages. Bas : "
+            "salaires et bénéfices professionnels des 31 700 foyers aux plus hauts revenus (IRCOM "
+            "et DGFiP Analyses n°8), environ 1,5 %. Haut : 2,3 % dans le secteur privé en 2017 "
+            "(Insee Première n°1800). Seuls les salaires au-dessus du 95e centile sont resserrés ; "
+            "la masse totale ne change pas. Le panel donnait 3,3 % avant la correction."
         ),
     ),
     ParameterEntry(

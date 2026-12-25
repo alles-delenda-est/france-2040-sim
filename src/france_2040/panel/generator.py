@@ -247,6 +247,49 @@ def _calibrate_capital_income(
     raise RuntimeError("capital income calibration did not converge")
 
 
+# Wages above this percentile of earners are compressed. With it, matching Insee's top 0.1 %
+# share also gives nearly the top 1 % share it reports (7.1 % against 6.9 %).
+_WAGE_COMPRESSION_PERCENTILE = 0.95
+
+
+def _compress_top_wages(
+    wages: np.ndarray, weights: np.ndarray, *, top_0_1_share: float
+) -> np.ndarray:
+    """Wages with the same total, whose top 0.1 % of earners receive ``top_0_1_share``.
+
+    Wages above the 95th percentile t become ``t * (wage / t) ** k`` with 0 < k < 1, then all
+    wages are scaled back to the same total: the ranking does not change, there is no jump at t,
+    and a Pareto tail stays one (index divided by k). k is found by bisection."""
+    if not (np.all(np.isfinite(wages)) and np.all(wages >= 0.0)):
+        raise ValueError("wages must be finite and non-negative")
+    earners = wages > 0.0
+    x, w = wages[earners], weights[earners]
+    if x.size == 0 or not 0.0 < top_0_1_share < 1.0:
+        raise ValueError("wage compression needs earners and a share between 0 and 1")
+    order = np.argsort(x, kind="mergesort")
+    x_up, w_up = x[order], w[order]
+    pop = np.cumsum(w_up) / float(np.sum(w_up))
+    t = float(np.interp(_WAGE_COMPRESSION_PERCENTILE, pop, x_up))
+
+    def compress(v: np.ndarray, k: float) -> np.ndarray:
+        return np.where(v > t, t * (np.maximum(v, t) / t) ** k, v)
+
+    def top_share(k: float) -> float:
+        cum = np.cumsum(w_up * compress(x_up, k))
+        return 1.0 - float(np.interp(0.999, pop, cum / cum[-1]))
+
+    if top_0_1_share > top_share(1.0):
+        raise ValueError("wage target must be below the share before compression")
+    lo, hi = 0.0, 1.0  # the top share rises with k
+    if top_0_1_share < top_share(lo):
+        raise ValueError("wage compression cannot reach so low a top share")
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (lo, mid) if top_share(mid) > top_0_1_share else (mid, hi)
+    out = compress(wages, 0.5 * (lo + hi))
+    return out * (float(np.sum(weights * wages)) / float(np.sum(weights * out)))
+
+
 def _split_real_estate_and_financial_wealth(
     wealth: np.ndarray,
     is_owner: np.ndarray,
@@ -413,6 +456,11 @@ def build_synthetic_panel(
     raw_sal_meur = float(np.sum(w_design * salaire_brut)) / 1e6
     if raw_sal_meur > 0:
         salaire_brut *= tables.macro_targets_2026["salaires_declares_meur"] / raw_sal_meur
+    # Top wages to Insee's concentration (review 2026-12-25: the income tail and the rescaling
+    # above gave the top 0.1 % of earners 3.3 % of wages, against 1.9 %).
+    salaire_brut = _compress_top_wages(
+        salaire_brut, w_design, top_0_1_share=tables.macro_targets_2026["salaires_part_top_0_1"]
+    )
     raw_pen_meur = float(np.sum(w_design * pension_retraite)) / 1e6
     if raw_pen_meur > 0:
         pension_retraite *= tables.macro_targets_2026["pensions_brutes_meur"] / raw_pen_meur

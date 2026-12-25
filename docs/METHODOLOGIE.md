@@ -64,18 +64,18 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 <!-- table:menages -->
 | Groupe | Effet direct | Dont pensions en moins | Long terme, salaires compris |
 |---|---|---|---|
-| D1 | −5,7 % | −0,1 % | −5,5 % |
-| D2 | −6,6 % | −0,2 % | −6,0 % |
+| D1 | −5,6 % | −0,1 % | −5,4 % |
+| D2 | −6,7 % | −0,2 % | −6,2 % |
 | D3 | −6,2 % | −0,2 % | −5,5 % |
-| D4 | −5,8 % | −0,2 % | −5,0 % |
-| D5 | −5,9 % | −0,3 % | −5,1 % |
-| D6 | −6,2 % | −0,5 % | −5,1 % |
-| D7 | −7,1 % | −0,6 % | −6,3 % |
-| D8 | −8,0 % | −1,1 % | −7,3 % |
-| D9 | −8,7 % | −2,2 % | −7,9 % |
-| D10 | −6,9 % | −2,9 % | −6,0 % |
-| 1 % les plus aisés | −2,6 % | −0,8 % | −1,6 % |
-| 0,1 % les plus aisés | −1,1 % | −0,1 % | −0,2 % |
+| D4 | −5,7 % | −0,2 % | −5,0 % |
+| D5 | −6,0 % | −0,4 % | −5,1 % |
+| D6 | −6,2 % | −0,5 % | −5,3 % |
+| D7 | −7,2 % | −0,6 % | −6,4 % |
+| D8 | −7,7 % | −1,2 % | −6,9 % |
+| D9 | −8,6 % | −2,2 % | −7,8 % |
+| D10 | −6,9 % | −2,9 % | −6,1 % |
+| 1 % les plus aisés | −3,3 % | −1,5 % | −2,6 % |
+| 0,1 % les plus aisés | −0,7 % | −0,1 % | −0,1 % |
 <!-- /table:menages -->
 
 L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Les pensions en moins sont comptées après la baisse d'impôt qui les accompagne. Détail : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md). Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
@@ -263,6 +263,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-25 | **Prélèvement forfaitaire sur le capital (PFU) : effet d'une baisse** | Une hausse perd 35 % de son rendement, car moins de dividendes sont versés. Une baisse coûte 17,5 % de moins que son montant brut. Rien ne revient dans le scénario très pessimiste. | Les dividendes ont réagi deux fois moins à la baisse de 2018 qu'à la hausse de 2013. Même règle que notre autre simulateur. Avant, rien ne revenait après une baisse. Aucun paquet publié n'utilise ce levier. | [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md) |
 | 2026-12-25 | **CSG : effet sur le travail** | Un point de CSG en plus abaisse le PIB de 0,50 % à long terme, au lieu de 0,40 : 0,34 par les heures travaillées et 0,16 par les emplois. L'optimisation fiscale passe de 1,2 à 0,3 % du rendement (à confirmer). | Un salarié perd tout le point sur son salaire, même si 30 % de la recette vient des retraités et du capital. Le travail en moins étant davantage compté dans le PIB, il en reste moins à compter en optimisation. Même calcul que notre autre simulateur, sans sa simulation des ménages. Avec la trajectoire par défaut, aucune conclusion ne change : la dette du paquet complet en 2056 passe de 75 à 77 % du PIB, et certaines dates de crise avancent d'un ou deux ans. En revanche, dans le scénario très pessimiste mesuré contre le plan du gouvernement, le paquet complet ne stabilise plus la dette, de peu. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-25 | **Panel de ménages : capital, loyers, IFI et patrimoine (à confirmer)** | Revenus du capital calés sur 80 Md€ (base PFU, 50 % aux 0,1 %), loyers passés au régime réel (30 Md€ nets), IFI calé par tranche (186 094 foyers, 2 159 M€) et patrimoine séparé entre immobilier et financier (asymptote immobilière 20 %). | Le panel portait 266 Md€ de revenus du capital et ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total. Les plus grandes fortunes étant surtout financières, la taxe sur le sol leur prend moins qu'affiché avant : les 0,1 % les plus aisés perdent 1,1 % de leur revenu avec le paquet complet, au lieu de 3,9 %, et gagnent 0,1 % avec « Choc d'offre ». | ce document |
+| 2026-12-25 | **Panel de ménages : plus hauts salaires (à confirmer)** | Les 0,1 % de ménages aux plus hauts salaires reçoivent 1,9 % des salaires, au lieu de 3,3 %. La masse salariale ne change pas. | C'est la part mesurée par l'Insee entre salariés. Les 0,1 % de ménages aux plus hauts revenus gagnaient 1,2 M€ de salaires par an dans le panel, environ le double des données fiscales. Avec le paquet complet, les 1 % les plus aisés perdent maintenant 3,3 % de leur revenu, au lieu de 2,6 %, et les 0,1 % en perdent 0,7 %, au lieu de 1,1 %. | ce document |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -311,6 +312,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Garde numérique d'absorption maximale de rente foncière | 0,92 part de r_land × V0 | 0,8 à 0,95 |
 | Revenus de capitaux mobiliers et plus-values mobilières déclarés (base PFU) | 80 Md€ | 68 à 89 |
 | Part des revenus du capital reçue par les 0,1 % de ménages aux plus hauts revenus | 0,5 part | 0,45 à 0,55 |
+| Part des salaires reçue par les 0,1 % de ménages aux plus hauts salaires | 0,019 part | 0,015 à 0,023 |
 | Part asymptotique de l'immobilier dans le très haut patrimoine net | 0,2 part | 0,15 à 0,3 |
 | Transmission aux salaires d'une baisse de cotisations employeurs (long terme) | 0,5 part de l'économie employeur | 0 à 1 |
 <!-- /table:hypotheses -->
@@ -328,9 +330,9 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **3. Les dates de crise sont des ordres de grandeur.** Elles dépendent de seuils choisis. Avec un taux de 3,75 ou 4,4 % au lieu de 4,0 %, la restructuration sans réforme passe de 2049 à 2050 ou 2047. Le modèle ne simule pas ce que la crise ferait à l'économie, ni une crise politique sans lien avec la dette.
 
-**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées, donc le dernier dixième y récupère trop. Pour Équinoxe 2025, la baisse est répartie entre tranches de pension selon les données de la DREES. En proportion du revenu, le neuvième dixième perd plus que le dernier (−8,7 % contre −6,9 %) ; en euros, le dernier perd bien plus (environ 2 530 € contre 690 € pour Équinoxe 2025). Cet ordre dépend de la part des pensions supérieures à 4 000 € par mois (détail avant recalage du haut de distribution : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md)).
+**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées, donc le dernier dixième y récupère trop. Pour Équinoxe 2025, la baisse est répartie entre tranches de pension selon les données de la DREES. En proportion du revenu, le neuvième dixième perd plus que le dernier (−8,6 % contre −6,9 %) ; en euros, le dernier perd bien plus (environ 2 490 € contre 710 € pour Équinoxe 2025). L'écart dépend de la part des pensions supérieures à 4 000 € par mois ([HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md)).
 
-**5. Le panel de ménages est synthétique.** Les revenus du capital (base PFU, ~80 Md€), les loyers nets (30 Md€ au régime réel), l'IFI (186 094 redevables, 2,2 Md€, calé par tranche) et le partage immobilier/financier du patrimoine sont calés sur la DGFiP et l'Insee. Limites restantes : les plus hauts salaires du panel sont surestimés, environ du double pour les 0,1 % de ménages aux plus hauts revenus (1,2 M€ par ménage), les revenus financiers hors PFU (assurance-vie, PEA, livrets) ne sont pas dans la base de CSG du tableau, qui rapporte environ 14,6 Md€ par point avant baisse de l'impôt sur le revenu, contre 17 au budget. Une partie de l'écart reste inexpliquée. La taxe sur le sol remplace les anciens impôts à recettes égales pour l'ensemble des propriétaires, entreprises comprises : les ménages seuls paient moins (environ 3,6 Md€ dans le panel), et ce que paient les entreprises n'est pas réparti dans le tableau. Cette taxe épargne les fortunes surtout financières : avec « Choc d'offre », les 0,1 % les plus aisés gagnent 0,1 % de revenu.
+**5. Le panel de ménages est synthétique.** Les revenus du capital (base PFU, ~80 Md€), les loyers nets (30 Md€ au régime réel), l'IFI (186 094 redevables, 2,2 Md€, calé par tranche), le partage immobilier/financier du patrimoine et la part des plus hauts salaires sont calés sur la DGFiP et l'Insee. Limites restantes : le panel compte trop peu de retraités (15 millions, contre 17,2 selon la DREES), donc des pensions trop élevées en moyenne ; les revenus financiers hors PFU (assurance-vie, PEA, livrets) ne sont pas dans la base de CSG du tableau, qui rapporte environ 14,6 Md€ par point avant baisse de l'impôt sur le revenu, contre 17 au budget. Une partie de l'écart reste inexpliquée. La taxe sur le sol remplace les anciens impôts à recettes égales pour l'ensemble des propriétaires, entreprises comprises : les ménages seuls paient moins (environ 3,7 Md€ dans le panel), et ce que paient les entreprises n'est pas réparti dans le tableau. Cette taxe épargne les fortunes surtout financières : avec « Choc d'offre », les 0,1 % les plus aisés gagnent 0,1 % de revenu.
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
@@ -344,7 +346,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 - Pour les impôts sur le travail, comparer avec les réactions de l'offre de travail de `policyengine-fr`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
-- Calibrer les plus hauts salaires du panel sur les données fiscales (les revenus du capital, les loyers, l'IFI et le partage immobilier/financier du patrimoine sont calés).
+- Corriger le nombre de retraités du panel, puis la répartition des pensions.
 - Ajouter les tests de résistance de la Commission sur les taux d'intérêt.
 - Vérifications de sources restantes : [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md).
 
