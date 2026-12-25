@@ -76,6 +76,11 @@ gap of 0.9 Md€ is the difference between the two rates.
   nothing. The table spreads the loss, about 12 % of the pensions paid at those ages.
 - **The panel has too many high pensions:** 119 Md€ a year above 4,000 € a month, against 49 in DREES. Bracket totals are
   right, but above 4,000 € each cut is spread over too many people and is less than half its real size for each.
+- **The same excess skews the VAT line of the table.** Pensions and benefits rise with prices after a VAT rise, and the total given
+  back (5.0 Md€ in the full package) is shared in proportion to them. The panel holds about 491 Md€ of such income, too much of it at the
+  top: the top tenth gets back about 570 € a year per household, against 70 € for the bottom tenth. The total is right; the
+  top tenth's share is too high. Housing benefit and the disability allowance (AAH), missing from the panel, would raise the
+  bottom tenth's. PR `#26` changes the largest pensions.
 - **Inside the panel, a pension just above 4,000 € is cut slightly less than one just below:** 20 % × 0.42 = 8.3 %, against
   10 % × 0.88 = 8.8 %. The real rates are 20 and 10 %. Use the table for groups, never for one person.
 - **The ninth tenth loses slightly more than the top tenth, as a share of income.** The top tenth has more income from other

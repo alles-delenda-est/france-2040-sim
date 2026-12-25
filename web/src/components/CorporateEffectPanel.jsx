@@ -59,7 +59,7 @@ export default function CorporateEffectPanel({ sensitivity, labels, defaultOptio
       </div>
       <small className="muted-note">
         {buildUp?.value && (
-          <>L&apos;effet met {buildUp.value} ans à être complet ; le tableau montre ce qui est atteint en 2040. </>
+          <>L&apos;effet commence un an après la réforme et n&apos;est complet qu&apos;au bout de {buildUp.value} ans ; le tableau montre ce qui est atteint en 2040. </>
         )}
         Une hausse coûterait autant de croissance qu&apos;une baisse en rapporte. Le modèle ne distingue pas
         l&apos;impôt sur les sociétés des impôts de production, dont l&apos;effet est encore moins bien connu.
