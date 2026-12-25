@@ -135,14 +135,14 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe 2025 (flagship) | −5.2 % / 133.9 % | −10.9 % / 188.0 % |
-| commission | Chile switch (variant) | −9.0 % / 177.0 % | restructured in 2052 |
-| officiel | Équinoxe 2025 (flagship) | −0.6 % / 92.9 % | −1.4 % / 71.3 % |
-| officiel | Chile switch (variant) | −2.6 % / 127.9 % | −1.5 % / 105.5 % |
+| commission | Équinoxe 2025 (flagship) | −5.6 % / 136.6 % | −12.1 % / 199.1 % |
+| commission | Chile switch (variant) | −9.4 % / 179.9 % | restructured in 2051 |
+| officiel | Équinoxe 2025 (flagship) | −0.9 % / 95.3 % | −1.9 % / 78.0 % |
+| officiel | Chile switch (variant) | −2.9 % / 130.5 % | −2.0 % / 112.7 % |
 <!-- /table:pension-headline -->
 
 **In this case the Chile switch adds 35 to 43 points of GDP of debt by 2040.** In the central band it adds 34 points in 2040 and
-32 in 2056, and the package still stabilises debt. In the prudent band it does so only just: the 2056 deficit is 2.98 % of GDP, for a limit of 3 %, and 4.32 % without the lower premium we assume for a credible reform ([RISK_PREMIUM](RISK_PREMIUM.md)).
+33 in 2056, and the package still stabilises debt. In the prudent band it does not: the 2056 deficit is 5.0 % of GDP, for a limit of 3 %, and 6.3 % without the lower premium we assume for a credible reform ([RISK_PREMIUM](RISK_PREMIUM.md)).
 The flagship uses Équinoxe 2025 alone since 2026-12-18, and **Patrick confirmed that choice on 2026-12-24**. The first reason given, a debt
 never repaid, came from counting the State's share twice and no longer holds. This one does: the switch means a deficit of about 15 % of GDP
 in 2027, and more debt than Équinoxe 2025 alone until 2056 in every band.
@@ -169,7 +169,8 @@ The hump at the start is there because 100 % of contributions are diverted at on
   employment target needs a refit. The simulator's `real_return` bands do not move the Chile
   debt path.
 - **The target reflects CapiModel up to `#78`** (24 Dec 2026). Refit if CapiModel changes further.
-- **Three CapiModel settings carry the result, and are not proven.** Debt of the Chile package in 2056, central band:
+- **Three CapiModel settings carry the result, and are not proven.** Debt of the Chile package in 2056, central band.
+  *Computed on 2026-12-24, before the health-saving correction: "as fitted" is now 97.9 %, with a balance of −0.9 / −5.0 % and stabilised yes / **no**. Read the gaps between rows, not the levels:*
 
   | CapiModel setting | Debt 2056 | Balance 2056, central / prudent | Stabilised, central / prudent |
   |---|---|---|---|
@@ -179,12 +180,11 @@ The hump at the start is there because 100 % of contributions are diverted at on
   | Both | 107.0 % | −5.2 / −8.8 % | **no / no** |
 
 - **"Stabilised" is judged in 2056, three years before two of the levies stop.** That takes about 2 points of GDP off the balance. The central
-  band goes from balance to a deficit of about 2 %. The prudent band goes from −3 % to about −5 %, beyond the limit used here, before the cost of the switch falls further.
+  band goes from a deficit of about 1 % to about 3 %, at the limit used here, before the cost of the switch falls further.
 - **The legal age and indexation levers save on today's pension bill**, but after the switch the State's bill shrinks: by a third in 2056.
   Their savings are too high by perhaps 19 Md€ that year, and almost right before 2045. Not corrected.
 - **The switch still contains a CSG rise on pensions** (5 Md€ a year, about 7 in 2040), because CapiModel's Équinoxe 2025 has one. The
-  flagship's Équinoxe 2025 does not. Without it, central debt in 2056 would be 0.8 point higher, and the prudent band would just miss the limit
-  (deficit of 3.1 %). To decide.
+  flagship's Équinoxe 2025 does not. Without it, central debt in 2056 would be 0.8 point higher. To decide.
 - **Équinoxe 2025 in Chile mode:** CapiModel applies the cuts to legacy pensions, which run off.
   Here they keep growing with GDP. The cost ratio c(year) was fitted with this module's Équinoxe 2025
   included (17.7 Md€ a year), so the switch's *total* is right. The split between

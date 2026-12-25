@@ -90,6 +90,16 @@ def test_age_legal_hausse_vs_baisse_asymmetry():
     assert ratio == pytest.approx(4.95 / 3.90, rel=1e-6)
 
 
+def test_one_percent_of_health_spending_is_one_percent_of_the_budget(panel):
+    """267.6 Md in 2025 x 1.0286 x 1 % = 2.75 Md in 2026 euros, as in the budget simulator."""
+    entry = PARAMETER_BY_ID["tier3_ondam_pp"]
+    assert entry.value == pytest.approx(2.75, abs=0.005)
+    assert entry.bounds[0] <= entry.value <= entry.bounds[1]
+    res = run_simulation(SimulationRequest(levers={"ondam": -4.0}, financement={}), panel=panel)
+    savings = res.tier_breakdown_2040_md["tier3_assumed_savings_md"]  # 2026 euros
+    assert savings == pytest.approx(4 * 2.7525, abs=0.01)
+
+
 def test_tier3_haircut_scales_savings_and_keeps_spending_hikes(panel, reference):
     p = PRESET_BY_ID["paquet_complet_2040"]
     full = run_simulation(
@@ -139,7 +149,7 @@ def test_tier3_haircut_scales_savings_and_keeps_spending_hikes(panel, reference)
     t3_half = half.tier_breakdown_2040_md["tier3_assumed_savings_md"]
     t3_zero = zero.tier_breakdown_2040_md["tier3_assumed_savings_md"]
     assert t3_full > 0.0
-    assert t3_half == pytest.approx(0.5 * t3_full, rel=1e-4)
+    assert t3_half == pytest.approx(0.5 * t3_full, abs=0.01)  # both rounded to 0.01
     assert t3_zero == pytest.approx(0.0, abs=1e-4)
     assert half.apu_rows[-1].debt_md > full.apu_rows[-1].debt_md
     assert zero.apu_rows[-1].debt_md > half.apu_rows[-1].debt_md

@@ -53,24 +53,25 @@ ratio of the low ends is 0.50 and of the high ends 0.83, so 0.62 is plausible bu
 
 ## How much it matters (central band, borrowing)
 
-*Computed on 2026-12-24 with AI gains on and the common no-reform path. The Atlas shows the current figures.*
+*Computed on 2026-12-25 with AI gains on and the common no-reform path. The Atlas shows the current figures.*
 
 | Scenario | Option | Φ | AI gain 2040, % GDP | Debt 2040, % GDP | Debt 2056, % GDP |
 |---|---|---|---|---|---|
-| Supply shock | no effect | 0.62 | 1.80 | 134.4 | 195.9 |
-| | **central** | 0.74 | 2.16 | 132.5 | 188.1 |
-| | high | 0.77 | 2.24 | 132.1 | 186.4 |
-| Full package | no effect | 0.62 | 1.80 | 79.4 | 30.9 |
-| | **central** | 0.79 | 2.30 | 77.3 | 25.1 |
-| | high | 0.83 | 2.40 | 76.9 | 23.9 |
+| Supply shock | no effect | 0.62 | 1.80 | 136.3 | 203.9 |
+| | **central** | 0.74 | 2.16 | 134.4 | 195.8 |
+| | high | 0.77 | 2.24 | 134.0 | 194.2 |
+| Full package | no effect | 0.62 | 1.80 | 84.0 | 43.2 |
+| | **central** | 0.79 | 2.30 | 81.8 | 37.3 |
+| | high | 0.83 | 2.40 | 81.4 | 36.1 |
 
 The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040 debt moves by about 2 points and 2056 debt
 by up to 10. **No conclusion depends on it**, in any band.
 
 **Counting AI gains at all matters more than their size.** They lower the full package's 2040 debt by about 10 points, and the share of the assumed
-savings it needs from 55 to 23 %. They delay the restructuring without reform from 2049 to 2052.
+savings it needs from 63 to 27 %. In the prudent band they decide the verdict: it stabilises debt with them, not without. They delay the restructuring without reform from 2049 to 2052.
 
-**The starting value moves the no-reform path too.** Debt in 2040, central band, % of GDP:
+**The starting value moves the no-reform path too.** Debt in 2040, central band, % of GDP
+(computed on 2026-12-24; the health-saving correction of the next day adds 2 points to the supply shock and 4 to 5 to the packages, and leaves the ranges as they are):
 
 | Result | Starting value 0.50 | 0.62 | 0.83 | Range | Range of the options, no effect to high |
 |---|---|---|---|---|---|

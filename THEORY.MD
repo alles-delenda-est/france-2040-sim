@@ -22,16 +22,14 @@ too small.
 - **Interest is the amplifier, and lenders are the limit.** Deficit → debt → premium → higher rate on all refinanced debt. Above 250 % of
   GDP, or 14.5 % on new debt, the model stops and calls it a forced restructuring: around 2049 without reform, 2044 if markets panic. The
   useful question is therefore not "how much debt in 2056" but "does the crisis come, and when".
-- **Two assumptions carry the flagship.** Its central result (87 % of GDP of debt in 2040, 52 % in 2056) rests on growth effects of the reforms
-  (about 2.4 % of GDP, tax rises deducted) and assumed spending savings. It needs about 55 % of those savings in the central band and
-  94 % in the prudent one. It would stabilise debt without the growth effects if every saving came, but not in the very pessimistic
-  case, even with all of them. So the savings matter most, and the package fails when both disappoint.
+- **Two assumptions carry the flagship.** Its central result (92 % of GDP of debt in 2040, 65 % in 2056) rests on growth effects of the reforms
+  (about 2.4 % of GDP, tax rises deducted) and assumed spending savings. It needs about 63 % of those savings in the central band. In
+  the prudent band all of them are not enough (deficit of 3.5 % in 2056, limit 3 %). Without the growth effects it just misses (3.15 %). So the savings matter most, and the package fails when both disappoint.
 - **AI is not part of the case.** AI gains are an option the reader can add, to the no-reform path and to the packages alike. They
   roughly halve the savings the flagship needs, which is why they must not be there by default.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
   keeps paying legacy pensions. Added to Équinoxe 2025 and borrowed for, it stabilises debt in the central band, but more than 30 points
-  of GDP higher than Équinoxe 2025 alone, and only just in the prudent band, thanks to
-  the lower premium we assume for a credible reform. It works only because levies take back 80 to 92 % of what goes into the funds.
+  of GDP higher than Équinoxe 2025 alone. It does not in the prudent band. It works only because levies take back 80 to 92 % of what goes into the funds.
 - **How the switch is financed changes the macro, not just the label.** Borrowing defers the cost into
   the interest snowball. A tax pays as you go, but at rates never observed (about 45 VAT points or
   19 CSG points in 2027).
@@ -70,6 +68,8 @@ too small.
   households pay 65 % of all VAT, but 76 % of a yield that already leaves out public bodies.
 - **The first reference explosion came from interest** (rate 4.38 % on 3,620 Md€), not from policy. It
   still explodes today, but for a documented reason: r > g with an ageing drift and a debt premium.
+- **A unit can hide a doubled saving (2026-12-25).** The health lever said "%" but was worth 6.0 Md€ for each 1 % of a 268 Md€ budget. Running
+  the same package in `budget_fr_sim_test` exposed it. Corrected to 2.75, it costs the flagship its prudent-band result.
 - **An impossible number is a missing rule (2026-12-24).** The site showed a debt of 264 % of GDP in 2056, and would have shown 370 % once AI gains
   were taken out. Nobody lends at that level. CapiModel already had a rule for it; the three models now share it, and the site gives a year instead.
 - **A comfortable result can rest on a default (2026-12-24).** The site said the flagship needed none of its savings in the central band. That came from

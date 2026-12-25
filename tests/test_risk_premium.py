@@ -185,16 +185,26 @@ def test_credible_means_ten_points_less_debt_without_any_premium(monkeypatch, pa
     assert _credible_flags(monkeypatch, panel, _preset("paquet_complet_2040")) == {True}
 
 
-def test_chile_variant_in_the_prudent_band_needs_the_discount(monkeypatch, panel):
-    """docs/RISK_PREMIUM.md says so. If this changes, so must the text."""
-    request = _preset("paquet_complet_variante_chili", band="prudent")
-    assert run_simulation(request, panel=panel).is_solvent_2056
+def test_prudent_band_verdicts_and_weight_of_the_discount(monkeypatch, panel):
+    """docs/METHODOLOGIE.md and docs/RISK_PREMIUM.md say so. If this changes, so must the texts."""
+
+    def deficit_2056(preset, band, **options):
+        result = run_simulation(_preset(preset, band=band, **options), panel=panel)
+        return -result.apu_rows[-1].maastricht_balance_pct_gdp, result.is_solvent_2056
+
+    flagship, chile = "paquet_complet_2040", "paquet_complet_variante_chili"
+    assert deficit_2056(flagship, "prudent") == (pytest.approx(3.50, abs=0.05), False)
+    assert deficit_2056(chile, "prudent") == (pytest.approx(5.02, abs=0.05), False)
+    assert "En bande prudente, elle ne stabilise pas la dette." in PRESET_BY_ID[chile].tagline
+    for preset in (flagship, chile):
+        for band in ("central", "ambitieux"):
+            assert deficit_2056(preset, band)[1], (preset, band)
+    # Reduced VAT rates pay for the switch: docs/RISK_PREMIUM.md, point 3
+    paid = {"pension_transition_financement": "tva_assiette"}
+    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(4.1, abs=0.05), False)
     monkeypatch.setattr(simulator, "CREDIBLE_DEBT_CUT_PTS", 1e9)
-    without = run_simulation(request, panel=panel)
-    assert not without.is_solvent_2056
-    assert without.apu_rows[-1].maastricht_balance_pct_gdp == pytest.approx(-4.32, abs=0.05)
-    full = run_simulation(_preset("paquet_complet_2040", band="prudent"), panel=panel)
-    assert full.is_solvent_2056
+    assert deficit_2056(chile, "prudent") == (pytest.approx(6.30, abs=0.05), False)
+    assert deficit_2056(chile, "prudent", **paid) == (pytest.approx(5.0, abs=0.05), False)
 
 
 def test_a_restructured_debt_is_never_called_stabilised(monkeypatch, panel):
