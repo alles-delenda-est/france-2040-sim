@@ -71,18 +71,20 @@ Central band. % of GDP.
 | Unemployment insurance | 15 % × 0.032 | +0.48 |
 | Legal age | 2.5 years × 0.50 | +1.25 |
 | Housing, corporate, energy, immigration | 0.40 + 2 × 0.10 + 0.10 + 0.75 × 0.20 | +0.85 |
-| VAT | (3 points + 0.29 to finance the relief) × −0.12 | −0.39 |
+| VAT | (3 points + 0.37 to finance the relief) × −0.12 | −0.40 |
 | CSG | 1.5 points × −0.24 | −0.36 |
-| **Total** | | **+2.56** (before: +4.00) |
+| **Total** | | **+2.55** (before: +4.00) |
 
-Prudent band: +1.65 of gains and −1.19 of costs, so +0.46. Ambitious band: +5.44 and −0.44, so +5.00. Very pessimistic
-case: −1.19.
+Prudent band: +1.65 of gains and −1.21 of costs, so +0.44. Ambitious band: +5.44 and −0.45, so +4.99. Very pessimistic
+case: −1.21.
 
 ## Effect on the results
 
-Commission reference, borrowing, central band unless stated; before = after the correction of benefit savings the same day.
+Commission reference, borrowing, central band unless stated. This is the effect of this change alone, on 2026-12-23: before = after
+the correction of benefit savings the same day. VAT and CSG have been counted net since 2026-12-24, which adds about 2 points to the 2040 debt
+([TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md)).
 
-| | Before | Now |
+| | Before | After |
 |---|---|---|
 | Full package, 2040 debt | 63.7 % | 71.1 % |
 | Full package, 2056 | stabilised, debt repaid | stabilised, 4.2 % |
@@ -91,7 +93,7 @@ Commission reference, borrowing, central band unless stated; before = after the 
 | Share of the savings needed there to stabilise debt | about 56 % | about 74 % |
 | Chile variant, 2056 | 49.5 %, stabilised | 68.8 %, **not stabilised** (debt rises again, by 1.4 point in five years) |
 
-Corporate tax alone, full package, 2040 debt: 71.8 % with 0.04, 71.1 % with 0.10, 70.1 % with 0.20. This does not
+Corporate tax alone, full package, 2040 debt (current model): 73.7 % with 0.04, 73.0 % with 0.10, 72.0 % with 0.20. This does not
 change the package's conclusion. One other result flips: in the ambitious band, the supply shock stabilises debt with 0.20
 (2056: −2.96 %, 102 %) but not with 0.10 (−3.21 %, 105 %) or 0.04. It is a near miss either way.
 
@@ -109,7 +111,6 @@ change the package's conclusion. One other result flips: in the ambitious band, 
 - **Not counted:** any growth effect of the flat tax on capital income, spending cuts (education and health included) or
   employment protection. Employment protection only acts through AI capture.
 - Effects add up; interactions between reforms are ignored. All reach full strength after 8 years.
-- The base taxes are not reduced by the VAT lever's own leakage (item 11 of [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md)).
 
 ## Sources
 

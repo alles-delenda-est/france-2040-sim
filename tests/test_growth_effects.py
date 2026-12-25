@@ -34,13 +34,14 @@ def _run(panel, levers, financement=None, **kw):
 
 # Full package, % of GDP. Example, central band: employer contributions 3.5 pts x 0.18 = 0.63,
 # relief redesign 0.10, unemployment insurance 15 % x 0.032 = 0.48, so 1.21 in all. VAT: 3 points
-# plus 2.14 / 7.5 = 0.285 to finance the relief, x 0.12 = 0.394; CSG 1.5 x 0.24 = 0.36.
+# plus 0.371 to finance the relief (2.14 / 0.77 / 7.5, so that 2.14 is left after fraud and
+# indexation), x 0.12 = 0.404; CSG 1.5 x 0.24 = 0.36.
 WORKED = {
     #                     labour  age   housing corp. energy immig.  VAT + CSG
-    "very pessimistic": (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.194),
-    "prudent": (0.670, 0.75, 0.15, 0.08, 0.0, 0.0, -1.194),
-    "central": (1.210, 1.25, 0.40, 0.20, 0.10, 0.15, -0.754),
-    "ambitieux": (1.950, 1.75, 0.70, 0.40, 0.30, 0.3375, -0.440),
+    "very pessimistic": (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.210),
+    "prudent": (0.670, 0.75, 0.15, 0.08, 0.0, 0.0, -1.210),
+    "central": (1.210, 1.25, 0.40, 0.20, 0.10, 0.15, -0.764),
+    "ambitieux": (1.950, 1.75, 0.70, 0.40, 0.30, 0.3375, -0.446),
 }
 
 
@@ -52,7 +53,7 @@ def test_full_package_worked_example(case):
         growth_effects_pct(
             p.levers,
             "prudent" if worst else case,
-            vat_financing_md=2.14,
+            vat_financing_md=2.14 / 0.77,
             very_pessimistic=worst,
         )
     )
@@ -128,11 +129,12 @@ def test_effects_build_up_over_eight_years(panel):
 
 
 def test_a_cut_financed_by_csg_counts_both_effects(panel):
-    """2 points of employer contributions: +0.36. They cost 14.8 bn, so 0.87 point of CSG: -0.21."""
+    """2 points of employer contributions: +0.36. They cost 14.8 bn, so 14.8 / 0.988 bn of CSG,
+    or 0.88 point: -0.211."""
     res = _run(panel, {"cotis_patronales_delta": -2.0}, {"cotis_patronales_delta": "csg"})
     ch = res.gdp_channels_2040_pct
     assert ch["labour_wedge"] == pytest.approx(0.36)
-    assert ch["household_taxes"] == pytest.approx(-0.24 * 2 * 7.4 / 17.0, abs=1e-3)
+    assert ch["household_taxes"] == pytest.approx(-0.24 * 2 * 7.4 / 0.988 / 17.0, abs=1e-3)
 
 
 @pytest.mark.parametrize(
@@ -193,7 +195,9 @@ def test_transition_taxes_use_the_same_coefficients(panel):
     def sigma(kind, **kw):
         res = _run(panel, p.levers, p.financement, pension_transition_financement=kind, **kw)
         # The transition tax is not counted a second time in the levers' channel
-        assert res.gdp_channels_2040_pct["household_taxes"] > -1.2
+        borrowed = _run(panel, p.levers, p.financement, **kw)
+        levers_only = borrowed.gdp_channels_2040_pct["household_taxes"]
+        assert res.gdp_channels_2040_pct["household_taxes"] == levers_only
         return res.transition_tax["params"]["sigma_gdp_pct_per_pt"]
 
     assert sigma("csg") == pytest.approx(-0.24)

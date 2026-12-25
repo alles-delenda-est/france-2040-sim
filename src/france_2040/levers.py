@@ -131,7 +131,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation.",
+        summary="Décale proportionnellement les taux marginaux de l'IR. Une hausse abaisse le PIB (−0,038 % par % de hausse, valeur centrale) ; 11 % du rendement se perdent en plus en optimisation fiscale.",
         citation="DGFiP IR 2025/2026 ; policyengine_fr make_ir_proportional_reform",
     ),
     LeverSpec(
@@ -165,8 +165,8 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale le taux normal de TVA (20 %), incidence ménages pondérée sur BDF Insee. Une hausse d'un point abaisse le PIB de 0,12 % à long terme (valeur centrale).",
-        citation="Insee BDF ; policyengine_fr make_tva_delta_reform",
+        summary="Décale le taux normal de TVA (20 %), incidence ménages pondérée sur BDF Insee. Compté à 77 % de son rendement : 3 % de fraude, et 20 % reversés l'année suivante, car pensions et prestations suivent les prix. Une hausse d'un point abaisse le PIB de 0,12 % à long terme (valeur centrale).",
+        citation="Insee BDF ; DG Trésor (2025) ; IPP (juin 2025) ; policyengine_fr make_tva_delta_reform",
     ),
     # C. Labour Wedge & Labour Market (5)
     LeverSpec(
@@ -200,7 +200,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         default=0.0,
         supports_financement=True,
         is_financing_only=False,
-        summary="Décale la CSG sur toutes les assiettes. Une hausse d'un point abaisse le PIB de 0,24 % à long terme (valeur centrale).",
+        summary="Décale la CSG sur toutes les assiettes. Compté à 98,8 % de son rendement (1,2 % d'optimisation fiscale). Une hausse d'un point abaisse le PIB de 0,24 % à long terme (valeur centrale).",
         citation="policyengine_fr make_csg_all_bases_delta_reform",
     ),
     LeverSpec(

@@ -56,6 +56,7 @@ from france_2040.macro.risk_premium import (
 from france_2040.macro.tax_financing import (
     TAX_KINDS,
     incidence_by_decile,
+    net_share,
     params_for,
     project_tax_financing,
 )
@@ -163,6 +164,9 @@ def reference_key(req: SimulationRequest) -> tuple[object, ...]:
     )
 
 
+_TAX_KIND_OF_LEVER = {"tva_normal": "tva", "csg_activite_delta": "csg"}
+
+
 def _estimate_lever_impacts_2026_md(
     levers: dict[str, float],
     financement: dict[str, FinancementMode],
@@ -240,10 +244,6 @@ def _estimate_lever_impacts_2026_md(
     )
     # Behavioural erosion on the age lever (-20% of its savings) is applied year by year in
     # run_simulation from the pension module's age component, so it follows the same ramp.
-    tier2_fiscal = {
-        "behavioural_erosion": behav_leak,
-    }
-
     # Explicit financement rule for every tax cut
     tva_fund_needed = 0.0
     csg_fund_needed = 0.0
@@ -257,6 +257,8 @@ def _estimate_lever_impacts_2026_md(
         cost = max(0.0, -static_by_lever.get(lid, 0.0))
         if cost <= 0.0:
             continue
+        if lid in _TAX_KIND_OF_LEVER:  # a VAT or CSG cut costs less than its gross yield
+            cost *= net_share(_TAX_KIND_OF_LEVER[lid])
         mode = financement.get(lid, "deficit")
         if mode == "tva":
             tva_fund_needed += cost
@@ -271,9 +273,23 @@ def _estimate_lever_impacts_2026_md(
     dep_fund_covered = min(dep_fund_requested, max(0.0, total_dep_savings))
     lvt_state = compute_incremental_lvt_state(lvt_fund_needed, cap_rate=cap_rate)
 
+    # Gross VAT and CSG: the rate is set so that what is left after leakage and indexation covers
+    # the cost, as for the Chile transition (macro/tax_financing.py)
+    vat_financing_md = tva_fund_needed / net_share("tva")
+    csg_financing_md = csg_fund_needed / net_share("csg")
+    gross_vat = static_by_lever["tva_normal"] + vat_financing_md
+    gross_csg = static_by_lever["csg_activite_delta"] + csg_financing_md
+    vat, csg = params_for("tva"), params_for("csg")
+    tier2_fiscal = {
+        "behavioural_erosion": behav_leak,
+        "tax_leakage": -gross_vat * vat.leakage_share - gross_csg * csg.leakage_share,
+        # Pensions and benefits follow prices: from the year after the VAT rise
+        "vat_indexation": -gross_vat * vat.indexation_clawback_share,
+    }
+
     financement_flows = {
-        "tva": tva_fund_needed,
-        "csg": csg_fund_needed,
+        "tva": vat_financing_md,
+        "csg": csg_financing_md,
         "lvt_incremental": lvt_state.net_yield_md,
         # `depenses` is already inside tier3_by_lever (no double-counting); unfinanced excess stays deficit
         "depenses_covered_check": dep_fund_covered,
@@ -284,8 +300,8 @@ def _estimate_lever_impacts_2026_md(
         growth_effects_pct(
             levers,
             band,
-            vat_financing_md=tva_fund_needed,
-            csg_financing_md=csg_fund_needed,
+            vat_financing_md=vat_financing_md,
+            csg_financing_md=csg_financing_md,
             very_pessimistic=sigma_zero_floor,
             corporate_effect=corporate_effect,
         )
@@ -424,6 +440,7 @@ def run_simulation(
 
         # 2026 is initial year (reforms act from 2027, age_legal from 2028)
         ramp = 0.0 if idx == 0 else min(1.0, idx / 4.0)
+        ramp_last_year = 0.0 if idx == 0 else min(1.0, (idx - 1) / 4.0)
         ramp_t3 = 0.0 if idx == 0 else min(1.0, idx / 6.0)
         ramp_sup = 0.0 if idx == 0 else min(1.0, idx / 8.0)
 
@@ -455,6 +472,10 @@ def run_simulation(
         tax_erosion_y = (
             0.0 if tax_years is None else tax_years[idx].leakage_md + tax_years[idx].clawback_md
         )
+        # Same for the VAT and CSG levers and for the VAT or CSG that finances a tax cut
+        tax_erosion_y -= (
+            tier2_fiscal["tax_leakage"] * ramp + tier2_fiscal["vat_indexation"] * ramp_last_year
+        ) * gdp_scale
         tax_supply_y = 0.0 if tax_years is None else tax_years[idx].supply_gdp_pct
         non_demand_series.append(transition_y + sweep_y)
         pension_tax_series.append(fin_y_pension)
@@ -595,7 +616,7 @@ def run_simulation(
         "tier1_statutory_md": round(total_t1_full + total_fin_full, 2),
         "tier2_macro_md": round(
             pension_reform_series[idx_2040] / gdp_scale_2040
-            + total_behav_full
+            + sum(tier2_fiscal.values())
             - AGE_EROSION_SHARE * pension_summary.rows[idx_2040].age_effect_md / gdp_scale_2040
             + row_2040.cause_supply_vs_ref_md / gdp_scale_2040,
             2,

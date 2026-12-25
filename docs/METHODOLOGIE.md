@@ -18,10 +18,10 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Paquet | Central, 2040 | Central, 2056 | Très pessimiste, 2056 | Très pessimiste sans économies, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
 | Statu quo | −8,2 % / 155,1 % | −18,8 % / 263,5 % | −25,1 % / 313,2 % | −25,1 % / 313,2 % | non / non |
-| Consolidation classique | −5,9 % / 137,3 % | −10,8 % / 190,1 % | −18,0 % / 256,6 % | −20,9 % / 280,2 % | non / non |
-| Choc d'offre + Réforme de l'État | −4,9 % / 129,5 % | −8,2 % / 163,5 % | −20,9 % / 280,5 % | −25,7 % / 318,3 % | non / non |
-| Paquet complet France 2040 | +2,3 % / 71,1 % | +3,5 % / 4,2 % | −5,3 % / 131,8 % | −11,8 % / 200,1 % | oui / non |
-| Paquet complet — variante bascule chilienne | −0,2 % / 109,7 % | −2,8 % / 68,8 % | −19,3 % / 252,7 % | −32,1 % / 353,7 % | non / non |
+| Consolidation classique | −6,0 % / 138,4 % | −11,2 % / 194,0 % | −18,6 % / 261,4 % | −21,5 % / 285,4 % | non / non |
+| Choc d'offre + Réforme de l'État | −4,9 % / 129,5 % | −8,2 % / 163,6 % | −20,9 % / 280,7 % | −25,7 % / 318,4 % | non / non |
+| Paquet complet France 2040 | +2,1 % / 73,0 % | +3,2 % / 9,0 % | −5,9 % / 139,1 % | −12,7 % / 209,2 % | oui / non |
+| Paquet complet — variante bascule chilienne | −0,5 % / 111,8 % | −3,1 % / 74,2 % | −20,5 % / 263,4 % | −34,0 % / 367,4 % | non / non |
 <!-- /table:resultats -->
 
 - **Central** : hypothèses centrales, avec les gains de l'IA.
@@ -30,13 +30,13 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 - **Dette stabilisée** : déficit d'au plus 3 % du PIB en 2056, et dette de 2056 au plus 0,5 point au-dessus de celle de 2051. Ce n'est pas un test de soutenabilité à long terme.
 
 Ce qu'il faut en retenir :
-- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (89 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 131 % ou 122 %).
-- En bande prudente, il la stabilise aussi, à condition qu'environ 40 % des économies supposées se réalisent.
-- Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 74 % de ces économies se réalisent.
-- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+1,4 point en cinq ans).
+- En bande centrale, le paquet complet stabilise la dette, même sans aucune économie de dépenses (94 % du PIB en 2056). Ce résultat repose alors sur la croissance : sans l'effet des réformes, ou sans l'IA, la dette n'est plus stabilisée (environ 138 % ou 128 %).
+- En bande prudente, il la stabilise aussi, à condition qu'environ 45 % des économies supposées se réalisent.
+- Dans le scénario très pessimiste, qui compte la moitié des économies supposées, **il ne la stabilise pas**. Il faudrait qu'environ 80 % de ces économies se réalisent.
+- La bascule chilienne, ajoutée à Équinoxe et financée par l'emprunt, **ne stabilise pas la dette en bande centrale** : elle recommence à monter avant 2056 (+2,3 points en cinq ans).
 - Sans réforme, la dette dépasse 200 % du PIB. À ce niveau, les taux d'intérêt du modèle sont extrapolés hors des données observées.
 
-*(Seuils calculés le 23 décembre 2026.)*
+*(Seuils calculés le 24 décembre 2026.)*
 
 ### Effet sur les ménages (paquet complet, bande centrale)
 
@@ -48,17 +48,17 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 | Groupe | Effet direct | Dont pensions en moins | Long terme, salaires compris |
 |---|---|---|---|
 | D1 | −5,3 % | −0,1 % | −5,1 % |
-| D2 | −5,3 % | −0,2 % | −4,8 % |
-| D3 | −5,4 % | −0,2 % | −4,7 % |
+| D2 | −5,4 % | −0,2 % | −4,8 % |
+| D3 | −5,4 % | −0,2 % | −4,8 % |
 | D4 | −4,9 % | −0,2 % | −4,2 % |
 | D5 | −5,4 % | −0,4 % | −4,5 % |
 | D6 | −6,1 % | −0,5 % | −5,2 % |
-| D7 | −6,8 % | −0,8 % | −6,1 % |
-| D8 | −7,2 % | −1,0 % | −6,5 % |
-| D9 | −8,2 % | −1,5 % | −7,5 % |
+| D7 | −6,9 % | −0,8 % | −6,2 % |
+| D8 | −7,3 % | −1,0 % | −6,5 % |
+| D9 | −8,2 % | −1,5 % | −7,6 % |
 | D10 | −8,5 % | −3,0 % | −7,7 % |
-| 1 % les plus aisés | −6,4 % | −2,1 % | −5,7 % |
-| 0,1 % les plus aisés | −4,0 % | −0,6 % | −3,3 % |
+| 1 % les plus aisés | −6,5 % | −2,1 % | −5,7 % |
+| 0,1 % les plus aisés | −4,1 % | −0,6 % | −3,3 % |
 <!-- /table:menages -->
 
 L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Les pensions en moins sont comptées après la baisse d'impôt qui les accompagne. Détail : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md). Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
@@ -81,6 +81,8 @@ Chaque paquet est comparé à une trajectoire calculée avec **les mêmes hypoth
 
 Les réformes commencent en 2027. Elles atteignent leur plein effet en 4 ans pour les impôts, 6 ans pour les économies de dépenses, 8 ans pour la croissance et 10 ans pour Équinoxe. Chaque baisse d'impôt indique son financement : dette, TVA, CSG, taxe sur le sol ou économies de dépenses.
 
+**La TVA et la CSG sont comptées nettes, partout où elles servent.** Une hausse de TVA perd 3 % de son rendement en fraude. Elle fait aussi monter les prix : l'année suivante, les pensions et prestations indexées reprennent 20 % du rendement (l'Institut des politiques publiques trouve 21 % ; nous retenons une fourchette de 15 à 25 %). Un point de TVA rapporte donc environ 5,8 Md€, et non 7,5. Une hausse de CSG perd 1,2 % en optimisation fiscale ; le travail en moins est déjà compté dans la croissance. Quand la TVA ou la CSG finance une autre mesure, son taux est fixé pour en couvrir tout le coût après ces pertes. Détail : [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md).
+
 ### 3.3 Les comptes publics
 
 Chaque année, de 2026 à 2056 :
@@ -101,8 +103,8 @@ Effet sur le PIB en 2040, en %, bande centrale :
 | Statu quo | 0,00 | 0,00 | +1,80 |
 | Consolidation classique | 0,00 | −0,30 | +1,80 |
 | Choc d'offre + Réforme de l'État | +1,51 | −0,01 | +2,16 |
-| Paquet complet France 2040 | +3,31 | −0,75 | +2,30 |
-| Paquet complet — variante bascule chilienne | +3,31 | −0,75 | +2,30 |
+| Paquet complet France 2040 | +3,31 | −0,76 | +2,30 |
+| Paquet complet — variante bascule chilienne | +3,31 | −0,76 | +2,30 |
 <!-- /table:croissance -->
 
 - **Réformes.** Chaque levier a un effet bas, central et haut, atteint en 8 ans. Une hausse de TVA, de CSG, d'impôt sur le revenu, de cotisations ou d'impôt sur les sociétés coûte autant de croissance qu'une baisse en rapporte, y compris quand la TVA ou la CSG finance une autre mesure. La taxe sur le sol fait exception (section 7). La bande prudente retient les gains bas et les coûts hauts ; la bande ambitieuse, l'inverse. Détail et calculs : [GROWTH_EFFECTS](GROWTH_EFFECTS.md).
@@ -173,10 +175,11 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 | 2026-12-23 | **Économies sur les pensions et le chômage** | Comptées après les impôts perdus : 20 % en moins en général, 38 % en moins sur les pensions élevées que vise Équinoxe. | Une pension plus basse paie moins d'impôt sur le revenu et de CSG. Le modèle comptait l'économie brute, ce qui avantageait le paquet complet d'environ 11 Md€ par an. | ce document |
 | 2026-12-23 | **Effets des réformes sur la croissance** | Un effet bas, central et haut par réforme, avec sa source. Les hausses de TVA, de CSG et d'impôt sur le revenu freinent la croissance. | Les anciennes valeurs n'étaient pas documentées, et seules les baisses d'impôt comptaient. Logement, énergie et immigration restent des hypothèses. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-23 | **Impôt sur les sociétés et croissance** | +0,10 % de PIB par point de baisse, au lieu de 0,20. L'Atlas montre aussi 0,04 et 0,20. | 0,20 est le haut de la fourchette retenue : la baisse se paierait entièrement elle-même. | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) |
-| 2026-12-23 | **Optimisation de l'impôt sur le revenu (à confirmer)** | 11 % d'une hausse est perdue en optimisation, au lieu de 20 %. | L'ancienne valeur citait par erreur un autre paramètre. L'effet sur l'activité est maintenant compté dans la croissance. Aucun paquet publié n'utilise ce levier. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
+| 2026-12-23 | **Optimisation de l'impôt sur le revenu (à confirmer)** | 11 % d'une hausse est perdue en optimisation fiscale, au lieu de 20 %. | L'ancienne valeur citait par erreur un autre paramètre. L'effet sur l'activité est maintenant compté dans la croissance. Aucun paquet publié n'utilise ce levier. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-23 | **Pensions dans le tableau des ménages** | Le tableau compte maintenant les baisses de pensions d'Équinoxe et le recul de l'âge légal, après la baisse d'impôt qui les accompagne. | Sans elles, il sous-estimait les pertes des retraités aux pensions élevées. Les salaires gagnés en travaillant plus longtemps ne sont pas comptés. | [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) |
 | 2026-12-23 | **Scénario très pessimiste** | L'ancien « plancher prudent » compte maintenant le coût des hausses de TVA, de CSG et d'impôt sur le revenu pour la croissance, et change de nom. | Il ne retient aucun gain, compte ces coûts au plus haut et la moitié des économies : c'est un cas très défavorable, pas une hypothèse prudente. | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) |
 | 2026-12-23 | **Part des gains de l'IA captée sans réforme** | Reste à 62 %. Laisser le lecteur la faire varier est reporté. | Elle pèse surtout sur l'écart avec le statu quo, mais la changer modifie tous les chiffres publiés. | [AI_CAPTURE](AI_CAPTURE.md) |
+| 2026-12-24 | **Rendement net de la TVA et de la CSG** | Une hausse de TVA perd 3 % en fraude, puis 20 % l'année suivante, car pensions et prestations suivent les prix. Une hausse de CSG perd 1,2 % en optimisation fiscale, au lieu de 3 % (à confirmer). | Le modèle déduisait déjà ces pertes pour la bascule chilienne, mais pas pour les autres hausses. L'Institut des politiques publiques trouve 21 % pour l'indexation. Pour la CSG, l'ancienne valeur comptait deux fois le travail en moins. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -220,9 +223,9 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 7. Limites à connaître avant de citer un chiffre
 
-**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 85 % du PIB au lieu de 71 %.
-- **Trois valeurs sont surtout des hypothèses** : permis de construire (transposé du Royaume-Uni), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 75 %.
-- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 70 à 72 %.
+**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 87 % du PIB au lieu de 73 %.
+- **Trois valeurs sont surtout des hypothèses** : permis de construire (transposé du Royaume-Uni), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 77 %.
+- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 72 à 74 %.
 - **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 31 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
@@ -230,7 +233,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **3. La prime de risque est progressive.** Une crise de confiance serait plus brutale. Le modèle n'en simule pas.
 
-**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Le panel compte aussi trop de pensions élevées : le total des réductions d'Équinoxe est juste, mais il est réparti sur trop de personnes. Deux autres répartitions, tirées de CapiModel, encadrent celle du tableau : avec l'une, le neuvième dixième est le plus touché (−9,0 % contre −8,0 % pour le dernier) ; avec l'autre, c'est le dernier (−8,5 % contre −8,0 %).
+**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il a deux défauts : la TVA payée par les ménages est trop basse d'environ 14 %, et la hausse des pensions et prestations qui suit celle des prix n'est pas comptée. Ces deux erreurs se compensent en partie, sauf pour les retraités, dont la perte est surestimée. Le panel compte aussi trop de pensions élevées : le total des réductions d'Équinoxe est juste, mais il est réparti sur trop de personnes. Deux autres répartitions, tirées de CapiModel, encadrent celle du tableau : avec l'une, le neuvième dixième est le plus touché (−9,0 % contre −8,0 % pour le dernier) ; avec l'autre, c'est le dernier (−8,5 % contre −8,1 %).
 
 **5. Le panel de ménages est synthétique.** Il compte trop peu de redevables de l'IFI, et trop riches : l'effet de sa suppression est surestimé en haut de la distribution. Une correction est en préparation.
 
