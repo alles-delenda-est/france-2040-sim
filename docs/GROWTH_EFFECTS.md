@@ -193,7 +193,7 @@ changes a conclusion.
 
 ## Choices and limits
 
-- **Income tax: avoidance is now 11 % of the yield, not 20 %. Patrick to confirm.** The catalogue cited the wrong parameter: the 20 % in
+- **Income tax: avoidance is now 11 % of the yield, not 20 %. Patrick to confirm.** Review and proposal (10 %, range 3 to 20 %): [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md). The catalogue cited the wrong parameter: the 20 % in
   `budget_fr_sim_test` is the share of avoided tax that other taxes recover. Total response 0.35, minus 0.22 of real
   activity (now a growth cost), leaves 0.13, of which 20 % is recovered. Range: 0 to 0.22, from the low and high cases of the same engine. No
   published package uses this lever.
