@@ -63,7 +63,8 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
         causalité). Pour l&apos;énergie et les permis, le poids le plus élevé du modèle, nous
         n&apos;avons trouvé aucune étude directe. L&apos;assurance chômage n&apos;a plus de poids, faute
         d&apos;étude reliant l&apos;indemnisation à l&apos;adoption de l&apos;IA. La part captée sans réforme
-        (62 %) est aussi une hypothèse ; elle pèse surtout sur l&apos;écart avec le statu quo. « Dette
+        (72 %) est le rapport entre les gains attendus en France et aux États-Unis, calculé à partir
+        d&apos;un graphique de l&apos;OCDE (62 à 82 %) ; elle pèse surtout sur l&apos;écart avec le statu quo. « Dette
         stabilisée » : déficit ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Voir{' '}
         <DocLink file="AI_CAPTURE.md" />.
       </small>
