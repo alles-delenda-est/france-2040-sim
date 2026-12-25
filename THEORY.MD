@@ -113,7 +113,7 @@ too small.
 - **Split real-estate and financial wealth (2026-12-23).** Keying land on `0.46 * wealth_eur` gave the
   top 0.1 % ~80 % real estate. A declining real-estate share (`s_re = 0.20 + 0.55 / (1 + W / 3 M€)` for
   owners) cuts top-0.1 % land from ~7.7 to ~3.2 M€ and reveals a mild regressive tilt at the very top,
-  shows that swapping property taxes for a land tax favours fortunes held in financial assets, and what the household
+  shows that abolishing the IFI outweighs the land tax for large property owners, and what the household
   table leaves out: company land (the rate is neutral for all owners together) and some income outside the PFU base.
 
 ## Open questions
