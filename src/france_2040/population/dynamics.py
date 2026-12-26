@@ -25,6 +25,7 @@ from .households import (
     Population,
     by_age,
     concat,
+    living_standard_rank,
     new_pension,
     pension_mean_eur,
     set_work,
@@ -39,9 +40,10 @@ class DynamicsSettings:
 
     real_wage_growth: float = 0.007  # a year; the central COR productivity path
     legal_age: float = 64.0  # reached by people retiring from about 2032
-    net_migration: float = T.NET_MIGRATION  # persons a year
-    fertility: float = T.FERTILITY_TOTAL_2028  # children per woman from 2028
-    mortality_fall: float = 0.010  # a year; provisional
+    # Multiples of Insee's central projection (2026): 1.45 children per woman from 2028, 150,000
+    # net arrivals a year, life expectancy of 89.5 (women) and 86.7 (men) in 2070
+    births: float = 1.0
+    migration: float = 1.0
     new_pension_follows_wages: float = 0.5  # share of real wage growth passed on; provisional
 
 
@@ -60,25 +62,17 @@ _BUY_HOME = 0.045  # tenants aged 25 to 60 with some savings
 _SAVING_BY_GROUP = np.array([0.05, 0.12, 0.15, 0.15, 0.15])  # of gross income
 
 
+@lru_cache(maxsize=256)
+def death_rates(women: bool, year: int) -> np.ndarray:
+    """Chance of dying in ``year`` by age reached that year, 0 to 110 (Insee, projections 2026)."""
+    table = T.INSEE[f"deaths_per_100000_{'women' if women else 'men'}"]
+    return np.asarray(table[str(min(year, 2070))]) / 100_000.0
+
+
 @lru_cache(maxsize=2)
-def death_rates(women: bool) -> np.ndarray:
-    """Chance of dying within the year at each age 0 to 110. From 70: log-linear through Ined's
-    rates; below: slope set so that life expectancy is Ined's (2024: men 80.0, women 85.6)."""
-    m = T.value("mortality_women" if women else "mortality_men") / 1000.0
-    age = np.arange(111.0)
-    old = np.exp(np.interp(age, [74.5, 84.0, 93.5], np.log(m)))
-    last = np.log(m[2] / m[1]) / 9.5
-    old = np.where(age > 93.5, m[2] * np.exp(last * (age - 93.5)), old)
-    goal = 85.6 if women else 80.0
-    lo, hi = 0.02, 0.16
-    for _ in range(50):
-        slope = 0.5 * (lo + hi)
-        q = np.where(age < 74.5, m[0] * np.exp(slope * (age - 74.5)), old)
-        q[0] = max(q[0], 0.004)
-        q = np.minimum(1.0 - np.exp(-q), 1.0)
-        expectancy = 0.5 + float(np.sum(np.cumprod(1.0 - q)))
-        lo, hi = (slope, hi) if expectancy < goal else (lo, slope)
-    return q
+def _death_ratios(women: bool) -> np.ndarray:
+    """Deaths of each twentieth of living standards relative to everyone, by age 0 to 104."""
+    return np.asarray(T.INSEE[f"death_ratio_by_twentieth_{'women' if women else 'men'}"])
 
 
 def _happens(p: np.ndarray, weight: np.ndarray, rng: np.random.Generator) -> np.ndarray:
@@ -94,12 +88,35 @@ def _happens(p: np.ndarray, weight: np.ndarray, rng: np.random.Generator) -> np.
     return out.reshape(p.shape)
 
 
-def _dies(
-    age: np.ndarray, woman: np.ndarray, weight: np.ndarray, factor: float, rng: np.random.Generator
-) -> np.ndarray:
-    a = np.clip(age, 0, 110).astype(int)
-    q = np.where(woman, death_rates(True)[a], death_rates(False)[a]) * factor
-    return _happens(np.where(age >= 0, q, 0.0), weight, rng)
+_DEATH_GROUPS = (0, 20, 40, 60, 70, 80, 90)
+
+
+def _who_dies(pop: Population, rng: np.random.Generator) -> tuple[np.ndarray, ...]:
+    """Reference persons, partners and children who die between 1 January of last year and of this
+    one: Insee gives rates by age reached during the year, which is the age on this date. The poor die earlier; within each sex
+    and age group the ratios are rescaled so that the number of deaths is Insee's."""
+    twentieth = np.minimum((20.0 * living_standard_rank(pop)).astype(int), 19)
+    children = pop.children.ravel()
+    age = np.concatenate([pop.age_a, pop.age_b, children]).astype(int)
+    # Sex of children is not modelled: half and half, by slot
+    girl = np.arange(children.size) % 2 == 0
+    woman = np.concatenate([pop.woman_a, pop.woman_b, girl]).astype(bool)
+    slots = np.repeat(np.arange(pop.n), MAX_CHILDREN)
+    row = np.concatenate([np.arange(pop.n), np.arange(pop.n), slots])
+    w, g = pop.weight[row], twentieth[row]
+    a = np.clip(age, 0, 110)
+    p = np.zeros(age.size)
+    for women in (True, False):
+        for lo, hi in zip(_DEATH_GROUPS, (*_DEATH_GROUPS[1:], 200)):
+            m = (woman == women) & (age >= lo) & (age < hi)
+            if not m.any():
+                continue
+            base = death_rates(women, pop.year - 1)[a[m]]
+            chance = base * _death_ratios(women)[g[m], np.minimum(a[m], 104)]
+            p[m] = chance * np.sum(w[m] * base) / np.sum(w[m] * chance)
+    dead = _happens(p, w, rng)
+    n = pop.n
+    return dead[:n], dead[n : 2 * n], dead[2 * n :].reshape(pop.children.shape)
 
 
 _SIDE_FIELDS = (
@@ -123,10 +140,8 @@ def _remove_partner(pop: Population, rows: np.ndarray) -> None:
     pop.unmarried[rows] = pop.unrelated[rows] = False
 
 
-def _deaths(pop: Population, factor: float, rng: np.random.Generator) -> tuple[Population, dict]:
-    a = _dies(pop.age_a, pop.woman_a, pop.weight, factor, rng)
-    b = _dies(pop.age_b, pop.woman_b, pop.weight, factor, rng)
-    kid = _dies(pop.children, np.zeros_like(pop.children, bool), pop.weight, factor, rng)
+def _deaths(pop: Population, rng: np.random.Generator) -> tuple[Population, dict]:
+    a, b, kid = _who_dies(pop, rng)
     n_dead = pop.total(a.astype(float) + b + kid.sum(axis=1))
     pop.children[kid] = NONE
     partner = pop.has_partner
@@ -278,29 +293,38 @@ def _unions(pop: Population, rng: np.random.Generator) -> tuple[Population, floa
     return concat([pop.take(left, w[left]), both]), float(size.sum())
 
 
-def _births(pop: Population, fertility: float, rng: np.random.Generator) -> float:
+_MOTHER_AGES = (15, 25, 30, 35, 40)  # up to 50
+
+
+def _expected_births(pop: Population) -> np.ndarray:
+    """Births by age group of the mother: Insee's rates times the women of the population."""
+    rates = (
+        np.asarray(T.INSEE["births_per_10000_women_15_50"][str(min(pop.year - 1, 2070))]) / 10_000
+    )
+    ages, women, w = pop.ages_and_weights()
+    fertile = (ages >= 15) & (ages <= 50)
+    # Half of the young adults living with their parents are women
+    women = np.where(np.isnan(women), 0.5, women)[fertile]
+    by_age_of_mother = np.bincount(ages[fertile] - 15, w[fertile] * women, 36) * rates
+    # Insee counts an outflow of 41,000 children under one a year: it is taken off births
+    by_age_of_mother *= 1.0 + T.INSEE["net_migration"][0] / by_age_of_mother.sum()
+    return np.add.reduceat(by_age_of_mother, np.array(_MOTHER_AGES) - 15)
+
+
+def _births(pop: Population, scale: float, rng: np.random.Generator) -> float:
     mother = np.where(pop.woman_a, pop.age_a, np.where(pop.woman_b, pop.age_b, NONE))
     couple = pop.has_partner & ~pop.unrelated
-    starts = (15, 25, 30, 35, 40, 50)
-    rates = np.append(T.value("fertility_pct") / 100.0, 0.0) * fertility / T.FERTILITY_TOTAL_2025
-    group = np.where(mother >= 15, np.searchsorted(starts, mother, side="right") - 1, -1)
-    ages, women, w = pop.ages_and_weights()
-    # Women still living with their parents count in the published rates but have few children
-    at_home = np.isnan(women)
-    size = np.array(
-        [
-            np.sum((w * np.where(at_home, 0.5, women))[(ages >= lo) & (ages < hi)])
-            for lo, hi in zip(starts, (*starts[1:], 200))
-        ]
-    )
+    group = np.searchsorted(_MOTHER_AGES, mother, side="right") - 1
+    group = np.where((mother >= 15) & (mother <= 50), group, -1)
+    expected = _expected_births(pop) * scale
     n_children = pop.n_children
     chance = np.where(couple, 1.0, 0.18) * np.array([1.0, 1.1, 0.75, 0.25, 0.15, 0.0])[n_children]
     p = np.zeros(pop.n)
-    for g in range(len(starts) - 1):
+    for g, births in enumerate(expected):
         m = group == g
         mass = float(np.sum(pop.weight[m] * chance[m]))
         if mass > 0.0:
-            p[m] = np.minimum(chance[m] * rates[g] * size[g] / mass, 0.6)
+            p[m] = np.minimum(chance[m] * births / mass, 0.6)
     rows = np.flatnonzero(_happens(p, pop.weight, rng))
     slot = np.argmin(pop.children[rows], axis=1)
     pop.children[rows, slot] = 0
@@ -309,21 +333,30 @@ def _births(pop: Population, fertility: float, rng: np.random.Generator) -> floa
     return float(np.sum(pop.weight[rows]))
 
 
-def _arrivals(pop: Population, persons: float, rng: np.random.Generator) -> Population:
-    """Net migration as new households aged 20 to 44, like resident ones but with little wealth."""
+_ARRIVALS = 60  # records a year
+
+
+def _arrivals(pop: Population, scale: float, rng: np.random.Generator) -> Population:
+    """Net migration as new households, with little wealth. Reference persons have the ages at
+    which Insee's balance is positive; departures of young adults are netted off."""
+    balance = np.asarray(T.INSEE["net_migration"], dtype=float)
+    persons = scale * balance[1:].sum()
     if persons <= 0.0:
         return pop
-    young = np.flatnonzero((pop.age_a >= 20) & (pop.age_a < 45))
-    p = pop.weight[young] / pop.weight[young].sum()
-    rows = rng.choice(young, size=40, p=p)
+    by_group = np.maximum(np.add.reduceat(balance[20:60], np.arange(0, 40, 5)), 0.0)
+    group = np.where((pop.age_a >= 20) & (pop.age_a < 60), (pop.age_a - 20) // 5, -1)
+    here = np.bincount(group[group >= 0], pop.weight[group >= 0], 8)
+    p = np.where(group >= 0, pop.weight * (by_group / here)[group], 0.0)
+    rows = rng.choice(pop.n, size=_ARRIVALS, p=p / p.sum())
     new = pop.take(rows)
-    new.weight = np.full(40, persons / float(new.persons.sum()))
+    new.children[new.children == 0] = 1
+    new.weight = np.full(_ARRIVALS, persons / float(new.persons.sum()))
     for s in ("a", "b"):
-        setattr(new, f"skill_{s}", rng.standard_normal(40) - 0.2)
-        setattr(new, f"luck_{s}", rng.standard_normal(40))
-    new.wealth = np.full(40, 5_000.0)
-    new.owner = np.zeros(40, bool)
-    new.property_share, new.rent_yield = np.zeros(40), np.zeros(40)
+        setattr(new, f"skill_{s}", rng.standard_normal(_ARRIVALS) - 0.2)
+        setattr(new, f"luck_{s}", rng.standard_normal(_ARRIVALS))
+    new.wealth = np.full(_ARRIVALS, 5_000.0)
+    new.owner = np.zeros(_ARRIVALS, bool)
+    new.property_share, new.rent_yield = np.zeros(_ARRIVALS), np.zeros(_ARRIVALS)
     return concat([pop, new])
 
 
@@ -440,13 +473,12 @@ def step_year(
         setattr(pop, f, np.where(x >= 0, x + 1, NONE))
     pop.children = np.where(pop.children >= 0, pop.children + 1, NONE)
     t = pop.year - START_YEAR
-    pop, events = _deaths(pop, (1.0 - settings.mortality_fall) ** t, rng)
+    pop, events = _deaths(pop, rng)
     pop = _children_leave(pop, rng)
     pop, events["separations"] = _separations(pop, rng)
     pop, events["unions"] = _unions(pop, rng)
-    path = np.interp(pop.year, [2025, 2028], [T.FERTILITY_TOTAL_2025, settings.fertility])
-    events["naissances"] = _births(pop, float(path), rng)
-    pop = _arrivals(pop, settings.net_migration, rng)
+    events["naissances"] = _births(pop, settings.births, rng)
+    pop = _arrivals(pop, settings.migration, rng)
     _traits(pop, rng)
     _retire(pop, settings, rng)
     growth = (1.0 + settings.real_wage_growth) ** t

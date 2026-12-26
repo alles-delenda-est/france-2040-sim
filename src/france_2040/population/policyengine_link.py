@@ -50,9 +50,7 @@ def to_arrays(pop: Population) -> SimpleNamespace:
     capital = TO_LAW_YEAR * pop.capital_income
     other = np.minimum(pop.rents / _RENT_YIELD, 0.9 * pop.property_value)
     main = np.maximum(pop.property_value - other, 0.0)
-    n_children = pop.n_children
-    under14 = np.sum(child & (pop.children < 14), axis=1)
-    uc = 1.0 + 0.5 * (partner + n_children - under14) + 0.3 * under14
+    uc = pop.uc
     ff_hh = np.concatenate([hh, np.flatnonzero(apart), rows[child_own]]).astype(np.int32)
     first = np.arange(n_ff) < n
 

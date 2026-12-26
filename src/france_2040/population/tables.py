@@ -6,7 +6,9 @@ by the published table named. Amounts are uprated to 2026 where stated.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from importlib import resources
 
 import numpy as np
 
@@ -32,52 +34,54 @@ AGE_BANDS: tuple[tuple[int, int], ...] = (
     (65, 79),
     (80, 100),
 )
-_MEN5 = "Insee, recensement 2022, tableau MEN5, France métropolitaine (8569236)"
-_MEN5_TODO = "à remplacer par les lignes « couple » de MEN5 (Insee 8569236)"
+
+# Insee's tables, imported by ``import_insee.py`` (addresses and checksums are in the file)
+INSEE: dict = json.loads(
+    (resources.files("france_2040") / "data" / "insee-demography.json").read_text("utf-8")
+)
+OLDEST = 105
+
+
+def insee_population(year: int, women: bool | None = None) -> np.ndarray:
+    """People at each age 0 to 105 on 1 January: projections 2026, central case."""
+    f, m = (np.asarray(INSEE[f"population_{s}"][str(year)]) for s in ("women", "men"))
+    return f + m if women is None else f if women else m
+
+
+def households_2026() -> dict[str, np.ndarray]:
+    """Households by type and age band: 2023 census rates applied to the 2026 population."""
+    bands = [
+        (15 if i == 0 else lo, OLDEST if hi == 100 else hi) for i, (lo, hi) in enumerate(AGE_BANDS)
+    ]
+    then, now = insee_population(2023), insee_population(2026)
+    growth = np.array([now[lo : hi + 1].sum() / then[lo : hi + 1].sum() for lo, hi in bands])
+    counts = INSEE["households_2023_by_age"]
+    return {k: np.asarray(v[: len(bands)]) * growth for k, v in counts.items()}
+
+
+# Children at home by age (0-2, 3-5, 6-17, 18-24, 25-39, 40 and over)
+CHILD_AGES: tuple[tuple[int, int], ...] = ((0, 2), (3, 5), (6, 17), (18, 24), (25, 39), (40, 105))
+
+
+def children_at_home_2026() -> np.ndarray:
+    then, now = insee_population(2023), insee_population(2026)
+    n = np.asarray(INSEE["children_at_home_2023_thousands"]) * 1000.0
+    return n * [now[a : b + 1].sum() / then[a : b + 1].sum() for a, b in CHILD_AGES]
+
 
 TABLES: dict[str, Table] = {
-    # Households by type, % of all households: alone, couple without child, couple with
-    # children, single parent, other
-    "types_pct": _t([38.1, 25.1, 23.8, 9.5, 3.5], "sourced", "Insee, recensement 2021"),
-    "alone_by_age": _t(
-        [278_804, 832_695, 2_091_747, 1_983_690, 1_948_422, 2_805_858, 1_708_361],
-        "sourced",
-        _MEN5,
-    ),
-    "men_alone_by_age": _t(
-        [127_271, 402_900, 1_230_967, 1_193_944, 883_252, 929_492, 374_830],
-        "sourced",
-        "Insee, recensement 2022, tableau MEN6, France métropolitaine (8569238)",
-    ),
-    "single_parents_by_age": _t(
-        [20_985, 82_548, 794_818, 1_443_848, 427_553, 73_455, 74_794], "sourced", _MEN5
-    ),
-    "couples_by_age_pct": _t(
-        [0.1, 1.4, 19.5, 28.5, 20.0, 24.3, 6.2],
-        "provisional",
-        f"forme tirée de quatre zones publiées par Insee ; {_MEN5_TODO}",
-    ),
     "couples_with_children_by_age": _t(
         [0.20, 0.25, 0.69, 0.84, 0.40, 0.08, 0.05],
         "provisional",
-        f"calé sur le total de 23,8 % des ménages ; {_MEN5_TODO}",
+        "part des couples ayant un enfant au foyer selon l'âge ; le total (Insee, FAM1 2023) et "
+        "l'âge des enfants (Insee, 2381504) sont respectés",
     ),
-    # People living in ordinary households, millions, by five-year age group (0-4 ... 90 and over)
-    "people_by_age_m": _t(
-        [
-            *(3.4, 3.7, 4.0, 4.2, 3.8, 3.7, 3.8, 4.1, 4.25, 4.25),
-            *(4.25, 4.35, 4.3, 3.95, 3.6, 3.3, 2.1, 1.15, 0.55),
-        ],
+    # Who does not live in a household we describe (care homes, student residences, relatives
+    # living with a family), relative weight by age: under 18, 18, 25, 40, 65, 80, 85, 90
+    "outside_by_age": _t(
+        [0.3, 2.0, 1.0, 0.7, 0.8, 2.0, 4.0, 9.0],
         "provisional",
-        "arrondi d'une simulation 2026 de Destinie 2 (code publié par l'Insee), 0-4 ans et 80 ans "
-        "et plus corrigés ; à remplacer par la pyramide des âges Insee au 1er janvier 2026",
-    ),
-    # Number of children at home (1, 2, 3, 4) in couples with children, then single parents
-    "children_couples": _t(
-        [0.38, 0.42, 0.15, 0.05], "provisional", "à remplacer par Insee, tableaux FAM"
-    ),
-    "children_single_parents": _t(
-        [0.56, 0.31, 0.10, 0.03], "provisional", "à remplacer par Insee, tableaux FAM"
+        "profil estimé ; son niveau est déduit des totaux de l'Insee (environ 4 % des personnes)",
     ),
     # Home ownership (%) by age: under 25, 25-29, 30-39, 40-49, 50-59, 60-69, 70-79, 80+
     "owners_pct": _t(
@@ -128,23 +132,9 @@ TABLES: dict[str, Table] = {
         "sourced",
         "Insee, enquête Histoire de vie et patrimoine 2023-2024 (8672665)",
     ),
-    # Deaths per 1,000 people a year at 70-79, 80-89 and 90+: men, women
-    "mortality_men": _t([26.6, 76.0, 233.6], "sourced", "Ined, taux de mortalité 2023"),
-    "mortality_women": _t([14.1, 50.5, 187.5], "sourced", "Ined, taux de mortalité 2023"),
-    # Births per 100 women: 15-24, 25-29, 30-34, 35-39, 40-49
-    "fertility_pct": _t(
-        [1.9, 8.2, 10.8, 6.9, 0.75],
-        "sourced",
-        "Insee, bilan démographique 2025 : 25-29, 30-34 et total de 1,56 ; les trois autres "
-        "groupes sont nos estimations, compatibles avec ce total",
-    ),
 }
 
-SEPARATIONS_PER_YEAR = 0.03  # Insee, trois études régionales 2014-2020 : environ 3 % des couples
 UNMARRIED_SHARE = 0.17  # Insee, Bretagne et Provence 2014-2020 : couples en union libre
-NET_MIGRATION = 176_000.0  # Insee, solde retenu pour 2023-2025 (projections 2026)
-FERTILITY_TOTAL_2025 = 1.56
-FERTILITY_TOTAL_2028 = 1.45  # Insee, projections de population 2026, hypothèse centrale
 
 # Wages: shares of the wage bill received by the top 1 % and top 0.1 % of employees (Insee 2022)
 WAGE_SHARE_TOP_1 = 0.069
@@ -152,6 +142,14 @@ WAGE_SHARE_TOP_0_1 = 0.019
 # Pensions: people with a pension of their own living in France, and mean by sex (DREES)
 PENSIONERS_IN_FRANCE = 16_400_000.0
 PENSION_WOMEN_TO_MEN = 1_306.0 / 2_089.0
+
+
+def mix_of_children(kind: str) -> np.ndarray:
+    """Shares of families with 1, 2, 3 and 4 or more children at home (Insee, FAM1 2023). Those
+    whose children are all over 25 count as having one."""
+    older, *n = INSEE["families_2023_by_children_under_25"][kind][:5]
+    out = np.array([older + n[0], *n[1:]])
+    return out / out.sum()
 
 
 def value(name: str) -> np.ndarray:

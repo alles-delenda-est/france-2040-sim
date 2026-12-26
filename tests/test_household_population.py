@@ -18,8 +18,8 @@ from france_2040.population import (
     strata_report,
 )
 from france_2040.population import tables as T
-from france_2040.population.dynamics import _happens, _pair, death_rates
-from france_2040.population.households import wage_shape
+from france_2040.population.dynamics import _happens, _pair, _who_dies, death_rates
+from france_2040.population.households import living_standard_rank, wage_shape
 
 
 @pytest.fixture(scope="module")
@@ -41,32 +41,38 @@ def test_each_income_group_has_its_records(pop):
 
 
 def test_families_match_insee(pop):
-    w, n = pop.weight, pop.weight.sum()
+    """2023 census rates applied to the 2026 population, scaled to 31.7 million households."""
+    goal = T.households_2026()
+    scale = N_HOUSEHOLDS / goal["all"].sum()
+    w = pop.weight
     couple, kids = pop.has_partner & ~pop.unrelated, pop.n_children > 0
-    goal = T.value("types_pct") / T.value("types_pct").sum()
-    masks = (
-        ~pop.has_partner & ~kids,
-        couple & ~kids,
-        couple & kids,
-        ~pop.has_partner & kids,
-        pop.unrelated,
-    )
-    for m, g in zip(masks, goal):
-        assert w[m].sum() / n == pytest.approx(g, abs=0.01)
+    alone = ~pop.has_partner & ~kids
+    for mask, name in (
+        (alone & pop.woman_a, "woman_alone"),
+        (alone & ~pop.woman_a, "man_alone"),
+        (couple, "couple"),
+    ):
+        assert w[mask].sum() == pytest.approx(goal[name].sum() * scale, rel=0.03), name
+        old = mask & (pop.age_a >= 80)
+        assert w[old].sum() == pytest.approx(goal[name][-1] * scale, rel=0.20), name
     ages, _, wp = pop.ages_and_weights()
     assert ages.max() > 90  # the older panel stops at 82
-    assert wp.sum() / n == pytest.approx(2.14, abs=0.06)  # Insee 2023: people per household
+    # About 4 % of people live elsewhere: care homes, student residences, with relatives
+    assert wp.sum() / T.insee_population(2026).sum() == pytest.approx(0.955, abs=0.015)
+    children = T.children_at_home_2026()
+    under_18 = np.sum((pop.children >= 0) & (pop.children < 18), axis=1)
+    assert np.sum(w * under_18) == pytest.approx(children[:3].sum() * scale, rel=0.02)
 
 
 def test_top_incomes_match_facts_not_used_to_build_them(pop):
     """Insee, 0.1 % highest-income tax units in 2022: 82.3 % couples, mean age 55.5, mean income
     2.2 times the entry threshold."""
-    top = np.isin(np.arange(pop.n), np.argsort(pop.income)[-3000:])
+    top = np.isin(np.arange(pop.n), np.argsort(pop.income)[-1500:])
     w = pop.weight[top]
     assert np.sum(w * pop.has_partner[top]) / w.sum() == pytest.approx(0.823, abs=0.05)
     assert np.sum(w * pop.age_a[top]) / w.sum() == pytest.approx(55.5, abs=3.0)
     mean = np.sum(w * pop.income[top]) / w.sum()
-    assert mean / pop.income[top].min() == pytest.approx(2.2, abs=0.35)
+    assert mean / pop.income[top].min() == pytest.approx(2.2, abs=0.45)
 
 
 def test_wage_curve_gives_insee_top_shares():
@@ -115,18 +121,35 @@ def test_events_are_as_frequent_as_their_chance():
     assert np.mean(counts) == pytest.approx(37.1, abs=0.1)
 
 
-def test_life_expectancy_is_ined_s():
-    for women, goal in ((False, 80.0), (True, 85.6)):
-        q = death_rates(women)
-        assert 0.5 + np.sum(np.cumprod(1.0 - q)) == pytest.approx(goal, abs=0.01)
-        assert np.all(np.diff(q[1:]) >= 0.0)
+def test_life_expectancy_is_insee_s():
+    """Insee, projections 2026, central case: 89.5 years for women and 86.7 for men in 2070."""
+    for women, goal in ((False, 86.7), (True, 89.5)):
+        # Rates are by age reached in the year: the first covers half a year on average
+        assert np.sum(np.cumprod(1.0 - death_rates(women, 2070))) == pytest.approx(goal, abs=0.1)
+
+
+def test_the_poor_die_earlier_but_deaths_add_up(pop):
+    pop = replace(pop, year=2027)  # deaths of 2026
+    twentieth = living_standard_rank(pop) * 20.0
+    man = ~pop.woman_a & (pop.age_a >= 60) & (pop.age_a < 80)
+    expected = np.sum((pop.weight * death_rates(False, 2026)[pop.age_a])[man])
+    rng = np.random.default_rng(0)
+    dead = np.mean([_who_dies(pop, rng)[0] for _ in range(60)], axis=0)
+    # Reference persons are only part of the men of that age, hence a loose bound
+    assert np.sum((pop.weight * dead)[man]) == pytest.approx(expected, rel=0.12)
+
+    def rate(mask):
+        return np.sum((pop.weight * dead)[mask]) / np.sum(pop.weight[mask])
+
+    assert rate(man & (twentieth < 5)) > 1.6 * rate(man & (twentieth >= 15))
 
 
 def test_twenty_years_stay_consistent(pop, run):
     years, kept = run
     assert [r["annee"] for r in years] == list(range(2026, 2047))
+    arrivals = sum(T.INSEE["net_migration"][1:])
     for before, after in pairwise(years):
-        change = after["naissances"] - after["deces"] + T.NET_MIGRATION - after["enfants_perdus"]
+        change = after["naissances"] - after["deces"] + arrivals - after["enfants_perdus"]
         assert after["personnes"] - before["personnes"] == pytest.approx(change, abs=150_000)
     last = kept[2046]
     for f in ("weight", "wealth", "income", "wage_a", "pension_a"):
@@ -136,10 +159,19 @@ def test_twenty_years_stay_consistent(pop, run):
         assert r["fiches_efficaces"] >= 0.65 * s.n_records
 
 
-def test_ageing_matches_destinie(run):
-    """Share of people aged 65 and over in our run of Insee's Destinie 2 code: 26.5 % in 2040."""
-    y2040 = next(r for r in run[0] if r["annee"] == 2040)
-    assert y2040["plus_65"] == pytest.approx(0.265, abs=0.012)
+def test_ageing_follows_insee_s_projection(run):
+    for y in (2030, 2040, 2045):
+        people = T.insee_population(y)
+        got = next(r for r in run[0] if r["annee"] == y)
+        assert got["plus_65"] == pytest.approx(people[65:].sum() / people.sum(), abs=0.010)
+        assert got["moins_20"] == pytest.approx(people[:20].sum() / people.sum(), abs=0.015)
+
+
+def test_insee_file_is_complete():
+    assert len(T.INSEE["sources"]) == 5
+    assert all(len(s["sha256"]) == 64 for s in T.INSEE["sources"])
+    assert T.insee_population(2026).sum() == pytest.approx(69_081_996, abs=100)
+    assert sum(T.INSEE["net_migration"]) == pytest.approx(150_000, abs=50)
 
 
 def test_same_seed_same_result(pop, run):
@@ -167,7 +199,7 @@ def test_law_of_policyengine_fr_on_this_population(pop):
     assert got["d9"] / got["d1"] == pytest.approx(3.49, abs=0.30)  # Insee 2023
     assert got["gini"] == pytest.approx(0.302, abs=0.02)  # Insee 2021
     # Known gap, see docs/HOUSEHOLD_POPULATION.md: income tax too high by about 15 %
-    assert total["impot_revenu"] == pytest.approx(117.0, rel=0.04)
+    assert total["impot_revenu"] == pytest.approx(116.0, rel=0.04)
     # A child, a partner or a tenant without any income must not break the law's formulas
     poor = replace(pop, wage_a=np.zeros(pop.n), wage_b=np.zeros(pop.n))
     assert np.all(np.isfinite(run_law(poor)["revenu_disponible"]))

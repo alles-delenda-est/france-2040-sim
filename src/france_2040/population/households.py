@@ -37,9 +37,6 @@ SKILL_IN_WAGE = 0.80  # the rest of the wage rank is luck and job history
 SKILL_IN_WEALTH = 0.45
 SKILL_IN_JOB = 0.35
 SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
-# Gross pay per euro of declared pay: the published total is the declared one. With 1.215, both
-# DGFiP's declared earnings (1,017 Md EUR in 2025) and the CSG on earnings (110.7 Md EUR) are met.
-GROSS_PER_DECLARED_WAGE = 1.215
 # People who work only part of the year, on top of those at work at a given date: without them
 # 28 million people would share the wages that about 32 million declare. Provisional.
 PART_YEAR = 0.11
@@ -106,6 +103,12 @@ class Population:
         return 1 + self.has_partner + self.n_children
 
     @property
+    def uc(self) -> np.ndarray:
+        """Consumption units: 1, plus 0.5 for each other person aged 14 or over, 0.3 below."""
+        young = np.sum((self.children >= 0) & (self.children < 14), axis=1)
+        return 0.5 + 0.5 * (self.persons - young) + 0.3 * young
+
+    @property
     def property_value(self) -> np.ndarray:
         return self.wealth * self.property_share
 
@@ -165,9 +168,15 @@ def concat(parts: Sequence[Population]) -> Population:
     return replace(parts[0], **new)
 
 
+def living_standard_rank(pop: Population) -> np.ndarray:
+    """Share of people whose gross income per consumption unit is lower. Gross income stands in
+    for disposable income, which would need the tax law every year."""
+    return rank(pop.income / pop.uc, pop.weight * pop.persons)
+
+
 def sort_key(pop: Population) -> np.ndarray:
-    """Order that keeps the mix of family types and ages when a group is redrawn."""
-    kind = 2 * pop.has_partner + (pop.n_children > 0)
+    """Order that keeps the mix of family types, sexes and ages when a group is redrawn."""
+    kind = 4 * pop.has_partner + 2 * (pop.n_children > 0) + pop.woman_a
     band = np.minimum(pop.age_a // 10, 9)
     return 100.0 * kind + 10.0 * band + 9.0 * rank(pop.income, pop.weight)
 
@@ -362,33 +371,40 @@ def _children_ages(
 
 
 def _family_pool(n: int, rng: np.random.Generator) -> dict[str, np.ndarray]:
-    share = T.value("types_pct")
-    kind = rng.choice(5, size=n, p=share / share.sum())
-    age = np.empty(n, dtype=np.int64)
-    couples = T.value("couples_by_age_pct")
+    goal = T.households_2026()
+    parents = goal["single_father"] + goal["single_mother"]
+    alone = goal["man_alone"] + goal["woman_alone"]
     with_kids = T.value("couples_with_children_by_age")
-    for k, s in (
-        (_TYPE_ALONE, T.value("alone_by_age")),
-        (_TYPE_COUPLE, couples * (1.0 - with_kids)),
-        (_TYPE_FAMILY, couples * with_kids),
-        (_TYPE_PARENT, T.value("single_parents_by_age")),
-        (_TYPE_OTHER, T.value("alone_by_age")),
-    ):
+    ages = [
+        alone,
+        goal["couple"] * (1.0 - with_kids),
+        goal["couple"] * with_kids,
+        parents,
+        goal["several_people_no_family"],
+    ]
+    totals = np.array([x.sum() for x in ages])
+    kind = rng.choice(5, size=n, p=totals / totals.sum())
+    age = np.empty(n, dtype=np.int64)
+    for k, share in enumerate(ages):
         m = kind == k
-        age[m] = _draw_ages(s, int(m.sum()), rng)
+        age[m] = _draw_ages(share, int(m.sum()), rng)
     band = np.searchsorted([lo for lo, _ in T.AGE_BANDS], age, side="right") - 1
-    men_alone = (T.value("men_alone_by_age") / T.value("alone_by_age"))[band]
     two = np.isin(kind, (_TYPE_COUPLE, _TYPE_FAMILY, _TYPE_OTHER))
-    p_woman = np.select(
-        [kind == _TYPE_ALONE, kind == _TYPE_PARENT], [1.0 - men_alone, 0.82], default=0.35
+    # In couples the man is 2.3 years older on average and the elder is the reference person
+    gap = rng.normal(2.3, 4.0, n)
+    woman_a = np.select(
+        [kind == _TYPE_ALONE, kind == _TYPE_PARENT],
+        [
+            rng.random(n) < (goal["woman_alone"] / alone)[band],
+            rng.random(n) < (goal["single_mother"] / parents)[band],
+        ],
+        default=gap < 0.0,
     )
-    woman_a = rng.random(n) < p_woman
-    gap = np.where(woman_a, 2.3, -2.3) + rng.normal(0.0, 4.0, n)  # men are 2.3 years older
-    age_b = np.where(two, np.clip(np.rint(age + gap), 18, 102), NONE).astype(np.int64)
+    age_b = np.where(two, np.maximum(np.rint(age - np.abs(gap)), 18), NONE).astype(np.int64)
     n_kids = np.zeros(n, dtype=np.int64)
-    for k, name in ((_TYPE_FAMILY, "children_couples"), (_TYPE_PARENT, "children_single_parents")):
+    for k, name in ((_TYPE_FAMILY, "couple_with_children"), (_TYPE_PARENT, "single_parent")):
         m = kind == k
-        n_kids[m] = rng.choice([1, 2, 3, 4], size=int(m.sum()), p=T.value(name))
+        n_kids[m] = rng.choice([1, 2, 3, 4], size=int(m.sum()), p=T.mix_of_children(name))
     mother = np.where(woman_a | (age_b < 0), age, age_b)
     return {
         "age_a": age,
@@ -415,23 +431,59 @@ def _calibrate(w: np.ndarray, x: np.ndarray, goal: np.ndarray) -> np.ndarray:
     raise RuntimeError(f"family tables cannot be matched together (gap {np.max(np.abs(gap)):.3f})")
 
 
+def _people_goal(children: np.ndarray, adults: float) -> np.ndarray:
+    """People aged 20-24, 25-29 ... 90 and over in the households described: Insee's population
+    less those living elsewhere, whose number makes adults and children add up."""
+    people = T.insee_population(START_YEAR)
+    away = by_age(
+        np.arange(people.size), (0, 18, 25, 40, 65, 80, 85, 90), T.value("outside_by_age")
+    )
+    missing = people.sum() - adults - children.sum()
+    here = people * (1.0 - away * missing / float(np.sum(people * away)))
+    starts = np.arange(20, 95, 5)
+    return np.add.reduceat(here, starts)
+
+
 def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
-    """Weights that give Insee's household types, people living alone by age, and age pyramid."""
-    partner, kids = fam["age_b"] >= 0, np.any(fam["children"] >= 0, axis=1)
+    """Weights that give Insee's households by type and age, children by age, and age pyramid."""
+    goal = T.households_2026()
+    scale = N_HOUSEHOLDS / goal["all"].sum()  # 31.97 to 31.7 million
+    partner, kids = fam["age_b"] >= 0, fam["children"] >= 0
+    any_kid, woman = kids.any(axis=1), fam["woman_a"]
     couple = partner & ~fam["unrelated"]
-    alone = ~partner & ~kids
+    alone, parent = ~partner & ~any_kid, ~partner & any_kid
     band = np.searchsorted([lo for lo, _ in T.AGE_BANDS], fam["age_a"], side="right") - 1
-    share = T.value("types_pct") / T.value("types_pct").sum() * N_HOUSEHOLDS
-    by_band = T.value("alone_by_age") / T.value("alone_by_age").sum() * share[0]
-    pyramid = T.value("people_by_age_m") * 1e6
-    top = pyramid.size - 1
+    cols, goals = [], []
+
+    def add(mask: np.ndarray, total: float) -> None:
+        cols.append(mask)
+        goals.append(total * scale)
+
+    parents = goal["single_father"] + goal["single_mother"]
+    for b in range(len(T.AGE_BANDS)):
+        add(alone & woman & (band == b), goal["woman_alone"][b])
+        add(alone & ~woman & (band == b), goal["man_alone"][b])
+        add(couple & (band == b), goal["couple"][b])
+        add(parent & (band == b), parents[b])
+    add(fam["unrelated"], goal["several_people_no_family"].sum())
+    families = T.INSEE["families_2023_by_children_under_25"]
+    share = families["couple_with_children"][5] / (
+        families["couple_with_children"][5] + families["couple_without_child"][5]
+    )
+    n_children = kids.sum(axis=1)
+    mix = T.mix_of_children("couple_with_children") * share * goal["couple"].sum()
+    for k in range(4):
+        add(couple & (n_children == k + 1), mix[k])
+    children = T.children_at_home_2026()
+    for (lo, hi), total in zip(T.CHILD_AGES, children):
+        add(np.sum((fam["children"] >= lo) & (fam["children"] <= hi), axis=1), total)
+    adults = goal["all"].sum() + goal["couple"].sum() + goal["several_people_no_family"].sum()
+    people = _people_goal(children, adults)
     everyone = np.column_stack([fam["age_a"], fam["age_b"], fam["children"]])
-    group = np.where(everyone >= 0, np.minimum(everyone // 5, top), -1)
-    cols = [alone & (band == b) for b in range(len(T.AGE_BANDS))]
-    cols += [couple & ~kids, couple & kids, ~partner & kids, fam["unrelated"]]
-    cols += [np.sum(group == g, axis=1) for g in range(pyramid.size)]
-    x = np.column_stack(cols).astype(np.float64)
-    return _calibrate(w, x, np.concatenate([by_band, share[1:], pyramid]))
+    group = np.where(everyone >= 20, np.minimum((everyone - 20) // 5, people.size - 1), -1)
+    for g, total in enumerate(people):
+        add(np.sum(group == g, axis=1), total)
+    return _calibrate(w, np.column_stack(cols).astype(np.float64), np.array(goals))
 
 
 def _pool(n_candidates: int, n_common: int, rng: np.random.Generator) -> tuple[np.ndarray, ...]:
@@ -505,7 +557,7 @@ def build_population(
     )
     set_work(
         pop,
-        wage_bill_eur=GROSS_PER_DECLARED_WAGE * goal["salaires_declares_meur"] * 1e6,
+        wage_bill_eur=goal["salaires_bruts_meur"] * 1e6,
         mean_wage_eur=None,
     )
     benefits = pop.total(pop.jobless_a + pop.jobless_b)

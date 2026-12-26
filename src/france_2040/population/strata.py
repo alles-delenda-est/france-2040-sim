@@ -29,13 +29,13 @@ class IncomeStratum:
     n_records: int
 
 
-# Patrick, 26 December 2026: about 2,500 records for each of the first four groups. They stop at
-# the top 0.01 % (about 3,200 households), which gets its own, smaller group.
+# Decision of 26 December 2026: as precise at the top as 2,500 records in each of the first four
+# groups, and more than twice as precise on poverty.
 DEFAULT_STRATA: tuple[IncomeStratum, ...] = (
-    IncomeStratum("90 % du bas", 0.0, 0.90, 2_500),
-    IncomeStratum("9 % suivants", 0.90, 0.99, 2_500),
-    IncomeStratum("0,9 % suivants", 0.99, 0.999, 2_500),
-    IncomeStratum("0,09 % suivants", 0.999, 0.9999, 2_500),
+    IncomeStratum("90 % du bas", 0.0, 0.90, 6_000),
+    IncomeStratum("9 % suivants", 0.90, 0.99, 2_000),
+    IncomeStratum("0,9 % suivants", 0.99, 0.999, 1_000),
+    IncomeStratum("0,09 % suivants", 0.999, 0.9999, 1_000),
     IncomeStratum("0,01 % du haut", 0.9999, 1.0, 500),
 )
 
