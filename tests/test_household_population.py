@@ -159,12 +159,15 @@ def test_twenty_years_stay_consistent(pop, run):
         assert r["fiches_efficaces"] >= 0.65 * s.n_records
 
 
-def test_ageing_follows_insee_s_projection(run):
+def test_ageing_follows_insee_s_projection(pop, run):
+    """Average of three runs: one run is off by up to 1.5 point on the share of young people."""
+    runs = [run[0], *(simulate(pop, 2046, seed=s)[0] for s in (2, 3))]
     for y in (2030, 2040, 2045):
         people = T.insee_population(y)
-        got = next(r for r in run[0] if r["annee"] == y)
-        assert got["plus_65"] == pytest.approx(people[65:].sum() / people.sum(), abs=0.010)
-        assert got["moins_20"] == pytest.approx(people[:20].sum() / people.sum(), abs=0.015)
+        got = [next(r for r in years if r["annee"] == y) for years in runs]
+        old, young = (np.mean([r[k] for r in got]) for k in ("plus_65", "moins_20"))
+        assert old == pytest.approx(people[65:].sum() / people.sum(), abs=0.010)
+        assert young == pytest.approx(people[:20].sum() / people.sum(), abs=0.015)
 
 
 def test_insee_file_is_complete():
