@@ -170,6 +170,9 @@ LONE_FATHER = 3.0
 # Share out of work and looking: 14 % against 7 % (Insee Analyses Corse n° 55; Insee Flash
 # Auvergne-Rhône-Alpes n° 164: 13 against 7)
 LONE_PARENT_JOBLESS_RATIO = 1.9
+# Place in the pay ranking, standard deviations: 16 % are in senior jobs against 22 % of other parents
+# (Insee Flash Auvergne-Rhône-Alpes n° 164), the gap between two points of a normal curve
+LONE_PARENT_PAY_SHIFT = -0.22
 
 
 def mix_of_children(kind: str) -> np.ndarray:

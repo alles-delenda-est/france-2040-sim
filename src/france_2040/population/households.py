@@ -263,15 +263,19 @@ def jobless_rate(age: np.ndarray) -> np.ndarray:
     return by_age(age, _JOB_AGES, T.value("unemployed_pct")) / 100.0
 
 
-def single_parent_shift(pop: Population) -> tuple[np.ndarray, np.ndarray]:
-    """Single parents against others of their sex: change in the chance of a job, and by how much to
-    multiply the chance of looking for one."""
+def single_parent_shift(pop: Population) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Single parents against others of their sex: change in the chance of a job, by how much to
+    multiply the chance of looking for one, and shift in the pay ranking."""
     child = pop.children >= 0
     parent = ~pop.has_partner & np.any(child & (pop.children < 25), axis=1)
     small = np.any(child & (pop.children < 6), axis=1)
     woman = pop.woman_a.astype(bool)
     pts = np.where(woman, np.where(small, T.LONE_MOTHER_SMALL_CHILD, T.LONE_MOTHER), T.LONE_FATHER)
-    return np.where(parent, pts / 100.0, 0.0), np.where(parent, T.LONE_PARENT_JOBLESS_RATIO, 1.0)
+    return (
+        np.where(parent, pts / 100.0, 0.0),
+        np.where(parent, T.LONE_PARENT_JOBLESS_RATIO, 1.0),
+        np.where(parent, T.LONE_PARENT_PAY_SHIFT, 0.0),
+    )
 
 
 def wage_rank_score(
@@ -315,7 +319,7 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         job = np.where(age < 60, employment_rate(age, woman), JOB_RATE_NOT_RETIRED_60_PLUS)
         look = np.where(age < 60, jobless_rate(age), JOBLESS_RATE_NOT_RETIRED_60_PLUS)
         if s == "a":
-            shift, ratio = single_parent_shift(pop)
+            shift, ratio, pay = single_parent_shift(pop)
             job = np.clip(job + shift, 0.0, 0.99)
             look = np.minimum(look * ratio, 1.0 - job)
         u = 1.0 - _norm_cdf(getattr(pop, f"work_{s}"))
@@ -325,7 +329,7 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         part &= ~idle
         works = (free & (u < job)) | part
         skill, luck = getattr(pop, f"skill_{s}"), getattr(pop, f"luck_{s}")
-        score = wage_rank_score(age, woman, skill, luck)
+        score = wage_rank_score(age, woman, skill, luck) + (pay if s == "a" else 0.0)
         # Benefit all year for the former, half of the year for those who also work
         chance = np.select(
             [idle, looks, part], [PAID_LONG_TERM, PAID_JOBSEEKERS, PAID_PART_YEAR], default=0.0
