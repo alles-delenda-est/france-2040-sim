@@ -135,7 +135,7 @@ Change in pension spending, points of GDP, average of 129 pairs of runs (standar
 | One year less, here | +0.12 | +0.08 | +0.07 |
 | Destinie (accepted gap) | +0.13 (0.02) | +0.13 (0.02) | +0.09 (0.01) |
 
-These runs predate the pay and pension corrections above. After them, 49 pairs of runs give -2.9, -3.2 and -1.5 Md€ for one more year (standard error 0.5, 0.9 and 1.0): the same conclusion, less precisely.
+These runs predate the pay and pension corrections above. After most of them (before single parents' pay and unemployment benefit were last adjusted), 49 pairs of runs give -2.9, -3.2 and -1.5 Md€ for one more year (standard error 0.5, 0.9 and 1.0): the same conclusion, less precisely.
 
 In euros, one more year saves about 3 Md€ a year, against 13 to 20 before and 4.95 in the shared values. The first version was three times too strong; this one is about half as strong as it should be for a rise. **Do not use it to cost a change in the legal age;** `macro/` keeps the shared value. The likely causes are the share retired by age, which is still provisional, and career lengths, which this population does not follow.
 
