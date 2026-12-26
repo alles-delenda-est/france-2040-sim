@@ -455,7 +455,7 @@ def build_synthetic_panel(
     pension_retraite = np.where(is_retired, income_eur * earned_share, 0.0)
     raw_sal_meur = float(np.sum(w_design * salaire_brut)) / 1e6
     if raw_sal_meur > 0:
-        salaire_brut *= tables.macro_targets_2026["salaires_declares_meur"] / raw_sal_meur
+        salaire_brut *= tables.macro_targets_2026["salaires_bruts_meur"] / raw_sal_meur
     # Top wages to Insee's concentration (review 2026-12-25: the income tail and the rescaling
     # above gave the top 0.1 % of earners 3.3 % of wages, against 1.9 %).
     salaire_brut = _compress_top_wages(

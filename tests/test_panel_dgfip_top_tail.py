@@ -84,9 +84,7 @@ def test_wage_concentration_matches_insee(panel):
     shares = _wage_shares_by_own_rank(wages, w)
     assert shares[0.001] == pytest.approx(TARGETS["salaires_part_top_0_1"], abs=0.0005)
     assert shares[0.01] == pytest.approx(0.069, abs=0.004)
-    assert float(np.sum(w * wages)) / 1e6 == pytest.approx(
-        TARGETS["salaires_declares_meur"], rel=1e-3
-    )
+    assert float(np.sum(w * wages)) / 1e6 == pytest.approx(TARGETS["salaires_bruts_meur"], rel=1e-3)
     # Second check, from DGFiP (IRCOM, 2024 incomes): the richest 31,700 tax households declare
     # about 0.37 M EUR of wages and 0.12 of professional profits each; 0.6-0.65 gross in 2026.
     top = _gross_income_fractile(panel) >= 0.999

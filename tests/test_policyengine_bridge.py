@@ -191,3 +191,15 @@ def test_property_taxes_replaced_by_lvt_are_on_the_panel(panel):
     res_s3 = compute_panel_incidence_with_policyengine(panel, {"lvt_scenario": 4.0}, year=2025)
     assert res_s3.property_taxes_reform_meur["ifi"] == pytest.approx(base["ifi"])
     assert res_s3.property_taxes_reform_meur["dmto"] == 0.0
+
+
+def test_gross_wages_give_the_official_csg_yield(panel):
+    """The published total (1,045 Md EUR) is declared pay; the engine needs gross pay. One CSG
+    point brings 17.5 Md EUR in the 2026 budget, about 15 once income tax has fallen; with
+    declared pay taken as gross it brought 13."""
+    gross = float((panel.weights * panel.salaire_brut).sum()) / 1e9
+    assert gross == pytest.approx(1.215 * 1_045.0, rel=1e-3)
+    point = compute_panel_incidence_with_policyengine(
+        panel, {"csg_activite_delta": 1.0}, sample_stride=20
+    )
+    assert point.r_stat_meur / 1e3 == pytest.approx(15.0, abs=0.7)
