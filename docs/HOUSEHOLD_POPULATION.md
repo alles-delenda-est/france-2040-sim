@@ -1,6 +1,6 @@
 # Household population and its life through time
 
-**Status (26 December 2026): first version, not used for any published result.** The Atlas still uses the older panel (`panel/`). Code: `src/france_2040/population/`. Tests: `tests/test_household_population.py`.
+**Status (26 December 2026): the base year is used by `policyengine-fr`, which keeps a copy and adjusts its weights. The path to 2056 is not used for any published result.** The Atlas still uses the older panel (`panel/`). Code: `src/france_2040/population/`. Tests: `tests/test_household_population.py`.
 
 ## What it does
 
@@ -17,6 +17,25 @@ Insee's tables are imported by `population/import_insee.py` into `data/insee-dem
 - deaths by twentieth of living standards (2020-2024).
 
 The base year meets more than 60 of these targets at once. Other sources are named in `population/tables.py`.
+
+## Pay, unemployment and pensions
+
+Corrected on 26 December 2026, each from a published figure. Tests check them.
+
+| | Before | Now | Published |
+|---|---|---|---|
+| Ninth decile of yearly pay / median | 2.7 | 2.1 (set) | 2.0 (all employees), 2.1 (men), Insee 2023 |
+| Median / first decile | 2.9 | 6.4 (set) | 6.4, Insee 2023 |
+| People on unemployment insurance, millions | 1.1 | 2.65 | 2.6, Unédic 2025 |
+| Pensions received, 2026, Md€ | 369 | 402 | about 401 paid to households in 2025 (COR), some of them outside this population |
+
+- **Single parents** work less often: 8 points less for mothers, 24 with a child under six, against everyone (Insee, 2024). They look for work twice as often.
+- **People out of work all year** are 23 % of jobseekers (long-term unemployment, Insee 2024). The others also work part of the year.
+- The former pay curve put too many people between 50,000 and 200,000 €, the main cause of the income-tax excess.
+
+## Use by policyengine-fr
+
+`python -m france_2040.population.export FILE.csv.gz` writes the base year. policyengine-fr stores the file with this repository's commit and its checksum, applies the law and adjusts the weights. Its `docs/ASSUMPTIONS.md` §4.11 compares the result with official figures. In short, without being targets: Gini 0.301 (Insee 0.302), poverty 15.4 % (15.4 %), retired people in poverty 11.6 % (10.4 %), single-parent families 25.9 % (34 %).
 
 ## Sampling by income group
 
@@ -47,7 +66,7 @@ The current split is as precise at the top and clearly more precise on poverty a
 
 ## Cross-check with policyengine-fr and official figures
 
-Same law, three populations. Official: Insee, DGFiP and DREES, latest year read.
+**Written before the corrections above and before policyengine-fr adopted this population.** The columns show the first version of this one and policyengine-fr's former one. Same law, three populations. Official: Insee, DGFiP and DREES, latest year read.
 
 | | This population | policyengine-fr's own | Official |
 |---|---|---|---|
@@ -116,6 +135,8 @@ Change in pension spending, points of GDP, average of 129 pairs of runs (standar
 | One year less, here | +0.12 | +0.08 | +0.07 |
 | Destinie (accepted gap) | +0.13 (0.02) | +0.13 (0.02) | +0.09 (0.01) |
 
+These runs predate the pay and pension corrections above. After them, 49 pairs of runs give -2.9, -3.2 and -1.5 Md€ for one more year (standard error 0.5, 0.9 and 1.0): the same conclusion, less precisely.
+
 In euros, one more year saves about 3 Md€ a year, against 13 to 20 before and 4.95 in the shared values. The first version was three times too strong; this one is about half as strong as it should be for a rise. **Do not use it to cost a change in the legal age;** `macro/` keeps the shared value. The likely causes are the share retired by age, which is still provisional, and career lengths, which this population does not follow.
 
 Also to correct: people made to wait work as often here (77 %) as others not yet retired. Some studies of the 2010 reform find fewer.
@@ -123,7 +144,8 @@ Also to correct: people made to wait work as often here (77 %) as others not yet
 ## Known gaps
 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age, who lives outside the households described, and the yearly chances of leaving home, separating and forming a couple. Insee's census does not give the first by age; DREES publishes the second.
-- Income tax about 20 % too high (15 % before the self-employed were counted in top earnings): too many tax units between 50,000 and 200,000 €, 7.5 million against 6.6. RSA too low and the in-work benefit too high (21 against 10 Md€): everyone entitled claims here, and very low incomes are too few.
+- Income tax: on this population's own weights, policyengine-fr's law gives about 9 % more than the tax data, once untaxed pay is allowed for. Benefits are too low (RSA 4.4 Md€ against 12): very low incomes and disability benefits are missing.
+- Too many poor among people living alone, too few among single parents and children.
 - Wealth: the national total follows output and only each household's place changes. Inheritance tax is not taken off.
 - About 4 % of people (care homes, student residences, relatives living with a family) are left out of the base year. Later years do not send anyone to a care home.
 - Retired people do not work. Migration is a net flow of ordinary households.
@@ -132,5 +154,5 @@ Also to correct: people made to wait work as often here (77 %) as others not yet
 ## Next
 
 1. Get the share retired by age from DREES and follow career lengths, so that the legal age passes the Destinie test.
-2. Reduce the income-tax gap and model unclaimed benefits, then move the Atlas's household table to this population.
+2. Move the Atlas's household table to this population, through policyengine-fr once its version is merged and pinned here. Add disability benefits.
 3. Let jobs and pay follow the macro model year by year, and the household totals feed the accounts.
