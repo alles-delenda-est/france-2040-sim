@@ -870,8 +870,8 @@ def compute_panel_incidence_with_policyengine(
     )
     # Long-run view only: the passed-on share of employer savings, as net pay (before IR).
     # Only private employees count above: policyengine-fr applies private-sector employer rates
-    # to every wage, but civil servants and the self-employed do not pay them (a 1-pt cut saves
-    # 10.1 bn on the whole panel, 7.0 bn on private employees, vs 7.4 bn in the catalogue).
+    # to every wage, but civil servants and the self-employed do not pay them. On private employees
+    # alone the engine finds 6 to 8 % more than the budget (2026-12-26, gross wages corrected).
     delta_wage_full = NET_WAGE_SHARE_OF_GROSS * employer_saving
     delta_wage = wage_pass_through * delta_wage_full
     r_wage_full_meur = float(np.sum(w_sub * delta_wage_full)) / 1e6 + 0.0

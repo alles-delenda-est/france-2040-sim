@@ -229,6 +229,9 @@ CAPITAL_INCOME_SHARE_TOP_0_1: float = 0.50
 # Share of all wages (self-employed income included, as in the panel) received by the top 0.1 %
 # of earners: Insee, France portrait social 2025, figure 5 (2022, all employees).
 WAGE_SHARE_TOP_0_1: float = 0.019
+# Gross pay per euro of declared pay (declared = after contributions and deductible CSG). DGFiP's
+# total is the declared one; policyengine-fr takes gross pay. Measured with policyengine-fr.
+GROSS_PER_DECLARED_WAGE: float = 1.215
 # Household net wealth split between real estate and financial/business assets (Insee HVP 2021
 # & Garbinti-Goupille-Lebret-Piketty 2021): for owners, real-estate share declines smoothly
 # with net wealth W as s_top + (s_mid - s_top) / (1 + W / W_half), keeping both real-estate
@@ -1287,6 +1290,24 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             "et DGFiP Analyses n°8), environ 1,5 %. Haut : 2,3 % dans le secteur privé en 2017 "
             "(Insee Première n°1800). Seuls les salaires au-dessus du 95e centile sont resserrés ; "
             "la masse totale ne change pas. Le panel donnait 3,3 % avant la correction."
+        ),
+    ),
+    ParameterEntry(
+        id="salaire_brut_par_euro_declare",
+        category="household_incidence",
+        label="Salaire brut par euro déclaré",
+        value=GROSS_PER_DECLARED_WAGE,
+        unit="ratio",
+        epistemic_status="assumption",
+        bounds=(1.20, 1.23),
+        source=(
+            "Calcul avec policyengine-fr (cotisations salariales et CSG déductible), vérifié sur "
+            "deux totaux officiels de 2025 : 1 017 Md€ de revenus d'activité déclarés (DGFiP "
+            "Statistiques n° 53) et 110,7 Md€ de CSG sur les revenus d'activité (CCSS, octobre 2026)"
+        ),
+        notes=(
+            "Le total publié (1 045 Md€ en 2026) est déclaré ; le panel l'utilisait comme un total "
+            "brut avant le 2026-12-26 : la CSG sur les revenus d'activité ne donnait que 91 Md€."
         ),
     ),
     ParameterEntry(

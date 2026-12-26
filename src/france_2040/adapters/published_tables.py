@@ -6,6 +6,7 @@ from france_2040.config import N_HOUSEHOLDS
 from france_2040.parameters import (
     CAPITAL_INCOME_SHARE_TOP_0_1,
     CAPITAL_INCOME_TOTAL_MEUR,
+    GROSS_PER_DECLARED_WAGE,
     IFI_YIELD_TARGET_MEUR,
     WAGE_SHARE_TOP_0_1,
 )
@@ -45,7 +46,10 @@ class PublishedTablesAdapter:
             tight_zone_share=0.34,
             macro_targets_2026={
                 "menages_total": float(N_HOUSEHOLDS),
+                # Earnings on tax returns: 1,017 Md EUR in 2025 (DGFiP Statistiques n°53),
+                # raised to 2026. The panel and policyengine-fr work with gross pay.
                 "salaires_declares_meur": 1_045_000.0,
+                "salaires_bruts_meur": GROSS_PER_DECLARED_WAGE * 1_045_000.0,
                 "salaires_part_top_0_1": WAGE_SHARE_TOP_0_1,
                 "pensions_brutes_meur": 435_000.0,
                 "sol_menages_meur": 4_221_000.0,
