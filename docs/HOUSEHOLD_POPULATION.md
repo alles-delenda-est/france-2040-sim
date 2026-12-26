@@ -26,16 +26,16 @@ Corrected on 26 December 2026, each from a published figure. Tests check them.
 |---|---|---|---|
 | Ninth decile of yearly pay / median | 2.7 | 2.1 (set) | 2.0 (all employees), 2.1 (men), Insee 2023 |
 | Median / first decile | 2.9 | 6.4 (set) | 6.4, Insee 2023 |
-| People on unemployment insurance, millions | 1.1 | 2.65 | 2.6, Unédic 2025 |
+| People on unemployment insurance, millions | 1.1 | 2.6 to 2.8 | 2.6, Unédic 2025 |
 | Pensions received, 2026, Md€ | 369 | 402 | about 401 paid to households in 2025 (COR), some of them outside this population |
 
-- **Single parents** work less often: 8 points less for mothers, 24 with a child under six, against everyone (Insee, 2024). They look for work twice as often.
-- **People out of work all year** are 23 % of jobseekers (long-term unemployment, Insee 2024). The others also work part of the year.
+- **Single parents** work less often: 8 points less for mothers, 24 with a child under six, against everyone (Insee, 2024). They look for work twice as often and hold fewer senior jobs.
+- **People out of work all year** are 23 % of jobseekers (long-term unemployment, Insee 2024). The others also work part of the year. About a third of the former are paid (assumed): rights run out.
 - The former pay curve put too many people between 50,000 and 200,000 €, the main cause of the income-tax excess.
 
 ## Use by policyengine-fr
 
-`python -m france_2040.population.export FILE.csv.gz` writes the base year. policyengine-fr stores the file with this repository's commit and its checksum, applies the law and adjusts the weights. Its `docs/ASSUMPTIONS.md` §4.11 compares the result with official figures. In short, without being targets: Gini 0.301 (Insee 0.302), poverty 15.4 % (15.4 %), retired people in poverty 11.6 % (10.4 %), single-parent families 25.9 % (34 %).
+`python -m france_2040.population.export FILE.csv.gz` writes the base year. policyengine-fr stores the file with this repository's commit and its checksum, applies the law and adjusts the weights. Its `docs/ASSUMPTIONS.md` §4.11 compares the result with official figures. In short, without being targets: Gini 0.300 (Insee 0.302), poverty 16.0 % (15.4 %; 15.1 to 16.0 % over four draws), retired people in poverty 10.8 % (10.4 %), single-parent families 29.6 % (34 %).
 
 ## Sampling by income group
 
@@ -144,7 +144,8 @@ Also to correct: people made to wait work as often here (77 %) as others not yet
 ## Known gaps
 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age, who lives outside the households described, and the yearly chances of leaving home, separating and forming a couple. Insee's census does not give the first by age; DREES publishes the second.
-- Income tax: on this population's own weights, policyengine-fr's law gives about 9 % more than the tax data, once untaxed pay is allowed for. Benefits are too low (RSA 4.4 Md€ against 12): very low incomes and disability benefits are missing.
+- Income tax: on this population's own weights, policyengine-fr's law gives about 11 % more than the tax data, once untaxed pay is allowed for. Benefits are too low (RSA 4.8 Md€ against 12): very low incomes and disability benefits are missing.
+- Adult children who live with very old parents get an assumed pension in the exported file only.
 - Too many poor among people living alone, too few among single parents and children.
 - Wealth: the national total follows output and only each household's place changes. Inheritance tax is not taken off.
 - About 4 % of people (care homes, student residences, relatives living with a family) are left out of the base year. Later years do not send anyone to a care home.

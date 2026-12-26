@@ -44,7 +44,9 @@ def run(pop):
 
 def test_each_income_group_has_its_records(pop):
     report = strata_report(pop.income, pop.weight)
-    assert [r["fiches"] for r in report] == [s.n_records for s in DEFAULT_STRATA]
+    # A record on the edge between two groups may count in either
+    for r, group in zip(report, DEFAULT_STRATA):
+        assert abs(r["fiches"] - group.n_records) <= 1
     for r, s in zip(report, DEFAULT_STRATA):
         assert r["menages"] == pytest.approx((s.p_hi - s.p_lo) * N_HOUSEHOLDS, rel=0.002)
         assert r["fiches_efficaces"] == pytest.approx(s.n_records, rel=0.01)
