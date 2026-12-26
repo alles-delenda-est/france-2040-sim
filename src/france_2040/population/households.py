@@ -37,9 +37,11 @@ SKILL_IN_WEALTH = 0.45
 SKILL_IN_JOB = 0.35
 SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
 # Unemployment insurance pays 2.6 million people at any time, half of whom also work (Unédic, third
-# quarter 2025). Paid here: this share of jobseekers and of others who work part of the year.
-PAID_JOBSEEKERS = 0.70
-PAID_PART_YEAR = 0.38
+# quarter 2025). Paid here: these shares of jobseekers and of others who work part of the year.
+# Rights run out: fewer of those out of work all year are paid (provisional).
+PAID_JOBSEEKERS = 0.80
+PAID_LONG_TERM = 0.35
+PAID_PART_YEAR = 0.42
 # Jobseekers who do not work at all in the year: those looking for a year or more (Insee, 2024:
 # 1.7 % of the labour force out of 7.4 %)
 LONG_TERM_JOBLESS = 0.23
@@ -194,7 +196,8 @@ def _wage_curve(p: np.ndarray, bend: float) -> np.ndarray:
     """Relative to the median. ``bend`` spreads pay further apart between the median and the 99th
     percentile, the ninth decile staying at Insee's distance from the median."""
     alpha = 1.0 / (1.0 - np.log(T.WAGE_SHARE_TOP_1 / T.WAGE_SHARE_TOP_0_1) / np.log(10.0))
-    z = _norm_ppf(np.minimum(p, 0.99))
+    # Nobody at work earns less than the 2nd percentile, about 2 % of the median
+    z = _norm_ppf(np.clip(p, 0.02, 0.99))
     z9 = _norm_ppf(np.array([0.9]))[0]
     slope = np.log(T.WAGE_D9_TO_MEDIAN) / z9
     # Below the median: same slope at the median, first decile at Insee's distance
@@ -313,19 +316,21 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         look = np.where(age < 60, jobless_rate(age), JOBLESS_RATE_NOT_RETIRED_60_PLUS)
         if s == "a":
             shift, ratio = single_parent_shift(pop)
-            job, look = np.clip(job + shift, 0.0, 0.99), look * ratio
+            job = np.clip(job + shift, 0.0, 0.99)
+            look = np.minimum(look * ratio, 1.0 - job)
         u = 1.0 - _norm_cdf(getattr(pop, f"work_{s}"))
         looks = free & (u >= job) & (u < job + look)
         part = free & (u >= job) & (u < job + look + PART_YEAR)
-        draw = _fixed_draw(pop, s)
-        idle = looks & (draw < LONG_TERM_JOBLESS)  # no work this year
+        idle = looks & (_fixed_draw(pop, s, 1) < LONG_TERM_JOBLESS)  # no work this year
         part &= ~idle
         works = (free & (u < job)) | part
         skill, luck = getattr(pop, f"skill_{s}"), getattr(pop, f"luck_{s}")
         score = wage_rank_score(age, woman, skill, luck)
         # Benefit all year for the former, half of the year for those who also work
-        paid = np.where(looks & (draw < PAID_JOBSEEKERS), np.where(idle, 1.0, 0.5), 0.0)
-        paid += np.where(part & ~looks & (draw < PAID_PART_YEAR), 0.5, 0.0)
+        chance = np.select(
+            [idle, looks, part], [PAID_LONG_TERM, PAID_JOBSEEKERS, PAID_PART_YEAR], default=0.0
+        )
+        paid = np.where(_fixed_draw(pop, s, 2) < chance, np.where(idle, 1.0, 0.5), 0.0)
         sides.append((works, paid, score, score - PART_YEAR_LOSS * part))
     works = np.concatenate([x[0] for x in sides])
     paid = np.concatenate([x[1] for x in sides])  # share of the year on unemployment benefit
@@ -357,10 +362,11 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
     pop.jobless_a, pop.jobless_b = benefit[: pop.n], benefit[pop.n :]
 
 
-def _fixed_draw(pop: Population, side: str) -> np.ndarray:
-    """A fixed number in (0, 1) per adult, unrelated to pay in practice."""
+def _fixed_draw(pop: Population, side: str, use: int) -> np.ndarray:
+    """A fixed number in (0, 1) per adult, unrelated to pay in practice. Give each decision its own
+    ``use``: two decisions read from the same number would go together."""
     seed = np.abs(getattr(pop, f"luck_{side}") * 9.71 + getattr(pop, f"work_{side}") * 5.3)
-    return np.mod(seed * 78.233, 1.0)
+    return np.mod(seed * 78.233 * (1.0 + 0.6180339887 * use) + 0.37 * use, 1.0)
 
 
 def _child_draw(pop: Population) -> np.ndarray:

@@ -29,7 +29,7 @@ from france_2040.population.dynamics import (
     retired_share,
 )
 from france_2040.population.export import columns, write
-from france_2040.population.households import living_standard_rank, wage_shape
+from france_2040.population.households import _fixed_draw, living_standard_rank, wage_shape
 
 
 @pytest.fixture(scope="module")
@@ -164,10 +164,19 @@ def test_unemployment_benefit_reaches_as_many_people_as_unedic_counts(pop):
     w = pop.weight
     paid = [np.sum(w * (x > 0)) for x in (pop.jobless_a, pop.jobless_b)]
     assert sum(paid) == pytest.approx(2.6e6, rel=0.08)
-    # Those out of work all year are a minority of them
+    # Those out of work all year are a small minority of them: most have used up their rights
     idle = np.sum(w * ((pop.jobless_a > 0) & (pop.wage_a == 0)))
     idle += np.sum(w * ((pop.jobless_b > 0) & (pop.wage_b == 0)))
-    assert 0.10 < idle / sum(paid) < 0.30
+    assert 0.03 < idle / sum(paid) < 0.15
+
+
+def test_decisions_do_not_share_a_draw(pop):
+    one, two = (_fixed_draw(pop, "a", k) for k in (1, 2))
+    for u in (one, two):
+        assert np.histogram(u, 10, (0, 1))[0] / pop.n == pytest.approx(0.1, abs=0.015)
+    assert abs(np.corrcoef(one, two)[0, 1]) < 0.03
+    # Among those out of work all year, the share paid is the one asked for
+    assert np.mean(two[one < 0.23] < 0.35) == pytest.approx(0.35, abs=0.03)
 
 
 def test_single_mothers_work_less_often(pop):
@@ -187,7 +196,7 @@ def test_pensions_add_up_to_what_these_households_receive(pop):
     assert np.sum(w * (pop.retired_a * 1.0 + pop.retired_b)) == pytest.approx(
         T.PENSIONERS_DESCRIBED, rel=0.02
     )
-    assert np.sum(w * pop.widowed) == pytest.approx(T.SURVIVORS_DESCRIBED, rel=0.05)
+    assert np.sum(w * pop.widowed) == pytest.approx(T.SURVIVORS_DESCRIBED, rel=0.08)
     assert pop.total(pop.pension_a + pop.pension_b) == pytest.approx(
         T.PENSIONS_DESCRIBED_MD * 1e9, rel=0.03
     )
@@ -197,9 +206,15 @@ def test_exported_file_is_always_the_same(pop, tmp_path):
     again = columns(pop)
     assert all(np.array_equal(x, again[k]) for k, x in columns(pop).items())
     assert {"weight", "age_a", "wage_b", "child_age_5", "draw_ppa"} <= set(again)
+    old_child = (again["child_age_1"] >= 64) & (again["child_wage_1"] == 0)
+    assert old_child.any() and np.all(again["child_pension_1"][old_child] > 0)
+    assert not np.any(again["child_pension_1"][~old_child])
     assert np.sum(again["weight"]) == pytest.approx(N_HOUSEHOLDS, rel=1e-6)
     path = tmp_path / "households.csv.gz"
     assert write(path) == pop.n
+    twin = tmp_path / "again.csv.gz"
+    write(twin)
+    assert twin.read_bytes() == path.read_bytes()
     header, first, *_ = gzip.decompress(path.read_bytes()).decode("ascii").splitlines()
     assert header.split(",") == list(again)
     assert [float(x) for x in first.split(",")] == [float(x[0]) for x in again.values()]

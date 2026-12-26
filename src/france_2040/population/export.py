@@ -16,9 +16,13 @@ from pathlib import Path
 
 import numpy as np
 
-from .households import MAX_CHILDREN, Population, build_population
+from .households import MAX_CHILDREN, Population, build_population, pension_mean_eur
 
 SEED = 20261226
+# Adult children who live with very old parents have no pension in the simulation. Give those past
+# this age and out of work half the average one (provisional: they are few, and often on small ones)
+CHILD_PENSION_AGE = 64
+CHILD_PENSION = 0.5
 
 
 def columns(pop: Population, seed: int = SEED) -> dict[str, np.ndarray]:
@@ -42,6 +46,8 @@ def columns(pop: Population, seed: int = SEED) -> dict[str, np.ndarray]:
     for j in range(MAX_CHILDREN):
         out[f"child_age_{j + 1}"] = pop.children[:, j]
         out[f"child_wage_{j + 1}"] = euros(pop.wage_children[:, j])
+        retired = (pop.children[:, j] >= CHILD_PENSION_AGE) & (pop.wage_children[:, j] <= 0.0)
+        out[f"child_pension_{j + 1}"] = euros(retired * CHILD_PENSION * pension_mean_eur())
     for name in ("unmarried", "unrelated", "owner", "social_tenant", "zone"):
         out[name] = flag(getattr(pop, name))
     out["property"] = euros(pop.property_value)
