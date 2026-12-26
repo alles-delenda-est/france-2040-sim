@@ -36,14 +36,14 @@ People change group over time. A record standing for 4,755 households that enter
 
 | | Current split | 2,500 × 4 + 500 | Plain sample |
 |---|---|---|---|
-| Income of the top 0.1 % | 0.7 % | 0.7 % | 67 % |
-| Income tax of the top 0.1 % | 1.3 % | 0.7 % | 65 % |
-| Income tax, total | 0.9 % | 0.4 % | 3.3 % |
-| Poverty rate (13 %) | 0.3 point | 0.5 point | 0.4 point |
-| RSA, total | 3.1 % | 6.7 % | 1.9 % |
-| Housing benefit, total | 1.5 % | 3.4 % | 1.9 % |
+| Income of the top 0.1 % | 1.3 % | 1.3 % | about 30 % |
+| Income tax of the top 0.1 % | 1.6 % | 1.5 % | about 20 % |
+| Income tax, total | 0.4 % | 0.8 % | 2.5 % |
+| Poverty rate (13 %) | 0.4 point | 0.6 point | 0.2 point |
+| RSA, total | 2.4 % | 4.6 % | 1.7 % |
+| Housing benefit, total | 1.4 % | 3.6 % | 1.7 % |
 
-The current split is about twice as precise on poverty and benefits, and a little less precise on income tax. These figures are themselves estimates from 12 draws: differences of less than a third mean little.
+The current split is as precise at the top and clearly more precise on poverty and benefits. These figures are themselves estimates from 12 draws. For the plain sample they vary a lot from one set of draws to another: an earlier set gave 67 % on the first line.
 
 ## Cross-check with policyengine-fr and official figures
 

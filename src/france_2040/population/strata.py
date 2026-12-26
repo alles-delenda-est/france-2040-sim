@@ -30,7 +30,7 @@ class IncomeStratum:
 
 
 # Decision of 26 December 2026: as precise at the top as 2,500 records in each of the first four
-# groups, and more than twice as precise on poverty.
+# groups, and clearly more precise on poverty and benefits (docs/HOUSEHOLD_POPULATION.md).
 DEFAULT_STRATA: tuple[IncomeStratum, ...] = (
     IncomeStratum("90 % du bas", 0.0, 0.90, 6_000),
     IncomeStratum("9 % suivants", 0.90, 0.99, 2_000),
