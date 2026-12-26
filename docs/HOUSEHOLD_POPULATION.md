@@ -57,17 +57,36 @@ Same law, three populations. Official: Insee, DGFiP and DREES, latest year read.
 | People with a pension of their own, millions | 15.6 | 21.3 | 16.4, care homes included |
 | Living alone | 39 % | 24 % | 39 % |
 | Records in the top 0.01 % (equivalent) | 500 | 19 | |
-| Tax units at 0 / 11 / 30 / 41 / 45 %, millions | 10.1 / 20.3 / 8.0 / 0.39 / 0.06 | 11.9 / 24.7 / 5.3 / 0.24 / 0.02 | 13.1 / 20.9 / 6.9 / 0.43 / 0.06 |
+| Tax units at 0 / 11 / 30 / 41 / 45 %, millions | 10.7 / 19.9 / 7.4 / 0.50 / 0.08 | 11.9 / 24.7 / 5.3 / 0.24 / 0.02 | 13.1 / 20.9 / 6.9 / 0.43 / 0.06 |
 | Capital income under the flat tax, Md€ | 80 | 158 | 68 to 89 |
 | CSG on earnings, Md€ | 112 | 112 | 110.7 |
-| Income tax before credits, Md€ | 116 | 100 (set) | about 100 |
-| RSA, Md€ | 4.7 | 2.6 | 12 |
-| Ratio D9 / D1 of living standards | 3.3 | 3.4 | 3.5 (2023) |
+| Income tax before credits, Md€ | 125 | 100 (set) | about 100 |
+| RSA, Md€ | 5.0 | 2.6 | 12 |
+| Ratio D9 / D1 of living standards | 3.5 | 3.4 | 3.5 (2023) |
 | Poverty rate | about 13 % | 14 % | 15.4 % |
 
 Facts about the top 0.1 % that were *not* used to build this population: 79 % live as couples (Insee: 82.3 %), mean age 57 (55.5), mean income 2.4 times the entry threshold (2.2). Insee counts tax units in 2022, this population counts households in 2026.
 
-**To report to policyengine-fr:** its population applies the flat tax to all capital income subject to social levies, including income the flat tax does not reach, so one point brings about 1.6 Md€ instead of about 0.8. Its 45 % bracket holds about a third of the real number of tax units.
+**Reported to policyengine-fr** ([PR 68](https://github.com/alles-delenda-est/policyengine-fr/pull/68)): its population applies the flat tax to all capital income subject to social levies, including income the flat tax does not reach, so one point brings about 1.6 Md€ instead of about 0.8. Its 45 % bracket holds about a third of the real number of tax units.
+
+## Earnings at the top: two rankings, two shares
+
+Insee's 1.9 % and the tax data look inconsistent but describe different groups. Insee ranks **employees by wage**. Tax data rank **households by total income**, and many of those are there because of dividends, not pay.
+
+| Top 0.1 % | Share of all earnings | Declared earnings each |
+|---|---|---|
+| Ranked by wage, employees only (Insee, 2022) | 1.9 % | |
+| Ranked by earnings, self-employed included (our estimate) | 2.4 % | |
+| Households ranked by total income (tax data, 2024) | 1.5 % | 0.47 M€ |
+| **This population, ranked by earnings** | 2.4 % (set) | |
+| **This population, ranked by total income** | 1.4 to 1.5 % (not set) | 0.48 M€ (0.45 to 0.52) |
+
+- **2.4 %:** the self-employed are 8 % of people in work, 40 % of the top 1 % of earners and 48 % of the top 0.1 % (Insee). Adding them raises Insee's shares from 1.9 to 2.4 % and from 6.9 to 8.3 %, if their earnings have the same tail as employees'. "Wages" here stand for all earnings.
+- **0.47 M€:** DGFiP's IRCOM file gives 0.365 M€ of declared wages for each of the 31,700 tax units with the highest reference income. Self-employment income is added in the proportion of DGFiP Analyses n° 8 (10.5 for 35.5).
+
+Income as a whole is also spread as in the tax data, which were not used: tax units above 100,000, 50,000 and 30,000 € hold 21, 48 and 72 % of reference income here, and 21, 48 and 72 % in IRCOM.
+
+Taxable or economic income? The definition does not explain the gap, since pay is the same in both. It matters for *who* is at the top: counting undistributed profits and unrealised gains, as in Haig-Simons income, brings in more business owners and lowers the share of pay further. This population uses taxable income.
 
 ## The path to 2056
 
@@ -84,14 +103,27 @@ Up to age 84, each five-year age group stays within about 12 % of Insee's level,
 
 Deaths depend on income, as Insee measures: at 60, men in the poorest twentieth die 2.2 times as often as average and men in the richest 0.35 times.
 
-## Known failure: the legal age
+## Legal age: better, still not good enough
 
-One more year of legal age cuts pensions by 13 to 20 Md€ a year here. Our run of Destinie 2 (the code published by Insee; not Insee results) gives about 5, close to the shared value (4.95). Here everyone retires a full year later. In reality many people leave under other rules (long careers, disability) and those who wait get a higher pension. **Do not use this version to cost a change in the legal age;** `macro/` keeps the shared value.
+Only people who retire at the legal age now wait for a new one. Those who leave earlier (long careers, disability: 35 % of new private-sector pensions in 2025) or later do not move. With one more year, 21 % of an age group waits, close to the 25 % or so who leave exactly at the legal age (CNAV figures for 2025, by difference). Those who wait get a pension 2 % higher per year (our estimate from the rules, 1 to 3 %). Neither figure was set on Destinie.
+
+Change in pension spending, points of GDP, average of 129 pairs of runs (standard error 0.01 to 0.02), against our run of Destinie 2 (Insee's published code, not Insee results):
+
+| | 2033-37 | 2043-47 | 2053-56 |
+|---|---|---|---|
+| One more year, here | -0.10 | -0.09 | -0.08 |
+| Destinie (accepted gap) | -0.18 (0.03) | -0.16 (0.02) | -0.11 (0.02) |
+| One year less, here | +0.12 | +0.08 | +0.07 |
+| Destinie (accepted gap) | +0.13 (0.02) | +0.13 (0.02) | +0.09 (0.01) |
+
+In euros, one more year saves about 3 Md€ a year, against 13 to 20 before and 4.95 in the shared values. The first version was three times too strong; this one is about half as strong as it should be for a rise. **Do not use it to cost a change in the legal age;** `macro/` keeps the shared value. The likely causes are the share retired by age, which is still provisional, and career lengths, which this population does not follow.
+
+Also to correct: people made to wait work as often here (77 %) as others not yet retired. Some studies of the 2010 reform find fewer.
 
 ## Known gaps
 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age, who lives outside the households described, and the yearly chances of leaving home, separating and forming a couple. Insee's census does not give the first by age; DREES publishes the second.
-- Income tax about 15 % too high: too many tax units in the 30 % bracket. RSA too low and the in-work benefit too high (19 against 10 Md€): everyone entitled claims here, and very low incomes are too few.
+- Income tax about 20 % too high (15 % before the self-employed were counted in top earnings): too many tax units between 50,000 and 200,000 €, 7.5 million against 6.6. RSA too low and the in-work benefit too high (21 against 10 Md€): everyone entitled claims here, and very low incomes are too few.
 - Wealth: the national total follows output and only each household's place changes. Inheritance tax is not taken off.
 - About 4 % of people (care homes, student residences, relatives living with a family) are left out of the base year. Later years do not send anyone to a care home.
 - Retired people do not work. Migration is a net flow of ordinary households.
@@ -99,6 +131,6 @@ One more year of legal age cuts pensions by 13 to 20 Md€ a year here. Our run 
 
 ## Next
 
-1. Correct the reaction to the legal age, with Destinie as the test.
+1. Get the share retired by age from DREES and follow career lengths, so that the legal age passes the Destinie test.
 2. Reduce the income-tax gap and model unclaimed benefits, then move the Atlas's household table to this population.
 3. Let jobs and pay follow the macro model year by year, and the household totals feed the accounts.

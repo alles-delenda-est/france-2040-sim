@@ -49,6 +49,13 @@ class DynamicsSettings:
 
 CURRENT_LAW = DynamicsSettings()
 
+LEGAL_AGE_2026, LEGAL_AGE_LAW = 62.75, 64.0
+# Pension gained by waiting one year for the legal age. Most already have a full career and earn no
+# bonus before the legal age, only Agirc-Arrco points (1/43 of about a quarter of the pension) and a
+# slightly better reference wage; the 13 % who leave with a penalty avoid it (about 7 %). Estimated
+# from the rules, range 1 to 3 %.
+PENSION_PER_YEAR_WAITED = 0.02
+
 # Yearly chances, provisional except their overall level where stated
 _LEAVE_HOME = ((18, 20, 25, 30), np.array([0.10, 0.20, 0.26, 0.12]))
 # Couples who separate: 3 % a year overall (Insee, three regional studies)
@@ -360,12 +367,44 @@ def _arrivals(pop: Population, scale: float, rng: np.random.Generator) -> Popula
     return concat([pop, new])
 
 
-def retired_share(age: np.ndarray, year: int, legal_age: float) -> np.ndarray:
-    """Share already retired at each age. The 2026 table shifts with the legal age: 62 years and
-    9 months until 2027, then up to ``legal_age`` over five years."""
-    shift = np.clip((year - 2027) / 5.0, 0.0, 1.0) * (legal_age - 62.75)
+def _legal_age_path(year: int, legal_age: float) -> tuple[float, float]:
+    """Legal age under current law (62 years and 9 months until 2027, 64 from 2032), and how far
+    ``legal_age`` is from it that year (same five years)."""
+    ramp = float(np.clip((year - 2027) / 5.0, 0.0, 1.0))
+    return LEGAL_AGE_2026 + ramp * (LEGAL_AGE_LAW - LEGAL_AGE_2026), ramp * (
+        legal_age - LEGAL_AGE_LAW
+    )
+
+
+def _current_law_share(age: np.ndarray | float, year: int) -> np.ndarray:
+    """Share already retired: the 2026 table, moved by the whole rise in the legal age. The law
+    also asks for longer careers, so the mean age rises about as much (63.1 in 2025, 64.5 in the
+    long run, Cour des comptes 2026)."""
+    law, _ = _legal_age_path(year, LEGAL_AGE_LAW)
     r = np.concatenate([[0.0], T.value("retired_by_age")])
-    return np.interp(np.asarray(age, dtype=float) - shift, np.arange(59.0, 59.0 + r.size), r)
+    return np.interp(
+        np.asarray(age, dtype=float) - (law - LEGAL_AGE_2026), np.arange(59.0, 59.0 + r.size), r
+    )
+
+
+def held_back(age: np.ndarray, year: int, legal_age: float) -> np.ndarray:
+    """Share of an age group that a legal age other than current law keeps from retiring
+    (negative: lets retire). Only those who leave at the legal age move. Those who leave before it
+    (long careers, disability: 35 % of new pensions in 2025) or after the new one do not."""
+    age = np.asarray(age, dtype=float)
+    law, gap = _legal_age_path(year, legal_age)
+    in_window = np.clip(
+        np.minimum(age + 1.0, max(law, law + gap)) - np.maximum(age, min(law, law + gap)), 0.0, 1.0
+    )
+    share = _current_law_share(age, year)
+    if gap >= 0.0:
+        return in_window * np.maximum(share - _current_law_share(law - 1.0, year), 0.0)
+    return -in_window * np.maximum(_current_law_share(law, year) - share, 0.0)
+
+
+def retired_share(age: np.ndarray, year: int, legal_age: float) -> np.ndarray:
+    """Share already retired at each age in completed years."""
+    return _current_law_share(age, year) - held_back(age, year, legal_age)
 
 
 def _retire(pop: Population, s: DynamicsSettings, rng: np.random.Generator) -> None:
@@ -373,6 +412,10 @@ def _retire(pop: Population, s: DynamicsSettings, rng: np.random.Generator) -> N
     mean = pension_mean_eur() * (1.0 + s.real_wage_growth) ** (
         s.new_pension_follows_wages * (year - START_YEAR)
     )
+    law, gap = _legal_age_path(year, s.legal_age)
+    exit_age = np.ceil(law + gap) if gap >= 0.0 else np.floor(law + gap)
+    # Years waited per member of the age group (negative if they leave earlier)
+    waited = float(np.sum(held_back(np.arange(59, 71), year, s.legal_age)))
     for side in ("a", "b"):
         age = getattr(pop, f"age_{side}")
         now, before = (
@@ -381,12 +424,18 @@ def _retire(pop: Population, s: DynamicsSettings, rng: np.random.Generator) -> N
         )
         p = np.where(age >= 60, np.clip((now - before) / np.maximum(1.0 - before, 0.02), 0, 1), 0)
         new = _happens(p * ~getattr(pop, f"retired_{side}"), pop.weight, rng)
+        # Those who leave after waiting get a little more (and less if allowed to leave earlier)
+        bonus = np.where(
+            age == exit_age,
+            PENSION_PER_YEAR_WAITED * waited / np.maximum(now - before, 0.05),
+            0.0,
+        )
         own = new_pension(
             getattr(pop, f"woman_{side}").astype(bool),
             getattr(pop, f"skill_{side}"),
             getattr(pop, f"luck_{side}"),
             mean,
-        )
+        ) * (1.0 + bonus)
         getattr(pop, f"pension_{side}")[new] += own[new]
         getattr(pop, f"retired_{side}")[new] = True
 
