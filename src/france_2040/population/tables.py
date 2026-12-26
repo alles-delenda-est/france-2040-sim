@@ -77,9 +77,9 @@ TABLES: dict[str, Table] = {
         "l'âge des enfants (Insee, 2381504) sont respectés",
     ),
     # Who does not live in a household we describe (care homes, student residences, relatives
-    # living with a family), relative weight by age: under 18, 18, 25, 40, 65, 80, 85, 90
+    # living with a family), relative weight by age: 18, 25, 40, 65, 80, 85, 90 and over
     "outside_by_age": _t(
-        [0.3, 2.0, 1.0, 0.7, 0.8, 2.0, 4.0, 9.0],
+        [2.0, 1.0, 0.7, 0.8, 2.0, 4.0, 9.0],
         "provisional",
         "profil estimé ; son niveau est déduit des totaux de l'Insee (environ 4 % des personnes)",
     ),

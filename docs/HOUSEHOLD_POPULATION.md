@@ -16,7 +16,7 @@ Insee's tables are imported by `population/import_insee.py` into `data/insee-dem
 - population, deaths, births and migration by age and year to 2070 (projections 2026, central case);
 - deaths by twentieth of living standards (2020-2024).
 
-The base year meets about 50 of these targets at once. Other sources are named in `population/tables.py`.
+The base year meets more than 60 of these targets at once. Other sources are named in `population/tables.py`.
 
 ## Sampling by income group
 
@@ -53,17 +53,17 @@ Same law, three populations. Official: Insee, DGFiP and DREES, latest year read.
 |---|---|---|---|
 | People, millions | 65.9 | 78.5 | 69.1 in all, about 66 in the households described |
 | Aged 65 and over | 22 % | 27 % | 22 % |
-| Oldest person | 100 | 73 | |
+| Oldest person | about 100 | 73 | |
 | People with a pension of their own, millions | 15.6 | 21.3 | 16.4, care homes included |
 | Living alone | 39 % | 24 % | 39 % |
 | Records in the top 0.01 % (equivalent) | 500 | 19 | |
-| Tax units at 0 / 11 / 30 / 41 / 45 %, millions | 10.0 / 20.2 / 7.9 / 0.43 / 0.06 | 11.9 / 24.7 / 5.3 / 0.24 / 0.02 | 13.1 / 20.9 / 6.9 / 0.43 / 0.06 |
+| Tax units at 0 / 11 / 30 / 41 / 45 %, millions | 10.1 / 20.3 / 8.0 / 0.39 / 0.06 | 11.9 / 24.7 / 5.3 / 0.24 / 0.02 | 13.1 / 20.9 / 6.9 / 0.43 / 0.06 |
 | Capital income under the flat tax, Md€ | 80 | 158 | 68 to 89 |
-| CSG on earnings, Md€ | 111 | 112 | 110.7 |
+| CSG on earnings, Md€ | 112 | 112 | 110.7 |
 | Income tax before credits, Md€ | 116 | 100 (set) | about 100 |
 | RSA, Md€ | 4.7 | 2.6 | 12 |
-| Ratio D9 / D1 of living standards | 3.4 | 3.4 | 3.5 (2023) |
-| Poverty rate | 13.6 % | 14 % | 15.4 % |
+| Ratio D9 / D1 of living standards | 3.3 | 3.4 | 3.5 (2023) |
+| Poverty rate | about 13 % | 14 % | 15.4 % |
 
 Facts about the top 0.1 % that were *not* used to build this population: 79 % live as couples (Insee: 82.3 %), mean age 57 (55.5), mean income 2.4 times the entry threshold (2.2). Insee counts tax units in 2022, this population counts households in 2026.
 
@@ -71,18 +71,22 @@ Facts about the top 0.1 % that were *not* used to build this population: 79 % li
 
 ## The path to 2056
 
-| | This population | Insee's projection |
+| | This population (average of 5 runs) | Insee's projection |
 |---|---|---|
-| Aged 65 and over, 2030 | 23.2 % | 23.7 % |
-| Aged 65 and over, 2040 | 26.5 % | 26.6 % |
-| Aged 65 and over, 2050 | 27.5 % | 28.0 % |
-| Aged 75 and over, 2040 | 14.7 % | 14.8 % |
+| Aged 65 and over, 2030 | 23.3 % | 23.7 % |
+| Aged 65 and over, 2040 | 26.3 % | 26.6 % |
+| Aged 65 and over, 2050 | 27.7 % | 28.0 % |
+| Aged 75 and over, 2040 | 14.6 % | 14.8 % |
+| Under 20, 2040 | 18.6 % | 18.6 % |
+| Under 20, 2050 | 17.9 % | 17.9 % |
+
+Up to age 84, each five-year age group stays within about 12 % of Insee's level, once the 4 % of people left out are allowed for. A test checks it.
 
 Deaths depend on income, as Insee measures: at 60, men in the poorest twentieth die 2.2 times as often as average and men in the richest 0.35 times.
 
 ## Known failure: the legal age
 
-One more year of legal age cuts pensions by 16 to 18 Md€ a year here. Our run of Destinie 2 (the code published by Insee; not Insee results) gives about 5, close to the shared value (4.95). Here everyone retires a full year later. In reality many people leave under other rules (long careers, disability) and those who wait get a higher pension. **Do not use this version to cost a change in the legal age;** `macro/` keeps the shared value.
+One more year of legal age cuts pensions by 13 to 20 Md€ a year here. Our run of Destinie 2 (the code published by Insee; not Insee results) gives about 5, close to the shared value (4.95). Here everyone retires a full year later. In reality many people leave under other rules (long careers, disability) and those who wait get a higher pension. **Do not use this version to cost a change in the legal age;** `macro/` keeps the shared value.
 
 ## Known gaps
 

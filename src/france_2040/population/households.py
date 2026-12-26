@@ -363,10 +363,15 @@ def _children_ages(
         np.minimum(mother_age - first, rng.uniform(8.0, 30.0, mother_age.size)),
         mother_age - first,
     )
+    # A draw before birth is replaced by any age the mother can have, not by zero: a cap would
+    # pile children up at age 0, and that bulge would then grow old
+    room = np.clip(mother_age - 17.0, 1.0, 6.0)
     for j in range(MAX_CHILDREN):
+        oldest = np.where(oldest < 0.0, rng.uniform(0.0, room), oldest)
         has = n_children > j
-        out[has, j] = np.maximum(oldest[has], 0.0).astype(np.int64)
-        oldest = np.maximum(oldest - rng.uniform(1.5, 4.5, mother_age.size), 0.0)
+        out[has, j] = np.floor(oldest[has]).astype(np.int64)
+        room = np.maximum(oldest, 0.5)
+        oldest = oldest - rng.uniform(1.0, 4.5, mother_age.size)
     return out
 
 
@@ -431,17 +436,18 @@ def _calibrate(w: np.ndarray, x: np.ndarray, goal: np.ndarray) -> np.ndarray:
     raise RuntimeError(f"family tables cannot be matched together (gap {np.max(np.abs(gap)):.3f})")
 
 
+ADULT_AGES = (18, *range(20, 95, 5))  # first age of each group; the last is 90 and over
+
+
 def _people_goal(children: np.ndarray, adults: float) -> np.ndarray:
-    """People aged 20-24, 25-29 ... 90 and over in the households described: Insee's population
+    """People by adult age group (``ADULT_AGES``) in the households described: Insee's population
     less those living elsewhere, whose number makes adults and children add up."""
     people = T.insee_population(START_YEAR)
-    away = by_age(
-        np.arange(people.size), (0, 18, 25, 40, 65, 80, 85, 90), T.value("outside_by_age")
-    )
-    missing = people.sum() - adults - children.sum()
-    here = people * (1.0 - away * missing / float(np.sum(people * away)))
-    starts = np.arange(20, 95, 5)
-    return np.add.reduceat(here, starts)
+    away = by_age(np.arange(people.size), (0, 25, 40, 65, 80, 85, 90), T.value("outside_by_age"))
+    grown = np.arange(people.size) >= ADULT_AGES[0]
+    missing = people[grown].sum() - adults - children[3:].sum()
+    here = people * (1.0 - away * missing / float(np.sum((people * away)[grown])))
+    return np.add.reduceat(here, np.array(ADULT_AGES))
 
 
 def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
@@ -476,11 +482,18 @@ def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
         add(couple & (n_children == k + 1), mix[k])
     children = T.children_at_home_2026()
     for (lo, hi), total in zip(T.CHILD_AGES, children):
-        add(np.sum((fam["children"] >= lo) & (fam["children"] <= hi), axis=1), total)
+        # Minors year by year of age, in proportion to Insee's population
+        ages = np.arange(lo, hi + 1) if hi < 18 else None
+        if ages is None:
+            add(np.sum((fam["children"] >= lo) & (fam["children"] <= hi), axis=1), total)
+            continue
+        people = T.insee_population(START_YEAR)[ages]
+        for a, share in zip(ages, people / people.sum()):
+            add(np.sum(fam["children"] == a, axis=1), total * share)
     adults = goal["all"].sum() + goal["couple"].sum() + goal["several_people_no_family"].sum()
     people = _people_goal(children, adults)
     everyone = np.column_stack([fam["age_a"], fam["age_b"], fam["children"]])
-    group = np.where(everyone >= 20, np.minimum((everyone - 20) // 5, people.size - 1), -1)
+    group = np.searchsorted(ADULT_AGES, everyone, side="right") - 1
     for g, total in enumerate(people):
         add(np.sum(group == g, axis=1), total)
     return _calibrate(w, np.column_stack(cols).astype(np.float64), np.array(goals))
