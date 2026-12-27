@@ -24,7 +24,7 @@ def raked_weights_and_validate(
     w = np.array(w_design, dtype=np.float64, copy=True)
     cols = [
         (np.ones_like(w), float(targets["menages_total"])),
-        (salaire_brut / 1e6, float(targets["salaires_declares_meur"])),
+        (salaire_brut / 1e6, float(targets["salaires_bruts_meur"])),
         (pension_retraite / 1e6, float(targets["pensions_brutes_meur"])),
         (valeur_terrain / 1e6, float(targets["sol_menages_meur"])),
     ]
@@ -53,7 +53,7 @@ def raked_weights_and_validate(
     checks = {
         "menages_total_rel_err": abs(float(np.sum(w)) / targets["menages_total"] - 1.0),
         "salaires_rel_err": abs(
-            float(np.sum(w * salaire_brut)) / 1e6 / targets["salaires_declares_meur"] - 1.0
+            float(np.sum(w * salaire_brut)) / 1e6 / targets["salaires_bruts_meur"] - 1.0
         ),
         "pensions_rel_err": abs(
             float(np.sum(w * pension_retraite)) / 1e6 / targets["pensions_brutes_meur"] - 1.0
