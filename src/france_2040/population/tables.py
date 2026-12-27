@@ -1,0 +1,160 @@
+"""Published tables behind the household population, each with its source and status.
+
+Status: ``sourced`` = read from the source named; ``provisional`` = our assumption, to be replaced
+by the published table named. Amounts are uprated to 2026 where stated.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from importlib import resources
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class Table:
+    values: np.ndarray
+    status: str  # "sourced" or "provisional"
+    source: str
+
+
+def _t(values: object, status: str, source: str) -> Table:
+    return Table(np.asarray(values, dtype=np.float64), status, source)
+
+
+# Age bands of the household's reference person in Insee's census table MEN5
+AGE_BANDS: tuple[tuple[int, int], ...] = (
+    (18, 19),
+    (20, 24),
+    (25, 39),
+    (40, 54),
+    (55, 64),
+    (65, 79),
+    (80, 100),
+)
+
+# Insee's tables, imported by ``import_insee.py`` (addresses and checksums are in the file)
+INSEE: dict = json.loads(
+    (resources.files("france_2040") / "data" / "insee-demography.json").read_text("utf-8")
+)
+OLDEST = 105
+
+
+def insee_population(year: int, women: bool | None = None) -> np.ndarray:
+    """People at each age 0 to 105 on 1 January: projections 2026, central case."""
+    f, m = (np.asarray(INSEE[f"population_{s}"][str(year)]) for s in ("women", "men"))
+    return f + m if women is None else f if women else m
+
+
+def households_2026() -> dict[str, np.ndarray]:
+    """Households by type and age band: 2023 census rates applied to the 2026 population."""
+    bands = [
+        (15 if i == 0 else lo, OLDEST if hi == 100 else hi) for i, (lo, hi) in enumerate(AGE_BANDS)
+    ]
+    then, now = insee_population(2023), insee_population(2026)
+    growth = np.array([now[lo : hi + 1].sum() / then[lo : hi + 1].sum() for lo, hi in bands])
+    counts = INSEE["households_2023_by_age"]
+    return {k: np.asarray(v[: len(bands)]) * growth for k, v in counts.items()}
+
+
+# Children at home by age (0-2, 3-5, 6-17, 18-24, 25-39, 40 and over)
+CHILD_AGES: tuple[tuple[int, int], ...] = ((0, 2), (3, 5), (6, 17), (18, 24), (25, 39), (40, 105))
+
+
+def children_at_home_2026() -> np.ndarray:
+    then, now = insee_population(2023), insee_population(2026)
+    n = np.asarray(INSEE["children_at_home_2023_thousands"]) * 1000.0
+    return n * [now[a : b + 1].sum() / then[a : b + 1].sum() for a, b in CHILD_AGES]
+
+
+TABLES: dict[str, Table] = {
+    "couples_with_children_by_age": _t(
+        [0.20, 0.25, 0.69, 0.84, 0.40, 0.08, 0.05],
+        "provisional",
+        "part des couples ayant un enfant au foyer selon l'âge ; le total (Insee, FAM1 2023) et "
+        "l'âge des enfants (Insee, 2381504) sont respectés",
+    ),
+    # Who does not live in a household we describe (care homes, student residences, relatives
+    # living with a family), relative weight by age: 18, 25, 40, 65, 80, 85, 90 and over
+    "outside_by_age": _t(
+        [2.0, 1.0, 0.7, 0.8, 2.0, 4.0, 9.0],
+        "provisional",
+        "profil estimé ; son niveau est déduit des totaux de l'Insee (environ 4 % des personnes)",
+    ),
+    # Home ownership (%) by age: under 25, 25-29, 30-39, 40-49, 50-59, 60-69, 70-79, 80+
+    "owners_pct": _t(
+        [7.1, 23.1, 45.2, 57.1, 64.2, 69.0, 74.9, 74.9], "sourced", "Insee, 2020 (8242367)"
+    ),
+    "social_tenants_pct": _t(
+        [16.7, 20.7, 20.0, 19.5, 18.6, 15.8, 12.4, 11.7], "sourced", "Insee, 2020 (8242367)"
+    ),
+    # Employment rate (%) by age: 15-24, 25-49, 50-54, 55-59, 60-64, 65-69, 70+
+    "employment_pct": _t(
+        [34.5, 82.8, 83.5, 79.0, 44.4, 10.8, 2.0],
+        "sourced",
+        "Insee, enquête Emploi 2025 (8901327, 8733041) ; 50-54, 55-59 et 70+ : nos estimations, "
+        "compatibles avec 69,2 % pour les 50-64 ans",
+    ),
+    "unemployed_pct": _t(
+        [8.5, 6.2, 4.3, 4.0, 2.6, 0.4, 0.0],
+        "sourced",
+        "Insee, taux d'activité moins taux d'emploi 2025 (8901327, 8733063) ; détail 50-59 estimé",
+    ),
+    "employment_gap_men_women": _t(
+        [5.3], "sourced", "Insee 2024 : 71,5 % des hommes, 66,2 % des femmes (8391807)"
+    ),
+    # Share of people of each age 60..70 who already draw a pension of their own
+    "retired_by_age": _t(
+        [0.15, 0.22, 0.46, 0.66, 0.80, 0.88, 0.93, 0.97, 0.98, 0.98, 0.98],
+        "provisional",
+        "calé sur 16,4 millions de retraités résidant en France fin 2024 (DREES)",
+    ),
+    # Net wealth thresholds, EUR, early 2024: D1..D9, P95, P99
+    "wealth_probs": _t(
+        [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99], "sourced", "Insee (8672665)"
+    ),
+    "wealth_net_eur": _t(
+        [
+            4_600,
+            13_200,
+            34_100,
+            77_900,
+            148_100,
+            224_200,
+            317_400,
+            457_900,
+            750_400,
+            1_151_500,
+            2_728_900,
+        ],
+        "sourced",
+        "Insee, enquête Histoire de vie et patrimoine 2023-2024 (8672665)",
+    ),
+}
+
+UNMARRIED_SHARE = 0.17  # Insee, Bretagne et Provence 2014-2020 : couples en union libre
+
+# Wages: shares of the wage bill received by the top 1 % and top 0.1 % of employees (Insee 2022)
+WAGE_SHARE_TOP_1 = 0.069
+WAGE_SHARE_TOP_0_1 = 0.019
+# Pensions: people with a pension of their own living in France, and mean by sex (DREES)
+PENSIONERS_IN_FRANCE = 16_400_000.0
+PENSION_WOMEN_TO_MEN = 1_306.0 / 2_089.0
+
+
+def mix_of_children(kind: str) -> np.ndarray:
+    """Shares of families with 1, 2, 3 and 4 or more children at home (Insee, FAM1 2023). Those
+    whose children are all over 25 count as having one."""
+    older, *n = INSEE["families_2023_by_children_under_25"][kind][:5]
+    out = np.array([older + n[0], *n[1:]])
+    return out / out.sum()
+
+
+def value(name: str) -> np.ndarray:
+    return TABLES[name].values
+
+
+def provisional_tables() -> list[str]:
+    return [k for k, t in TABLES.items() if t.status == "provisional"]
