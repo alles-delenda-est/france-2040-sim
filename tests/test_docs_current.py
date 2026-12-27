@@ -79,7 +79,7 @@ def test_links_between_documents_resolve(path):
 def test_site_document_links_exist():
     used = re.findall(
         r'DocLink file="([^"]+)"|FULL_DOC = \'([^\']+)\'',
-        "".join(p.read_text("utf-8") for p in (ROOT / "web/src/components").glob("*.jsx")),
+        "".join(p.read_text("utf-8") for p in (ROOT / "web/src/components").rglob("*.jsx")),
     )
     files = {a or b for a, b in used}
     assert "METHODOLOGIE.md" in files
