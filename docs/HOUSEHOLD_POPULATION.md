@@ -42,14 +42,14 @@ far too low.
 | | Before | Now | Published |
 |---|---|---|---|
 | People who work at some point in the year, millions | 32.4 | 31.4 | about 32 (30.4 million wage boxes on 2024 tax returns, plus the self-employed) |
-| At work at a given date, 25-49 | not known | 82 % | 82.8 %, Insee 2025 |
-| 50-54 / 55-59 | not known | 84 / 80 % | 83.9 / 78.8 %, Dares 2025 |
-| Men / women, 25-49 | not known | 86 / 79 % | 86.2 / 79.5 %, Insee 2025 |
+| At work at a given date, 25-49 | not known | 83 % | 82.8 %, Insee 2025 |
+| 50-54 / 55-59 | not known | 84 / 81 % | 83.9 / 78.8 %, Dares 2025 |
+| Men / women, 25-49 | not known | 88 / 80 % | 86.2 / 79.5 %, Insee 2025 |
 | No work and no pension all year, 25-64, millions | 1.5 | about 4 | no figure read |
 
 - Each person now has a number of **months worked**. Its average over the year gives Insee's employment
   rate. Benefits that follow recent income (RSA, in-work benefit) need it.
-- **Without a partner, men work less** than average (81 % of men without a child at home, against 88 %
+- **Without a partner, men work less** than average (80 % of men living alone here, against 90 %
   in a couple); women hardly differ (Insee, 2020 and 2022). Adults over 25 who live with their parents work
   less than people living alone: how much less is assumed.
 - **Retired people over 65** work at Insee's rate (11 % at 65-69).
