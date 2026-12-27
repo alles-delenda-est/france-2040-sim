@@ -21,8 +21,8 @@ weekend-review (standalone audit log & process rules)
 | `LVTShift` | none | `#91` France 2040 integration note (17 Dec); `#92` site claims for the ten new territories. |
 | `weekend-review` | none | `#1` review process, `#2` routine-disabled note, `#3` LVTShift total corrected. |
 | `CapiModel` | none | `#69`–`#71`, `#73`, `#75`, `#76` (18–20 Dec); `#77`–`#79` Équinoxe 2025 total, pension allowance counted once, risk margin on refinanced debt only (24 Dec; the Chile variant here is fitted on `#78`); `#80` « Équinoxe 2025 » everywhere, `#81` the crisis year counts pensions only, `#82` (25 Dec). |
-| `policyengine-fr` | none | `#68`–`#71` (27 Dec): flat-tax base, Insee 2024 targets, household population built here, disability and family benefits, tax-return deductions, care homes; `#58`–`#61`, `#63` (18 Dec); `#64`–`#66` (21 Dec); `#67` income-tax response: two errors. This repo still pins `20ec262` (18 Dec): bump on purpose, then rebuild the export. `#67` changes no figure here. |
-| `budget_fr_sim_test` | `#107` hides the effect of measures on poverty | `#74`–`#80`, `#82`, `#84`, `#85` (18–23 Dec); `#86`–`#97` shared assumptions, common no-reform path and crisis rule, most France 2040 measures; `#100`, `#104`–`#106` (25 Dec), the last with the CSG effect on hours. |
+| `policyengine-fr` | `#72` RSA and prime d'activité: families paid, not take-up rates | `#68`–`#71` (27 Dec): flat-tax base, Insee 2024 targets, household population built here, disability and family benefits, tax-return deductions, care homes; `#58`–`#61`, `#63` (18 Dec); `#64`–`#66` (21 Dec); `#67` income-tax response: two errors. This repo pins `77c5bf2` (27 Dec); the household table moves by 0.2 point at most. |
+| `budget_fr_sim_test` | `#107` hides the effect of measures on poverty; `#108` household results from the new population | `#74`–`#80`, `#82`, `#84`, `#85` (18–23 Dec); `#86`–`#97` shared assumptions, common no-reform path and crisis rule, most France 2040 measures; `#100`, `#104`–`#106` (25 Dec), the last with the CSG effect on hours. |
 | `france-2040-sim` | none | See below. |
 
 ## `france-2040-sim`: what landed

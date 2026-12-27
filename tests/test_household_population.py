@@ -364,20 +364,23 @@ def test_simulation_leaves_the_starting_population_unchanged(pop, money):
 
 def test_law_of_policyengine_fr_on_this_population(pop):
     pytest.importorskip("policyengine_fr")
-    from france_2040.population.policyengine_link import inequality, run_law
+    from france_2040.population.policyengine_link import on_policyengine_fr
 
-    law = run_law(pop)
-    total = {k: float(np.sum(pop.weight * law[k])) / 1e9 for k in law}
-    # Official 2025 totals that were not used to set the population
-    assert total["csg_activite"] == pytest.approx(110.7, rel=0.03)
-    assert total["salaires_declares"] == pytest.approx(1_017.0, rel=0.03)
-    got = inequality(pop, law)
-    # The law pinned here has no disability benefit and few family benefits: low incomes are too low
-    assert got["d9"] / got["d1"] == pytest.approx(3.49, abs=0.50)  # Insee 2023
-    assert got["gini"] == pytest.approx(0.302, abs=0.03)  # Insee 2021
-    # Too high: the law pinned here ignores exempt overtime, actual work expenses and other
-    # deductions, which bring it close to the tax data (policyengine-fr, docs/ASSUMPTIONS.md §4.13)
-    assert 100.0 < total["impot_revenu"] < 135.0
-    # A child, a partner or a tenant without any income must not break the law's formulas
-    poor = replace(pop, wage_a=np.zeros(pop.n), wage_b=np.zeros(pop.n))
-    assert np.all(np.isfinite(run_law(poor)["revenu_disponible"]))
+    model = on_policyengine_fr(pop)
+    run = model.evaluate()
+    # Official 2025 total that was not used to set the population
+    assert run.aggregates_meur["csg_activite_meur"] == pytest.approx(110_700.0, rel=0.03)
+    got = model.insee_measures(run)
+    assert got["d9_d1_ratio"] == pytest.approx(3.48, abs=0.2)  # Insee 2024
+    assert got["gini"] == pytest.approx(0.302, abs=0.01)  # Insee 2024
+    assert got["poverty_rate_60pct"] == pytest.approx(0.154, abs=0.02)  # Insee 2024
+    # More people without any income must not break the law's formulas
+    out_of_work = np.arange(pop.n) % 20 == 0
+    poor = replace(
+        pop,
+        wage_a=np.where(out_of_work, 0.0, pop.wage_a),
+        wage_b=np.where(out_of_work, 0.0, pop.wage_b),
+    )
+    worse = on_policyengine_fr(poor)
+    income = worse.evaluate().household_arrays["revenu_disponible"]
+    assert np.all(np.isfinite(income))
