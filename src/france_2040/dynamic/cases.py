@@ -1,17 +1,19 @@
 """Typical households, the same type every year, added to the population with a weight close to zero.
 
-Their pay follows the average. They keep their job, home and family: what changes is the law, prices
-and pay, not the chance of finding or losing a job."""
+Their pay follows the average. They keep their job, home and family, claim all they are entitled to,
+and take no part in the random draws of the population (disability, alimony, tax deductions): what
+changes is the law, prices and pay, not the chance of finding or losing a job."""
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 import numpy as np
 
 from .parameters import SMIC_GROSS_YEAR_2025
 
-SMIC = SMIC_GROSS_YEAR_2025 * 1.012  # 2026
+SMIC = SMIC_GROSS_YEAR_2025
 WEIGHT = 1e-3
 
 
@@ -154,3 +156,66 @@ def add_cases(cols: dict[str, np.ndarray], growth: float) -> dict[str, np.ndarra
             own = growth * np.array([0.55 * c.values.get("property", 0.0) for c in CASES])
         out[name] = np.concatenate([values, own.astype(np.asarray(values).dtype)])
     return out
+
+
+def settle(pop, pay: float = 1.0):
+    """Give the typical households exactly what their description says, and no random draw.
+
+    ``pop``: the persons, tax units and families of policyengine-fr, cases last. ``pay``: average pay
+    of the year relative to what the thresholds of the law follow."""
+    first = pop.prior_weights.size - len(CASES)
+    persons, units = pop.ind_to_hh >= first, pop.ff_to_hh >= first
+    families = pop.fam_to_hh >= first
+    homes = np.arange(pop.prior_weights.size) >= first
+
+    def fixed(name: str, who: np.ndarray, value) -> np.ndarray:
+        out = np.array(getattr(pop, name))
+        out[who] = value
+        return out
+
+    def by_person(name: str, key: str) -> np.ndarray:
+        out = fixed(name, persons, 0.0)
+        for i in np.flatnonzero(persons & (pop.role_men != "enfant")):
+            case = CASES[pop.ind_to_hh[i] - first]
+            letter = "a" if pop.role_men[i] == "personne_de_reference" else "b"
+            out[i] = pay * case.values.get(f"{key}_{letter}", 0.0)
+        return out
+
+    capital = fixed("revenus_capital", persons, 0.0)
+    for i, case in enumerate(CASES):
+        capital[first + i] = pay * case.values.get("capital_income", 0.0)
+    nothing = {
+        name: fixed(name, who, 0.0)
+        for who, names in (
+            (
+                persons,
+                (
+                    *("pension_invalidite", "pensions_alimentaires_percues"),
+                    *("heures_supplementaires", "remunerations_exonerees_ir", "frais_reels"),
+                    *("allocation_chomage_brute", "revenus_capital_exoneres_ir"),
+                ),
+            ),
+            (
+                units,
+                (
+                    *("versements_epargne_retraite", "pensions_alimentaires_versees"),
+                    "dettes_immobilieres",
+                ),
+            ),
+        )
+        for name in names
+    }
+    claims = {
+        name: fixed(name, families, True)
+        for name in ("recours_aspa", "recours_asf", "recours_rsa", "recours_prime_activite")
+    }
+    return dataclasses.replace(
+        pop,
+        salaire_brut=by_person("salaire_brut", "wage"),
+        pension_retraite=by_person("pension_retraite", "pension"),
+        revenus_capital=capital,
+        handicap_aah=fixed("handicap_aah", persons, False),
+        is_student=fixed("is_student", homes, False),
+        **nothing,
+        **claims,
+    )

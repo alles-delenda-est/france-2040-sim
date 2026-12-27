@@ -113,6 +113,8 @@ class Mixed:
     shared_evenly: float  # the same if all pay and capital income rose by the same %
     age_receipts: float
     age_pensions: float
+    kept_at_work_k: float  # thousands of people at work instead of retired
+    growth_taxes: float  # taxes, employees' contributions and VAT in ``growth_receipts``
 
 
 @dataclass
@@ -293,6 +295,10 @@ def mix(e: Effects, g: Growth) -> Mixed:
         + step * change(e.pay_up, "receipts")
         + CAPITAL_TAX_RATE * more_capital
     )
+    paid = CAPITAL_TAX_RATE * more_capital + sum(
+        times * (change(o, "taxes") + change(o, "vat"))
+        for times, o in ((chance, e.one_more_job), (risk, e.one_job_less), (step, e.pay_up))
+    )
     evenly = change(e.pay_up, "receipts") / WAGE_STEP + CAPITAL_TAX_RATE * e.capital
     pay_mass = shared_value(PAY_SHARE_OF_GDP) * year.law.growth.wages  # billions of units
     profits = PROFIT_TAX_RATE * pay_mass * g.pay_behind / 100.0
@@ -307,6 +313,8 @@ def mix(e: Effects, g: Growth) -> Mixed:
         shared_evenly=year.total(evenly) / 100.0,
         age_receipts=year.total(d_age["receipts"]),
         age_pensions=year.total(d_age["pensions"]),
+        kept_at_work_k=1e6 * HELD_BACK_AT_WORK * year.total(e.held_back),
+        growth_taxes=year.total(paid),
     )
 
 
@@ -323,6 +331,9 @@ class Households:
         if key not in self._effects:
             self._effects[key] = compute_effects(self.years[year], package)
         return self._effects[key]
+
+    def forget(self) -> None:
+        self._effects.clear()
 
     def _yield(self, lever: str, setting: float, year: int) -> float:
         """What a lever alone brings from these households, as a share of all pay."""

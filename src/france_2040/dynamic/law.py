@@ -21,6 +21,8 @@ from france_2040.population.dynamics import CURRENT_LAW, simulate
 from france_2040.population.export import SEED, columns
 from france_2040.population.households import Population, build_population
 
+from .cases import add_cases, settle
+
 if TYPE_CHECKING:
     from policyengine_fr.population import SyntheticFrancePopulation
 
@@ -153,33 +155,40 @@ Indexation = Literal["pay", "prices"]
 
 
 def build_years(
-    years: tuple[int, ...], *, seed: int = 1, extra=None, indexation: Indexation = "pay"
+    years: tuple[int, ...],
+    *,
+    seed: int = 1,
+    with_cases: bool = True,
+    indexation: Indexation = "pay",
 ) -> tuple[dict[int, Year], list[dict[str, float]]]:
     """The population of each year under the law, and the yearly demographic summary.
 
-    ``extra``: function that adds records (typical households) to the columns of a year.
+    ``with_cases``: add the typical households (``cases.py``).
     ``indexation``: what tax thresholds and benefits follow until 2056. "pay" (default) keeps taxes
     at their share of GDP, as the no-reform path does; "prices" is the law as written for most of them:
     benefits then fall behind pay every year."""
     start: Population = build_population(SEED)
     summary, kept = simulate(start, max(years), CURRENT_LAW, seed=seed, keep_years=years)
     first = columns(start)
-    if extra is not None:
-        first = extra(first, 1.0)
+    if with_cases:
+        first = add_cases(first, 1.0)
     base = _on(first, None)
     out: dict[int, Year] = {}
     for year in years:
         growth = (1.0 + CURRENT_LAW.real_wage_growth) ** (year - START_YEAR)
         cols = columns(kept[year])
-        if extra is not None:
-            cols = extra(cols, growth)
+        if with_cases:
+            cols = add_cases(cols, growth)
         cols = {k: v / growth if _is_amount(k) else v for k, v in cols.items()}
         law = base if year == START_YEAR else _on(cols, base)
         # Total pay keeps its share of GDP without reform: this sets the 2026 euros of each year
-        euros = real_gdp_index(year) / law.growth.wages
+        euros, pay = real_gdp_index(year) / law.growth.wages, 1.0
         if indexation == "prices" and year != START_YEAR:
             law = _on({k: v * euros if _is_amount(k) else v for k, v in cols.items()}, base)
-            euros = 1.0
+            euros, pay = 1.0, euros
+        if with_cases:
+            law = copy.copy(law)
+            law.pop = settle(law.pop, pay)
         out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026)
     return out, summary
 

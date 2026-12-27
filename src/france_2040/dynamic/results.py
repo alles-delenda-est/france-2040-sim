@@ -117,7 +117,7 @@ def income_table(e: Effects, m: Mixed) -> dict:
     everyone = chance.sum()
 
     def share(who: np.ndarray) -> float:
-        return round(100.0 * float(np.sum(chance[who])) / everyone, 1)
+        return round(100.0 * float(np.sum(chance[who])) / float(everyone), 1)
 
     return {
         "by_tenth": by_tenth,

@@ -68,6 +68,7 @@ class Effects:
     pay_up: Outcome  # all pay raised by ``WAGE_STEP``
     capital: np.ndarray  # capital income and rents
     parts: dict[str, np.ndarray]  # change of income by cause; adds up to ``reform``
+    mean_pay_rise_pct: float  # from the cut in employers' contributions
 
     @property
     def base(self) -> Outcome:
@@ -224,6 +225,11 @@ def compute_effects(year: Year, package: Package) -> Effects:
         pay_up=run(salaire_brut=raised * (1.0 + WAGE_STEP)),
         capital=year.by_household(savings) + rents,
         parts=parts,
+        mean_pay_rise_pct=100.0
+        * (
+            year.total(year.by_household(raised)) / max(year.total(year.by_household(wage)), 1e-9)
+            - 1.0
+        ),
     )
 
 
