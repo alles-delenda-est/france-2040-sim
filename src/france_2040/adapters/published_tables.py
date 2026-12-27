@@ -59,10 +59,10 @@ class PublishedTablesAdapter:
                 "revenus_fonciers_moyen_foyers_ifi_eur": 33_200.0,
                 # Capital income in policyengine-fr's PFU base (revenus_capital): dividends,
                 # interest and other RCM plus capital gains on securities declared to income
-                # tax, gross. DGFiP Statistiques n°41 (2025): RCM 53 -> 70 Md EUR and gains
-                # 15 -> 19 Md EUR (revenus 2023 -> 2024, the 2024 jump partly brought forward
-                # before the CDHR). 80 Md EUR, range 68-89. Exempt or imputed income (life
-                # insurance, PEA, regulated savings) is not in this base.
+                # tax, gross. DGFiP open data, tax return boxes 2DC, 2TR, 2TS and 3VG: 60.8 Md EUR
+                # in 2023, 80.7 in 2024 (partly brought forward before the CDHR), about 66 in 2025
+                # (from the flat-tax revenue). 68 Md EUR, range 61-81. Life insurance, PEA and
+                # regulated savings are not in this base.
                 "revenus_capital_meur": CAPITAL_INCOME_TOTAL_MEUR,
                 # Shares by household gross income (France Strategie 2023: the top 0.1 % of
                 # foyers declare 62 % of dividends, the top 1 % 96 %; the top 0.01 % 70 % of

@@ -502,7 +502,7 @@ def build_synthetic_panel(
     # Capital income (the PFU base) to the DGFiP declared total and its concentration by
     # household gross income, on the final weights (review 2026-12-22: before, a share of
     # income plus the capped-pension excess gave 266 Md EUR, 14 % of it to the top 0.1 %,
-    # against ~80 Md EUR and ~50 %).
+    # against ~68 Md EUR and ~50 %).
     t = tables.macro_targets_2026
     revenus_capital = _calibrate_capital_income(
         capital_base,

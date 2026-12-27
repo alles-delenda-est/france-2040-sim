@@ -330,7 +330,7 @@ COVERAGE_NOTE = (
     "consommation, seuils calculés sur les personnes ; classement et dénominateurs des % sur le "
     "revenu disponible au sens de l'Insee, avant impôts fonciers et IFI, dont les variations "
     "restent incluses dans l'impact de la réforme). Revenus du capital : base du PFU "
-    "déclarée (~80 Md€, concentration DGFiP), hors revenus exonérés (assurance-vie, PEA, "
+    "déclarée (~68 Md€, concentration DGFiP), hors revenus exonérés (assurance-vie, PEA, "
     "livrets). IFI calé sur la DGFiP 2024 (186 000 redevables, 2,2 Md€, impôt moyen par "
     "tranche). Limite connue : les plus hauts salaires du panel sont probablement surestimés, "
     "ce qui réduit un peu la part de revenu perdue en haut de la distribution."
