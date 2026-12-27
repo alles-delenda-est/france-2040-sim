@@ -1,6 +1,7 @@
 // Reads web/public/data/dynamic.json (written by `python -m france_2040.dynamic.cli`) for the
 // section « Les ménages jusqu'en 2056 ». No figure is made up here: what is missing stays missing.
 
+import { useEffect, useState } from 'react'
 import { fmt, signed } from '../../format.js'
 
 export const COLORS = {
@@ -13,6 +14,8 @@ export const COLORS = {
   people: '#9887ef', // population: neither with nor without reform
   retired: '#d28e05',
 }
+
+const isNumber = (v) => typeof v === 'number' && Number.isFinite(v)
 
 export const PARTS = [
   { id: 'impots_directs', short: 'Impôts', label: 'Impôts et cotisations payés directement' },
@@ -51,8 +54,6 @@ export const groupLabel = (id) => {
 
 /** The parts present in the file for these rows. */
 export const partsIn = (rows) => PARTS.filter((p) => rows.some((r) => isNumber(r.parts_pct?.[p.id])))
-
-const isNumber = (v) => typeof v === 'number' && Number.isFinite(v)
 
 export const pct = (v, digits = 1) => (isNumber(v) ? `${signed(v, digits)}\u00a0%` : '–')
 /** Euros a year, rounded to 10 € below 10,000 € and to 100 € above: the model is no finer than that. */
@@ -107,6 +108,14 @@ export const bandRange = (scenario, year, list, id) => {
   return values.length > 1 ? { low: Math.min(...values), high: Math.max(...values) } : null
 }
 
+/** Columns on how sure a row is: records behind it, and gap between the draws when there are several. */
+export const precisionColumns = (rows, draws) => [
+  ...(rows.some((r) => isNumber(r.n)) ? [{ label: 'Ménages simulés', value: (r) => fmt(r.n, 0) }] : []),
+  ...(draws > 1 && rows.some((r) => isNumber(r.change_spread))
+    ? [{ label: 'Marge du tirage, en points', value: (r) => fmt(r.change_spread, 1) }]
+    : []),
+]
+
 /** A scale for every year and band of a package, so that bars can be compared from year to year. */
 export const changeExtent = (scenario, lists) => {
   const values = Object.values(scenario?.bands ?? {}).flatMap((run) =>
@@ -134,13 +143,39 @@ export function niceScale(values, { target = 4, minSpan = 0 } = {}) {
   return { min: ticks[0], max: ticks[ticks.length - 1], ticks, digits }
 }
 
-/** The file, or why there is none. A server that answers with its home page counts as « absent ». */
-export async function loadDynamic(url = './data/dynamic.json') {
-  const res = await fetch(url)
+const files = new Map()
+
+/** A data file, or why there is none. A server that answers with its home page counts as « absent ». */
+async function read(name, complete) {
+  const res = await fetch(`./data/${name}`)
   const type = res.headers.get('content-type') ?? ''
   if (res.status === 404 || (res.ok && type.includes('text/html'))) return { status: 'absent' }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const data = await res.json()
-  if (!data?.scenarios || !Array.isArray(data?.meta?.eval_years)) throw new Error('fichier incomplet')
+  if (!complete(data)) throw new Error('fichier incomplet')
   return { status: 'ready', data }
 }
+
+/** { status: 'loading' | 'absent' | 'error' | 'ready', data }. Each file is read once for the page. */
+export function useDataFile(name, complete) {
+  const [state, setState] = useState({ status: 'loading' })
+  useEffect(() => {
+    let current = true
+    if (!files.has(name))
+      files.set(
+        name,
+        read(name, complete).catch((error) => {
+          console.error(`${name} :`, error)
+          return { status: 'error' }
+        }),
+      )
+    files.get(name).then((next) => current && setState(next))
+    return () => {
+      current = false
+    }
+    // `complete` is a constant of the calling module
+  }, [name])
+  return state
+}
+
+export const DYNAMIC = ['dynamic.json', (d) => Boolean(d?.scenarios) && Array.isArray(d?.meta?.eval_years)]

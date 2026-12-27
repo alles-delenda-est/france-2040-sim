@@ -45,7 +45,8 @@ export default function MethodSummary({ parameters, flagship }) {
             </li>
             <li>
               <strong>Ménages :</strong> un panel de ménages fictifs, calé sur les statistiques publiques, montre qui
-              paie. Il n&apos;alimente pas les comptes publics.
+              paie. Dans « Les ménages jusqu&apos;en 2056 », ils vieillissent d&apos;année en année et leurs impôts reviennent
+              dans les comptes publics. Les autres parties gardent l&apos;ancien calcul, sans ce retour.
             </li>
             <li>
               <strong>Test sévère :</strong> chaque résultat est aussi donné dans un « scénario très pessimiste » :
@@ -60,7 +61,9 @@ export default function MethodSummary({ parameters, flagship }) {
             {floor && stress && (
               <li>
                 Avec les hypothèses centrales, « {flagship.label} »{' '}
-                {flagship.bands?.central?.is_solvent_2056 ? 'stabilise' : 'ne stabilise pas'} la dette. Dans le scénario
+                {flagship.bands?.central?.is_solvent_2056 ? 'stabilise' : 'ne stabilise pas'} la dette, à condition que
+                toutes les économies prévues soient faites et qu&apos;il n&apos;y ait aucune récession (
+                <a href="#et-si">sinon ?</a>). Dans le scénario
                 très pessimiste, {outcome(floor)} si la moitié des économies supposées se réalise, et{' '}
                 {outcome(stress)} si aucune ne se réalise.
               </li>
@@ -71,7 +74,7 @@ export default function MethodSummary({ parameters, flagship }) {
               croissance.
             </li>
             <li>
-              Le tableau des ménages surestime les pertes dues à l&apos;âge légal : il compte les pensions non
+              L&apos;ancien tableau par décile surestime les pertes dues à l&apos;âge légal : il compte les pensions non
               versées, mais pas les salaires gagnés en travaillant plus longtemps. Avec Équinoxe 2025, le neuvième
               dixième (D9) perd un peu plus que le dernier (D10) en proportion du revenu, mais bien moins en euros. L&apos;ordre
               en proportion dépend de la source retenue. La
@@ -86,8 +89,8 @@ export default function MethodSummary({ parameters, flagship }) {
             </li>
             <li>
               Le modèle suppose que les prêteurs s&apos;arrêtent à partir d&apos;un certain niveau de dette ou de taux. Ces
-              seuils sont des choix : les dates de crise sont des ordres de grandeur. Il ne simule pas ce que la crise
-              ferait à l&apos;économie.
+              seuils sont des choix : les dates de crise sont des ordres de grandeur. Les résultats ne comptent pas ce que la crise
+              ferait à l&apos;économie : voir <a href="#sans-reforme">Et sans réforme ?</a>
             </li>
           </ul>
         </div>
@@ -95,6 +98,10 @@ export default function MethodSummary({ parameters, flagship }) {
 
       <details>
         <summary className="param-summary">Les {decisions.length} choix de modélisation et leurs raisons</summary>
+        <p className="muted-note">
+          Quand un choix dit qu&apos;un paquet « stabilise la dette », c&apos;est dans le calcul central : toutes les
+          économies prévues sont faites et il n&apos;y a aucune récession.
+        </p>
         <ul className="decision-list">
           {decisions.map((d) => (
             <li key={`${d.date}-${d.sujet}`}>

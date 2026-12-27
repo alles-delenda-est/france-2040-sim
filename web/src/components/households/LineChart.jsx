@@ -26,7 +26,7 @@ export function LineKey({ color, dash, area }) {
   return (
     <svg className="hh-key" width="22" height="10" aria-hidden="true">
       {area ? (
-        <rect width="22" height="10" fill={color} opacity="0.28" />
+        <rect width="22" height="10" fill={color} opacity={area} />
       ) : (
         <line x1="1" x2="21" y1="5" y2="5" stroke={color} strokeWidth="2.5" strokeDasharray={dash} />
       )}
@@ -36,7 +36,8 @@ export function LineKey({ color, dash, area }) {
 
 /**
  * `series`, in reading order: [{ id, label, color, dash, points: [{x, y}], stopYear }]; `stopYear`: debt restructured.
- * `area`: { label, points: [{x, low, high}] }, the span between bands.
+ * `areas`: [{ label, color, opacity, points: [{x, low, high}], format }], spans drawn from the back.
+ * `limit`: { y, label }, a dashed line. `top`: highest value drawn; spans are cut there.
  * `format`: writes a value in full, for the legend and the table (by default: digits and unit).
  * `markers`: a dot on each point, when only some years are computed.
  */
@@ -48,7 +49,9 @@ export default function LineChart({
   digits = 1,
   signed = false,
   series,
-  area = null,
+  areas = [],
+  limit = null,
+  top = null,
   year,
   zero = false,
   minSpan = 0,
@@ -70,9 +73,10 @@ export default function LineChart({
 
   const values = [
     ...shown.flatMap((s) => s.points.map((p) => p.y)),
-    ...(area?.points ?? []).flatMap((p) => [p.low, p.high]),
+    ...areas.flatMap((a) => a.points.flatMap((p) => [p.low, p.high])),
     ...(zero ? [0] : []),
-  ]
+    ...(limit ? [limit.y] : []),
+  ].map((v) => (top === null ? v : Math.min(v, top)))
   const scale = niceScale(values, { minSpan })
   const [minX, maxX] = [2026, 2056]
   // Room for the longest number on the axis: about 7 px a character at 12 px
@@ -81,7 +85,7 @@ export default function LineChart({
   const plotW = Math.max(width - PAD.left - PAD.right, 1)
   const toX = (x) => PAD.left + ((x - minX) / (maxX - minX)) * plotW
   const toY = (y) =>
-    PAD.top + ((scale.max - y) / (scale.max - scale.min)) * (HEIGHT - PAD.top - PAD.bottom)
+    PAD.top + ((scale.max - Math.min(y, scale.max)) / (scale.max - scale.min)) * (HEIGHT - PAD.top - PAD.bottom)
   const line = (points) =>
     points.map((p, i) => `${i ? 'L' : 'M'}${toX(p.x).toFixed(1)} ${toY(p.y).toFixed(1)}`).join('')
 
@@ -92,7 +96,11 @@ export default function LineChart({
     const v = at(s, x)
     return v === undefined && s.stopYear && x >= s.stopYear ? `dette restructurée vers ${s.stopYear}` : text(v)
   }
-  const span = area?.points.find((p) => p.x === active)
+  const spanText = (a, x) => {
+    const p = a.points.find((q) => q.x === x)
+    if (!p) return '–'
+    return a.format ? a.format(p) : `${show(p.low, digits)} à ${text(p.high)}`
+  }
 
   const onPointer = (e) => {
     const x = e.clientX - e.currentTarget.getBoundingClientRect().left
@@ -162,14 +170,29 @@ export default function LineChart({
                   {x}
                 </text>
               ))}
-              {area && area.points.length > 1 && (
+              {areas.map((a) => (
                 <path
-                  d={`${line(area.points.map((p) => ({ x: p.x, y: p.high })))}${line(
-                    [...area.points].reverse().map((p) => ({ x: p.x, y: p.low })),
+                  key={a.label}
+                  d={`${line(a.points.map((p) => ({ x: p.x, y: p.high })))}${line(
+                    [...a.points].reverse().map((p) => ({ x: p.x, y: p.low })),
                   ).replace('M', 'L')}Z`}
-                  fill={area.color}
+                  fill={a.color}
                   opacity="0.16"
                 />
+              ))}
+              {limit && (
+                <>
+                  <line
+                    x1={PAD.left}
+                    x2={width - PAD.right}
+                    y1={toY(limit.y)}
+                    y2={toY(limit.y)}
+                    className="hh-limit"
+                  />
+                  <text x={PAD.left + 4} y={toY(limit.y) + 14} className="hh-tick">
+                    {limit.label}
+                  </text>
+                </>
               )}
               <line x1={toX(active)} x2={toX(active)} y1={PAD.top} y2={HEIGHT - PAD.bottom} className="hh-cursor" />
               {[...shown].reverse().map((s) => (
@@ -216,36 +239,31 @@ export default function LineChart({
               <strong>{valueText(s, active)}</strong>
             </li>
           ))}
-          {area && (
-            <li>
-              <LineKey color={area.color} area />
-              <span>{area.label}</span>
-              <strong>{span ? `${show(span.low, digits)} à ${text(span.high)}` : '–'}</strong>
+          {areas.map((a, i) => (
+            <li key={a.label}>
+              {/* Spans lie on top of each other: the last one looks darker */}
+              <LineKey color={a.color} area={0.16 * (i + 1) + 0.12} />
+              <span>{a.label}</span>
+              <strong>{spanText(a, active)}</strong>
             </li>
-          )}
+          ))}
         </ul>
       </div>
       {shown.some((s) => s.stopYear) && (
         <small className="muted-note">La croix marque la dernière année calculée avant une restructuration de la dette.</small>
       )}
-      {note && <small className="muted-note">{note}</small>}
+      {(note || scale.min > 0) && (
+        <small className="muted-note">
+          {[note, scale.min > 0 && "L'axe ne part pas de zéro."].filter(Boolean).join(' ')}
+        </small>
+      )}
       <DataTable
         caption={`${title}${unit ? ` (${unit})` : ''}`}
         rows={years}
         columns={[
           { label: 'Année', value: (x) => x },
           ...shown.map((s) => ({ label: s.label, value: (x) => valueText(s, x) })),
-          ...(area
-            ? [
-                {
-                  label: area.label,
-                  value: (x) => {
-                    const p = area.points.find((q) => q.x === x)
-                    return p ? `${show(p.low, digits)} à ${text(p.high)}` : '–'
-                  },
-                },
-              ]
-            : []),
+          ...areas.map((a) => ({ label: a.label, value: (x) => spanText(a, x) })),
         ]}
       />
     </div>

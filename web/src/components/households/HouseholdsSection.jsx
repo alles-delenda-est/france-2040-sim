@@ -1,14 +1,16 @@
 // « Les ménages jusqu'en 2056 »: reads dynamic.json by itself, so that the rest of the Atlas works
 // when the file is missing, broken or does not hold the chosen package.
 
-import { Component, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { BAND_LABELS, fmt } from '../../format.js'
 import CasesPanel from './CasesPanel.jsx'
 import EvolutionPanel from './EvolutionPanel.jsx'
+import DataSection, { Message, PackageSelect, Part } from './Frame.jsx'
 import IncomePanel from './IncomePanel.jsx'
+import KeyPoints from './KeyPoints.jsx'
 import PopulationPanel from './PopulationPanel.jsx'
 import WinnersPanel from './WinnersPanel.jsx'
-import { lastValidYear, loadDynamic } from './data.js'
+import { DYNAMIC, lastValidYear, useDataFile } from './data.js'
 import './households.css'
 
 const DEFAULT_YEAR = 2040
@@ -18,51 +20,10 @@ const INCOME_WORDS = {
   menage: 'Revenu disponible du ménage, après TVA',
 }
 
-class Guard extends Component {
-  state = { failed: false }
-
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-
-  // Another package may be complete: try again
-  componentDidUpdate(previous) {
-    if (this.state.failed && previous.choice !== this.props.choice) this.setState({ failed: false })
-  }
-
-  componentDidCatch(error) {
-    console.error('Les ménages jusqu’en 2056 :', error)
-  }
-
-  render() {
-    if (!this.state.failed) return this.props.children
-    return (
-      <Frame>
-        <Message>Ces résultats ne peuvent pas être affichés : le fichier est incomplet.</Message>
-      </Frame>
-    )
-  }
-}
-
-const Message = ({ children }) => (
-  <p className="hh-warning" role="status">
-    {children} Le reste de l&apos;Atlas fonctionne normalement.
-  </p>
-)
-
-const Frame = ({ children }) => (
-  <section id="menages-2056" className="households" aria-labelledby="households-title">
-    <h2 id="households-title">Les ménages jusqu&apos;en 2056</h2>
-    {children}
-  </section>
-)
-
-const Part = ({ id, title, children }) => (
-  <section className="panel-card hh-part" aria-labelledby={id}>
-    <h3 id={id}>{title}</h3>
-    {children}
-  </section>
-)
+const drawsText = (draws) =>
+  draws > 1
+    ? `Chiffres : moyenne de ${draws} tirages des ménages.`
+    : 'Un seul tirage des ménages pour le moment : les chiffres peuvent encore bouger un peu.'
 
 function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) {
   const { meta } = data
@@ -99,16 +60,7 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
       </p>
 
       <div className="hh-controls" role="group" aria-label="Réglages des ménages jusqu'en 2056">
-        <label className="hh-select-package">
-          <span>Paquet</span>
-          <select value={presetId} onChange={(e) => onPreset(e.target.value)}>
-            {scenarios.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <PackageSelect scenarios={scenarios} value={presetId} onChange={onPreset} />
         <label className="hh-select-band">
           <span>Fourchette</span>
           <select value={band} onChange={(e) => onBand(e.target.value)}>
@@ -142,16 +94,12 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
           {transitionFin !== 'deficit' && ' elle suppose que la transition des retraites est financée par l’emprunt'}.
         </p>
       )}
-      {year >= refStop && (
-        <p className="hh-warning">
-          <strong>Comparaison fragile en {year}.</strong> Sans réforme, la dette serait restructurée vers {refStop}. La
-          France « sans réforme » de {year} ne compte pas les pertes que cela causerait.
-        </p>
-      )}
+      {result && !isReference && <KeyPoints result={result} year={year} refStop={refStop} run={run} />}
 
       <Part id="hh-income" title="1. Ce que cela change pour les gens">
         {result ? (
           <IncomePanel
+            draws={meta.draws}
             scenario={scenario}
             result={result}
             year={year}
@@ -190,6 +138,7 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
       <Part id="hh-winners" title={isReference ? '4. Pauvreté et inégalités' : '4. Qui gagne, qui perd'}>
         {result ? (
           <WinnersPanel
+            draws={meta.draws}
             scenario={scenario}
             run={run}
             result={result}
@@ -219,43 +168,22 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
       )}
       <p className="muted-note">
         Règles d&apos;impôts et d&apos;aides : loi de {meta.law_year}. Calcul du{' '}
-        {new Date(`${meta.built}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })}. Les autres
-        tableaux de l&apos;Atlas utilisent l&apos;ancien calcul : leurs chiffres peuvent être différents.
+        {new Date(`${meta.built}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })}. {drawsText(meta.draws)}{' '}
+        Les tableaux et graphiques plus bas sur la dette et le déficit utilisent encore l&apos;ancien calcul.
       </p>
     </>
   )
 }
 
 export default function HouseholdsSection(props) {
-  const [state, setState] = useState({ status: 'loading' })
-  useEffect(() => {
-    let current = true
-    loadDynamic()
-      .catch((error) => {
-        console.error('dynamic.json :', error)
-        return { status: 'error' }
-      })
-      .then((next) => current && setState(next))
-    return () => {
-      current = false
-    }
-  }, [])
-
-  if (state.status === 'ready')
-    return (
-      <Guard choice={`${props.presetId} ${props.band}`}>
-        <Frame>
-          <Results data={state.data} {...props} />
-        </Frame>
-      </Guard>
-    )
   return (
-    <Frame>
-      {state.status === 'loading' && <p className="muted-note">Chargement des ménages…</p>}
-      {state.status === 'absent' && (
-        <Message>Ces résultats ne sont pas encore publiés : le calcul par ménage n&apos;est pas disponible.</Message>
-      )}
-      {state.status === 'error' && <Message>Ces résultats n&apos;ont pas pu être lus.</Message>}
-    </Frame>
+    <DataSection
+      id="menages-2056"
+      title="Les ménages jusqu'en 2056"
+      file={useDataFile(...DYNAMIC)}
+      choice={`${props.presetId} ${props.band}`}
+    >
+      {(data) => <Results data={data} {...props} />}
+    </DataSection>
   )
 }

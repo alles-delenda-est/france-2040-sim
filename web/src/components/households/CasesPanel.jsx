@@ -86,7 +86,7 @@ export default function CasesPanel({ cases, scenario, statuQuo, casesBand, band,
             year={year}
             markers
             minSpan={0.08 * Math.max(...current.points.map((p) => p.income_ref))}
-            note="Euros de 2026 par an. L'axe ne part pas de zéro, pour que l'écart se voie. Années calculées : les points."
+            note="Euros de 2026 par an. Années calculées : les points."
           />
         </div>
       </div>

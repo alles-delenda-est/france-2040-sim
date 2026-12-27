@@ -4,7 +4,20 @@ import { fmt } from '../../format.js'
 import ChangeBars from './ChangeBars.jsx'
 import DataTable from './DataTable.jsx'
 import LineChart from './LineChart.jsx'
-import { bandRange, changeExtent, COLORS, householdPoints, lastValidYear } from './data.js'
+import {
+  bandRange,
+  changeExtent,
+  COLORS,
+  eur,
+  eurChange,
+  FRAGILE_RECORDS,
+  groupLabel,
+  hidden,
+  householdPoints,
+  lastValidYear,
+  pct,
+  precisionColumns,
+} from './data.js'
 
 const SHARES = [
   { id: 'gain_pct', label: 'Gagnent plus de 1 %', color: COLORS.gain, ink: '#04211e' },
@@ -38,7 +51,7 @@ function ShareBar({ result }) {
   )
 }
 
-export default function WinnersPanel({ scenario, run, result, year, isReference, studentNote }) {
+export default function WinnersPanel({ scenario, run, result, year, isReference, studentNote, draws }) {
   const last = lastValidYear(run)
   const stopYear = Number.isFinite(last) ? last + 1 : null
   const scale = changeExtent(scenario, ['by_age', 'by_type'])
@@ -73,6 +86,11 @@ export default function WinnersPanel({ scenario, run, result, year, isReference,
         ]
       : []),
   ]
+  // The line falls with the median income: say so when the two measures point to opposite ways
+  const byLine = result.poverty_pct - result.poverty_ref_pct
+  const byFixedLine = result.poverty_fixed_pct - result.poverty_ref_pct
+  const misleading =
+    !isReference && result.median < result.median_ref && byLine < 0.05 && byFixedLine >= 0.05
   const years = Object.keys(run.households ?? {}).map(Number).filter((y) => y > 2026 && y <= last)
   return (
     <>
@@ -96,9 +114,21 @@ export default function WinnersPanel({ scenario, run, result, year, isReference,
             <ChangeBars caption={`Selon l'âge, en ${year}`} head="Âge" scale={scale} rows={rowsOf('by_age')} />
             <ChangeBars caption={`Selon le ménage, en ${year}`} head="Ménage" scale={scale} rows={rowsOf('by_type')} />
           </div>
+          <DataTable
+            caption={`Niveau de vie par âge et par type de ménage en ${year}, euros par an`}
+            rows={[...(result.by_age ?? []), ...(result.by_type ?? [])].filter((r) => !hidden(r))}
+            columns={[
+              { label: 'Groupe', value: (r) => groupLabel(r.id) },
+              { label: 'Sans réforme', value: (r) => eur(r.income_ref) },
+              { label: 'Avec réforme', value: (r) => eur(r.income) },
+              { label: 'Écart', value: (r) => eurChange(r.income - r.income_ref) },
+              { label: 'Écart en %', value: (r) => pct(r.change_pct) },
+              ...precisionColumns(result.by_age ?? [], draws),
+            ]}
+          />
           <p className="muted-note">
             Ce sont des moyennes : dans chaque groupe, certains gagnent et d&apos;autres perdent. Les petits groupes,
-            comme les parents seuls, reposent sur moins de ménages simulés : leurs chiffres sont moins sûrs. Trait
+            comme les couples avec 3 enfants ou plus, reposent sur moins de ménages simulés : leurs chiffres sont moins sûrs (« fragile » : moins de {FRAGILE_RECORDS} ménages simulés). Trait
             clair : de la fourchette prudente à l&apos;ambitieuse. Il ne compte pas le hasard du tirage des ménages.
           </p>
         </>
@@ -106,16 +136,24 @@ export default function WinnersPanel({ scenario, run, result, year, isReference,
       <div className="hh-chart-grid">
         <div className="hh-part">
           <LineChart
-          title={`Taux de pauvreté${studentNote ? ' *' : ''}`}
-          unit="%"
-          series={poverty}
-          year={year}
-          markers
-          minSpan={3}
-          note={`Part des habitants sous 60 % du niveau de vie médian. Si le niveau médian monte, le seuil monte aussi.${
-            fixedLine.length ? ' « Seuil inchangé » : on garde le seuil de la France sans réforme.' : ''
-          } L'axe ne part pas de zéro.`}
-        />
+            title={`Taux de pauvreté${studentNote ? ' *' : ''}`}
+            unit="%"
+            series={poverty}
+            year={year}
+            markers
+            minSpan={3}
+            note={`Part des habitants sous 60 % du niveau de vie médian. Le seuil bouge avec le niveau médian.${
+              fixedLine.length ? ' « Seuil inchangé » : on garde le seuil de la France sans réforme.' : ''
+            }`}
+          />
+          {misleading && (
+            <p className="hh-warning">
+              <strong>Attention à la lecture.</strong> En {year}, le taux de pauvreté ne monte pas ({fmt(result.poverty_ref_pct)}
+              &nbsp;% sans réforme, {fmt(result.poverty_pct)}&nbsp;% avec). Mais c&apos;est parce que le niveau de vie
+              médian baisse, et le seuil avec lui. Au seuil de la France sans réforme, {fmt(result.poverty_fixed_pct)}&nbsp;%
+              des habitants seraient pauvres.
+            </p>
+          )}
           {studentNote && (
             <p className="hh-note">
               <strong>* Pauvreté et étudiants.</strong> {studentNote}
@@ -130,7 +168,7 @@ export default function WinnersPanel({ scenario, run, result, year, isReference,
           year={year}
           markers
           minSpan={0.03}
-          note="0 : tout le monde a le même niveau de vie. 1 : une seule personne a tout. L'axe ne part pas de zéro."
+          note="0 : tout le monde a le même niveau de vie. 1 : une seule personne a tout."
         />
       </div>
     </>

@@ -21,7 +21,7 @@ export default function ChangeBars({ caption, head, rows, scale, withEuros = fal
               ))}
             </span>
           </th>
-          <th scope="col">{withEuros ? 'Écart par an' : 'Écart'}</th>
+          <th scope="col">Écart</th>
         </tr>
       </thead>
       <tbody>

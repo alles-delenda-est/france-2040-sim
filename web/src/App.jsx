@@ -11,6 +11,8 @@ import ParameterCatalogue from './components/ParameterCatalogue.jsx'
 import HorizonPanel from './components/HorizonPanel.jsx'
 import OtherSimulators from './components/OtherSimulators.jsx'
 import HouseholdsSection from './components/households/HouseholdsSection.jsx'
+import WhatIfSection from './components/households/WhatIfSection.jsx'
+import WithoutReformSection from './components/households/WithoutReformSection.jsx'
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -100,6 +102,8 @@ export default function App() {
           </p>
           <p>
             <a href="#menages-2056">Les ménages jusqu&apos;en 2056</a> ·{' '}
+            <a href="#sans-reforme">Et sans réforme ?</a> ·{' '}
+            <a href="#et-si">Et si tout ne se passe pas comme prévu ?</a> ·{' '}
             <a href="#methode">Méthode et principaux choix</a>
           </p>
         </div>
@@ -225,6 +229,10 @@ export default function App() {
         ai={ai}
         transitionFin={transitionFin}
       />
+
+      <WithoutReformSection scenarios={scenarioList} presetId={activeScenario.id} />
+
+      <WhatIfSection scenarios={scenarioList} presetId={activeScenario.id} onPreset={choosePreset} />
 
       <ScenarioCharts
         scenario={activeScenario}

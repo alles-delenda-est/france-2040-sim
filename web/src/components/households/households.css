@@ -154,6 +154,12 @@
   stroke: #94a3b8;
 }
 
+.hh-limit {
+  stroke: #cbd5e1;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
 .hh-cursor {
   stroke: #cbd5e1;
   stroke-opacity: 0.45;
@@ -476,6 +482,77 @@
   border-radius: 2px;
 }
 
+/* A goal or an effort: words and figure on one line, bar under them */
+.hh-chances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  gap: 18px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hh-chances li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-content: start;
+  font-size: 14px;
+}
+
+.hh-chances strong {
+  align-self: end;
+  text-align: right;
+}
+
+.hh-chances small,
+.hh-chance-bar {
+  grid-column: 1 / -1;
+}
+
+.hh-chance-bar {
+  height: 8px;
+  background: var(--surface-alt);
+  border-radius: 0 4px 4px 0;
+}
+
+.hh-chance-bar span {
+  display: block;
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+}
+
+.hh-chances .is-chosen {
+  outline: 1px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+.hh-key-points {
+  border-color: rgba(45, 212, 191, 0.45);
+}
+
+.hh-key-points ul {
+  display: grid;
+  gap: 8px;
+  max-width: 90ch;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.hh-controls.is-static {
+  position: static;
+}
+
+.hh-details.panel-card > .hh-part {
+  margin-top: 12px;
+}
+
+.hh-crisis td strong,
+.hh-crisis td .hh-level {
+  display: block;
+}
+
 /* Tables under the charts */
 .hh-details summary {
   display: inline-block;
@@ -567,6 +644,15 @@
   .hh-bars th,
   .hh-bars td {
     padding-left: 8px;
+  }
+
+  .hh-bars tbody th {
+    white-space: normal;
+  }
+
+  /* Zero and the two ends are enough on a narrow axis */
+  .hh-bar-axis span:not(.is-zero):not(:first-child):not(:last-child) {
+    display: none;
   }
 
   .hh-parts thead th {

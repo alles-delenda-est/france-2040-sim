@@ -1,7 +1,7 @@
 // 1. What the package changes for people: standard of living by tenth, and what makes it up.
 
 import { useState } from 'react'
-import { fmt, signed } from '../../format.js'
+import { signed } from '../../format.js'
 import ChangeBars from './ChangeBars.jsx'
 import DataTable from './DataTable.jsx'
 import {
@@ -14,6 +14,7 @@ import {
   hidden,
   partsIn,
   partsOf,
+  precisionColumns,
   pct,
   TOP_IDS,
 } from './data.js'
@@ -94,7 +95,7 @@ function PartsTable({ rows, parts, unit }) {
   )
 }
 
-export default function IncomePanel({ scenario, result, year, isReference, studentNote, incomeWords }) {
+export default function IncomePanel({ scenario, result, year, isReference, studentNote, incomeWords, draws }) {
   const [unit, setUnit] = useState('pct')
   const rows = result.by_tenth ?? []
   const parts = partsIn(rows)
@@ -140,9 +141,6 @@ export default function IncomePanel({ scenario, result, year, isReference, stude
     )
 
   const [first, last] = [tenths[0], tenths[tenths.length - 1]]
-  const more = tenths.filter((r) => r.change_pct >= 0.05).length
-  const less = tenths.filter((r) => r.change_pct <= -0.05).length
-  const equal = tenths.length - more - less
   return (
     <>
       {first && last && (
@@ -150,9 +148,7 @@ export default function IncomePanel({ scenario, result, year, isReference, stude
           En {year}, le niveau de vie du dixième le plus modeste change de <strong>{pct(first.change_pct)}</strong> (
           {eurChange(first.income - first.income_ref)} par an) par rapport à la même année sans réforme. Celui du
           dixième le plus aisé change de <strong>{pct(last.change_pct)}</strong> (
-          {eurChange(last.income - last.income_ref)} par an). Sur les {tenths.length} dixièmes, {more}{' '}
-          {more > 1 ? 'gagnent' : 'gagne'} en moyenne et {less} {less > 1 ? 'perdent' : 'perd'}
-          {equal > 0 && ` ; ${equal} ne change${equal > 1 ? 'nt' : ''} pas`}.
+          {eurChange(last.income - last.income_ref)} par an).
         </p>
       )}
       <ChangeBars
@@ -195,7 +191,7 @@ export default function IncomePanel({ scenario, result, year, isReference, stude
         </div>
       </div>
       <PartsTable rows={rows} parts={parts} unit={unit} />
-      <small className="muted-note hh-phone-only">Le tableau glisse sur le côté.</small>
+      <small className="muted-note hh-phone-only">S&apos;il dépasse, le tableau glisse sur le côté.</small>
       <p className="muted-note">
         Un signe + veut toujours dire plus d&apos;argent pour le ménage : une hausse de TVA compte donc en moins.{' '}
         {parts.map((p) => `${p.short} : ${p.label[0].toLowerCase()}${p.label.slice(1)}`.replace('tVA', 'TVA')).join('. ')}.
@@ -216,7 +212,7 @@ export default function IncomePanel({ scenario, result, year, isReference, stude
               return range ? `${signed(range.low)} à ${pct(range.high)}` : '–'
             },
           },
-          ...(typeof rows[0]?.n === 'number' ? [{ label: 'Ménages simulés', value: (r) => fmt(r.n, 0) }] : []),
+          ...precisionColumns(rows, draws),
         ]}
       />
     </>

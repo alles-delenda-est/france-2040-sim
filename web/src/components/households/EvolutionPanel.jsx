@@ -46,7 +46,6 @@ const CHARTS = [
     unit: '%',
     digits: 0,
     level: true,
-    note: "L'axe ne part pas de zéro.",
   },
 ]
 
@@ -74,9 +73,9 @@ export default function EvolutionPanel({ scenario, run, reference, year, isRefer
     return {
       ...c,
       zero: !c.level,
-      area: span.some((p) => p.high - p.low > 1e-9)
-        ? { label: 'Prudente à ambitieuse', color: COLORS.reform, points: span }
-        : null,
+      areas: span.some((p) => p.high - p.low > 1e-9)
+        ? [{ label: 'Prudente à ambitieuse', color: COLORS.reform, points: span }]
+        : [],
       series: [
         ...(isReference
           ? []
@@ -117,13 +116,15 @@ export default function EvolutionPanel({ scenario, run, reference, year, isRefer
     <>
       <p>
         Le nouveau calcul suit {fmt(households, 0)} ménages simulés : leurs impôts, leurs aides et leurs revenus
-        changent chaque année et reviennent dans les comptes publics. L&apos;ancien calcul supposait que chaque
-        mesure rapporte une somme fixée d&apos;avance.
+        changent chaque année et reviennent dans les comptes publics. L&apos;ancien calcul gardait le
+        rendement de chaque impôt à une part fixe du PIB et partageait la croissance également entre tous.
         {!isReference && now && then && (
           <>
             {' '}
             En {year}, la dette est de <strong>{fmt(now.debt_pct_gdp, 0)}&nbsp;% du PIB</strong> avec le nouveau
             calcul et de <strong>{fmt(then.debt_pct_gdp, 0)}&nbsp;%</strong> avec l&apos;ancien.
+            {Math.abs(now.debt_pct_gdp - then.debt_pct_gdp) < 3 &&
+              ' Les deux courbes se touchent presque : compter les ménages change peu la dette.'}
           </>
         )}
       </p>
