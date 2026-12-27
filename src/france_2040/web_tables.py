@@ -5,7 +5,7 @@
 Writes ``web/public/data/uncertainty.json`` (from ``docs/uncertainty.json``) and
 ``web/public/data/no_reform.json`` (from ``orderly_adjustment`` and ``crisis_cost``), with the central
 run of the published export beside them. Nothing is typed by hand: run it again after
-``python -m france_2040.uncertainty_report`` or a new export. ``tests/test_web_tables.py`` fails when
+a new export (``python -m france_2040.uncertainty_report`` runs it too). ``tests/test_web_tables.py`` fails when
 the files are out of date.
 """
 
@@ -15,9 +15,9 @@ import json
 from pathlib import Path
 from typing import Any, get_args
 
-from france_2040.config import GDP_2026_MD, N_HOUSEHOLDS
 from france_2040.macro.crisis_cost import KINDS, CrisisSize, profile_pct
-from france_2040.macro.orderly_adjustment import PHASE_IN_YEARS, orderly_adjustment
+from france_2040.macro.orderly_adjustment import PHASE_IN_YEARS
+from france_2040.uncertainty_report import orderly_payload
 
 ROOT = Path(__file__).resolve().parents[2]
 STUDY = ROOT / "docs/uncertainty.json"
@@ -46,19 +46,21 @@ CAUSES = {
     "tax_take": "les impôts tirés de la croissance",
     "multiplier": "le coût passager des économies pour l'activité",
     "recessions": "les récessions",
+    "budget_shocks": "les surprises budgétaires ordinaires",
     "savings_share": "la part des économies vraiment faites",
     "labour_supply": "la réaction des heures travaillées aux impôts",
     "labour_tax_jobs": "la réaction de l'emploi aux impôts sur le travail",
 }
 SENSITIVITY = {
+    "cycle_060": "Les récessions coûtent aux comptes publics autant que les bonnes années leur rapportent",
+    "education": "Les dépenses d'éducation baissent avec le nombre d'élèves",
     "savings_100": "Toutes les économies prévues sont faites",
     "savings_50": "La moitié des économies est faite",
     "savings_0": "Aucune économie n'est faite",
     "rates_up": "Taux d'intérêt plus haut d'un point",
 }
 SHOWN_CAUSES = 4
-EFFORT_STARTS = (2028, 2033, 2038)
-HARSH_MULTIPLIER = 1.5  # the other column of the table in docs/CRISIS_COST.md
+SHOWN_LOW_HIGH = 7
 COMPARED_IN = 2040  # reforms and orderly effort are both complete
 CRISIS_SERIES = ("gdp", "jobs", "real_wage", "pension")
 CRISIS_YEARS = (3, 10)
@@ -84,6 +86,13 @@ def uncertainty_payload() -> dict[str, Any]:
             "draws_below_central_2040_pct": p["published_central_run"]["debt_2040"][
                 "draws_lower_pct"
             ],
+            "stabilised_in_pct": p["stabilised_in_pct"],
+            "debt_below_2026_in_pct": p["debt_below_2026_in_pct"],
+            # Chance of a stabilised debt with one input at its 10 %, then at its 90 % value
+            "low_to_high": [
+                {"label": CAUSES[r["input"]], "p10_pct": r["p10_pct"], "p90_pct": r["p90_pct"]}
+                for r in p.get("low_to_high", [])[:SHOWN_LOW_HIGH]
+            ],
             "causes": {
                 year: [
                     {"label": CAUSES[c["input"]], "share_pct": c["share_pct"]}
@@ -107,6 +116,7 @@ def uncertainty_payload() -> dict[str, Any]:
         "draws": study["draws"]["main"],
         "percentiles": study["percentiles"],
         "years": study["years"],
+        "width_2030": study["debt_width_p10_p90"]["statu_quo"]["2030"],
         "savings_share_pct": [round(100 * savings[k]) for k in ("p10", "p50", "p90")],
         "goals": [{"id": k, "label": v} for k, v in GOALS.items()],
         "packages": {name: package(name, p) for name, p in study["packages"].items()},
@@ -122,19 +132,6 @@ def no_reform_payload() -> dict[str, Any]:
         row = next(r for r in run["apu_rows"] if r["year"] == COMPARED_IN)
         return row["primary_balance_pct_gdp"]
 
-    def effort(start: int) -> dict[str, Any]:
-        usual = orderly_adjustment(start)
-        harsh = orderly_adjustment(start, multiplier=HARSH_MULTIPLIER)
-        share = usual.effort_pct_gdp / 100
-        return {
-            "start": start,
-            "pct_gdp": round(usual.effort_pct_gdp, 1),
-            "md": round(share * GDP_2026_MD, 1),
-            "eur_per_household": round(share * GDP_2026_MD * 1e9 / N_HOUSEHOLDS),
-            "peak_debt_pct_gdp": round(usual.peak_debt_pct_gdp, 1),
-            "worst_gdp_pct": [round(usual.worst_gdp_pct, 1), round(harsh.worst_gdp_pct, 1)],
-        }
-
     def losses(kind: Any, series: Any) -> dict[str, list[float]]:
         """[low, central, high] loss in %, by number of years after the start."""
         sizes = get_args(CrisisSize)
@@ -147,7 +144,7 @@ def no_reform_payload() -> dict[str, Any]:
         "restructuring_year": base["restructuring_year"],
         "restructuring_year_if_panic": base["restructuring_year_if_panic"],
         "phase_in_years": PHASE_IN_YEARS,
-        "efforts": [effort(y) for y in EFFORT_STARTS],
+        **orderly_payload(),
         "compared_in": COMPARED_IN,
         "packages_pct_gdp": {
             k: round(balance(r) - balance(base), 1) for k, r in central.items() if k != "statu_quo"

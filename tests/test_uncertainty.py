@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -15,11 +16,11 @@ from france_2040.macro.household_feedback import HouseholdFeedback
 from france_2040.presets import PRESET_BY_ID, PRESETS
 from france_2040.simulator import SimulationRequest, run_simulation
 from france_2040.uncertainty_report import (
-    DOC_FILE,
     JSON_FILE,
     check_draws,
-    render_tables,
-    update_text,
+    documents,
+    quoted,
+    update_quotes,
 )
 
 FLAGSHIP = PRESET_BY_ID["paquet_complet_2040"]
@@ -148,9 +149,7 @@ def test_ordinary_and_bad_luck_change_the_path_without_reform_as_they_should():
 
     def changed(**new):
         values = central.values | {k: np.array([v]) for k, v in new.items()}
-        return u.world_paths(
-            u.Draws(values, central.gap_pct, central.scar_pct, central.boost_pct), 0
-        )
+        return u.world_paths(replace(central, values=values), 0)
 
     # 0.3 point less growth for 13 years: 1 - (1 - 0.003 / 1.029)^13, or 3.7 % less GDP in 2040
     slow = changed(productivity=0.4)
@@ -212,6 +211,8 @@ def test_no_goal_is_reached_after_a_restructuring(main):
     fine = u.Outcome(
         good + 50, good, good + 1, good[:, 0] > 1, np.array([2035]), np.array([2035]), good, good
     )
+    assert u.stabilised_in(fine, 2031)[0] and not u.stabilised_in(fine, 2040)[0]
+    assert not u.debt_below_2026_in(fine, 2040)[0]
     chances = {g.id: g.reached(fine, fine, main.draws) for g in u.GOALS if "deficit" in g.id}
     assert [bool(x[0]) for x in chances.values()] == [True, False, False]  # 2030, 2040, 2056
     assert not next(g for g in u.GOALS if g.id == "debt_below_today_2040").reached(fine, fine, None)
@@ -261,6 +262,69 @@ def test_published_file_and_document_match_the_model():
     """After a change to the model: ``python -m france_2040.uncertainty_report``."""
     data = json.loads(JSON_FILE.read_text("utf-8"))
     assert check_draws() == pytest.approx(data["check_debt_2040"], abs=0.02)
-    assert update_text(DOC_FILE.read_text("utf-8"), render_tables(data)) == DOC_FILE.read_text(
-        "utf-8"
+    for path, text in documents().items():
+        assert path.read_text("utf-8") == text, path.name
+
+
+def test_quoted_figures_are_filled_and_a_wrong_name_is_an_error():
+    data = json.loads(JSON_FILE.read_text("utf-8"))
+    text = "a <!-- v:stabilised -->?<!-- /v --> b"
+    chance = data["packages"][FLAGSHIP.id]["probability_pct"]["debt_stabilised"]
+    assert update_quotes(text, quoted(data)) == text.replace("?", f"{chance:.0f} %")
+    with pytest.raises(ValueError, match="stabilized"):
+        update_quotes(text.replace("stabilised", "stabilized"), quoted(data))
+
+
+def test_chances_by_date_end_with_the_usual_test(main):
+    out = main.outcomes[FLAGSHIP.id]
+    assert np.array_equal(u.stabilised_in(out, 2056), out.stabilised)
+    early, late = (u.stabilised_in(out, y).mean() for y in (2036, 2056))
+    assert early > late + 0.1  # stabilised first, then undone by rising costs
+    assert not u.stabilised_in(main.reference, 2050)[main.reference.crisis_year <= 2050].any()
+    lower = u.debt_below_2026_in(out, 2040)
+    assert np.array_equal(lower, out.debt_pct[:, Y2040] < out.debt_pct[:, 0])
+
+
+def test_recessions_cost_more_than_good_years_bring_back():
+    """0.83 point of deficit per point lost, 0.60 per point above trend. Same rate: chances rise."""
+    draws = replace(
+        u.central_draw(),
+        values=u.central_draw().values,
+        gap_pct=np.full((1, u.N_YEARS), 2.0),
+        scar_pct=np.zeros((1, u.N_YEARS)),
+        boost_pct=np.full(u.N_YEARS, 1.0),
+        budget_pts=np.full((1, u.N_YEARS), 0.5),
     )
+    usual = u.world_paths(u.central_draw(), 0)["solde_primaire_pct"][2040]
+    got = u.world_paths(draws, 0)["solde_primaire_pct"][2040]
+    assert got == pytest.approx((usual - 2 * 0.83 + 1 * 0.60 + 0.5) / 0.99)
+    main = _chances(_flagship(n=400))["debt_stabilised"]
+    for kinder in (u.Setting(recession_cost=0.60), u.Setting(good_year_gain=0.83)):
+        assert _chances(_flagship(kinder, n=400))["debt_stabilised"] > main
+
+
+def test_budget_surprises_match_their_history():
+    pts = u.make_draws(20_000).budget_pts
+    assert abs(pts.mean()) < 0.02 and pts[:, 0].max() == 0.0
+    changes = pts[:, 1:] - u.BUDGET_SHOCK_FADE * pts[:, :-1]
+    assert changes.std() == pytest.approx(u.BUDGET_SHOCK_PTS, rel=0.02)
+    assert not u.make_draws(10, setting=u.Setting(budget_shocks=False)).budget_pts.any()
+
+
+def test_education_variant_adds_half_a_point_by_2037():
+    central = u.central_draw()
+    variant = replace(central, setting=u.Setting(education_fall=True))
+    usual, got = (u.world_paths(d, 0)["solde_primaire_pct"] for d in (central, variant))
+    assert [got[y] - usual[y] for y in (2027, 2028, 2032, 2037, 2056)] == pytest.approx(
+        [0.0, 0.05, 0.25, 0.5, 0.5]
+    )
+
+
+def test_one_input_held_low_then_high():
+    draws = u.make_draws(50)
+    low, high = (u.with_factor_at(draws, "labour_supply", end) for end in ("low", "high"))
+    for lever in ("growth:cotis_patronales_delta", "growth:csg_activite_delta"):
+        assert set(low.values[lever]) == {u.ITEM_BY_ID[lever].low}
+        assert set(high.values[lever]) == {u.ITEM_BY_ID[lever].high}
+    assert np.array_equal(low.values["new_debt_rate"], draws.values["new_debt_rate"])
+    assert np.flatnonzero(u.around_percentile(np.arange(100), 10.0)).tolist() == list(range(5, 15))

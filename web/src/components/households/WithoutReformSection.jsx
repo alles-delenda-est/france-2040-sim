@@ -4,6 +4,7 @@
 
 import { fmt } from '../../format.js'
 import DocLink from '../DocLink.jsx'
+import { PlainTable } from './DataTable.jsx'
 import DataSection, { Part } from './Frame.jsx'
 import { COLORS, DYNAMIC, eur, eurChange, hidden, pct, TOP_IDS, useDataFile } from './data.js'
 
@@ -17,6 +18,7 @@ const meanChange = (run, year) => {
   return { eur: after - before, pct: 100 * (after / before - 1) }
 }
 
+const debtLevel = (v) => (typeof v === 'number' ? `${fmt(v, 0)}\u00a0%` : 'restructurée')
 const points = (v) => `${fmt(v)} point${v >= 2 ? 's' : ''}`
 
 function EffortRow({ label, value, most, color, chosen, children }) {
@@ -101,6 +103,10 @@ function CrisisFold({ data }) {
             </li>
           ))}
           <li>
+            Au milieu, le PIB est plus bas de 3 à 10&nbsp;% trois ans après, selon le pays. Le cas grave repose sur un seul
+            pays, la Grèce, et sur une règle que nous avons choisie : la moitié du chemin.
+          </li>
+          <li>
             Ce sont des écarts observés avec la France, pas une preuve de cause. Ces pays sortaient aussi de bulles du
             crédit : le coût pour la France est peut-être surestimé.
           </li>
@@ -143,14 +149,14 @@ function Results({ data, dynamic, scenarios, presetId }) {
         Cette France-là n&apos;est donc pas un choix possible sur trente ans. <strong>Mais les paquets de
         l&apos;Atlas ne sont pas la seule autre voie.</strong>
       </p>
-      <Part id="sans-reforme-effort" title="Quel effort suffirait à éviter la crise ?">
+      <Part id="sans-reforme-effort" title="Quel effort suffirait à stabiliser la dette ?">
         <p className="hh-lead">
           Il faudrait améliorer durablement les comptes publics de <strong>{points(first.pct_gdp)} de PIB</strong>, en{' '}
           {data.phase_in_years} ans à partir de {first.start}. Cela fait {fmt(first.md, 0)}&nbsp;milliards d&apos;euros par
           an, soit environ <strong>{eur(first.eur_per_household)} par an et par ménage</strong> en moyenne, si les
           ménages payaient tout. Plus on attend, plus l&apos;effort est grand.
         </p>
-        <h4>Effort nécessaire pour que la dette cesse de monter jusqu&apos;en 2056</h4>
+        <h4>Effort nécessaire pour que la dette soit stabilisée en 2056</h4>
         <ul className="hh-chances">
           {[first, ...later].map((e) => (
             <EffortRow
@@ -161,10 +167,15 @@ function Results({ data, dynamic, scenarios, presetId }) {
               color={COLORS.reference}
             >
               Environ {eur(e.eur_per_household)} par an et par ménage, si les ménages payaient tout. Dette au plus haut :{' '}
-              {fmt(e.peak_debt_pct_gdp, 0)}&nbsp;% du PIB.
+              {debtLevel(e.peak_debt_pct_gdp)} du PIB. En 2040 : {debtLevel(e.debt_2040)}. En 2056 : {debtLevel(e.debt_2056)}.
             </EffortRow>
           ))}
         </ul>
+        <p className="muted-note">
+          Le critère est le même que pour les paquets : déficit de 3&nbsp;% du PIB au plus en 2056, et dette pas plus haute
+          qu&apos;en 2051 (à un demi-point près). Si les dépenses d&apos;éducation baissaient avec le nombre d&apos;élèves, comme le
+          prévoit la Commission européenne, l&apos;effort dès {first.start} serait de {points(first.if_education_falls_pct_gdp)}.
+        </p>
         <h4>Ce que font les paquets, en {year}</h4>
         <ul className="hh-chances">
           {packages.map((p) => (
@@ -183,9 +194,27 @@ function Results({ data, dynamic, scenarios, presetId }) {
             </EffortRow>
           ))}
         </ul>
+        <PlainTable
+          caption="Dette en % du PIB : chaque paquet, et le même effort sans aucun effet sur la croissance"
+          rows={packages.filter((p) => data.same_effort[p.id]).map((p) => ({ ...p, ...data.same_effort[p.id] }))}
+          columns={[
+            { label: 'Paquet', value: (p) => p.label },
+            { label: 'Effort propre, points de PIB', value: (p) => fmt(p.effort_2040_pct_gdp) },
+            ...['2040', '2056'].flatMap((y) => [
+              { label: `Dette ${y}, paquet`, value: (p) => debtLevel(p.package_debt[y]) },
+              { label: `Dette ${y}, même effort seul`, value: (p) => debtLevel(p.same_effort_debt[y]) },
+            ]),
+          ]}
+        />
+        <p>
+          <strong>C&apos;est la comparaison la plus juste.</strong> « Même effort seul » : les mêmes montants, les mêmes
+          années, mais sans effet durable sur la croissance, ni bon ni mauvais. L&apos;écart entre les deux colonnes est ce que
+          valent les effets des réformes sur la croissance dans ce modèle. Si ces effets n&apos;arrivent pas,
+          l&apos;écart disparaît.
+        </p>
         <p className="muted-note">
           Points de PIB : gain sur le solde public avant intérêts. Pour les paquets, il vient du calcul central (économies
-          faites en entier, aucune récession) et compte aussi les recettes tirées de la croissance.
+          faites en entier, aucune récession) et compte aussi les recettes tirées de la croissance. L&apos;« effort propre » du tableau ne les compte pas.
         </p>
         <p className="hh-note">
           <strong>Les deux montants en euros ne se comparent pas directement.</strong> Le premier répartit tout

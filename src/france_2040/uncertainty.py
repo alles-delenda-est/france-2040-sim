@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from statistics import NormalDist
 from typing import Any, Literal
 
@@ -271,6 +271,7 @@ FACTOR_LABELS: dict[str, str] = {
     "multiplier": "Short-run cost of savings (multiplier)",
     "unemployment_2040": "Unemployment without reform",
     "recessions": "Recessions",
+    "budget_shocks": "Ordinary budget surprises",
     "savings_share": "Share of planned savings achieved",
     "labour_supply": "Response of hours worked to taxes",
     "labour_tax_jobs": "Response of jobs to taxes on work",
@@ -306,9 +307,18 @@ AVERAGE_GAP_PCT = 0.07
 # Public balance lost per point of GDP lost to a recession: 4.4 / 4.7 in 2009 and 6.5 / 9.0 in 2020 (Eurostat
 # gov_10dd_edpt1), average 0.83. More than the model's usual 0.60, because it includes emergency support.
 RECESSION_BALANCE_COST = 0.83
+# Ordinary budget surprises: the balance moves for reasons other than the business cycle. Our calculation
+# on 1995-2025 (Eurostat balance less 0.60 times the OECD gap): 80 % of a deviation is left a year later;
+# yearly changes have a standard deviation of 0.68 point, leaving out 2009-10 and 2020-21, which are
+# counted as recessions. Average zero.
+BUDGET_SHOCK_PTS = 0.68
+BUDGET_SHOCK_FADE = 0.8
 FIRST_SHOCK_YEAR = 2027  # 2026 is almost over
 
 # COR, June 2026, table 1.2: real GDP growth, yearly averages, reference case (data file read)
+# Fall in education spending as there are fewer pupils, not in the path without reform: European
+# Commission, Debt Sustainability Monitor 2025, table for France: 0.5 % of GDP by 2036 (read)
+EDUCATION_FALL_PTS_A_YEAR, EDUCATION_FALL_MAX_PTS = 0.05, 0.5
 COR_GROWTH_PCT: tuple[tuple[int, int, float], ...] = ((2034, 2044, 0.81), (2045, 2056, 0.35))
 
 
@@ -326,6 +336,10 @@ class Setting:
     recessions: bool = True
     good_years: bool = True  # years above trend make up for recessions, as in the past
     recession_scar: float = 0.0  # share of each recession's loss that never comes back
+    recession_cost: float = RECESSION_BALANCE_COST  # public balance per point of GDP lost
+    good_year_gain: float = EPS_DEMAND  # and per point of GDP above trend
+    budget_shocks: bool = True
+    education_fall: bool = False  # fewer pupils, less spending, as the Commission expects
 
 
 MAIN = Setting()
@@ -341,16 +355,28 @@ def two_piece(z: np.ndarray, low: float, central: float, high: float) -> np.ndar
 class Draws:
     """``values[item]``: one number per draw. ``gap_pct`` and ``scar_pct``: GDP lost to recessions, by draw
     and year. ``boost_pct``: GDP above trend in ordinary years, by year (the same in every draw).
+    ``budget_pts``: ordinary surprises on the public balance, % of GDP.
     ``setting``: how they were drawn."""
 
     values: dict[str, np.ndarray]
     gap_pct: np.ndarray
     scar_pct: np.ndarray
     boost_pct: np.ndarray
+    budget_pts: np.ndarray
     setting: Setting = MAIN
 
     def __len__(self) -> int:
         return len(self.gap_pct)
+
+    def head(self, n: int) -> Draws:
+        """The first ``n`` draws."""
+        return replace(
+            self,
+            values={k: v[:n] for k, v in self.values.items()},
+            gap_pct=self.gap_pct[:n],
+            scar_pct=self.scar_pct[:n],
+            budget_pts=self.budget_pts[:n],
+        )
 
     def factors(self, until: int = END_YEAR) -> dict[str, np.ndarray]:
         """One series per separate source of uncertainty (first item of each), for ``importance``.
@@ -360,6 +386,7 @@ class Draws:
             out.setdefault(item.factor, self.values[item.id])
         lost = self.gap_pct + self.scar_pct
         out["recessions"] = lost[:, : until - START_YEAR + 1].sum(axis=1)
+        out["budget_shocks"] = self.budget_pts[:, : until - START_YEAR + 1].sum(axis=1)
         return out
 
 
@@ -371,6 +398,7 @@ def make_draws(n: int = N_DRAWS, seed: int = SEED, setting: Setting = MAIN) -> D
     starts = rng.random((n, N_YEARS)) < RECESSION_FREQUENCY
     depths = rng.choice(RECESSION_DEPTHS_PCT, size=(n, N_YEARS))
     pick = rng.integers(0, 4, size=n)
+    surprises = BUDGET_SHOCK_PTS * rng.standard_normal((n, N_YEARS))
 
     first_of_factor: dict[str, str] = {}
     values: dict[str, np.ndarray] = {}
@@ -407,7 +435,11 @@ def make_draws(n: int = N_DRAWS, seed: int = SEED, setting: Setting = MAIN) -> D
         boost = np.maximum(
             0.0, expected_gap_pct() * (1.0 - setting.recession_scar) - AVERAGE_GAP_PCT
         )
-    return Draws(values, gap, scar, boost, setting)
+    budget = np.zeros((n, N_YEARS))
+    if setting.budget_shocks:
+        for t in range(FIRST_SHOCK_YEAR - START_YEAR, N_YEARS):
+            budget[:, t] = BUDGET_SHOCK_FADE * budget[:, t - 1] + surprises[:, t]
+    return Draws(values, gap, scar, boost, budget, setting)
 
 
 def expected_gap_pct() -> np.ndarray:
@@ -422,7 +454,8 @@ def central_draw(*, savings_share: float = 1.0) -> Draws:
     """One draw with every input at its central value and no recession: the published central run."""
     values = {i.id: np.array([i.central]) for i in ITEMS}
     values["savings_share"] = np.array([savings_share])
-    return Draws(values, np.zeros((1, N_YEARS)), np.zeros((1, N_YEARS)), np.zeros(N_YEARS))
+    none = np.zeros((1, N_YEARS))
+    return Draws(values, none, none, np.zeros(N_YEARS), none)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -435,6 +468,10 @@ def _cor_pensions_pct(year: int, productivity: float) -> float:
     if productivity >= 0.7:
         return middle + (productivity - 0.7) / 0.3 * (faster - middle)
     return middle + (0.7 - productivity) / 0.3 * (slower - middle)
+
+
+def education_fall_pts(year: int) -> float:
+    return min(EDUCATION_FALL_MAX_PTS, EDUCATION_FALL_PTS_A_YEAR * max(0, year - 2027))
 
 
 def world_paths(draws: Draws, k: int) -> dict[str, dict[int, float]]:
@@ -456,6 +493,8 @@ def world_paths(draws: Draws, k: int) -> dict[str, dict[int, float]]:
                 growth += extra_growth / 100.0
                 pct -= (health + other) * (year - 2028)
                 pct -= _cor_pensions_pct(year, productivity) - _cor_pensions_pct(year, 0.7)
+                if draws.setting.education_fall:
+                    pct += education_fall_pts(year)
                 if draws.setting.cor_growth:
                     for first, last, cor in COR_GROWTH_PCT:
                         if first <= year <= last:
@@ -465,7 +504,8 @@ def world_paths(draws: Draws, k: int) -> dict[str, dict[int, float]]:
         boost = float(draws.boost_pct[t])
         left = 1.0 - (gap + scar - boost) / 100.0
         gdp[year] = trend * left
-        lost = RECESSION_BALANCE_COST * gap - EPS_DEMAND * boost + v["tax_take"] * scar
+        cycle = draws.setting.recession_cost * gap - draws.setting.good_year_gain * boost
+        lost = cycle + v["tax_take"] * scar - float(draws.budget_pts[k, t])
         balance[year] = (pct - lost) / left
     return {"pib_md": gdp, "solde_primaire_pct": balance}
 
@@ -547,6 +587,10 @@ class Outcome:
     jobs_pct: (
         np.ndarray
     )  # lasting effect on jobs in 2040, legal age aside (see employment_rate_2040)
+
+
+def first_draws(out: Outcome, n: int) -> Outcome:
+    return Outcome(**{f.name: getattr(out, f.name)[:n] for f in fields(out)})
 
 
 def run_draws(
@@ -735,6 +779,22 @@ GOALS: tuple[Goal, ...] = (
     ),
 )
 
+
+def stabilised_in(out: Outcome, year: int) -> np.ndarray:
+    """The Atlas's definition (deficit of 3 % or less, debt at most 0.5 point above its level five
+    years before, no restructuring), at an earlier date than 2056."""
+    t = year - START_YEAR
+    return (
+        (out.crisis_year > year)
+        & (out.balance_pct[:, t] >= -DEFICIT_LIMIT)
+        & (out.debt_pct[:, t] <= out.debt_pct[:, t - 5] + 0.5)
+    )
+
+
+def debt_below_2026_in(out: Outcome, year: int) -> np.ndarray:
+    return (out.crisis_year > year) & (out.debt_pct[:, year - START_YEAR] < out.debt_pct[:, 0])
+
+
 # To be filled by the household loop (dynamic/): see ``HouseholdDraws``.
 HOUSEHOLD_GOALS: tuple[Goal, ...] = (
     Goal(
@@ -839,6 +899,22 @@ def probabilities(
     return found
 
 
+def with_factor_at(draws: Draws, factor: str, end: Literal["low", "high"]) -> Draws:
+    """The same draws, with one source of uncertainty held at its 10th or 90th percentile."""
+    values = dict(draws.values)
+    for item in ITEMS:
+        if item.factor == factor:
+            values[item.id] = np.full(len(draws), item.low if end == "low" else item.high)
+    return replace(draws, values=values)
+
+
+def around_percentile(series: np.ndarray, percent: float, width: float = 5.0) -> np.ndarray:
+    """Draws whose ``series`` lies within ``width`` points of a percentile (for sources of uncertainty
+    that are whole paths, like recessions, and cannot be held at one value)."""
+    rank = 100.0 * (_ranks(series) - 0.5) / len(series)
+    return np.abs(rank - percent) <= width
+
+
 @dataclass(frozen=True)
 class Study:
     """Every package under one setting, each measured against no reform with the same draws."""
@@ -856,12 +932,14 @@ def run_study(
     setting: Setting = MAIN,
     *,
     seed: int = SEED,
+    out_of: int | None = None,
     households: Mapping[str, HouseholdFeedback] | None = None,
     presets: Sequence[str] | None = None,
 ) -> Study:
     """``households``: feedback of the household loop, by package (none for the others).
-    ``presets``: only these packages; no reform is always included."""
-    draws = make_draws(n, seed, setting)
+    ``presets``: only these packages; no reform is always included.
+    ``out_of``: take the first ``n`` of that many draws, to compare draw by draw with a larger study."""
+    draws = make_draws(out_of or n, seed, setting).head(n)
     feedback = households or {}
     return Study(
         draws,

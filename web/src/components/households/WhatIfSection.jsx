@@ -3,7 +3,7 @@
 
 import { fmt } from '../../format.js'
 import DocLink from '../DocLink.jsx'
-import DataTable from './DataTable.jsx'
+import DataTable, { PlainTable } from './DataTable.jsx'
 import DataSection, { Message, PackageSelect, Part } from './Frame.jsx'
 import LineChart from './LineChart.jsx'
 import { COLORS, useDataFile } from './data.js'
@@ -94,6 +94,39 @@ function Chances({ study, result, reference, isReference }) {
   )
 }
 
+/** Chance of a stabilised debt by date: it can pass the test, then fail it as costs rise. */
+function ByDate({ result, label }) {
+  const dates = Object.keys(result.stabilised_in_pct)
+  const [first, last] = [dates[0], dates.at(-1)].map((y) => result.stabilised_in_pct[y])
+  return (
+    <>
+      {first >= 10 && first >= 1.5 * last && (
+        <p className="hh-lead">
+          <strong>Quand ce paquet stabilise la dette, la hausse des coûts défait souvent le résultat ensuite.</strong> Le
+          critère est rempli dans {chance(first)} des tirages en {dates[0]}, mais dans {chance(last)} en {dates.at(-1)}.
+        </p>
+      )}
+      <PlainTable
+        caption={`${label} : part des tirages, selon la date`}
+        rows={[
+          { label: 'Dette stabilisée ou en baisse', values: result.stabilised_in_pct },
+          { label: 'Dette plus basse qu\'en 2026', values: result.debt_below_2026_in_pct },
+        ]}
+        columns={[
+          { label: 'Critère', value: (r) => r.label },
+          ...dates.map((y) => ({ label: y, value: (r) => chance(r.values[y]) })),
+        ]}
+      />
+      <p className="muted-note">
+        Dette stabilisée : déficit de 3&nbsp;% du PIB au plus cette année-là, et dette pas plus haute que cinq ans plus
+        tôt (à un demi-point près). Sans nouvelle mesure, de 2028 à 2056, les comptes publics perdent 2,6 points de PIB
+        avant intérêts : santé et dépendance (0,9), autres dépenses (0,8), taxes sur les carburants et le gaz qui
+        s&apos;effacent (0,5), retraites (0,4). Un paquet voté une seule fois ne suit pas cette pente.
+      </p>
+    </>
+  )
+}
+
 const causes = (list) => list.map((c) => `${c.label} (${fmt(c.share_pct, 0)}\u00a0%)`).join(', ')
 
 function Results({ study, scenarios, presetId, onPreset, isReference }) {
@@ -133,6 +166,24 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
           <strong>Ce qui fait le plus varier la dette de 2040 :</strong> {causes(result.causes.debt_2040)}.{' '}
           <strong>Celle de 2056 :</strong> {causes(result.causes.debt_2056)}.
         </p>
+        <p className="muted-note">
+          <strong>Jusqu&apos;en 2030, la zone est sans doute trop étroite.</strong> Sans réforme, l&apos;écart entre bons et
+          mauvais tirages (les 10&nbsp;% extrêmes mis à part de chaque côté) y est de {fmt(study.width_2030, 0)} points de
+          PIB en 2030. À cinq ans environ, la Commission européenne trouve 18 points, la Banque de France 25 à 29, la
+          Banque centrale européenne 38.
+        </p>
+        {result.low_to_high.length > 0 && (
+          <DataTable
+            summary="Qu'est-ce qui change le plus les chances de stabiliser la dette ?"
+            caption={`${label} : dette stabilisée en 2056, si une hypothèse prend sa valeur basse, puis haute`}
+            rows={result.low_to_high}
+            columns={[
+              { label: 'Hypothèse', value: (r) => r.label.charAt(0).toUpperCase() + r.label.slice(1) },
+              { label: 'Valeur basse', value: (r) => chance(r.p10_pct) },
+              { label: 'Valeur haute', value: (r) => chance(r.p90_pct) },
+            ]}
+          />
+        )}
         {result.if.length > 0 && (
           <DataTable
             summary="Et si on change une seule hypothèse ?"
@@ -154,6 +205,10 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
             ]}
           />
         )}
+      </Part>
+
+      <Part id="et-si-date" title="Dette stabilisée : jusqu'à quand ?">
+        <ByDate result={result} label={label} />
       </Part>
 
       <Part id="et-si-buts" title="Combien de tirages atteignent chaque objectif ?">
@@ -178,6 +233,11 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
       </Part>
 
       <Part id="et-si-limites" title="Ce que cette étude laisse de côté">
+        <p>
+          Un choix pèse sur le résultat : dans cette étude, <strong>une récession coûte plus aux comptes publics que les
+          bonnes années ne leur rapportent</strong>, car les dépenses d&apos;urgence ne sont jamais récupérées. C&apos;est ce qui
+          s&apos;est passé en 2009 et en 2020, mais deux cas sont peu.
+        </p>
         <ul className="hh-limits">
           <li>Les erreurs du modèle lui-même : ses équations sont les mêmes à chaque tirage.</li>
           <li>Ce que personne n&apos;a prévu : guerre, crise bancaire, crise de l&apos;euro, choc climatique plus rapide.</li>

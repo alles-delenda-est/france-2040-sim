@@ -18,7 +18,15 @@ from france_2040.macro.crisis_cost import (
     observed_gap_pct,
     profile_pct,
 )
-from france_2040.macro.orderly_adjustment import orderly_adjustment
+from france_2040.macro.orderly_adjustment import (
+    _accounts,
+    orderly_adjustment,
+    package_effort_pct,
+    same_effort,
+    stabilised,
+)
+from france_2040.presets import PRESETS
+from france_2040.simulator import SimulationRequest, run_simulation
 
 DOC = Path(__file__).parents[1] / "docs" / "CRISIS_COST.md"
 YEARS = range(2026, 2076)
@@ -110,6 +118,9 @@ def test_an_orderly_effort_avoids_the_crisis_and_waiting_costs_more():
     assert early.restructuring_year is None and late.restructuring_year is None
     assert 0 < early.effort_pct_gdp < late.effort_pct_gdp
     assert early.peak_debt_pct_gdp < late.peak_debt_pct_gdp < 250
+    # Half a point of GDP saved elsewhere from 2037 (education) takes about as much off the effort
+    fewer_pupils = orderly_adjustment(2028, windfall_pct=[0.0] * 11 + [0.5] * 20)
+    assert 0.3 < early.effort_pct_gdp - fewer_pupils.effort_pct_gdp < 0.7
     # The passing cost for GDP is smaller than in a middle crisis, even with a high multiplier
     harsh = orderly_adjustment(2028, multiplier=1.5)
     assert min(profile_pct("middle", "gdp")) < harsh.worst_gdp_pct < early.worst_gdp_pct < 0
@@ -137,12 +148,27 @@ def test_tables_of_the_doc_are_current():
         for series, cells in zip(SERIES, rows.values(), strict=True):
             loss = profile_pct(kind, series)
             assert cells == [_shown(loss[k]) for k in (0, 1, 2, 3, 5, 7, 10)], (kind, series)
-    for name, cells in _rows("orderly").items():
-        a = orderly_adjustment(int(name))
-        dear = orderly_adjustment(int(name), multiplier=1.5)
-        assert cells == [
-            f"{a.effort_pct_gdp:.1f}",
-            f"{a.peak_debt_pct_gdp:.0f}",
-            _shown(a.worst_gdp_pct),
-            _shown(dear.worst_gdp_pct),
-        ], name
+
+
+def test_the_orderly_effort_passes_the_same_test_as_the_packages_and_no_smaller_one_does():
+    effort = orderly_adjustment(2028).effort_pct_gdp
+
+    def accounts(points):
+        level = [points * min(1.0, max(0.0, (y - 2027) / 7)) for y in range(2026, 2057)]
+        return _accounts(level, level, 0.45, "centrale")
+
+    assert stabilised(accounts(effort + 0.001)) and not stabilised(accounts(effort - 0.05))
+    last = accounts(effort + 0.001)[-1]
+    assert last.maastricht_balance_pct_gdp == pytest.approx(-3.0, abs=0.01)  # the binding part
+
+
+@pytest.mark.parametrize("preset", PRESETS, ids=lambda p: p.id)
+def test_same_test_and_same_effort_as_the_package(preset):
+    request = SimulationRequest(preset.levers, preset.financement)
+    run = run_simulation(request, age_panel=False)
+    assert stabilised(run.apu_rows) == run.is_solvent_2056
+    same = same_effort(run.apu_rows)
+    assert package_effort_pct(same) == pytest.approx(package_effort_pct(run.apu_rows), abs=1e-3)
+    assert all(row.ys_pct == 0.0 for row in same)  # no lasting effect on GDP
+    # The passing effect on demand is the package's own
+    assert [r.yd_pct for r in same] == pytest.approx([r.yd_pct for r in run.apu_rows], abs=0.03)

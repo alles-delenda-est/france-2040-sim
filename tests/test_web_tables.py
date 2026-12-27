@@ -51,6 +51,22 @@ def test_every_goal_that_was_computed_is_shown_or_left_out_on_purpose(study):
     assert computed - set(w.GOALS) == left_out
 
 
+def test_dates_and_same_effort_are_shown(study, shown):
+    full = shown["packages"]["paquet_complet_2040"]
+    assert list(full["stabilised_in_pct"]) == ["2036", "2040", "2045", "2050", "2056"]
+    assert full["stabilised_in_pct"]["2056"] == full["chances_pct"]["debt_stabilised"]
+    spans = [abs(r["p90_pct"] - r["p10_pct"]) for r in full["low_to_high"]]
+    assert len(spans) == w.SHOWN_LOW_HIGH and spans == sorted(spans, reverse=True)
+    data = json.loads(w.NO_REFORM.read_text("utf-8"))
+    assert set(data["same_effort"]) == set(study["packages"]) - {"statu_quo"}
+    export = json.loads(w.EXPORT.read_text("utf-8"))["scenarios"]
+    for name, row in data["same_effort"].items():  # the package's debt is the one published
+        rows = {r["year"]: r for r in export[name]["bands"]["central"]["apu_rows"]}
+        for year, debt in row["package_debt"].items():
+            published = rows[int(year)]["debt_pct_gdp"]
+            assert debt == (None if published is None else pytest.approx(published, abs=0.051))
+
+
 def test_the_three_crisis_cases_come_together():
     crisis = json.loads(w.NO_REFORM.read_text("utf-8"))["crisis"]
     assert list(crisis) == ["mild", "middle", "severe"]
