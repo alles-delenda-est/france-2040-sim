@@ -186,24 +186,71 @@ Up to age 84, each five-year age group stays within about 12 % of Insee's level,
 
 Deaths depend on income, as Insee measures: at 60, men in the poorest twentieth die 2.2 times as often as average and men in the richest 0.35 times.
 
-## Legal age: better, still not good enough
+## Legal age: who waits, and what they do
 
-Only people who retire at the legal age now wait for a new one. Those who leave earlier (long careers, disability: 35 % of new private-sector pensions in 2025) or later do not move. With one more year, 21 % of an age group waits, close to the 25 % or so who leave exactly at the legal age (CNAV figures for 2025, by difference). Those who wait get a pension 2 % higher per year (our estimate from the rules, 1 to 3 %). Neither figure was set on Destinie.
+Code: `population/retirement.py`. Each adult has one lasting number: their place in the order in which a generation completes its career. It gives the age at which they have the years required, and the rules decide the rest.
 
-Change in pension spending, points of GDP, average of 129 pairs of runs (standard error 0.01 to 0.02), against our run of Destinie 2 (Insee's published code, not Insee results):
+| Route to retirement (generation of 1960) | Women | Men | When the legal age rises by a year |
+|---|---|---|---|
+| Hazardous public jobs, armed forces | 4 % | 6 % | nothing changes |
+| Unfit for work, disabled: 62 | 16 % | 14 % | nothing changes (62 was kept by the 2023 law) |
+| Long career | 11 % | 26 % | leave up to a year later (as in 2023; can be switched off) |
+| At the legal age, career complete | 15 % | 10 % | wait a year |
+| At the legal age, with a penalty | 10 % | 7 % | wait a year, smaller penalty |
+| Later: career completed later, or by choice | 31 % | 29 % | wait only if they left less than a year after the legal age |
+| At 67 or after, career incomplete | 13 % | 8 % | nothing changes |
+
+**Set on published figures**
+
+- Shares retired at each age from 59 to 69, by sex, end of 2024 (COR, June 2026, figure 4.6, from DREES). Mean gap about 1 point, largest about 3 (men at 60).
+- Routes, pensions and years by route for people born in 1953 (DREES open data, EIR 2020). The share leaving exactly at the legal age (target 27 % of women, 18 % of men) is our reading of departures at 61 in that file.
+- Legal age, long-career age and years required by generation, after the 2026 suspension (COR, tables 1.4 and 1.5).
+- Later careers: quarters validated by age 30 fall from 39 (born in 1960) to 32 (1976). Men do not make it up between 30 and 49, women make up about 60 % (calculation from DREES 2026, sheet 12).
+
+**Not used to set it, so a real test**
+
+| | Here | Published |
+|---|---|---|
+| Mean age of retirement, born in 1960 | 62.8 | 62.4 (COR) |
+| Born in 1970 | 64.2 | 64.2 (COR projection) |
+| Born in 1980 | 64.3 | 64.4 (COR projection) |
+| Worked at 60-64, 2035 (here: at some point in the year) | 58 % | 55 % (COR projection, at a given date) |
+| Gini of new pensions | 0.32 | 0.345 (DREES, born in 1953) |
+
+Change in pension spending, points of GDP, average of 20 runs (standard error 0.002 to 0.003), against our run of Destinie 2 (Insee's published code, not Insee's results). For this comparison only, the new age is reached in two generations, as in that run:
 
 | | 2033-37 | 2043-47 | 2053-56 |
 |---|---|---|---|
-| One more year, here | -0.10 | -0.09 | -0.08 |
+| One more year, here | -0.20 | -0.15 | -0.11 |
 | Destinie (accepted gap) | -0.18 (0.03) | -0.16 (0.02) | -0.11 (0.02) |
-| One year less, here | +0.12 | +0.08 | +0.07 |
+| One year less, here | +0.14 | +0.07 | +0.04 |
 | Destinie (accepted gap) | +0.13 (0.02) | +0.13 (0.02) | +0.09 (0.01) |
 
-These runs predate the pay and pension corrections above. After most of them (before single parents' pay and unemployment benefit were last adjusted), 49 pairs of runs give -2.9, -3.2 and -1.5 Md€ for one more year (standard error 0.5, 0.9 and 1.0): the same conclusion, less precisely.
+- **One more year passes in the three periods**, just inside the limit in the first. It saves 6.5 to 7 Md€ a year in 2033-37, about 6 in 2043-47 and 4.3 in 2053-56 (2026 euros, new age reached in five generations). The shared value is 4.95 (4.2 to 6.1). The saving shrinks because those who wait get about 2.5 % more for life.
+- **One year less passes only in the first period.** Later, the cost is about half of Destinie's. One cause: here, people who leave with a penalty would leave a year earlier with a larger one, for life, while our Destinie runs assume that people wait for a full pension. If they kept their date, the cost would be 2.8 Md€ a year instead of 1.7 in the 2050s, but only 3.0 instead of 2.6 in the 2040s: the rest is not explained. We do not know which assumption is right: **do not use it to cost a lower legal age after 2040.**
+- If long careers do not move, one more year saves about 4 Md€ until the 2040s and 2.7 in the 2050s.
+- While building this, two mistakes were found by reading the rules again (people pushed beyond the new age; pay changing with the route). Before they were corrected, the saving was up to 2.5 times Destinie's. No value was changed to come closer to Destinie.
 
-In euros, one more year saves about 3 Md€ a year, against 13 to 20 before and 4.95 in the shared values. The first version was three times too strong; this one is about half as strong as it should be for a rise. **Do not use it to cost a change in the legal age;** `macro/` keeps the shared value. The likely causes are the share retired by age, which is still provisional, and career lengths, which this population does not follow.
+**What people held back do** (first line: those who would have left at the legal age or later; long careers: 93 % work, 71 % in the low case)
 
-Also to correct: people made to wait work as often here (77 %) as others not yet retired. Some studies of the 2010 reform find fewer.
+| | At work | Unemployed | Sickness, disability, minimum income | Nothing |
+|---|---|---|---|---|
+| Low: 2010 reform, long careers aside (IPP, report 61, 2025) | 50 % | 25 % | 15 % | 10 % |
+| **Central:** what people born in 1954 did before leaving at the legal age (DREES 2026, sheet 21), less those unfit for work | 66 % | 18 % | 5 % | 11 % |
+| High: women, 2010 reform (Dubois and Koubi, Insee, 2017) | 73 % | 27 % | 0 % | 0 % |
+
+IPP gives the first two numbers of the low line; how the last quarter is split, and the 5 % of the central line, are assumptions. Rabaté and Rochut find fewer still at work (14 points of 34, unfit people included; read in a Dares note, not in the article). All together, about 74 % of those held back work in the central case. Average benefits come from Dares and DREES (COR, January 2022): 18,300 € for unemployment, 11,900 € for the others, raised to 2026 prices by about 18 % (approximate).
+
+**Use:** `legal_age_change(pop, legal_age)` gives, on one population that lived under current law, who would be retired or not, their pension, pay, benefit and status. It takes 0.03 second and needs no second simulation. With 64, nothing changes. One year of one run is only known to within about 15 % (one standard deviation): average several years or runs.
+
+**Limits**
+
+- The base year still has its own provisional table and was not changed. Against the end of 2024 it has too many retired people at 60 (15 % for 9 %), 61 (22 for 19), 65 (88 for 85), 66 (93 for 87) and 67 (97 for 94), and too few at 63 (66 for 71): about 0.1 million too many in all. Later years join the published shares from 2027.
+- One year more with a complete career raises the pension by 1.5 % (1.0 to 3.0): 1.0 is a calculation, the rest an assumption. At 3.0, the saving in the 2050s falls from 4.3 to 2.3 Md€.
+- Careers are not followed job by job: pay, unemployment and children do not change the years validated. Pay is unrelated to the route once years are counted, except for a fixed gap by route.
+- The rise in jobs is probably at the top of what is plausible: about 220,000 for one more year, against 160,000 to 250,000 after ten years in COR's review. Part-time work, common at that age, is not described.
+- People held back on sickness or minimum income: their benefit is in the result, not in `Population`.
+- Nobody retires before 59 (3 % do) or after 70. No effect on work before 60, although IPP finds one.
 
 ## Known gaps
 
