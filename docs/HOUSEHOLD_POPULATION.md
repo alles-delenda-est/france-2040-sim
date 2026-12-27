@@ -60,6 +60,8 @@ far too low.
 
 `python -m france_2040.population.export FILE.csv.gz` writes the base year. policyengine-fr stores the file with this repository's commit and its checksum, applies the law and adjusts the weights. Its `docs/ASSUMPTIONS.md` §4.11 and following compare the result with official figures.
 
+Capital income went from 80 to 68 Md€ on 27 December 2026. The file policyengine-fr uses (commit `2542ce0`) was built with 80. It sets the amounts of capital income itself, by income group, so only the order of households changes. With a file built at 68, its Gini index (0.304), poverty rate (15.1 %) and the yield of one CSG point (15.17 Md€) stay as they are from one random draw to another. The file will be rebuilt at the next change of the population.
+
 ## Sampling by income group
 
 Decided by Patrick on 26 December 2026.
@@ -100,7 +102,7 @@ The current split is as precise at the top and clearly more precise on poverty a
 | Living alone | 39 % | 24 % | 39 % |
 | Records in the top 0.01 % (equivalent) | 500 | 19 | |
 | Tax units at 0 / 11 / 30 / 41 / 45 %, millions | 10.7 / 19.9 / 7.4 / 0.50 / 0.08 | 11.9 / 24.7 / 5.3 / 0.24 / 0.02 | 13.1 / 20.9 / 6.9 / 0.43 / 0.06 |
-| Capital income under the flat tax, Md€ | 80 | 158 | 68 to 89 |
+| Capital income under the flat tax, Md€ | 80 (68 since 27 December) | 158 | 61 to 81 |
 | CSG on earnings, Md€ | 112 | 112 | 110.7 |
 | Income tax before credits, Md€ | 125 | 100 (set) | about 100 |
 | RSA, Md€ | 5.0 | 2.6 | 12 |

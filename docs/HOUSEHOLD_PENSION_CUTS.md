@@ -84,14 +84,14 @@ gap of 0.9 Md€ is the difference between the two rates.
 - **Inside the panel, a pension just above 4,000 € is cut slightly less than one just below:** 20 % × 0.42 = 8.3 %, against
   10 % × 0.88 = 8.8 %. The real rates are 20 and 10 %. Use the table for groups, never for one person.
 - **The ninth tenth loses more than the top tenth, as a share of income.** The top tenth has more income from other
-  sources. In euros it still loses far more from Équinoxe 2025 (about 2,210 € a year per household, against 860 €). The gap depends on
+  sources. In euros it still loses far more from Équinoxe 2025 (about 2,210 € a year per household, against 850 €). The gap depends on
   how much of the cut falls on pensions above 4,000 €, but the order does not. Same total (17.7 Md€), the other brackets keeping DREES's proportions
-  (measured again on 2026-12-26, after the correction of gross wages):
+  (measured again on 2026-12-26, after the correction of gross wages). The other rows were measured with capital income at 80 Md€, before 2026-12-27; the DREES row uses 68.
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
 |---|---|---|---|
 | 48 % (CapiModel's note, before its correction) | −8.0 % | −5.7 % | −2.2 % |
-| **56 % (DREES, this table)** | **−7.7 %** | **−5.8 %** | **−2.2 %** |
+| **56 % (DREES, this table)** | **−7.7 %** | **−5.9 %** | **−2.2 %** |
 | 73 % (the panel's own pensions, used until 2026-12-24) | −7.1 % | −6.2 % | −2.5 % |
 | 79 % (CapiModel, code) | −6.9 % | −6.3 % | −2.5 % |
 
