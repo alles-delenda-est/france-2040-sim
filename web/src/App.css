@@ -707,6 +707,12 @@ select {
   select {
     max-width: 100%;
   }
+
+  /* A long unit must not widen the page */
+  .lever-value-chip {
+    white-space: normal;
+    text-align: right;
+  }
 }
 
 .tier-bar-row strong {

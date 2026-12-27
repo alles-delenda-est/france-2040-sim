@@ -1,11 +1,10 @@
 // The package at a glance: public balance, debt and GDP after 1, 5, 10 and 30 years, against no
 // reform, for the selected band and financing. The base year (2026) is before any reform.
 
-import { BAND_LABELS, crisisText, fmt, fmtDebt } from '../format.js'
+import { BAND_LABELS, crisisText, fmtDebt, signed } from '../format.js'
 
 const BASE_YEAR = 2026
 const HORIZONS = [1, 5, 10, 30]
-const signed = (v, digits = 1) => (typeof v === 'number' && Number(v.toFixed(digits)) > 0 ? '+' : '') + fmt(v, digits)
 
 export default function HorizonPanel({ result, reference, band, isReference }) {
   const [rows, referenceRows] = [result?.apu_rows, reference?.apu_rows]

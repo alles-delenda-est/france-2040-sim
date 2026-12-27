@@ -10,6 +10,7 @@ import MethodSummary from './components/MethodSummary.jsx'
 import ParameterCatalogue from './components/ParameterCatalogue.jsx'
 import HorizonPanel from './components/HorizonPanel.jsx'
 import OtherSimulators from './components/OtherSimulators.jsx'
+import HouseholdsSection from './components/households/HouseholdsSection.jsx'
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -19,6 +20,11 @@ export default function App() {
   const [transitionFin, setTransitionFin] = useState('deficit')
   // Productivity gains from AI: too uncertain to be counted unless the reader asks for them
   const [ai, setAi] = useState(false)
+
+  const choosePreset = (id) => {
+    setPresetId(id)
+    setTransitionFin('deficit')
+  }
 
   useEffect(() => {
     fetch('./data/atlas-export.json')
@@ -93,6 +99,7 @@ export default function App() {
             Boucle APU 3 blocs E1–E12 + queue retraites CapiModel 2057–2075.
           </p>
           <p>
+            <a href="#menages-2056">Les ménages jusqu&apos;en 2056</a> ·{' '}
             <a href="#methode">Méthode et principaux choix</a>
           </p>
         </div>
@@ -103,10 +110,7 @@ export default function App() {
             <select
               id="preset-select"
               value={activeScenario.id}
-              onChange={(e) => {
-                setPresetId(e.target.value)
-                setTransitionFin('deficit')
-              }}
+              onChange={(e) => choosePreset(e.target.value)}
             >
               {scenarioList.map((sc) => (
                 <option key={sc.id} value={sc.id}>
@@ -211,6 +215,15 @@ export default function App() {
         reference={statuQuo?.bands[band]}
         band={band}
         isReference={activeScenario.id === 'statu_quo'}
+      />
+
+      <HouseholdsSection
+        presetId={activeScenario.id}
+        onPreset={choosePreset}
+        band={band}
+        onBand={setBand}
+        ai={ai}
+        transitionFin={transitionFin}
       />
 
       <ScenarioCharts

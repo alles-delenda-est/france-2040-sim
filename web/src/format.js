@@ -9,6 +9,10 @@ export function fmt(v, digits = 1) {
   })
 }
 
+// With a plus sign when the rounded figure is above zero
+export const signed = (v, digits = 1) =>
+  (typeof v === 'number' && Number(v.toFixed(digits)) > 0 ? '+' : '') + fmt(v, digits)
+
 export const BAND_LABELS = { prudent: 'prudente', central: 'centrale', ambitieux: 'ambitieuse' }
 
 // Year of forced debt restructuring (lenders stop) under the usual premium, and if markets panic.
