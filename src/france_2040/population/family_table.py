@@ -1,6 +1,8 @@
 """Work, pay and housing by family, to compare with Insee and with Destinie 2.
 
 python -m france_2040.population.family_table [FILE.json]
+
+Averages of three random draws: a group of 60 records is worth 5 points of employment more or less.
 """
 
 from __future__ import annotations
@@ -13,6 +15,8 @@ import numpy as np
 
 from .households import Population, _family_cell, _home_type, _pay_group, build_population
 from .tables import FAMILY_CELLS, HOME_TYPES
+
+DRAWS = (20261226, 1, 2)  # the first is the population that policyengine-fr uses
 
 
 def _mean(x: np.ndarray, w: np.ndarray) -> float:
@@ -104,8 +108,31 @@ def summary(pop: Population) -> dict[str, object]:
     }
 
 
+def pooled(tables: list[dict]) -> dict:
+    """Average of several draws; employment weighted by records, whose numbers are added up."""
+    out: dict = {"year": tables[0]["year"], "draws": len(tables), "employment_25_49": {}}
+    for group, row in tables[0]["employment_25_49"].items():
+        lines = [t["employment_25_49"][group] for t in tables]
+        cells = {}
+        for name in (k for k in row if not k.endswith("_records")):
+            n = np.array([x.get(f"{name}_records", 1.0) for x in lines])
+            values = np.array([x[name] if k > 0 else 0.0 for x, k in zip(lines, n)])
+            cells[name] = float(np.sum(n * values) / max(n.sum(), 1.0))
+            if f"{name}_records" in row:
+                cells[f"{name}_records"] = float(n.sum())
+        out["employment_25_49"][group] = cells
+    gaps = [t["pay_gap_by_children_under_18"] for t in tables]
+    out["pay_gap_by_children_under_18"] = [float(x) for x in np.mean(gaps, axis=0)]
+    for key in ("families_with_a_minor", "owners_and_social_tenants"):
+        out[key] = {
+            k: [float(x) for x in np.mean([t[key][k] for t in tables], axis=0)]
+            for k in tables[0][key]
+        }
+    return out
+
+
 if __name__ == "__main__":
-    text = json.dumps(summary(build_population()), indent=1)
+    text = json.dumps(pooled([summary(build_population(s)) for s in DRAWS]), indent=1)
     if len(sys.argv) > 1:
         Path(sys.argv[1]).write_text(text + "\n", encoding="utf-8")
     else:

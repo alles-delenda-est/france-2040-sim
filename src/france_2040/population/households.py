@@ -39,9 +39,9 @@ SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
 # Unemployment insurance pays 2.6 million people at any time, half of whom also work (Unédic, third
 # quarter 2025). Paid here: these shares of jobseekers and of others who work part of the year.
 # Rights run out: fewer of those out of work all year are paid (provisional).
-PAID_JOBSEEKERS = 0.82
+PAID_JOBSEEKERS = 0.88
 PAID_LONG_TERM = 0.35
-PAID_PART_YEAR = 0.55
+PAID_PART_YEAR = 0.58
 # Jobseekers who do not work at all in the calendar year. Those looking for a year or more are 23 %
 # (Insee, 2024: 1.7 % of the labour force out of 7.4 %); shorter spells also fill a whole year.
 # Provisional.
@@ -840,11 +840,11 @@ def _social_chance(
     by_age_: np.ndarray,
     tenant: np.ndarray,
 ) -> np.ndarray:
-    """Chance of social housing: among the poorer 70 % of tenants of each age group, more or less
-    often by type of household. Published by age and, under 65, by type; types come last."""
+    """Chance of social housing: among the poorer 70 % of tenants of each type of household, more or
+    less often by age and type. Published by age and, under 65, by type; types come last."""
     poorer = np.zeros(w.size, dtype=bool)
-    for b in range(by_age_.size):
-        idx = np.flatnonzero((band == b) & tenant)
+    for k in np.unique(home):
+        idx = np.flatnonzero((home == k) & tenant)
         poorer[idx] = rank(likely[idx], w[idx]) < 0.7
     chance = np.where(poorer, 0.5, 0.0)
     for _ in range(60):

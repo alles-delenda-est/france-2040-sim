@@ -19,6 +19,7 @@ from france_2040.population.family_table import (
     employment_by_family,
     homes_by_type,
     pay_gap_by_children,
+    pooled,
     sizes_with_minor,
     summary,
 )
@@ -198,8 +199,7 @@ def test_homes_by_type_and_age(draws):
         owners, social = np.mean([t[name] for t in got], axis=0) * 100.0
         assert owners == pytest.approx(T.OWNERS_BY_TYPE[k], abs=3.0), name
         if T.SOCIAL_BY_TYPE[k] is not None:
-            # Large families: 29 % cannot be reached among the poorer 70 % of tenants
-            assert social == pytest.approx(T.SOCIAL_BY_TYPE[k], abs=5.5), name
+            assert social == pytest.approx(T.SOCIAL_BY_TYPE[k], abs=4.0), name
     for p in draws:
         assert not np.any(p.owner.astype(bool) & p.social_tenant.astype(bool))
         # Ages first: their total is kept
@@ -252,3 +252,17 @@ def test_summary_is_complete_and_repeatable(pop):
     assert set(a["employment_25_49"]) == {
         f"{s}_{w}" for s in ("woman", "man") for w in ("couple", "alone", "all")
     }
+
+
+def test_pooling_draws(draws):
+    tables = [summary(p) for p in draws]
+    got, same = pooled(tables), pooled([tables[0]] * 3)
+    line = "woman_couple"
+    n = [t["employment_25_49"][line]["2_records"] for t in tables]
+    x = [t["employment_25_49"][line]["2"] for t in tables]
+    assert got["employment_25_49"][line]["2"] == pytest.approx(np.average(x, weights=n))
+    assert got["employment_25_49"][line]["2_records"] == sum(n)
+    assert same["employment_25_49"][line]["2"] == pytest.approx(x[0])
+    assert same["pay_gap_by_children_under_18"] == pytest.approx(
+        tables[0]["pay_gap_by_children_under_18"]
+    )
