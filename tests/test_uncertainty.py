@@ -9,7 +9,7 @@ import pytest
 
 from france_2040 import simulator
 from france_2040 import uncertainty as u
-from france_2040.config import EPS_OFFRE, START_YEAR
+from france_2040.config import START_YEAR
 from france_2040.macro import apu_e1_e12, growth_effects, reference_path, tax_financing
 from france_2040.macro.household_feedback import HouseholdFeedback
 from france_2040.presets import PRESET_BY_ID, PRESETS
@@ -243,7 +243,7 @@ def test_rank_correlation_and_importance():
 def test_the_household_loop_can_be_plugged_in(main):
     draws, p = u.make_draws(3), FLAGSHIP
     usual = u.run_draws(p.levers, p.financement, draws)
-    same = HouseholdFeedback(eps_supply=[EPS_OFFRE] * u.N_YEARS)
+    same = HouseholdFeedback(yield_ratio={"tva_normal": [1.0] * u.N_YEARS})
     got = u.run_draws(p.levers, p.financement, draws, households=same)
     assert np.allclose(got.debt_pct, usual.debt_pct, atol=0.02)  # the draw still moves it
     less = HouseholdFeedback(yield_ratio={"tva_normal": [0.5] * u.N_YEARS})

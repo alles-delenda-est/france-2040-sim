@@ -533,14 +533,6 @@ def request_for(
     )
 
 
-def _drawn_feedback(households: HouseholdFeedback, tax_take: float) -> HouseholdFeedback:
-    """The household loop gives its own tax take on extra GDP: the draw then moves it in proportion."""
-    if households.eps_supply is None:
-        return households
-    ratio = tax_take / ITEM_BY_ID["tax_take"].central
-    return replace(households, eps_supply=[e * ratio for e in households.eps_supply])
-
-
 @dataclass(frozen=True)
 class Outcome:
     """Results of one package, one line per draw and one column per year."""
@@ -574,7 +566,7 @@ def run_draws(
         with applied(draws, k):
             res = run_simulation(
                 request_for(levers, financement, draws, k),
-                households=_drawn_feedback(households, float(draws.values["tax_take"][k])),
+                households=households,
                 age_panel=False,
             )
             insurance = growth_effects.growth_effects_pct(levers, "central")[
