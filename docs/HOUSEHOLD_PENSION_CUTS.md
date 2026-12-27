@@ -78,22 +78,22 @@ gap of 0.9 Md€ is the difference between the two rates.
   right, but above 4,000 € each cut is spread over too many people and is less than half its real size for each.
 - **The same excess skews the VAT line of the table.** Pensions and benefits rise with prices after a VAT rise, and the total given
   back (5.0 Md€ in the full package) is shared in proportion to them. The panel holds about 491 Md€ of such income, too much of it at the
-  top: the top tenth gets back about 560 € a year per household, against 75 € for the bottom tenth. The total is right; the
+  top: the top tenth gets back about 485 € a year per household, against 85 € for the bottom tenth. The total is right; the
   top tenth's share is too high. Housing benefit and the disability allowance (AAH), missing from the panel, would raise the
   bottom tenth's.
 - **Inside the panel, a pension just above 4,000 € is cut slightly less than one just below:** 20 % × 0.42 = 8.3 %, against
   10 % × 0.88 = 8.8 %. The real rates are 20 and 10 %. Use the table for groups, never for one person.
 - **The ninth tenth loses more than the top tenth, as a share of income.** The top tenth has more income from other
-  sources. In euros it still loses far more from Équinoxe 2025 (about 2,490 € a year per household, against 710 €). The gap depends on
+  sources. In euros it still loses far more from Équinoxe 2025 (about 2,210 € a year per household, against 850 €). The gap depends on
   how much of the cut falls on pensions above 4,000 €, but the order does not. Same total (17.7 Md€), the other brackets keeping DREES's proportions
-  (measured again on 2026-12-26, with the richest households set to tax data). The other rows were measured with capital income at 80 Md€, before 2026-12-27; the DREES row uses 68.
+  (measured again on 2026-12-26, after the correction of gross wages). The other rows were measured with capital income at 80 Md€, before 2026-12-27; the DREES row uses 68.
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
 |---|---|---|---|
-| 48 % (CapiModel's note, before its correction) | −8.8 % | −6.8 % | −3.1 % |
-| **56 % (DREES, this table)** | **−8.6 %** | **−7.0 %** | **−3.5 %** |
-| 73 % (the panel's own pensions, used until 2026-12-24) | −8.1 % | −7.2 % | −3.8 % |
-| 79 % (CapiModel, code) | −7.9 % | −7.2 % | −3.9 % |
+| 48 % (CapiModel's note, before its correction) | −8.0 % | −5.7 % | −2.2 % |
+| **56 % (DREES, this table)** | **−7.7 %** | **−5.9 %** | **−2.2 %** |
+| 73 % (the panel's own pensions, used until 2026-12-24) | −7.1 % | −6.2 % | −2.5 % |
+| 79 % (CapiModel, code) | −6.9 % | −6.3 % | −2.5 % |
 
 - Couples: 60 % of the household's pension goes to the reference person and 40 % to the spouse, as elsewhere in the table.
 - A legal age below 64 can be simulated, but the gain goes to people of 62 and 63 who already draw a pension, not to new
