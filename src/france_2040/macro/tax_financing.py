@@ -24,6 +24,7 @@ The same shares apply to the VAT and CSG levers and to the VAT or CSG that finan
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Literal
 
@@ -195,8 +196,9 @@ def project_tax_financing(
     hours = jobs = 0.0
     years_in_force = 0
     for need, scale in zip(net_need_md, gdp_scale_vs_2025, strict=True):
-        if need < 0.0 or scale <= 0.0:
-            raise ValueError("need must be >= 0 and GDP scale > 0")
+        # Written this way round so that NaN is refused too (every comparison with NaN is false).
+        if not (0.0 <= need < math.inf and 0.0 < scale < math.inf):
+            raise ValueError("need must be finite and >= 0, GDP scale finite and > 0")
         # Consecutive years in force: the indexation clawback restarts after a gap
         years_in_force = years_in_force + 1 if need > 0.0 else 0
         claw = p.indexation_clawback_share if years_in_force >= 2 else 0.0
