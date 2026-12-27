@@ -223,8 +223,8 @@ IFI_LAND_SHARE_OTHER_PROPERTY: float = 0.58
 IFI_RENTAL_GROSS_YIELD: float = 0.036
 IFI_YIELD_TARGET_MEUR: float = 2_159.0  # DGFiP Statistiques n°33, IFI 2024
 # Capital income (policyengine-fr's PFU base): declared total and the top 0.1 %'s share,
-# decision 2026-12-22 (sources in the catalogue entries; other shares in published_tables).
-CAPITAL_INCOME_TOTAL_MEUR: float = 80_000.0
+# decision 2026-12-27 (sources in the catalogue entries; other shares in published_tables).
+CAPITAL_INCOME_TOTAL_MEUR: float = 68_000.0
 CAPITAL_INCOME_SHARE_TOP_0_1: float = 0.50
 # Share of all wages (self-employed income included, as in the panel) received by the top 0.1 %
 # of earners: Insee, France portrait social 2025, figure 5 (2022, all employees).
@@ -1238,15 +1238,19 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=CAPITAL_INCOME_TOTAL_MEUR / 1_000.0,
         unit="Md€",
         epistemic_status="assumption",
-        bounds=(68.0, 89.0),
+        bounds=(61.0, 81.0),
         source=(
-            "DGFiP Statistiques n°41 (2025) : RCM 53 -> 70 Md€ et plus-values mobilières "
-            "15 -> 19 Md€ (revenus 2023 -> 2024, hausse 2024 en partie anticipée avant la CDHR)"
+            "DGFiP, déclarations 2042 par case (données ouvertes) : dividendes, intérêts, autres "
+            "revenus distribués et plus-values mobilières (2DC, 2TR, 2TS, 3VG), 59,5 Md€ en 2022, "
+            "60,8 en 2023, 80,7 en 2024. 2025 : environ 66, soit 8,43 Md€ d'impôt hors barème "
+            "(DGFiP Statistiques n°53) au taux de 12,8 % (notre calcul)"
         ),
         notes=(
-            "Bas : niveau 2023 ; haut : niveau 2024. Hors revenus exonérés ou imputés "
-            "(assurance-vie, PEA, livrets), qui ne sont pas dans l'assiette du PFU. Le panel "
-            "en portait 266 Md€ avant la revue du 2026-12-22."
+            "Centre choisi pour une année ordinaire, entre 2025 (66) et la moyenne 2023-2025 (69). "
+            "Bas : niveau 2023 ; haut : niveau 2024, gonflé par des dividendes versés en avance "
+            "avant la contribution sur les hauts revenus (CDHR). Hors assurance-vie, PEA et "
+            "livrets. Valeur précédente : 80, le niveau de 2024 ; le panel portait 266 Md€ avant "
+            "la revue du 2026-12-22."
         ),
     ),
     ParameterEntry(
