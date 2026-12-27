@@ -136,9 +136,14 @@ TABLES: dict[str, Table] = {
 
 UNMARRIED_SHARE = 0.17  # Insee, Bretagne et Provence 2014-2020 : couples en union libre
 
-# Wages: shares of the wage bill received by the top 1 % and top 0.1 % of employees (Insee 2022)
-WAGE_SHARE_TOP_1 = 0.069
-WAGE_SHARE_TOP_0_1 = 0.019
+# Earnings: shares received by the top 1 % and top 0.1 % of people in work. Here "wages" stand for
+# all earnings, self-employment included. Insee (2022) gives 6.9 and 1.9 % between employees, and
+# says that the self-employed, 8 % of people in work, are 40 % of the top 1 % of earners and 48 % of
+# the top 0.1 %. Adding them moves both thresholds up: 6.9 x (0.92/0.60)^(1/a) and
+# 1.9 x (0.92/0.52)^(1/a), a = 2.27 being the Pareto coefficient of Insee's two shares. Assumes that
+# the self-employed above the thresholds have the same Pareto tail as employees.
+WAGE_SHARE_TOP_1 = 0.083
+WAGE_SHARE_TOP_0_1 = 0.024
 # Pensions: people with a pension of their own living in France, and mean by sex (DREES)
 PENSIONERS_IN_FRANCE = 16_400_000.0
 PENSION_WOMEN_TO_MEN = 1_306.0 / 2_089.0

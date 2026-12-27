@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 from france_2040.config import N_HOUSEHOLDS
+from france_2040.parameters import GROSS_PER_DECLARED_WAGE
 from france_2040.population import (
     DEFAULT_STRATA,
     IncomeStratum,
@@ -18,7 +19,14 @@ from france_2040.population import (
     strata_report,
 )
 from france_2040.population import tables as T
-from france_2040.population.dynamics import _happens, _pair, _who_dies, death_rates
+from france_2040.population.dynamics import (
+    _happens,
+    _pair,
+    _who_dies,
+    death_rates,
+    held_back,
+    retired_share,
+)
 from france_2040.population.households import living_standard_rank, wage_shape
 
 
@@ -73,6 +81,69 @@ def test_top_incomes_match_facts_not_used_to_build_them(pop):
     assert np.sum(w * pop.age_a[top]) / w.sum() == pytest.approx(55.5, abs=3.0)
     mean = np.sum(w * pop.income[top]) / w.sum()
     assert mean / pop.income[top].min() == pytest.approx(2.2, abs=0.45)
+
+
+# DGFiP, IRCOM, 2024 income, national table: tax units and their reference income (M€) above
+# 100,000, 50,000 and 30,000 €, and totals.
+IRCOM_2024 = ((1_414_342, 294_159), (6_900_695, 660_774), (15_444_597, 989_800))
+IRCOM_2024_TOTAL = (41_635_259, 1_375_059)
+
+
+def test_concentration_of_income_matches_tax_data_not_used_to_build_it(pop):
+    """Tax units ranked by reference income: share of all income above three published brackets."""
+    split = (pop.unmarried.astype(bool) | pop.unrelated.astype(bool)) & pop.has_partner
+    both = np.where(split, 0.5, 1.0) * (pop.capital_income + pop.rents)
+
+    def taxed(s):
+        jobs = getattr(pop, f"wage_{s}") / GROSS_PER_DECLARED_WAGE
+        return 0.9 * (jobs + getattr(pop, f"pension_{s}") + getattr(pop, f"jobless_{s}"))
+
+    grown_up = pop.children >= 18
+    income = np.concatenate(
+        [
+            (taxed("a") + taxed("b") + both)[~split],
+            (taxed("a") + both)[split],
+            (taxed("b") + both)[split],
+            0.9 * pop.wage_children[grown_up] / GROSS_PER_DECLARED_WAGE,
+        ]
+    )
+    w = pop.weight
+    children = np.repeat(w[:, None], pop.children.shape[1], axis=1)[grown_up]
+    w = np.concatenate([w[~split], w[split], w[split], children])
+    order = np.argsort(-income)
+    units = np.cumsum(w[order]) / w.sum()
+    received = np.cumsum((w * income)[order]) / np.sum(w * income)
+    for n, amount in IRCOM_2024:
+        got = np.interp(n / IRCOM_2024_TOTAL[0], units, received)
+        assert got == pytest.approx(amount / IRCOM_2024_TOTAL[1], abs=0.025)
+
+
+def test_earnings_of_the_top_0_1_percent_match_tax_data(pop):
+    """Ranked by reference income, the top 0.1 % of households earn less than the top 0.1 % of
+    earners. Tax data for 2024: 0.47 M€ declared (IRCOM's wages, plus self-employment income in the
+    proportion of DGFiP Analyses 8)."""
+    capital = pop.capital_income + pop.rents
+    jobs = pop.wage_a + pop.wage_b + pop.wage_children.sum(axis=1)
+    benefits = pop.pension_a + pop.pension_b + pop.jobless_a + pop.jobless_b
+    top = np.argsort(-(0.9 * (jobs / GROSS_PER_DECLARED_WAGE + benefits) + capital))
+    top = top[np.cumsum(pop.weight[top]) <= 0.001 * pop.weight.sum()]
+    mean = np.average(jobs[top], weights=pop.weight[top]) / GROSS_PER_DECLARED_WAGE
+    assert mean == pytest.approx(470_000, rel=0.15)
+
+
+def test_only_people_who_leave_at_the_legal_age_wait():
+    ages = np.arange(58, 72)
+    for year in (2027, 2030, 2035, 2050):
+        assert np.all(held_back(ages, year, 64.0) == 0.0)
+    held = held_back(ages, 2035, 65.0)
+    # A quarter of new pensions start at the legal age (private-sector scheme, 2025)
+    assert held.sum() == pytest.approx(0.25, abs=0.06)
+    assert np.flatnonzero(held).tolist() == [6]  # aged 64
+    assert held_back(ages, 2035, 67.0).sum() > 3.0 * held.sum()
+    assert held_back(ages, 2035, 63.0).sum() < 0.0
+    for legal in (62.0, 63.0, 64.5, 66.0, 67.0):
+        share = retired_share(ages, 2040, legal)
+        assert np.all(np.diff(share) >= -1e-12) and np.all((share >= 0.0) & (share <= 1.0)), legal
 
 
 def test_wage_curve_gives_insee_top_shares():
@@ -210,8 +281,8 @@ def test_law_of_policyengine_fr_on_this_population(pop):
     got = inequality(pop, law)
     assert got["d9"] / got["d1"] == pytest.approx(3.49, abs=0.30)  # Insee 2023
     assert got["gini"] == pytest.approx(0.302, abs=0.02)  # Insee 2021
-    # Known gap, see docs/HOUSEHOLD_POPULATION.md: income tax too high by about 15 %
-    assert total["impot_revenu"] == pytest.approx(116.0, rel=0.04)
+    # Known gap, see docs/HOUSEHOLD_POPULATION.md: income tax too high by about 20 %
+    assert total["impot_revenu"] == pytest.approx(125.0, rel=0.04)
     # A child, a partner or a tenant without any income must not break the law's formulas
     poor = replace(pop, wage_a=np.zeros(pop.n), wage_b=np.zeros(pop.n))
     assert np.all(np.isfinite(run_law(poor)["revenu_disponible"]))
