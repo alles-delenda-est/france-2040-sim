@@ -86,12 +86,12 @@ gap of 0.9 Md€ is the difference between the two rates.
 - **The ninth tenth loses more than the top tenth, as a share of income.** The top tenth has more income from other
   sources. In euros it still loses far more from Équinoxe 2025 (about 2,490 € a year per household, against 710 €). The gap depends on
   how much of the cut falls on pensions above 4,000 €, but the order does not. Same total (17.7 Md€), the other brackets keeping DREES's proportions
-  (measured again on 2026-12-26, with the richest households set to tax data):
+  (measured again on 2026-12-26, with the richest households set to tax data). The other rows were measured with capital income at 80 Md€, before 2026-12-27; the DREES row uses 68.
 
 | Share of the cut on pensions above 4,000 € | Ninth tenth | Top tenth | Top 1 % |
 |---|---|---|---|
 | 48 % (CapiModel's note, before its correction) | −8.8 % | −6.8 % | −3.1 % |
-| **56 % (DREES, this table)** | **−8.6 %** | **−6.9 %** | **−3.3 %** |
+| **56 % (DREES, this table)** | **−8.6 %** | **−7.0 %** | **−3.5 %** |
 | 73 % (the panel's own pensions, used until 2026-12-24) | −8.1 % | −7.2 % | −3.8 % |
 | 79 % (CapiModel, code) | −7.9 % | −7.2 % | −3.9 % |
 
