@@ -61,16 +61,18 @@ far too low.
 Corrected on 27 December 2026. Poverty hardly depended on the number of children here; in France it rises
 steeply. Nothing below is fitted to poverty.
 
+"Now": mean of three random draws (`python -m france_2040.population.family_table`). One draw is not enough for the smallest groups.
+
 | | Before | Now | Published |
 |---|---|---|---|
-| Mothers in a couple at work, 25-49: 2 children, none under 3 | 80 % | 85 % | 86 % (Insee, 2020) |
-| 3 or more, none under 3 / one under 3 | 85 / 68 % | 71 / 50 % | 69 / 42 % |
-| Mothers without a partner, 2 children, none under 3 | 76 % | 70 % | 70 % (2 or more) |
-| Yearly pay of mothers below fathers': 0, 1, 2, 3 or more children | 14, 20, 23, 15 % | 14, 24, 28, 44 % | 14, 22, 30, 42 % (calculated from Insee) |
-| Couples with a child under 18: 1 / 2 / 3 or more at home | 43 / 38 / 19 % | 32 / 45 / 23 % | 33 / 45 / 23 % (Insee, 2020) |
-| Single parents with a child under 18, thousands | 2,460 | 1,880 | 1,985 in 2022, fewer children since |
-| Single parents who own their home / in social housing | 45 / 22 % | 35 / 37 % | 37 / 36 % (Insee, 2024) |
-| Couples with 3 children or more: same | 66 / 17 % | 56 / 26 % | 56 / 29 % |
+| Mothers in a couple at work, 25-49: 2 children, none under 3 | 80 % | 87 % | 86 % (Insee, 2020) |
+| 3 or more, none under 3 / one under 3 | 85 / 68 % | 70 / 48 % | 69 / 42 % |
+| Mothers without a partner, 2 children, none under 3 / one under 3 | 76 % / too few | 76 / 33 % | 70 / 31 % (2 or more) |
+| Yearly pay of mothers below fathers': 0, 1, 2, 3 or more children | 14, 20, 23, 15 % | 14, 23, 30, 43 % | 14, 22, 30, 42 % (calculated from Insee) |
+| Couples with a child under 18: 1 / 2 / 3 or more at home | 43 / 38 / 19 % | 33 / 45 / 23 % | 33 / 45 / 23 % (Insee, 2020) |
+| Single parents with a child under 18, thousands | 2,460 | 1,876 | 1,985 in 2022, fewer children since |
+| Single parents who own their home / in social housing | 45 / 22 % | 38 / 36 % | 37 / 36 % (Insee, 2024) |
+| Couples with 3 children or more: same | 66 / 17 % | 57 / 27 % | 56 / 29 % |
 
 - **Work.** Insee's activity and unemployment rates by sex, partner, number and age of children (2020) move people
   around the 2025 averages by age and sex, which do not change. The source has one line for single mothers of two
@@ -78,14 +80,15 @@ steeply. Nothing below is fitted to poverty.
 - **Pay.** The gap by number of children is a calculation: published gaps at equal time and in hours (2022, private
   sector), split between parents as in 2017. The public sector is taken as the private.
 - **Diploma.** Parents without a diploma have three children or more twice as often as the others (Insee, 2011).
-  Diploma is read as a rank of the lasting trait that also drives pay.
+  Diploma is read as a rank of the lasting trait that also drives pay. Its effect on jobs is taken out of Insee's rates by family, so as
+  not to count it twice.
 - **Family sizes** are now matched for families with a child under 18, single parents included. Before, one large family in
   six had only grown-up children, whose pay hid the parents'.
 - **Housing** follows type of household as well as age.
 
 **Check with Destinie 2** (Insee's pension model, private repository `Destinie-test-engine`), which follows careers and family links
 and played no part in the settings. Both now show mothers' employment falling with a third child (by 8 points
-in Destinie, 14 here) and the pay gap widening. The former population failed three checks of five. Levels are not
+in Destinie, 17 here) and the pay gap widening. The former population failed three checks of five. Levels are not
 closer than before, since Insee's survey is followed where the two differ. Destinie has no household taxes or benefits: it cannot
 check poverty.
 
@@ -96,7 +99,7 @@ least one test failed every time.
 
 `python -m france_2040.population.export FILE.csv.gz` writes the base year. policyengine-fr stores the file with this repository's commit and its checksum, applies the law and adjusts the weights. Its `docs/ASSUMPTIONS.md` §4.11 and following compare the result with official figures.
 
-Capital income went from 80 to 68 Md€ on 27 December 2026. The file rebuilt with the family correction (commit `8a4782c`) has it.
+Capital income went from 80 to 68 Md€ on 27 December 2026. The file rebuilt with the family correction (commit `5a0bb75`) has it.
 
 ## Sampling by income group
 
