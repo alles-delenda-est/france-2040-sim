@@ -14,15 +14,18 @@ class HouseholdFeedback:
 
     # Yield of each lever, as a share of GDP, relative to the first year: the population changes
     yield_ratio: Mapping[str, Sequence[float]] = field(default_factory=dict)
-    # Improvement of the balance for one euro of GDP gained, lasting gains and passing ones
-    eps_supply: Sequence[float] | None = None
-    eps_demand: Sequence[float] | None = None
+    # Taxes and benefits that the growth found here brings beyond (or short of) the same growth
+    # shared evenly, which the accounts already count; billions of current euros
+    growth_receipts_md: Sequence[float] | None = None
     # Demand effect of a euro of savings, relative to a euro taken evenly from households' income
     demand_weight: Sequence[float] | None = None
 
     def ratio(self, lever: str, idx: int) -> float:
         values = self.yield_ratio.get(lever)
         return 1.0 if values is None else values[idx]
+
+    def receipts(self, idx: int) -> float:
+        return 0.0 if self.growth_receipts_md is None else self.growth_receipts_md[idx]
 
     def weight(self, idx: int) -> float:
         return 1.0 if self.demand_weight is None else self.demand_weight[idx]

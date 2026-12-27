@@ -575,6 +575,7 @@ def run_simulation(
             + benefits_series[idx]
             - AGE_EROSION_SHARE * (pension_rows[idx].age_effect_md)
             - tax_erosion_y
+            + households.receipts(idx)
         )
 
         # Small rent-absorption land-value recapture feedback when incremental LVT is active
@@ -626,8 +627,6 @@ def run_simulation(
             risk_premium_preset=preset,
             credible=credible,
             base_rate=request.base_rate,
-            eps_supply_by_year=households.eps_supply if reform else None,
-            eps_demand_by_year=households.eps_demand if reform else None,
         )
 
     # Lenders charge a credible package less (macro/risk_premium.py). Judged without any premium.

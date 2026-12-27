@@ -1,0 +1,195 @@
+"""The law of policyengine-fr on the simulated population of any year to 2056.
+
+Amounts are taken net of the growth of average pay, because thresholds and benefits are assumed to
+follow pay in the long run (as the no-reform path does, where taxes keep their share of GDP). They are
+turned back into 2026 euros at the end (``Year.euros``)."""
+
+from __future__ import annotations
+
+import copy
+import dataclasses
+from dataclasses import dataclass
+from functools import cached_property
+from typing import TYPE_CHECKING, Literal
+
+import numpy as np
+
+from france_2040.config import START_YEAR
+from france_2040.macro.reference_path import gdp_index
+from france_2040.parameters import SHARED_YIELD_TO_2026
+from france_2040.population.dynamics import CURRENT_LAW, simulate
+from france_2040.population.export import SEED, columns
+from france_2040.population.households import Population, build_population
+
+if TYPE_CHECKING:
+    from policyengine_fr.population import SyntheticFrancePopulation
+
+LAW_YEAR = 2025  # last year whose law is complete in policyengine-fr
+_AMOUNTS = (
+    *("wage", "pension", "jobless", "child_wage", "child_pension"),
+    *("property", "land", "financial_wealth", "capital_income", "rents"),
+)
+
+# What households pay and receive, as policyengine-fr names it
+TAXES = (
+    *("impot_revenu", "cehr", "pfu_ir", "ifi", "ps_patrimoine"),
+    *("csg_activite", "crds_activite", "csg_retraite", "csg_chomage", "cotisations_salariales"),
+    *("taxe_fonciere", "thrs", "droits_mutation_annualises", "taxe_valeur_sol"),
+)
+PROPERTY_TAXES = ("taxe_fonciere", "thrs", "droits_mutation_annualises", "taxe_valeur_sol", "ifi")
+BENEFITS = (
+    *("allocations_familiales", "allocation_soutien_familial", "complement_familial"),
+    *("paje_base", "allocation_rentree_scolaire", "rsa", "prime_activite", "aspa", "aah", "apl"),
+)
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """One application of the law: yearly amounts by household, in the units of ``Year``."""
+
+    income: np.ndarray  # disposable income; with a reform, less what a VAT rise costs
+    vat: np.ndarray  # received by the public accounts
+    taxes: np.ndarray  # paid by households, employees' contributions included
+    employer: np.ndarray  # employers' contributions, net of reliefs
+    benefits: np.ndarray
+    property_taxes: np.ndarray
+    pensions: np.ndarray
+    unemployment: np.ndarray
+
+    @property
+    def receipts(self) -> np.ndarray:
+        """What the public accounts receive net of benefits; pensions and unemployment benefit,
+        followed separately, are left out."""
+        return self.taxes + self.employer + self.vat - self.benefits
+
+
+class Year:
+    """The population of one year and the law applied to it."""
+
+    def __init__(self, year: int, law: SyntheticFrancePopulation, euros: float) -> None:
+        self.year, self.law = year, law
+        self.euros = euros  # 2026 euros for one unit of ``law``'s amounts
+        pop = law.pop
+        self.persons = pop.persons.astype(float)
+        self.uc = pop.uc.astype(float)
+        self.weights = np.asarray(law.weights, dtype=float)
+        self.student = pop.is_student
+        self.vat_per_point: np.ndarray | None = None  # filled by ``effects.vat_per_point``
+
+    @property
+    def n(self) -> int:
+        return self.weights.size
+
+    def by_household(self, person_values: np.ndarray) -> np.ndarray:
+        pop = self.law.pop
+        return np.bincount(pop.ind_to_hh, weights=person_values, minlength=self.n)
+
+    def total(self, household_values: np.ndarray) -> float:
+        """National total, billions of the year's units."""
+        return float(np.sum(self.weights * household_values)) / 1e9
+
+    def run(self, reform=None, **changed: np.ndarray) -> Outcome:
+        """Apply the law, reformed or not, after replacing some of the persons' inputs."""
+        law = self.law
+        if changed:
+            law = copy.copy(law)
+            law.pop = dataclasses.replace(
+                law.pop,
+                **{k: np.asarray(v).astype(getattr(law.pop, k).dtype) for k, v in changed.items()},
+            )
+        a = law.evaluate(reform).household_arrays
+
+        def add(names: tuple[str, ...]) -> np.ndarray:
+            return np.sum([a[x] for x in names], axis=0)
+
+        return Outcome(
+            income=a["revenu_disponible"],
+            vat=a["vat"],
+            taxes=add(TAXES),
+            employer=a["cotisations_patronales_nettes"],
+            benefits=add(BENEFITS),
+            property_taxes=add(PROPERTY_TAXES),
+            pensions=a["pensions_brutes"],
+            unemployment=a["are_brute"],
+        )
+
+    @cached_property
+    def base(self) -> Outcome:
+        return self.run()
+
+    @cached_property
+    def workers(self) -> np.ndarray:
+        """People in work during the year, by household."""
+        return self.by_household((self.law.pop.salaire_brut > 0.0).astype(float))
+
+    @cached_property
+    def rank(self) -> np.ndarray:
+        """Place of each household by living standard without reform, 0 to 1, counted in persons."""
+        w = self.weights * self.persons
+        order = np.argsort(self.standard, kind="stable")
+        out = np.empty(self.n)
+        out[order] = (np.cumsum(w[order]) - 0.5 * w[order]) / w.sum()
+        return out
+
+    @cached_property
+    def standard(self) -> np.ndarray:
+        """Living standard without reform, as Insee ranks it: before property taxes."""
+        return (self.base.income + self.base.property_taxes) / self.uc
+
+
+def _is_amount(column: str) -> bool:
+    return column.startswith(_AMOUNTS)
+
+
+INFLATION = 0.0185  # a year, no-reform path (docs/REFERENCE_PATH.md)
+
+
+def real_gdp_index(year: int) -> float:
+    """GDP without reform relative to 2026, prices taken out."""
+    return gdp_index(year) / (1.0 + INFLATION) ** (year - START_YEAR)
+
+
+Indexation = Literal["pay", "prices"]
+
+
+def build_years(
+    years: tuple[int, ...], *, seed: int = 1, extra=None, indexation: Indexation = "pay"
+) -> tuple[dict[int, Year], list[dict[str, float]]]:
+    """The population of each year under the law, and the yearly demographic summary.
+
+    ``extra``: function that adds records (typical households) to the columns of a year.
+    ``indexation``: what tax thresholds and benefits follow until 2056. "pay" (default) keeps taxes
+    at their share of GDP, as the no-reform path does; "prices" is the law as written for most of them:
+    benefits then fall behind pay every year."""
+    start: Population = build_population(SEED)
+    summary, kept = simulate(start, max(years), CURRENT_LAW, seed=seed, keep_years=years)
+    first = columns(start)
+    if extra is not None:
+        first = extra(first, 1.0)
+    base = _on(first, None)
+    out: dict[int, Year] = {}
+    for year in years:
+        growth = (1.0 + CURRENT_LAW.real_wage_growth) ** (year - START_YEAR)
+        cols = columns(kept[year])
+        if extra is not None:
+            cols = extra(cols, growth)
+        cols = {k: v / growth if _is_amount(k) else v for k, v in cols.items()}
+        law = base if year == START_YEAR else _on(cols, base)
+        # Total pay keeps its share of GDP without reform: this sets the 2026 euros of each year
+        euros = real_gdp_index(year) / law.growth.wages
+        if indexation == "prices" and year != START_YEAR:
+            law = _on({k: v * euros if _is_amount(k) else v for k, v in cols.items()}, base)
+            euros = 1.0
+        out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026)
+    return out, summary
+
+
+def _on(cols: dict[str, np.ndarray], start) -> SyntheticFrancePopulation:
+    from unittest.mock import patch
+
+    from policyengine_fr.population import SyntheticFrancePopulation, runner
+
+    if start is not None:
+        return SyntheticFrancePopulation(LAW_YEAR, households=cols, start=start)
+    with patch.object(runner, "load_households", return_value=cols):
+        return SyntheticFrancePopulation(LAW_YEAR)
