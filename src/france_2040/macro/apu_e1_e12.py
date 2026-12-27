@@ -6,6 +6,7 @@ rate moves towards the rate on new borrowing as old debt falls due and new debt 
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -127,6 +128,8 @@ def project_apu_e1_e12(
     risk_premium_preset: str = DEFAULT_RISK_PREMIUM,
     credible: bool = False,
     base_rate: float = RATE_STAR,
+    eps_supply_by_year: Sequence[float] | None = None,
+    eps_demand_by_year: Sequence[float] | None = None,
 ) -> list[YearlyApuRow]:
     """Run consolidated 3-bloc APU E1–E12 over 2026–2056.
 
@@ -135,6 +138,8 @@ def project_apu_e1_e12(
     and in the ex-ante cause, but not in the demand impulse.
     ``debt_only_financing_by_year_md``: ESA 2010 financial transactions (asset-sale proceeds)
     that reduce gross debt without changing the Maastricht balance.
+    ``eps_supply_by_year`` and ``eps_demand_by_year``: balance gained per euro of GDP, when the household
+    simulation gives them; otherwise the shared constants.
     ``credible``: the package lowers debt enough to pay a smaller premium (macro/risk_premium.py).
     """
     n = len(ex_ante_by_year_md)
@@ -166,8 +171,10 @@ def project_apu_e1_e12(
         gdp = yb * (1.0 + (yd_pct + ys_pct) / 100.0)
 
         # E7 (D13): distinct cyclical vs structural fiscal elasticities
-        stab_demand = EPS_DEMAND * (yd_pct / 100.0) * yb
-        stab_supply = EPS_OFFRE * (ys_pct / 100.0) * yb
+        eps_demand = EPS_DEMAND if eps_demand_by_year is None else eps_demand_by_year[idx]
+        eps_supply = EPS_OFFRE if eps_supply_by_year is None else eps_supply_by_year[idx]
+        stab_demand = eps_demand * (yd_pct / 100.0) * yb
+        stab_supply = eps_supply * (ys_pct / 100.0) * yb
 
         # E8: sourced reference primary balance (macro/reference_path.py) + measures + stabilisers
         ref_primary_ratio = ref_primary_ratios[idx]
