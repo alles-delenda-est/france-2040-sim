@@ -145,9 +145,9 @@ The order is ours: size of the error, and weight in the public accounts.
 2. **Leaving home.** The yearly chances (10 to 26 %) are assumed, and too high. The share of people aged 25-34 at
    their parents' falls by a quarter or more in the model; it rose. Three quarters of these chances would bring the
    right share (next table). It would also mend most of the errors on couples without a child and on owners.
-3. **Care homes.** Nobody ever enters one here. Households keep people who left them, and there are too few
-   deaths. It is the likely cause of most of the 0.4 million people over 80 living alone in excess: we did not
-   isolate it.
+3. **Care homes.** Nobody ever enters one here. The model puts 4.1 million people over 80 in households, which is
+   Insee's figure for the whole population, care homes included; the census finds 3.6 million in households.
+   This is very probably why 0.4 million too many live alone after 80.
 4. **New couples and separations from 40 to 64.** Too few people alone and too few single parents. Fewer new
    couples at these ages would mend it (next table); more separations would also help, less well. The published figures
    do not say which: flows by age are needed.
