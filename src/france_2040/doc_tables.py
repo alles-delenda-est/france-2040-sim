@@ -8,6 +8,9 @@ between ``<!-- table:NAME -->`` and ``<!-- /table:NAME -->``. After changing the
     python -m france_2040.cli --out web/public/data/atlas-export.json
     python -m france_2040.doc_tables
 
+The tables of docs/DYNAMIC.md come from ``web/public/data/dynamic.json`` and
+``docs/dynamic-sensitivity.json`` (``france_2040.dynamic``).
+
 ``tests/test_docs_current.py`` fails when a document no longer matches.
 """
 
@@ -44,6 +47,7 @@ DOCS: dict[str, tuple[str, ...]] = {
     "RISK_PREMIUM.md": ("risk-premium",),
     "TRANSITION_TAX_FINANCING.md": ("transition",),
     "PENSION_TRANSITION_CALIBRATION.md": ("pension-headline",),
+    "DYNAMIC.md": ("dynamic-results", "dynamic-receipts", "dynamic-effort", "dynamic-sensitivity"),
 }
 _BLOCK = re.compile(r"(<!-- table:([\w-]+) -->\n)(.*?)(<!-- /table:\2 -->)", re.DOTALL)
 
@@ -295,6 +299,90 @@ def _comparaison_trajectoires() -> str:
     )
 
 
+def _dynamic(data: dict[str, Any]) -> dict[str, str]:
+    """Households linked with the accounts: central band."""
+    runs = {k: s for k, s in data["scenarios"].items() if k != "statu_quo"}
+    results, receipts, effort = [], [], []
+    for scenario in runs.values():
+        run, label = scenario["bands"]["central"], scenario["label"]
+        path, before = run["path"], run["path_without_households"]
+        t = run["households"]["2040"]
+        change = {r["id"]: r["change_pct"] for r in (*t["by_tenth"], *t["by_age"])}
+
+        def debt(year: int, linked=path, alone=before) -> str:
+            a, b = _at(linked, year), _at(alone, year)
+            if not (a["valid"] and b["valid"]):
+                return "restructured"
+            return f"{a['debt_pct_gdp']:.1f} ({b['debt_pct_gdp']:.1f})"
+
+        results.append(
+            [
+                label,
+                debt(2040),
+                debt(2056),
+                *(
+                    _num(change[k], sign=True)
+                    for k in ("D1", "D5", "D10", "top_0_1", "65_plus", "30_49")
+                ),
+                _num(100.0 * (t["median"] / t["median_ref"] - 1.0), sign=True),
+                f"{t['poverty_fixed_ref_pct']:.1f} → {t['poverty_fixed_pct']:.1f}",
+                f"{t['lose_pct']:.0f} / {t['gain_pct']:.0f}",
+            ]
+        )
+        r = run["receipts_from_households"]["2040"]
+        names = ("growth", "later_retirement", "contributions_cut", "unemployment_benefit")
+        net = sum(r[k] for k in names) - r["already_counted"]
+        receipts.append(
+            [
+                label,
+                *(_num(r[k], sign=True) for k in names),
+                _num(-r["already_counted"], sign=True),
+                _num(net, sign=True),
+            ]
+        )
+        e = t["effort"]
+        keys = ("total_md", "households_md", "services_md", "companies_md", "other_md")
+        effort.append([label, *(_num(e[k]) for k in keys), _num(t["mean_change_household_eur"], 0)])
+    return {
+        "dynamic-results": _table(
+            [
+                *("Package", "Debt 2040", "Debt 2056", "D1", "D5", "D10", "Top 0.1 %"),
+                *("65 and over", "30 to 49", "Median", "Below a fixed line, %", "Lose / gain, %"),
+            ],
+            results,
+        ),
+        "dynamic-receipts": _table(
+            [
+                *("Package", "Growth", "Later retirement", "Cut in contributions"),
+                *("Unemployment benefit", "Already in the accounts", "Sent to the accounts"),
+            ],
+            receipts,
+        ),
+        "dynamic-effort": _table(
+            [
+                *("Package", "Effort", "Households", "Public services", "Companies", "Other"),
+                "Change of income per household, €",
+            ],
+            effort,
+        ),
+    }
+
+
+def _dynamic_sensitivity(root: Path) -> str:
+    rows = json.loads((root / "docs/dynamic-sensitivity.json").read_text("utf-8"))
+    return _table(
+        ["Case", "Debt 2040", "Debt 2056", "D1", "D5", "D10", "Poverty, points"],
+        [
+            [
+                r["case"],
+                *(_num(r[k]) for k in ("debt_2040", "debt_2056")),
+                *(_num(r[k], sign=True) for k in ("D1", "D5", "D10", "poverty")),
+            ]
+            for r in rows
+        ],
+    )
+
+
 def render_tables(root: Path = ROOT) -> dict[str, str]:
     export = json.loads((root / "web/public/data/atlas-export.json").read_text("utf-8"))
     decisions = json.loads((root / "web/src/decisions.json").read_text("utf-8"))
@@ -311,6 +399,8 @@ def render_tables(root: Path = ROOT) -> dict[str, str]:
         "risk-premium": _risk_premium(export),
         "transition": _transition(export),
         "pension-headline": _pension_headline(export),
+        **_dynamic(json.loads((root / "web/public/data/dynamic.json").read_text("utf-8"))),
+        "dynamic-sensitivity": _dynamic_sensitivity(root),
     }
 
 

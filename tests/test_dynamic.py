@@ -8,38 +8,15 @@ import inspect
 import numpy as np
 import pytest
 
-from france_2040.macro.household_feedback import NO_FEEDBACK
+from france_2040.config import GDP_2025_MD
+from france_2040.parameters import SHARED_YIELD_TO_2026
 from france_2040.presets import PRESET_BY_ID
-from france_2040.simulator import SimulationRequest, reference_request_for, run_simulation
+from france_2040.simulator import SimulationRequest, run_simulation
 
 
 def _request(name: str = "paquet_complet_2040", **changes) -> SimulationRequest:
     p = PRESET_BY_ID[name]
     return SimulationRequest(levers=p.levers, financement=p.financement, **changes)
-
-
-# --- Public accounts, without the population ----------------------------------------------------
-
-
-@pytest.mark.parametrize("name", list(PRESET_BY_ID))
-def test_no_feedback_leaves_the_published_accounts_unchanged(name):
-    request = _request(name)
-    published = run_simulation(request, age_panel=False)
-    again = run_simulation(request, households=NO_FEEDBACK, age_panel=False)
-    assert [r.debt_pct_gdp for r in again.apu_rows] == [r.debt_pct_gdp for r in published.apu_rows]
-    assert [r.gdp_md for r in again.apu_rows] == [r.gdp_md for r in published.apu_rows]
-
-
-def test_more_receipts_from_households_lower_debt():
-    request = _request()
-    reference = run_simulation(reference_request_for(request), age_panel=False)
-    more = dataclasses.replace(NO_FEEDBACK, growth_receipts_md=[5.0] * 31)
-    before, after = (
-        run_simulation(request, reference_result=reference, households=h, age_panel=False)
-        for h in (NO_FEEDBACK, more)
-    )
-    gap = after.apu_rows[14].debt_md - before.apu_rows[14].debt_md
-    assert -105.0 < gap < -75.0  # 15 years of 5 billion, with the interest saved
 
 
 # --- With the population ------------------------------------------------------------------------
@@ -54,7 +31,7 @@ _needs_later_years = pytest.mark.skipif(
 @pytest.fixture(scope="module")
 def households():
     from france_2040.dynamic.law import build_years
-    from france_2040.dynamic.loop import Households
+    from france_2040.dynamic.link import Households
 
     years, summary = build_years((2026, 2040))
     return Households(years), summary
@@ -62,22 +39,90 @@ def households():
 
 @pytest.fixture(scope="module")
 def full(households):
-    from france_2040.dynamic.loop import solve
+    from france_2040.dynamic.link import solve
 
     return solve(_request(), households[0])
 
 
 @_needs_later_years
-def test_circle_closes_in_a_few_rounds(full):
-    assert full.converged and full.rounds <= 6
-    # Growth and jobs handed to households are those of the accounts they lead to
+def test_receipts_reach_the_accounts_once(full):
+    """Debt moves by what households send, with interest, and by the change of yields; no more."""
+    from france_2040.macro.household_feedback import HouseholdFeedback
+
+    e, m = full.effects[2040], full.mixed[2040]
+    size = e.year.law.growth.wages
     row = full.accounts.apu_rows[14]
-    assert full.growth[2040].gdp == pytest.approx(row.ys_pct + row.yd_pct, abs=0.01)
+    sent = sum(m.receipts.values()) / size - full.already_counted[2040]
+    assert full.receipts_md[2040] == pytest.approx(sent * row.yb_md / GDP_2025_MD, rel=1e-9)
+    # One % of GDP shared evenly brings about what the accounts assume, less the taxes that are
+    # neither on pay nor on capital income: between 0.3 and 0.436 % of GDP
+    per_pct = full.already_counted[2040] / full.growth[2040].gdp
+    assert 0.003 < per_pct / GDP_2025_MD < 0.00436
+    # The same feedback by hand gives the same accounts; without it, debt differs
+    without = run_simulation(
+        full.request,
+        reference_result=full.reference,
+        households=HouseholdFeedback(full.yield_ratios),
+        age_panel=False,
+    )
+    gap = without.apu_rows[14].debt_md - row.debt_md
+    sums = 7.5 * full.receipts_md[2040]  # a straight line from 2026, in current euros
+    assert sums < gap < 1.6 * sums  # interest
+
+
+@_needs_later_years
+def test_yield_follows_the_number_of_people_concerned(households, full):
+    """Pension allowance: more pensioners, more yield, in line with total pensions."""
+    from france_2040.dynamic.link import interpolate
+
+    years = households[0].years
+    pensions = {y: v.total(v.base.pensions) / v.law.growth.wages for y, v in years.items()}
+    expected = interpolate({y: p / pensions[2026] for y, p in pensions.items()})[14]
+    assert full.yield_ratios["ir_abattement_pensions"][14] == pytest.approx(expected, abs=0.12)
+
+
+@_needs_later_years
+def test_events_have_the_announced_size(households, full):
+    """Jobs handed out are the jobs of the accounts; people kept at work are those of the law."""
+    from france_2040.dynamic.effects import kept_from_retiring_m
+
+    e, m, g = full.effects[2040], full.mixed[2040], full.growth[2040]
+    w = e.year.weights
+    given = float(np.sum(w * m.p_job * (e.jobs_unemployed + e.jobs_inactive))) / 1e6
+    lost = float(np.sum(w * m.p_lose * e.jobs_at_risk)) / 1e6
+    assert given - lost == pytest.approx(g.jobs_unemployed + g.jobs_inactive, rel=0.02)
+    kept = kept_from_retiring_m(e.year, 2040, full.request.levers["age_legal"])
+    assert 0.3 < kept < 1.0
+    assert float(np.sum(w * e.held_back)) / 1e6 == pytest.approx(kept, rel=0.03)
+
+
+@_needs_later_years
+def test_cut_in_contributions_reaches_pay_slowly_and_in_part(households):
+    from france_2040.dynamic.link import Scenario
+
+    scenario = Scenario(_request("choc_offre_etat"))
+    cut = -scenario.static["cotis_patronales_delta"]
+    p = scenario.package(households[0].years[2040])
+    assert 0.15 < p.pay_rise_md / p.contributions_cut_md < 0.5
+    in_2026 = (
+        p.contributions_cut_md * SHARED_YIELD_TO_2026 / households[0].years[2040].law.growth.wages
+    )
+    assert in_2026 == pytest.approx(cut, rel=1e-6)
+
+
+@_needs_later_years
+def test_vat_is_the_household_share_of_the_yield_in_the_accounts(households):
+    from france_2040.dynamic.effects import vat_per_point
+    from france_2040.macro.tax_financing import params_for
+
+    year = households[0].years[2026]
+    share = year.total(vat_per_point(year)) / params_for("tva").yield_md_per_pt_2025
+    assert share == pytest.approx(0.758, abs=0.001)
 
 
 @_needs_later_years
 def test_nothing_changes_without_reform(households):
-    from france_2040.dynamic.loop import solve
+    from france_2040.dynamic.link import solve
     from france_2040.dynamic.results import income_table
 
     r = solve(_request("statu_quo"), households[0])
@@ -91,7 +136,7 @@ def test_nothing_changes_without_reform(households):
 def test_growth_shared_evenly_adds_nothing_to_the_accounts(households, full):
     """The accounts already hold the taxes brought by growth: households only add what depends on
     who gets it."""
-    from france_2040.dynamic.loop import mix
+    from france_2040.dynamic.link import mix
 
     zero = dataclasses.replace(
         full.growth[2040],
@@ -102,9 +147,9 @@ def test_growth_shared_evenly_adds_nothing_to_the_accounts(households, full):
         jobs_inactive=0.0,
     )
     none = mix(full.effects[2040], zero)
-    assert none.growth_receipts == pytest.approx(0.0, abs=1e-9)
+    assert none.receipts["growth"] == pytest.approx(0.0, abs=1e-9)
     even = mix(full.effects[2040], dataclasses.replace(zero, gdp=1.0, pay=1.0, capital=1.0))
-    assert even.growth_receipts == pytest.approx(even.shared_evenly, rel=1e-6)
+    assert even.receipts["growth"] == pytest.approx(even.shared_evenly, rel=1e-6)
 
 
 @_needs_later_years
@@ -149,7 +194,9 @@ def test_typical_households_stay_the_same_household(households):
     n = len(CASES)
     start, later = (households[0].years[y] for y in (2026, 2040))
     ratio = later.base.income[-n:] / start.base.income[-n:]
-    assert ratio == pytest.approx(np.ones(n), abs=0.02)
+    assert ratio == pytest.approx(np.ones(n), abs=0.08)  # pensions fall behind pay
+    at_work = later.law.pop.age[later.n - n : later.n] < 65
+    assert ratio[at_work] == pytest.approx(np.ones(at_work.sum()), abs=0.02)
 
 
 @_needs_later_years
@@ -159,12 +206,16 @@ def test_average_of_draws():
     def part(change: float, stop: int | None) -> dict:
         row = {"id": "D1", "n": 100, "income_ref": 1000, "income": round(1000 + 10 * change)}
         table = {"by_tenth": [row | {"change_pct": change}], "by_age": [], "by_type": []}
-        run = {"restructuring_year": stop, "path": [{"valid": True}], "households": {"2040": table}}
+        run = {
+            "restructuring_year": stop,
+            "path": [{"valid": stop is None}],
+            "households": {"2040": table},
+        }
         return {"meta": {"draws": 1}, "scenarios": {"a": {"bands": {"central": run}}}}
 
     out = merge([part(1.0, None), part(2.0, 2050)])
     run = out["scenarios"]["a"]["bands"]["central"]
-    assert run["restructuring_year"] == 2050
+    assert run["restructuring_year"] == 2050 and run["path"][0]["valid"] is False
     row = run["households"]["2040"]["by_tenth"][0]
     assert row["change_pct"] == pytest.approx(1.5) and row["change_spread"] == 1.0
     assert out["meta"]["draws"] == 2

@@ -11,7 +11,7 @@ import numpy as np
 
 from .cases import CASES
 from .effects import Effects
-from .loop import Mixed
+from .link import Mixed
 
 PARTS = ("impots_directs", "tva", "pensions", "age_legal", "prestations", "salaires_emplois")
 SAME_WITHIN_PCT = 1.0
@@ -101,19 +101,24 @@ def income_table(e: Effects, m: Mixed) -> dict:
         row(k, known & np.isin(pop.household_type, types), people) for k, types in TYPES.items()
     ]
 
-    # Inequality as Insee measures it: before property taxes, students living alone left out
+    # Inequality and poverty as Insee measures them: before property taxes, students living alone
+    # left out. The median and poverty at a fixed line: after all taxes, for the reforms move
+    # property taxes too
     counted = known & ~y.student
     before = y.standard[counted]
+    before_net = (e.base.income / y.uc)[counted]
     w = people[counted]
     property_change = e.reform.property_taxes - e.base.property_taxes
-    after, chance, moved = [], [], []
+    after, after_net, chance, moved = [], [], [], []
     for p, d in situations(e, m):
         after.append(before + ((d + property_change) / y.uc)[counted])
-        moved.append(100.0 * (d / y.uc)[counted] / np.maximum(before, 1.0))
+        after_net.append(before_net + (d / y.uc)[counted])
+        moved.append(100.0 * (d / y.uc)[counted] / np.maximum(before_net, 1.0))
         chance.append(w * p[counted])
-    after, chance, moved = map(np.concatenate, (after, chance, moved))
+    after, after_net, chance, moved = map(np.concatenate, (after, after_net, chance, moved))
     line_before = 0.6 * _quantile(before, w, 0.5)
     line_after = 0.6 * _quantile(after, chance, 0.5)
+    fixed_line = 0.6 * _quantile(before_net, w, 0.5)
     everyone = chance.sum()
 
     def share(who: np.ndarray) -> float:
@@ -123,14 +128,20 @@ def income_table(e: Effects, m: Mixed) -> dict:
         "by_tenth": by_tenth,
         "by_age": by_age,
         "by_type": by_type,
-        "median_ref": round(_quantile(before, w, 0.5) * y.euros),
-        "median": round(_quantile(after, chance, 0.5) * y.euros),
+        "median_ref": round(_quantile(before_net, w, 0.5) * y.euros),
+        "median": round(_quantile(after_net, chance, 0.5) * y.euros),
+        "mean_change_household_eur": round(
+            float(np.sum(y.weights * change * known) / np.sum(y.weights * known)) * y.euros
+        ),
         "gini_ref": round(_gini(before, w), 4),
         "gini": round(_gini(after, chance), 4),
         "poverty_ref_pct": round(100.0 * float(np.sum(w[before < line_before]) / w.sum()), 2),
         "poverty_pct": round(100.0 * float(np.sum(chance[after < line_after]) / everyone), 2),
+        "poverty_fixed_ref_pct": round(
+            100.0 * float(np.sum(w[before_net < fixed_line]) / w.sum()), 2
+        ),
         "poverty_fixed_pct": round(
-            100.0 * float(np.sum(chance[after < line_before]) / everyone), 2
+            100.0 * float(np.sum(chance[after_net < fixed_line]) / everyone), 2
         ),
         "gain_pct": share(moved > SAME_WITHIN_PCT),
         "lose_pct": share(moved < -SAME_WITHIN_PCT),

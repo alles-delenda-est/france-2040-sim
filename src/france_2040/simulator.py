@@ -600,9 +600,7 @@ def run_simulation(
         cons_ratio = (ex_ante_y + fin_y - tax_erosion_y) / yb_idx
         prev_ratio = cons_ratio_series[idx - 1] if idx > 0 else 0.0
         cons_ratio_series.append(cons_ratio)
-        demand_series.append(
-            FISCAL_MULTIPLIER * households.weight(idx) * (cons_ratio - prev_ratio) * yb_idx
-        )
+        demand_series.append(FISCAL_MULTIPLIER * (cons_ratio - prev_ratio) * yb_idx)
 
     ref_apu = reference_result.apu_rows if reference_result is not None else None
     credible = False

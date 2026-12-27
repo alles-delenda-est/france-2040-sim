@@ -14,13 +14,19 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from france_2040.parameters import REFERENCE_LEGAL_AGE
+from france_2040.macro.tax_financing import params_for
+from france_2040.parameters import (
+    REFERENCE_LEGAL_AGE,
+    VAT_HOUSEHOLD_SHARE,
+    VAT_PUBLIC_BODIES_SHARE,
+)
 from france_2040.population.dynamics import held_back, retired_share
 from france_2040.tax_benefit.household_vat import indexation_rate
 from france_2040.tax_benefit.pension_cuts import pension_losses
 from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
 
-from .law import Outcome, Year
+from .cases import published_equinoxe_cut
+from .law import NO_REFORM_LAW, Outcome, Year
 from .parameters import (
     BENEFIT_OF_FORMER_PAY,
     HELD_BACK_ON_BENEFIT,
@@ -46,8 +52,10 @@ class Package:
     csg_financing_points: float = 0.0
     land_tax_md: float = 0.0  # extra land tax that finances tax cuts
     equinoxe_md: float = 0.0  # pensions saved by the Équinoxe 2025 brackets
+    equinoxe_progress: float = 0.0  # 0 to 1
     legal_age: float = REFERENCE_LEGAL_AGE
-    pay_rise_pct: float = 0.0  # from lower employers' contributions, above 1.6 minimum wages
+    contributions_cut_md: float = 0.0  # employers' contributions
+    pay_rise_md: float = 0.0  # the part of that cut that reaches gross pay
 
 
 @dataclass(frozen=True)
@@ -68,7 +76,10 @@ class Effects:
     pay_up: Outcome  # all pay raised by ``WAGE_STEP``
     capital: np.ndarray  # capital income and rents
     parts: dict[str, np.ndarray]  # change of income by cause; adds up to ``reform``
-    mean_pay_rise_pct: float  # from the cut in employers' contributions
+    raised_pay: np.ndarray  # by person: gross pay added by lower employers' contributions
+    contributions_cut: float  # billions
+    before_pay: Outcome  # the reform without the pay rise from lower employers' contributions
+    mean_pay_rise_pct: float  # that pay rise
 
     @property
     def base(self) -> Outcome:
@@ -78,15 +89,24 @@ class Effects:
 def tax_reform(levers: Mapping[str, float], csg_points: float = 0.0):
     kept = {k: v for k, v in levers.items() if k not in _ON_INPUTS and k != "tva_normal"}
     kept["csg_activite_delta"] = kept.get("csg_activite_delta", 0.0) + csg_points
-    return _compose_reforms(kept)[0]
+    return _compose_reforms(NO_REFORM_LAW | kept)[0]
 
 
 def vat_per_point(year: Year) -> np.ndarray:
-    """VAT paid by each household for one more point of the standard rate, on the same purchases."""
+    """VAT paid by each household for one more point of the standard rate, on the same purchases.
+
+    ``Year.vat_scale`` sets the total on what the accounts expect from households."""
     if year.vat_per_point is None:
-        reform = _compose_reforms({"tva_normal": 1.0})[0]
+        reform = _compose_reforms(NO_REFORM_LAW | {"tva_normal": 1.0})[0]
         year.vat_per_point = year.run(reform).vat - year.base.vat
-    return year.vat_per_point
+    return year.vat_scale * year.vat_per_point
+
+
+def household_vat_scale(first: Year) -> float:
+    """Households pay 75.8 % of what a point of VAT brings (DG Trésor; ``household_vat.py``). Their
+    recorded spending gives less, as in every budget survey: one factor for all, kept every year."""
+    expected = VAT_HOUSEHOLD_SHARE / (1.0 - VAT_PUBLIC_BODIES_SHARE)
+    return expected * params_for("tva").yield_md_per_pt_2025 / first.total(vat_per_point(first))
 
 
 def compute_effects(year: Year, package: Package) -> Effects:
@@ -102,7 +122,8 @@ def compute_effects(year: Year, package: Package) -> Effects:
     above = np.clip(
         (full_year_pay / SMIC_GROSS_YEAR_2025 - 1.0) / (PASS_THROUGH_FULL_FROM_SMIC - 1.0), 0.0, 1.0
     )
-    rise = 1.0 + package.pay_rise_pct / 100.0 * above
+    total_pay = max(year.total(year.by_household(wage)), 1e-9)
+    rise = 1.0 + package.pay_rise_md / total_pay * above
     raised = wage * rise
 
     # Pensions: lower indexation, then the Équinoxe 2025 brackets. Unemployment benefit
@@ -115,6 +136,8 @@ def compute_effects(year: Year, package: Package) -> Effects:
             year.weights[pop.ind_to_hh],
             equinoxe_total_md=package.equinoxe_md,
         ).equinoxe
+        cases = year.weights[pop.ind_to_hh] < 1.0
+        cut = np.where(cases, published_equinoxe_cut(pension, package.equinoxe_progress), cut)
         new_pension = np.maximum(new_pension - cut, 0.0)
     benefit = pop.allocation_chomage_brute.astype(float)
     new_benefit = benefit * (1.0 + levers.get("travail_assurance_chomage", 0.0) / 100.0)
@@ -158,7 +181,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
         return finish(year.run(reform, **(inputs | changed)))
 
     before_pay = finish(cut_pensions)
-    after = before_pay if package.pay_rise_pct == 0.0 else run()
+    after = before_pay if package.pay_rise_md == 0.0 else run()
 
     # One more job in each household where someone could take one, one less where someone works
     gain, lose = _who_gains(year, adult), _who_loses(year, adult)
@@ -176,7 +199,6 @@ def compute_effects(year: Year, package: Package) -> Effects:
     )
     less = run(
         salaire_brut=np.where(lose, 0.0, raised),
-        mois_travailles=np.where(lose, 12.0, months),
         allocation_chomage_brute=np.where(lose, BENEFIT_OF_FORMER_PAY * raised, new_benefit),
         mois_chomage=np.where(lose, 12.0, pop.mois_chomage),
     )
@@ -225,11 +247,10 @@ def compute_effects(year: Year, package: Package) -> Effects:
         pay_up=run(salaire_brut=raised * (1.0 + WAGE_STEP)),
         capital=year.by_household(savings) + rents,
         parts=parts,
-        mean_pay_rise_pct=100.0
-        * (
-            year.total(year.by_household(raised)) / max(year.total(year.by_household(wage)), 1e-9)
-            - 1.0
-        ),
+        raised_pay=raised - wage,
+        contributions_cut=package.contributions_cut_md,
+        before_pay=before_pay,
+        mean_pay_rise_pct=100.0 * (year.total(year.by_household(raised)) / total_pay - 1.0),
     )
 
 
@@ -273,4 +294,19 @@ def _kept_from_retiring(
         )
     share = np.where(adult & pop.is_retired, np.clip(share, 0.0, 1.0), 0.0)
     chosen = _one_per_household(year, share > 0.0, -share)
-    return chosen, year.by_household(chosen * share)
+    chance = year.by_household(chosen * share)
+    total = float(np.sum(year.weights * chance)) / 1e6
+    if total > 0.0:  # both partners may be concerned: the total stays that of the persons
+        chance = np.minimum(chance * kept_from_retiring_m(year, year.year, legal_age) / total, 1.0)
+    return chosen, chance
+
+
+def kept_from_retiring_m(people: Year, at: int, legal_age: float) -> float:
+    """Millions of people not yet retired in year ``at`` because of a later legal age, with the
+    population of another year close to it."""
+    pop = people.law.pop
+    if legal_age <= REFERENCE_LEGAL_AGE:
+        return 0.0
+    adult = np.isin(pop.role_men, ("personne_de_reference", "conjoint"))
+    share = adult * np.maximum(held_back(pop.age, at, legal_age), 0.0)
+    return float(np.sum(people.weights[pop.ind_to_hh] * share)) / 1e6
