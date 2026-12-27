@@ -45,8 +45,3 @@ PAY_BEFORE_RETIREMENT = 0.60  # first pension as a share of the last gross pay [
 # (calculated from published studies, second-hand)
 HELD_BACK_AT_WORK = 0.64
 HELD_BACK_ON_BENEFIT = 0.78  # among the others, share with unemployment benefit
-
-# --- Demand -------------------------------------------------------------------------------------
-# Share of a lasting change of income spent within about a year, by tenth. No French table was
-# found: shaped by Boehm, Fize and Jaravel (2024) and Garbinti and Lamarche (2014) [assumption]
-SPENT_BY_TENTH = (0.96, 0.96, 0.92, 0.92, 0.77, 0.77, 0.70, 0.70, 0.66, 0.66)

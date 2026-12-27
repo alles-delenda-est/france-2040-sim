@@ -15,13 +15,16 @@ from pathlib import Path
 
 import numpy as np
 
-from france_2040.config import BANDS, START_YEAR
+from france_2040.config import BANDS, GDP_2026_MD, START_YEAR
+from france_2040.parameters import REFERENCE_LEGAL_AGE, SHARED_YIELD_TO_2026
 from france_2040.presets import PRESETS
 from france_2040.simulator import SimulationRequest, SimulationResult
 
 from .cases import CASES
+from .effects import kept_from_retiring_m
 from .law import LAW_YEAR, Year, build_years
-from .loop import EVAL_YEARS, YEARS, Households, LoopResult, interpolate, solve
+from .link import EVAL_YEARS, YEARS, Households, LinkResult, interpolate, pass_through, solve
+from .parameters import HELD_BACK_AT_WORK
 from .results import case_incomes, income_table
 
 LIMITS = (
@@ -86,44 +89,90 @@ def _accounts_path(run: SimulationResult, ref: SimulationResult) -> list[dict[st
     ]
 
 
-def _pay_change_pct(r: LoopResult, y: int) -> float:
-    """Mean gross pay of people in work against no reform."""
-    return r.growth[y].pay + r.effects[y].mean_pay_rise_pct
+def _jobs_and_pay(r: LinkResult) -> tuple[list[float], list[float]]:
+    """Year by year: thousands of jobs, and mean gross pay (%), against no reform."""
+    known = {y: e.year for y, e in r.effects.items()}
+    workers = interpolate({y: v.workers_m for y, v in known.items()})
+    age = r.request.levers.get("age_legal", REFERENCE_LEGAL_AGE)
+    full_rise = {y: e.mean_pay_rise_pct / max(_progress(y), 1e-9) for y, e in r.effects.items()}
+    full_rise[START_YEAR] = full_rise[min(y for y in known if y > START_YEAR)]
+    rise = interpolate(full_rise)
+    jobs, pay = [], []
+    for i, y in enumerate(YEARS):
+        g = r.scenario.growth(r.accounts, y, workers[i])
+        before = max(k for k in known if k <= y)
+        after = min(k for k in known if k >= y)
+        near = [kept_from_retiring_m(known[k], y, age) for k in (before, after)]
+        kept = float(np.interp(y, [before, after], near)) if after > before else near[0]
+        jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive + HELD_BACK_AT_WORK * kept))
+        pay.append(g.pay + rise[i] * _progress(y))
+    return jobs, pay
 
 
-def _jobs_k(r: LoopResult, y: int) -> float:
-    g, m = r.growth[y], r.mixed[y]
-    return 1000.0 * (g.jobs_unemployed + g.jobs_inactive) + m.kept_at_work_k
+def _progress(year: int) -> float:
+    """How far a cut in employers' contributions has reached pay."""
+    return min(1.0, (year - START_YEAR) / 4.0) * pass_through(year)
 
 
-def _household_taxes_md(r: LoopResult, y: int) -> float:
+def _household_taxes_md(r: LinkResult, y: int) -> float:
     """Taxes, contributions and VAT paid by households against no reform, billions of 2026 euros."""
     e, m = r.effects[y], r.mixed[y]
     paid = e.reform.taxes + e.reform.vat - e.base.taxes - e.base.vat
     return e.year.euros * (e.year.total(paid) + m.growth_taxes)
 
 
-def package_result(r: LoopResult) -> dict[str, object]:
+_FOR_COMPANIES = ("cotis_patronales_delta", "smic_rgdu_slope", "is_impots_prod")
+
+
+def _effort(r: LinkResult, y: int) -> dict[str, float]:
+    """Who bears the measures, before growth and pay react; billions of euros at the GDP of 2026.
+    ``companies_md``: the cuts they receive (negative). ``other_md``: VAT paid by public bodies and
+    associations, land tax moved to companies, and differences between the yields of the accounts and
+    what the law gives on these households."""
+    e, m, row = r.effects[y], r.mixed[y], r.accounts.apu_rows[y - START_YEAR]
+    scale = GDP_2026_MD / row.yb_md
+    total = scale * (row.ex_ante_md + row.financement_md)
+    services = sum(r.scenario.services.values()) * min(1.0, (y - START_YEAR) / 6.0)
+    ramp = min(1.0, (y - START_YEAR) / 4.0)
+    companies = ramp * sum(r.scenario.static[k] for k in _FOR_COMPANIES)
+    households = (
+        SHARED_YIELD_TO_2026
+        / e.year.law.growth.wages
+        * (e.year.total(e.base.income - e.before_pay.income) - e.year.total(m.d_age_pensions))
+    )
+    return {
+        "total_md": round(total, 1),
+        "households_md": round(households, 1),
+        "services_md": round(services, 1),
+        "companies_md": round(companies, 1),
+        "other_md": round(total - households - services - companies, 1),
+        "total_pct_gdp": round(100.0 * total / GDP_2026_MD, 2),
+    }
+
+
+def package_result(r: LinkResult) -> dict[str, object]:
     path = _accounts_path(r.accounts, r.reference)
-    for name, value in (
-        ("jobs_vs_ref_k", _jobs_k),
-        ("real_wage_vs_ref_pct", _pay_change_pct),
-        ("household_taxes_vs_ref_md", _household_taxes_md),
-    ):
-        by_year = interpolate({y: value(r, y) for y in r.effects})
-        for row, v in zip(path, by_year, strict=True):
-            row[name] = round(v, 2)
+    jobs, pay = _jobs_and_pay(r)
+    taxes = interpolate({y: _household_taxes_md(r, y) for y in r.effects})
+    for row, *values in zip(path, jobs, pay, taxes, strict=True):
+        names = ("jobs_vs_ref_k", "real_wage_vs_ref_pct", "household_taxes_vs_ref_md")
+        row |= {k: round(v, 2) for k, v in zip(names, values, strict=True)}
     stop = r.accounts.restructuring
     return {
-        "loop": {
-            "rounds": r.rounds,
-            "converged": r.converged,
-            "largest_change_pct": round(r.largest_change_pct, 4),
-        },
         "path": path,
         "path_without_households": _accounts_path(r.without_households, r.reference),
         "restructuring_year": stop.year if stop else None,
-        "households": {str(y): income_table(r.effects[y], r.mixed[y]) for y in r.effects},
+        "households": {
+            str(y): income_table(r.effects[y], r.mixed[y]) | {"effort": _effort(r, y)}
+            for y in r.effects
+        },
+        "receipts_from_households": {
+            str(y): {
+                k: round(v / r.effects[y].year.law.growth.wages, 2) for k, v in m.receipts.items()
+            }
+            | {"already_counted": round(r.already_counted[y], 2)}
+            for y, m in r.mixed.items()
+        },
     }
 
 
@@ -158,7 +207,6 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
         print(f"seed {seed}: {preset.id}", flush=True)
     return {
         "meta": {
-            "built": date.today().isoformat(),
             "law_year": LAW_YEAR,
             "households": by_year[START_YEAR].n - len(CASES),
             "years": list(YEARS),
@@ -177,7 +225,8 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
     }
 
 
-_WHOLE = ("n", "income", "income_ref", "median", "median_ref", "year", "rounds")
+_WHOLE = ("n", "income", "income_ref", "median", "median_ref", "year")
+_WHOLE += ("mean_change_household_eur",)
 
 
 def _average(parts: list, name: str = ""):
@@ -192,12 +241,11 @@ def _average(parts: list, name: str = ""):
         return [_average(list(rows), name) for rows in zip(*parts, strict=True)]
     if isinstance(first, bool):
         return all(parts)
+    if name == "restructuring_year":  # the first draw to stop, as for ``valid``
+        return min((p for p in parts if p is not None), default=None)
     if isinstance(first, (int, float)) and all(p is not None for p in parts):
         mean = float(np.mean(parts))
         return round(mean) if name in _WHOLE else round(mean, 4)
-    if name == "restructuring_year":
-        known = [p for p in parts if p is not None]
-        return min(known) if known else None
     return first
 
 
@@ -207,11 +255,9 @@ def merge(parts: list[dict]) -> dict:
     if len({json.dumps(p["meta"], sort_keys=True) for p in parts}) != 1:
         raise ValueError("The files do not come from the same calculation")
     out = _average(parts)
-    out["meta"] = parts[0]["meta"] | {"draws": len(parts)}
+    out["meta"] = {"built": date.today().isoformat()} | parts[0]["meta"] | {"draws": len(parts)}
     for scenario in out["scenarios"].values():
         for run in scenario["bands"].values():
-            stop = run["restructuring_year"]
-            run["restructuring_year"] = None if stop is None else int(stop)
             for table in run["households"].values():
                 for rows in (table["by_tenth"], table["by_age"], table["by_type"]):
                     for row in rows:  # the change of the mean, so that the figures shown agree
@@ -230,7 +276,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.merge:
         data = merge([json.loads(p.read_text("utf-8")) for p in args.merge])
     else:
-        data = build(args.seed)
+        data = build(args.seed)  # merge one file or more to obtain the published format
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
         json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"

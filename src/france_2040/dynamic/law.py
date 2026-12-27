@@ -15,11 +15,11 @@ from typing import TYPE_CHECKING, Literal
 import numpy as np
 
 from france_2040.config import START_YEAR
-from france_2040.macro.reference_path import gdp_index
 from france_2040.parameters import SHARED_YIELD_TO_2026
 from france_2040.population.dynamics import CURRENT_LAW, simulate
 from france_2040.population.export import SEED, columns
 from france_2040.population.households import Population, build_population
+from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
 
 from .cases import add_cases, settle
 
@@ -27,6 +27,8 @@ if TYPE_CHECKING:
     from policyengine_fr.population import SyntheticFrancePopulation
 
 LAW_YEAR = 2025  # last year whose law is complete in policyengine-fr
+# The path without reform already counts this measure of the draft 2027 budget (parameters.py)
+NO_REFORM_LAW = {"pension_allowance_cap_eur": 3_000.0 / SHARED_YIELD_TO_2026}
 _AMOUNTS = (
     *("wage", "pension", "jobless", "child_wage", "child_pension"),
     *("property", "land", "financial_wealth", "capital_income", "rents"),
@@ -77,6 +79,7 @@ class Year:
         self.weights = np.asarray(law.weights, dtype=float)
         self.student = pop.is_student
         self.vat_per_point: np.ndarray | None = None  # filled by ``effects.vat_per_point``
+        self.vat_scale = 1.0  # set by ``loop.Households``
 
     @property
     def n(self) -> int:
@@ -117,12 +120,16 @@ class Year:
 
     @cached_property
     def base(self) -> Outcome:
-        return self.run()
+        return self.run(_compose_reforms(NO_REFORM_LAW)[0])
 
     @cached_property
     def workers(self) -> np.ndarray:
         """People in work during the year, by household."""
         return self.by_household((self.law.pop.salaire_brut > 0.0).astype(float))
+
+    @property
+    def workers_m(self) -> float:
+        return float(np.sum(self.weights * self.workers)) / 1e6
 
     @cached_property
     def rank(self) -> np.ndarray:
@@ -139,16 +146,13 @@ class Year:
         return (self.base.income + self.base.property_taxes) / self.uc
 
 
+def _mean_pension(cols: dict[str, np.ndarray]) -> float:
+    paid = [(cols["weight"] * cols[f"pension_{p}"], cols[f"pension_{p}"] > 0.0) for p in "ab"]
+    return sum(m.sum() for m, _ in paid) / sum(cols["weight"][has].sum() for _, has in paid)
+
+
 def _is_amount(column: str) -> bool:
     return column.startswith(_AMOUNTS)
-
-
-INFLATION = 0.0185  # a year, no-reform path (docs/REFERENCE_PATH.md)
-
-
-def real_gdp_index(year: int) -> float:
-    """GDP without reform relative to 2026, prices taken out."""
-    return gdp_index(year) / (1.0 + INFLATION) ** (year - START_YEAR)
 
 
 Indexation = Literal["pay", "prices"]
@@ -181,24 +185,19 @@ def build_years(
             cols = add_cases(cols, growth)
         cols = {k: v / growth if _is_amount(k) else v for k, v in cols.items()}
         law = base if year == START_YEAR else _on(cols, base)
-        # Total pay keeps its share of GDP without reform: this sets the 2026 euros of each year
-        euros, pay = real_gdp_index(year) / law.growth.wages, 1.0
+        euros, pay = growth, 1.0
         if indexation == "prices" and year != START_YEAR:
             law = _on({k: v * euros if _is_amount(k) else v for k, v in cols.items()}, base)
             euros, pay = 1.0, euros
         if with_cases:
+            pension = _mean_pension(cols) / _mean_pension(first)
             law = copy.copy(law)
-            law.pop = settle(law.pop, pay)
+            law.pop = settle(law.pop, pay, pension * pay)
         out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026)
     return out, summary
 
 
 def _on(cols: dict[str, np.ndarray], start) -> SyntheticFrancePopulation:
-    from unittest.mock import patch
+    from policyengine_fr.population import SyntheticFrancePopulation
 
-    from policyengine_fr.population import SyntheticFrancePopulation, runner
-
-    if start is not None:
-        return SyntheticFrancePopulation(LAW_YEAR, households=cols, start=start)
-    with patch.object(runner, "load_households", return_value=cols):
-        return SyntheticFrancePopulation(LAW_YEAR)
+    return SyntheticFrancePopulation(LAW_YEAR, households=cols, start=start)

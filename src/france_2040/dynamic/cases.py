@@ -1,6 +1,6 @@
 """Typical households, the same type every year, added to the population with a weight close to zero.
 
-Their pay follows the average. They keep their job, home and family, claim all they are entitled to,
+Their pay follows average pay and their pension the average pension. They keep their job, home and family, claim all they are entitled to,
 and take no part in the random draws of the population (disability, alimony, tax deductions): what
 changes is the law, prices and pay, not the chance of finding or losing a job."""
 
@@ -11,10 +11,14 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from france_2040.parameters import SHARED_YIELD_TO_2026
+from france_2040.tax_benefit.pension_cuts import equinoxe_rate
+
 from .parameters import SMIC_GROSS_YEAR_2025
 
 SMIC = SMIC_GROSS_YEAR_2025
 WEIGHT = 1e-3
+_AMOUNTS = ("wage", "pension", "property", "financial_wealth", "capital_income")
 
 
 @dataclass(frozen=True)
@@ -26,7 +30,16 @@ class Case:
 
 
 def _case(id_: str, label: str, description: str, **values: float) -> Case:
-    return Case(id_, label, description, values)
+    """Amounts in 2026 euros, turned into euros of the law's year (the minimum wage already is)."""
+    return Case(
+        id_,
+        label,
+        description,
+        {
+            k: v / SHARED_YIELD_TO_2026 if k.startswith(_AMOUNTS) and v != SMIC else v
+            for k, v in values.items()
+        },
+    )
 
 
 CASES: tuple[Case, ...] = (
@@ -121,9 +134,9 @@ CASES: tuple[Case, ...] = (
     _case(
         "retraite_aise",
         "Retraité seul, pension élevée",
-        "72 ans, 4 000 € bruts par mois, propriétaire d'un logement de 400 000 €",
+        "72 ans, 3 500 € bruts par mois, propriétaire d'un logement de 400 000 €",
         age_a=72,
-        pension_a=48_000,
+        pension_a=42_000,
         retired_a=1,
         owner=1,
         property=400_000,
@@ -150,7 +163,7 @@ def add_cases(cols: dict[str, np.ndarray], growth: float) -> dict[str, np.ndarra
                 own[i] = case.values[name]
             elif name in ("months_a", "months_b") and case.values.get(f"wage_{name[-1]}"):
                 own[i] = 12
-        if name.startswith(("wage", "pension", "property", "financial_wealth", "capital_income")):
+        if name.startswith(_AMOUNTS):
             own = own * growth
         elif name == "land":
             own = growth * np.array([0.55 * c.values.get("property", 0.0) for c in CASES])
@@ -158,11 +171,12 @@ def add_cases(cols: dict[str, np.ndarray], growth: float) -> dict[str, np.ndarra
     return out
 
 
-def settle(pop, pay: float = 1.0):
+def settle(pop, pay: float = 1.0, pension: float = 1.0):
     """Give the typical households exactly what their description says, and no random draw.
 
     ``pop``: the persons, tax units and families of policyengine-fr, cases last. ``pay``: average pay
-    of the year relative to what the thresholds of the law follow."""
+    of the year relative to what the thresholds of the law follow. ``pension``: mean pension relative
+    to 2026, on the same footing."""
     first = pop.prior_weights.size - len(CASES)
     persons, units = pop.ind_to_hh >= first, pop.ff_to_hh >= first
     families = pop.fam_to_hh >= first
@@ -178,7 +192,8 @@ def settle(pop, pay: float = 1.0):
         for i in np.flatnonzero(persons & (pop.role_men != "enfant")):
             case = CASES[pop.ind_to_hh[i] - first]
             letter = "a" if pop.role_men[i] == "personne_de_reference" else "b"
-            out[i] = pay * case.values.get(f"{key}_{letter}", 0.0)
+            follows = pension if key == "pension" else pay
+            out[i] = follows * case.values.get(f"{key}_{letter}", 0.0)
         return out
 
     capital = fixed("revenus_capital", persons, 0.0)
@@ -219,3 +234,9 @@ def settle(pop, pay: float = 1.0):
         **nothing,
         **claims,
     )
+
+
+def published_equinoxe_cut(pension: np.ndarray, progress: float) -> np.ndarray:
+    """Pension lost by a typical household at the published rate of its bracket. For the population the
+    total of each bracket is set by the budget, which is no guide to one person's loss."""
+    return progress * pension * equinoxe_rate(pension * SHARED_YIELD_TO_2026 / 12.0)

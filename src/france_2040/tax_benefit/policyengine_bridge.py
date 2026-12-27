@@ -392,6 +392,26 @@ def _make_pension_allowance_removal_reform(removal_fraction: float):
     return PensionAllowanceRemovalReform
 
 
+def _make_pension_allowance_cap_reform(cap_eur: float):
+    """Cap of the 10 % pension allowance, per tax household (path without reform: 3,000 EUR)."""
+    from policyengine_core.periods import period as make_period
+    from policyengine_core.reforms import Reform
+
+    def _modify(parameters):
+        cap = parameters.gov.dgfip.ir.abattement_pensions.plafond
+        for year in range(2024, 2036):
+            cap.update(period=make_period(f"year:{year}"), value=cap_eur)
+        return parameters
+
+    class PensionAllowanceCapReform(Reform):
+        name = f"Pension 10% allowance capped at {cap_eur:.0f}"
+
+        def apply(self):
+            self.modify_parameters(_modify)
+
+    return PensionAllowanceCapReform
+
+
 def _compose_reforms(lever_values: dict[str, float]):
     import policyengine_fr.reforms as pe_reforms
     from policyengine_core.reforms import Reform
@@ -399,6 +419,9 @@ def _compose_reforms(lever_values: dict[str, float]):
     active: list[type[Reform]] = []
     covered_levers: list[str] = []
 
+    # Part of the path without reform, not a lever: first, so that a removal applies after it
+    if "pension_allowance_cap_eur" in lever_values:
+        active.append(_make_pension_allowance_cap_reform(lever_values["pension_allowance_cap_eur"]))
     if lever_values.get("af_deplafonnement", 0.0) >= 0.5:
         active.append(pe_reforms.make_af_deplafonnement_reform())
         covered_levers.append("af_deplafonnement")

@@ -11,9 +11,9 @@ from unittest.mock import patch
 from france_2040.presets import PRESET_BY_ID
 from france_2040.simulator import SimulationRequest
 
-from . import loop, parameters
+from . import link, parameters
 from .law import build_years
-from .loop import Households, solve
+from .link import Households, solve
 from .results import income_table
 
 YEARS = (2026, 2040, 2056)
@@ -30,7 +30,6 @@ CASES = (
     ("Employers' contributions reach pay in full", {"pass_through": lambda _: 1.0}, "pay"),
     ("45 % of those kept from retiring work", {"HELD_BACK_AT_WORK": 0.45}, "pay"),
     ("80 % of those kept from retiring work", {"HELD_BACK_AT_WORK": 0.80}, "pay"),
-    ("Everyone spends the same share of a euro", {"SPENT_BY_TENTH": (0.8,) * 10}, "pay"),
     ("No more capital income with growth", {"CAPITAL_PER_GDP": 0.0}, "pay"),
 )
 
@@ -38,7 +37,7 @@ CASES = (
 def _replaced(values: dict[str, object]) -> ExitStack:
     stack = ExitStack()
     for name, value in values.items():
-        for module in (loop, parameters):
+        for module in (link, parameters):
             if hasattr(module, name):
                 stack.enter_context(patch.object(module, name, value))
     return stack
