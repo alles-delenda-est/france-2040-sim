@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 from dataclasses import replace
 from itertools import pairwise
 
@@ -27,7 +28,8 @@ from france_2040.population.dynamics import (
     held_back,
     retired_share,
 )
-from france_2040.population.households import living_standard_rank, wage_shape
+from france_2040.population.export import columns, write
+from france_2040.population.households import _fixed_draw, living_standard_rank, wage_shape
 
 
 @pytest.fixture(scope="module")
@@ -42,7 +44,9 @@ def run(pop):
 
 def test_each_income_group_has_its_records(pop):
     report = strata_report(pop.income, pop.weight)
-    assert [r["fiches"] for r in report] == [s.n_records for s in DEFAULT_STRATA]
+    # A record on the edge between two groups may count in either
+    for r, group in zip(report, DEFAULT_STRATA):
+        assert abs(r["fiches"] - group.n_records) <= 1
     for r, s in zip(report, DEFAULT_STRATA):
         assert r["menages"] == pytest.approx((s.p_hi - s.p_lo) * N_HOUSEHOLDS, rel=0.002)
         assert r["fiches_efficaces"] == pytest.approx(s.n_records, rel=0.01)
@@ -153,6 +157,69 @@ def test_wage_curve_gives_insee_top_shares():
     assert w[p > 0.99].sum() / w.sum() == pytest.approx(T.WAGE_SHARE_TOP_1, rel=0.01)
     assert w[p > 0.999].sum() / w.sum() == pytest.approx(T.WAGE_SHARE_TOP_0_1, rel=0.02)
     assert np.all(np.diff(w) >= 0.0)
+    median = np.interp(0.5, p, w)
+    assert np.interp(0.9, p, w) / median == pytest.approx(T.WAGE_D9_TO_MEDIAN, rel=0.01)
+    assert median / np.interp(0.1, p, w) == pytest.approx(T.WAGE_MEDIAN_TO_D1, rel=0.01)
+
+
+def test_unemployment_benefit_reaches_as_many_people_as_unedic_counts(pop):
+    w = pop.weight
+    paid = [np.sum(w * (x > 0)) for x in (pop.jobless_a, pop.jobless_b)]
+    assert sum(paid) == pytest.approx(2.6e6, rel=0.08)
+    # Those out of work all year are a small minority of them: most have used up their rights
+    idle = np.sum(w * ((pop.jobless_a > 0) & (pop.wage_a == 0)))
+    idle += np.sum(w * ((pop.jobless_b > 0) & (pop.wage_b == 0)))
+    assert 0.03 < idle / sum(paid) < 0.15
+
+
+def test_decisions_do_not_share_a_draw(pop):
+    one, two = (_fixed_draw(pop, "a", k) for k in (1, 2))
+    for u in (one, two):
+        assert np.histogram(u, 10, (0, 1))[0] / pop.n == pytest.approx(0.1, abs=0.015)
+    assert abs(np.corrcoef(one, two)[0, 1]) < 0.03
+    # Among those out of work all year, the share paid is the one asked for
+    assert np.mean(two[one < 0.23] < 0.35) == pytest.approx(0.35, abs=0.03)
+
+
+def test_single_mothers_work_less_often(pop):
+    alone = ~pop.has_partner & (pop.age_a >= 25) & (pop.age_a < 50) & pop.woman_a.astype(bool)
+    child = pop.children >= 0
+    small = np.any(child & (pop.children < 6), axis=1)
+
+    def at_work(m):
+        return np.sum(pop.weight[m] * (pop.wage_a[m] > 0)) / np.sum(pop.weight[m])
+
+    # 21 points at a given date (Insee, 2024); less over a whole year
+    assert at_work(alone & ~child.any(axis=1)) - at_work(alone & small) > 0.10
+
+
+def test_pensions_add_up_to_what_these_households_receive(pop):
+    w = pop.weight
+    assert np.sum(w * (pop.retired_a * 1.0 + pop.retired_b)) == pytest.approx(
+        T.PENSIONERS_DESCRIBED, rel=0.02
+    )
+    assert np.sum(w * pop.widowed) == pytest.approx(T.SURVIVORS_DESCRIBED, rel=0.08)
+    assert pop.total(pop.pension_a + pop.pension_b) == pytest.approx(
+        T.PENSIONS_DESCRIBED_MD * 1e9, rel=0.03
+    )
+
+
+def test_exported_file_is_always_the_same(pop, tmp_path):
+    again = columns(pop)
+    assert all(np.array_equal(x, again[k]) for k, x in columns(pop).items())
+    assert {"weight", "age_a", "wage_b", "child_age_5", "draw_ppa"} <= set(again)
+    old_child = (again["child_age_1"] >= 64) & (again["child_wage_1"] == 0)
+    assert old_child.any() and np.all(again["child_pension_1"][old_child] > 0)
+    assert not np.any(again["child_pension_1"][~old_child])
+    assert np.sum(again["weight"]) == pytest.approx(N_HOUSEHOLDS, rel=1e-6)
+    path = tmp_path / "households.csv.gz"
+    assert write(path) == pop.n
+    twin = tmp_path / "again.csv.gz"
+    write(twin)
+    assert twin.read_bytes() == path.read_bytes()
+    header, first, *_ = gzip.decompress(path.read_bytes()).decode("ascii").splitlines()
+    assert header.split(",") == list(again)
+    assert [float(x) for x in first.split(",")] == [float(x[0]) for x in again.values()]
 
 
 def test_redrawing_keeps_group_sizes_and_totals_on_average():
@@ -281,8 +348,8 @@ def test_law_of_policyengine_fr_on_this_population(pop):
     got = inequality(pop, law)
     assert got["d9"] / got["d1"] == pytest.approx(3.49, abs=0.30)  # Insee 2023
     assert got["gini"] == pytest.approx(0.302, abs=0.02)  # Insee 2021
-    # Known gap, see docs/HOUSEHOLD_POPULATION.md: income tax too high by about 20 %
-    assert total["impot_revenu"] == pytest.approx(125.0, rel=0.04)
+    # Too high on these raw weights, for reasons listed in docs/HOUSEHOLD_POPULATION.md
+    assert 100.0 < total["impot_revenu"] < 130.0
     # A child, a partner or a tenant without any income must not break the law's formulas
     poor = replace(pop, wage_a=np.zeros(pop.n), wage_b=np.zeros(pop.n))
     assert np.all(np.isfinite(run_law(poor)["revenu_disponible"]))

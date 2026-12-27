@@ -144,9 +144,35 @@ UNMARRIED_SHARE = 0.17  # Insee, Bretagne et Provence 2014-2020 : couples en uni
 # the self-employed above the thresholds have the same Pareto tail as employees.
 WAGE_SHARE_TOP_1 = 0.083
 WAGE_SHARE_TOP_0_1 = 0.024
+# Yearly pay, all employees over the year (Insee, revenu salarial 2023, 8733097): ninth decile 2.0
+# times the median, first decile 6.4 times below. The self-employed, whose incomes are more spread
+# out, count here too: 2.1 for the ninth decile, the figure for men.
+WAGE_D9_TO_MEDIAN = 2.1
+WAGE_MEDIAN_TO_D1 = 6.4
 # Pensions: people with a pension of their own living in France, and mean by sex (DREES)
 PENSIONERS_IN_FRANCE = 16_400_000.0
+# Old-age pensions they receive, 2026. COR (June 2026) puts pension spending at 422 Md in 2025, of
+# which about 401 are paid to households (the rest: administration, social action, minimum
+# pension). Less about 11 for people outside these households (estimate), raised 3 % to 2026.
+PENSIONS_DESCRIBED_MD = 402.0
+PENSIONERS_DESCRIBED = (
+    15_650_000.0  # less those outside the households described; checked by a test
+)
+SURVIVORS_DESCRIBED = 2_800_000.0  # widowed people among them; checked by a test
 PENSION_WOMEN_TO_MEN = 1_306.0 / 2_089.0
+
+# Employment of single parents, points of difference with others of their sex. Insee, 2024 (Emploi,
+# chômage, revenus du travail 2025, D1), against everyone: mothers -7.6, with a child under six
+# -23.8, fathers +5.8. Less the gap between women or men and everyone (2.65).
+LONE_MOTHER = 0.0  # gives -5 on average with the next line
+LONE_MOTHER_SMALL_CHILD = -21.0
+LONE_FATHER = 3.0
+# Share out of work and looking: 14 % against 7 % (Insee Analyses Corse n° 55; Insee Flash
+# Auvergne-Rhône-Alpes n° 164: 13 against 7)
+LONE_PARENT_JOBLESS_RATIO = 1.9
+# Place in the pay ranking, standard deviations: 16 % are in senior jobs against 22 % of other parents
+# (Insee Flash Auvergne-Rhône-Alpes n° 164), the gap between two points of a normal curve
+LONE_PARENT_PAY_SHIFT = -0.22
 
 
 def mix_of_children(kind: str) -> np.ndarray:

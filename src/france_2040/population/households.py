@@ -22,7 +22,6 @@ from france_2040.panel.generator import (
     _norm_ppf,
     _split_real_estate_and_financial_wealth,
 )
-from france_2040.parameters import EQUINOXE_PENSIONS_BY_BRACKET_MD
 
 from . import tables as T
 from .strata import DEFAULT_STRATA, IncomeStratum, check_strata, rank, restratify
@@ -37,6 +36,15 @@ SKILL_IN_WAGE = 0.80  # the rest of the wage rank is luck and job history
 SKILL_IN_WEALTH = 0.45
 SKILL_IN_JOB = 0.35
 SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
+# Unemployment insurance pays 2.6 million people at any time, half of whom also work (Unédic, third
+# quarter 2025). Paid here: these shares of jobseekers and of others who work part of the year.
+# Rights run out: fewer of those out of work all year are paid (provisional).
+PAID_JOBSEEKERS = 0.80
+PAID_LONG_TERM = 0.35
+PAID_PART_YEAR = 0.42
+# Jobseekers who do not work at all in the year: those looking for a year or more (Insee, 2024:
+# 1.7 % of the labour force out of 7.4 %)
+LONG_TERM_JOBLESS = 0.23
 # People who work only part of the year, on top of those at work at a given date: without them
 # 28 million people would share the wages that about 32 million declare. Provisional.
 PART_YEAR = 0.11
@@ -176,7 +184,7 @@ def living_standard_rank(pop: Population) -> np.ndarray:
 
 def sort_key(pop: Population) -> np.ndarray:
     """Order that keeps the mix of family types, sexes and ages when a group is redrawn."""
-    kind = 4 * pop.has_partner + 2 * (pop.n_children > 0) + pop.woman_a
+    kind = 10 * pop.has_partner + 2 * np.minimum(pop.n_children, 4) + pop.woman_a
     band = np.minimum(pop.age_a // 10, 9)
     return 100.0 * kind + 10.0 * band + 9.0 * rank(pop.income, pop.weight)
 
@@ -184,38 +192,42 @@ def sort_key(pop: Population) -> np.ndarray:
 # --- wages, pensions, wealth ---------------------------------------------------------------------
 
 
-# Spread of wages below the median: wide, because many people work part of the year or part time
-WAGE_SIGMA_LOW = 0.85
-
-
-def _wage_curve(p: np.ndarray, sigma_high: float) -> np.ndarray:
+def _wage_curve(p: np.ndarray, bend: float) -> np.ndarray:
+    """Relative to the median. ``bend`` spreads pay further apart between the median and the 99th
+    percentile, the ninth decile staying at Insee's distance from the median."""
     alpha = 1.0 / (1.0 - np.log(T.WAGE_SHARE_TOP_1 / T.WAGE_SHARE_TOP_0_1) / np.log(10.0))
-    z = _norm_ppf(np.minimum(p, 0.99))
-    body = np.exp(np.where(z < 0.0, WAGE_SIGMA_LOW, sigma_high) * z)
+    # Nobody at work earns less than the 2nd percentile, about 2 % of the median
+    z = _norm_ppf(np.clip(p, 0.02, 0.99))
+    z9 = _norm_ppf(np.array([0.9]))[0]
+    slope = np.log(T.WAGE_D9_TO_MEDIAN) / z9
+    # Below the median: same slope at the median, first decile at Insee's distance
+    slope0 = slope - bend * z9
+    fall = (np.log(T.WAGE_MEDIAN_TO_D1) - slope0 * z9) / z9**2
+    body = np.exp(np.where(z < 0.0, slope0 * z - fall * z**2, slope * z + bend * z * (z - z9)))
     return body * np.where(p > 0.99, (0.01 / np.maximum(1.0 - p, 1e-9)) ** (1.0 / alpha), 1.0)
 
 
 @lru_cache(maxsize=1)
 def _wage_parameters() -> tuple[float, float]:
-    """Spread above the median that gives the top 1 % Insee's share, and the mean of the curve."""
+    """Bend that gives the top 1 % Insee's share, and the mean of the curve."""
     # Fine grid, finer still near the top
     edges = np.concatenate([np.linspace(0.0, 0.99, 20_001), 1.0 - np.geomspace(0.01, 1e-9, 4_001)])
     mid, width = 0.5 * (edges[1:] + edges[:-1]), np.diff(edges)
-    lo, hi = 0.2, 1.2
+    lo, hi = -0.1, 0.5
     for _ in range(50):
-        sigma = 0.5 * (lo + hi)
-        mass = _wage_curve(mid, sigma) * width
+        bend = 0.5 * (lo + hi)
+        mass = _wage_curve(mid, bend) * width
         lo, hi = (
-            (sigma, hi) if mass[mid > 0.99].sum() / mass.sum() < T.WAGE_SHARE_TOP_1 else (lo, sigma)
+            (bend, hi) if mass[mid > 0.99].sum() / mass.sum() < T.WAGE_SHARE_TOP_1 else (lo, bend)
         )
-    return sigma, float(mass.sum())
+    return bend, float(mass.sum())
 
 
 def wage_shape(p: np.ndarray) -> np.ndarray:
-    """Wage at rank ``p`` among people in work, mean 1: log-normal with a wider lower half, then
-    Pareto for the top 1 %, with Insee's shares for the top 1 % and top 0.1 %."""
-    sigma, mean = _wage_parameters()
-    return _wage_curve(p, sigma) / mean
+    """Wage at rank ``p`` among people in work, mean 1: Insee's first and ninth deciles relative
+    to the median, then Pareto for the top 1 %, with Insee's shares for the top 1 % and 0.1 %."""
+    bend, mean = _wage_parameters()
+    return _wage_curve(p, bend) / mean
 
 
 def wealth_at(p: np.ndarray, alpha: float) -> np.ndarray:
@@ -251,6 +263,21 @@ def jobless_rate(age: np.ndarray) -> np.ndarray:
     return by_age(age, _JOB_AGES, T.value("unemployed_pct")) / 100.0
 
 
+def single_parent_shift(pop: Population) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Single parents against others of their sex: change in the chance of a job, by how much to
+    multiply the chance of looking for one, and shift in the pay ranking."""
+    child = pop.children >= 0
+    parent = ~pop.has_partner & np.any(child & (pop.children < 25), axis=1)
+    small = np.any(child & (pop.children < 6), axis=1)
+    woman = pop.woman_a.astype(bool)
+    pts = np.where(woman, np.where(small, T.LONE_MOTHER_SMALL_CHILD, T.LONE_MOTHER), T.LONE_FATHER)
+    return (
+        np.where(parent, pts / 100.0, 0.0),
+        np.where(parent, T.LONE_PARENT_JOBLESS_RATIO, 1.0),
+        np.where(parent, T.LONE_PARENT_PAY_SHIFT, 0.0),
+    )
+
+
 def wage_rank_score(
     age: np.ndarray, woman: np.ndarray, skill: np.ndarray, luck: np.ndarray
 ) -> np.ndarray:
@@ -275,7 +302,9 @@ def new_pension(
 
 
 def pension_mean_eur() -> float:
-    return float(sum(EQUINOXE_PENSIONS_BY_BRACKET_MD)) * 1e9 / T.PENSIONERS_IN_FRANCE
+    """Own pension a year, survivors' part aside."""
+    survivors = T.SURVIVORS_DESCRIBED * SURVIVOR_PENSION_EUR
+    return (T.PENSIONS_DESCRIBED_MD * 1e9 - survivors) / T.PENSIONERS_DESCRIBED
 
 
 def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: float | None) -> None:
@@ -289,15 +318,26 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         # From 60, rates among people not yet retired: a later retirement age means more work
         job = np.where(age < 60, employment_rate(age, woman), JOB_RATE_NOT_RETIRED_60_PLUS)
         look = np.where(age < 60, jobless_rate(age), JOBLESS_RATE_NOT_RETIRED_60_PLUS)
+        if s == "a":
+            shift, ratio, pay = single_parent_shift(pop)
+            job = np.clip(job + shift, 0.0, 0.99)
+            look = np.minimum(look * ratio, 1.0 - job)
         u = 1.0 - _norm_cdf(getattr(pop, f"work_{s}"))
         looks = free & (u >= job) & (u < job + look)
         part = free & (u >= job) & (u < job + look + PART_YEAR)
+        idle = looks & (_fixed_draw(pop, s, 1) < LONG_TERM_JOBLESS)  # no work this year
+        part &= ~idle
         works = (free & (u < job)) | part
         skill, luck = getattr(pop, f"skill_{s}"), getattr(pop, f"luck_{s}")
-        score = wage_rank_score(age, woman, skill, luck)
-        sides.append((works, looks, score, score - PART_YEAR_LOSS * part))
+        score = wage_rank_score(age, woman, skill, luck) + (pay if s == "a" else 0.0)
+        # Benefit all year for the former, half of the year for those who also work
+        chance = np.select(
+            [idle, looks, part], [PAID_LONG_TERM, PAID_JOBSEEKERS, PAID_PART_YEAR], default=0.0
+        )
+        paid = np.where(_fixed_draw(pop, s, 2) < chance, np.where(idle, 1.0, 0.5), 0.0)
+        sides.append((works, paid, score, score - PART_YEAR_LOSS * part))
     works = np.concatenate([x[0] for x in sides])
-    looks = np.concatenate([x[1] for x in sides])
+    paid = np.concatenate([x[1] for x in sides])  # share of the year on unemployment benefit
     full_score, score = (np.concatenate([x[k] for x in sides]) for k in (2, 3))
     w = np.concatenate([pop.weight, pop.weight])
     order = np.argsort(score[works], kind="stable")
@@ -320,11 +360,17 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         raise ValueError("give wage_bill_eur or mean_wage_eur")
     wage *= unit
     pop.wage_children = kids_wage * unit
-    # Half of the jobseekers get 57 % of their former wage, with a ceiling
-    paid = looks & (np.concatenate([pop.luck_a, pop.luck_b]) > 0.0)
-    benefit = np.where(paid, 0.57 * np.minimum(potential * unit, 4.0 * unit), 0.0)
+    # 57 % of the former wage, with a ceiling
+    benefit = paid * 0.57 * np.minimum(potential * unit, 4.0 * unit)
     pop.wage_a, pop.wage_b = wage[: pop.n], wage[pop.n :]
     pop.jobless_a, pop.jobless_b = benefit[: pop.n], benefit[pop.n :]
+
+
+def _fixed_draw(pop: Population, side: str, use: int) -> np.ndarray:
+    """A fixed number in (0, 1) per adult, unrelated to pay in practice. Give each decision its own
+    ``use``: two decisions read from the same number would go together."""
+    seed = np.abs(getattr(pop, f"luck_{side}") * 9.71 + getattr(pop, f"work_{side}") * 5.3)
+    return np.mod(seed * 78.233 * (1.0 + 0.6180339887 * use) + 0.37 * use, 1.0)
 
 
 def _child_draw(pop: Population) -> np.ndarray:
