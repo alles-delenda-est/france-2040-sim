@@ -29,7 +29,7 @@ Corrected on 26 December 2026, each from a published figure. Tests check them.
 | People on unemployment insurance, millions | 1.1 | 2.5 | 2.6, Unédic 2025 |
 | Pensions received, 2026, Md€ | 369 | 402 | about 401 paid to households in 2025 (COR), some of them outside this population |
 
-- **Single parents** work less often: 8 points less for mothers, 24 with a child under six, against everyone (Insee, 2024). They look for work twice as often and hold fewer senior jobs.
+- **Single parents** work less often and hold fewer senior jobs. Their jobs by number and age of children: next section but one.
 - The former pay curve put too many people between 50,000 and 200,000 €, the main cause of the income-tax excess.
 
 ## Who works, and for how long
@@ -56,11 +56,47 @@ far too low.
 - **Still assumed,** accepted as provisional by Patrick on 27 December 2026: 40 % of jobseekers do not work at all in the calendar year (23 % have been looking for a year
   or more, Insee 2024); the share of the young who only work a few weeks; who among them receives unemployment benefit.
 
+## Families: work, pay, diploma and housing by number of children
+
+Corrected on 27 December 2026. Poverty hardly depended on the number of children here; in France it rises
+steeply. Nothing below is fitted to poverty.
+
+| | Before | Now | Published |
+|---|---|---|---|
+| Mothers in a couple at work, 25-49: 2 children, none under 3 | 80 % | 85 % | 86 % (Insee, 2020) |
+| 3 or more, none under 3 / one under 3 | 85 / 68 % | 71 / 50 % | 69 / 42 % |
+| Mothers without a partner, 2 children, none under 3 | 76 % | 70 % | 70 % (2 or more) |
+| Yearly pay of mothers below fathers': 0, 1, 2, 3 or more children | 14, 20, 23, 15 % | 14, 24, 28, 44 % | 14, 22, 30, 42 % (calculated from Insee) |
+| Couples with a child under 18: 1 / 2 / 3 or more at home | 43 / 38 / 19 % | 32 / 45 / 23 % | 33 / 45 / 23 % (Insee, 2020) |
+| Single parents with a child under 18, thousands | 2,460 | 1,880 | 1,985 in 2022, fewer children since |
+| Single parents who own their home / in social housing | 45 / 22 % | 35 / 37 % | 37 / 36 % (Insee, 2024) |
+| Couples with 3 children or more: same | 66 / 17 % | 56 / 26 % | 56 / 29 % |
+
+- **Work.** Insee's activity and unemployment rates by sex, partner, number and age of children (2020) move people
+  around the 2025 averages by age and sex, which do not change. The source has one line for single mothers of two
+  or more. Lone fathers of a child under 3 are too few to be published.
+- **Pay.** The gap by number of children is a calculation: published gaps at equal time and in hours (2022, private
+  sector), split between parents as in 2017. The public sector is taken as the private.
+- **Diploma.** Parents without a diploma have three children or more twice as often as the others (Insee, 2011).
+  Diploma is read as a rank of the lasting trait that also drives pay.
+- **Family sizes** are now matched for families with a child under 18, single parents included. Before, one large family in
+  six had only grown-up children, whose pay hid the parents'.
+- **Housing** follows type of household as well as age.
+
+**Check with Destinie 2** (Insee's pension model, private repository `Destinie-test-engine`), which follows careers and family links
+and played no part in the settings. Both now show mothers' employment falling with a third child (by 8 points
+in Destinie, 14 here) and the pay gap widening. The former population failed three checks of five. Levels are not
+closer than before, since Insee's survey is followed where the two differ. Destinie has no household taxes or benefits: it cannot
+check poverty.
+
+**Tests:** `tests/test_families_by_size.py`, on three random draws. Each correction was switched off in turn: at
+least one test failed every time.
+
 ## Use by policyengine-fr
 
 `python -m france_2040.population.export FILE.csv.gz` writes the base year. policyengine-fr stores the file with this repository's commit and its checksum, applies the law and adjusts the weights. Its `docs/ASSUMPTIONS.md` §4.11 and following compare the result with official figures.
 
-Capital income went from 80 to 68 Md€ on 27 December 2026. The file policyengine-fr uses (commit `2542ce0`) was built with 80. It sets the amounts of capital income itself, by income group, so only the order of households changes. With a file built at 68, its Gini index (0.304), poverty rate (15.1 %) and the yield of one CSG point (15.17 Md€) stay as they are from one random draw to another. The file will be rebuilt at the next change of the population.
+Capital income went from 80 to 68 Md€ on 27 December 2026. The file rebuilt with the family correction (commit `8a4782c`) has it.
 
 ## Sampling by income group
 
@@ -171,7 +207,7 @@ Also to correct: people made to wait work as often here (77 %) as others not yet
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age, who lives outside the households described, and the yearly chances of leaving home, separating and forming a couple. Insee's census does not give the first by age; DREES publishes the second.
 - Income tax: on this population's own weights, policyengine-fr's law gives about 9 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
 - Adult children who live with very old parents get an assumed pension in the exported file only.
-- Too many poor among people living alone, too few among single parents and children.
+- Too many poor among people living alone (28 % for 20 %), and still too few among large families: about 30 % of single parents of two or more for 39 %, 18 % of couples with three or more for 26 % (policyengine-fr, §4.17).
 - Wealth: the national total follows output and only each household's place changes. Inheritance tax is not taken off.
 - About 4 % of people (care homes, student residences, relatives living with a family) are left out of the base year. Later years do not send anyone to a care home.
 - Retired people under 65 do not work. Migration is a net flow of ordinary households.
