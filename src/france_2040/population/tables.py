@@ -141,9 +141,11 @@ UNMARRIED_SHARE = 0.17  # Insee, Bretagne et Provence 2014-2020 : couples en uni
 # says that the self-employed, 8 % of people in work, are 40 % of the top 1 % of earners and 48 % of
 # the top 0.1 %. Adding them moves both thresholds up: 6.9 x (0.92/0.60)^(1/a) and
 # 1.9 x (0.92/0.52)^(1/a), a = 2.27 being the Pareto coefficient of Insee's two shares. Assumes that
-# the self-employed above the thresholds have the same Pareto tail as employees.
-WAGE_SHARE_TOP_1 = 0.083
-WAGE_SHARE_TOP_0_1 = 0.024
+# the self-employed above the thresholds have the same Pareto tail as employees. That gives 8.3 and
+# 2.4 %, an upper bound of the range. The values below, inside it, give households with the highest
+# income the earnings seen in tax data (0.47 M€ in the top 0.1 %).
+WAGE_SHARE_TOP_1 = 0.0797
+WAGE_SHARE_TOP_0_1 = 0.0217
 # Yearly pay, all employees over the year (Insee, revenu salarial 2023, 8733097): ninth decile 2.0
 # times the median, first decile 6.4 times below. The self-employed, whose incomes are more spread
 # out, count here too: 2.1 for the ninth decile, the figure for men.
@@ -173,6 +175,16 @@ LONE_PARENT_JOBLESS_RATIO = 1.9
 # Place in the pay ranking, standard deviations: 16 % are in senior jobs against 22 % of other parents
 # (Insee Flash Auvergne-Rhône-Alpes n° 164), the gap between two points of a normal curve
 LONE_PARENT_PAY_SHIFT = -0.22
+# Chance of a job at 25-59, points, against others of the same age and sex. Without a child at home
+# at 25-49, 81.3 % of men and 81.8 % of women work (Insee enquête Emploi 2022, in COR, document 16,
+# October 2023); those in a couple, 87.8 and 81.9 % (activity 93.8 and 88.0 %, unemployment 6.4 and
+# 6.9 % in 2020, Insee 6047759). Hence about 77 and 82 % for those without a partner, against 86.2
+# and 79.5 % of all men and women in 2025. The partnered make up the difference. Among those without
+# a partner, people over 25 who live with their parents work less than people living alone: how
+# much less is assumed.
+ALONE_MAN, ALONE_WOMAN = -6.0, 4.0
+CHILD_AT_HOME_OVER_25 = -18.0
+PARTNERED_MAN, PARTNERED_WOMAN = 3.6, 0.0
 
 
 def mix_of_children(kind: str) -> np.ndarray:

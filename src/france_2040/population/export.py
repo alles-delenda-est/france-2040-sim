@@ -30,7 +30,7 @@ def columns(pop: Population, seed: int = SEED) -> dict[str, np.ndarray]:
     receives child support, the same whatever the reform."""
     rng = np.random.default_rng([seed, 1])
 
-    def euros(x: np.ndarray) -> np.ndarray:
+    def whole(x: np.ndarray) -> np.ndarray:
         return np.rint(x).astype(np.int64)
 
     def flag(x: np.ndarray) -> np.ndarray:
@@ -41,20 +41,20 @@ def columns(pop: Population, seed: int = SEED) -> dict[str, np.ndarray]:
         out[f"age_{s}"] = getattr(pop, f"age_{s}")
         out[f"woman_{s}"] = flag(getattr(pop, f"woman_{s}"))
         out[f"retired_{s}"] = flag(getattr(pop, f"retired_{s}"))
-        for name in ("wage", "pension", "jobless"):
-            out[f"{name}_{s}"] = euros(getattr(pop, f"{name}_{s}"))
+        for name in ("wage", "pension", "jobless", "months"):
+            out[f"{name}_{s}"] = whole(getattr(pop, f"{name}_{s}"))
     for j in range(MAX_CHILDREN):
         out[f"child_age_{j + 1}"] = pop.children[:, j]
-        out[f"child_wage_{j + 1}"] = euros(pop.wage_children[:, j])
+        out[f"child_wage_{j + 1}"] = whole(pop.wage_children[:, j])
         retired = (pop.children[:, j] >= CHILD_PENSION_AGE) & (pop.wage_children[:, j] <= 0.0)
-        out[f"child_pension_{j + 1}"] = euros(retired * CHILD_PENSION * pension_mean_eur())
+        out[f"child_pension_{j + 1}"] = whole(retired * CHILD_PENSION * pension_mean_eur())
     for name in ("unmarried", "unrelated", "owner", "social_tenant", "zone"):
         out[name] = flag(getattr(pop, name))
-    out["property"] = euros(pop.property_value)
-    out["land"] = euros(pop.land)
-    out["financial_wealth"] = euros(pop.wealth - pop.property_value)
-    out["capital_income"] = euros(pop.capital_income)
-    out["rents"] = euros(pop.rents)
+    out["property"] = whole(pop.property_value)
+    out["land"] = whole(pop.land)
+    out["financial_wealth"] = whole(pop.wealth - pop.property_value)
+    out["capital_income"] = whole(pop.capital_income)
+    out["rents"] = whole(pop.rents)
     for name in ("rsa", "ppa", "aspa", "support"):
         out[f"draw_{name}"] = np.round(rng.random(pop.n), 4)
     return out

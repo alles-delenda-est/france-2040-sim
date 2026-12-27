@@ -26,16 +26,41 @@ Corrected on 26 December 2026, each from a published figure. Tests check them.
 |---|---|---|---|
 | Ninth decile of yearly pay / median | 2.7 | 2.1 (set) | 2.0 (all employees), 2.1 (men), Insee 2023 |
 | Median / first decile | 2.9 | 6.4 (set) | 6.4, Insee 2023 |
-| People on unemployment insurance, millions | 1.1 | 2.6 to 2.8 | 2.6, Unédic 2025 |
+| People on unemployment insurance, millions | 1.1 | 2.5 | 2.6, Unédic 2025 |
 | Pensions received, 2026, Md€ | 369 | 402 | about 401 paid to households in 2025 (COR), some of them outside this population |
 
 - **Single parents** work less often: 8 points less for mothers, 24 with a child under six, against everyone (Insee, 2024). They look for work twice as often and hold fewer senior jobs.
-- **People out of work all year** are 23 % of jobseekers (long-term unemployment, Insee 2024). The others also work part of the year. About a third of the former are paid (assumed): rights run out.
 - The former pay curve put too many people between 50,000 and 200,000 €, the main cause of the income-tax excess.
+
+## Who works, and for how long
+
+Corrected on 27 December 2026. Before, 11 % of every age group worked "part of the year" on top of
+the people employed at a given date. Between 25 and 49 that left almost nobody out of work all
+year, and there were too few workers under 25. Benefits for people without work were therefore
+far too low.
+
+| | Before | Now | Published |
+|---|---|---|---|
+| People who work at some point in the year, millions | 32.4 | 31.4 | about 32 (30.4 million wage boxes on 2024 tax returns, plus the self-employed) |
+| At work at a given date, 25-49 | not known | 83 % | 82.8 %, Insee 2025 |
+| 50-54 / 55-59 | not known | 84 / 81 % | 83.9 / 78.8 %, Dares 2025 |
+| Men / women, 25-49 | not known | 88 / 80 % | 86.2 / 79.5 %, Insee 2025 |
+| No work and no pension all year, 25-64, millions | 1.5 | about 4 | no figure read |
+
+- Each person now has a number of **months worked**. Its average over the year gives Insee's employment
+  rate. Benefits that follow recent income (RSA, in-work benefit) need it.
+- **Without a partner, men work less** than average (80 % of men living alone here, against 90 %
+  in a couple); women hardly differ (Insee, 2020 and 2022). Adults over 25 who live with their parents work
+  less than people living alone: how much less is assumed.
+- **Retired people over 65** work at Insee's rate (11 % at 65-69).
+- **Still assumed,** accepted as provisional by Patrick on 27 December 2026: 40 % of jobseekers do not work at all in the calendar year (23 % have been looking for a year
+  or more, Insee 2024); the share of the young who only work a few weeks; who among them receives unemployment benefit.
 
 ## Use by policyengine-fr
 
-`python -m france_2040.population.export FILE.csv.gz` writes the base year. policyengine-fr stores the file with this repository's commit and its checksum, applies the law and adjusts the weights. Its `docs/ASSUMPTIONS.md` §4.11 compares the result with official figures. In short, without being targets: Gini 0.300 (Insee 0.302), poverty 16.0 % (15.4 %; 15.1 to 16.0 % over four draws), retired people in poverty 10.8 % (10.4 %), single-parent families 29.6 % (34 %).
+`python -m france_2040.population.export FILE.csv.gz` writes the base year. policyengine-fr stores the file with this repository's commit and its checksum, applies the law and adjusts the weights. Its `docs/ASSUMPTIONS.md` §4.11 and following compare the result with official figures.
+
+Capital income went from 80 to 68 Md€ on 27 December 2026. The file policyengine-fr uses (commit `2542ce0`) was built with 80. It sets the amounts of capital income itself, by income group, so only the order of households changes. With a file built at 68, its Gini index (0.304), poverty rate (15.1 %) and the yield of one CSG point (15.17 Md€) stay as they are from one random draw to another. The file will be rebuilt at the next change of the population.
 
 ## Sampling by income group
 
@@ -77,7 +102,7 @@ The current split is as precise at the top and clearly more precise on poverty a
 | Living alone | 39 % | 24 % | 39 % |
 | Records in the top 0.01 % (equivalent) | 500 | 19 | |
 | Tax units at 0 / 11 / 30 / 41 / 45 %, millions | 10.7 / 19.9 / 7.4 / 0.50 / 0.08 | 11.9 / 24.7 / 5.3 / 0.24 / 0.02 | 13.1 / 20.9 / 6.9 / 0.43 / 0.06 |
-| Capital income under the flat tax, Md€ | 80 | 158 | 68 to 89 |
+| Capital income under the flat tax, Md€ | 80 (68 since 27 December) | 158 | 61 to 81 |
 | CSG on earnings, Md€ | 112 | 112 | 110.7 |
 | Income tax before credits, Md€ | 125 | 100 (set) | about 100 |
 | RSA, Md€ | 5.0 | 2.6 | 12 |
@@ -97,8 +122,8 @@ Insee's 1.9 % and the tax data look inconsistent but describe different groups. 
 | Ranked by wage, employees only (Insee, 2022) | 1.9 % | |
 | Ranked by earnings, self-employed included (our estimate) | 2.4 % | |
 | Households ranked by total income (tax data, 2024) | 1.5 % | 0.47 M€ |
-| **This population, ranked by earnings** | 2.4 % (set) | |
-| **This population, ranked by total income** | 1.4 to 1.5 % (not set) | 0.48 M€ (0.45 to 0.52) |
+| **This population, ranked by earnings** | 2.2 % (set, within 1.9 to 2.4) | |
+| **This population, ranked by total income** | about 1.5 % | 0.47 M€ on average (set through the line above) |
 
 - **2.4 %:** the self-employed are 8 % of people in work, 40 % of the top 1 % of earners and 48 % of the top 0.1 % (Insee). Adding them raises Insee's shares from 1.9 to 2.4 % and from 6.9 to 8.3 %, if their earnings have the same tail as employees'. "Wages" here stand for all earnings.
 - **0.47 M€:** DGFiP's IRCOM file gives 0.365 M€ of declared wages for each of the 31,700 tax units with the highest reference income. Self-employment income is added in the proportion of DGFiP Analyses n° 8 (10.5 for 35.5).
@@ -144,12 +169,12 @@ Also to correct: people made to wait work as often here (77 %) as others not yet
 ## Known gaps
 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age, who lives outside the households described, and the yearly chances of leaving home, separating and forming a couple. Insee's census does not give the first by age; DREES publishes the second.
-- Income tax: on this population's own weights, policyengine-fr's law gives about 11 % more than the tax data, once untaxed pay is allowed for. Benefits are too low (RSA 4.8 Md€ against 12): very low incomes and disability benefits are missing.
+- Income tax: on this population's own weights, policyengine-fr's law gives about 11 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
 - Adult children who live with very old parents get an assumed pension in the exported file only.
 - Too many poor among people living alone, too few among single parents and children.
 - Wealth: the national total follows output and only each household's place changes. Inheritance tax is not taken off.
 - About 4 % of people (care homes, student residences, relatives living with a family) are left out of the base year. Later years do not send anyone to a care home.
-- Retired people do not work. Migration is a net flow of ordinary households.
+- Retired people under 65 do not work. Migration is a net flow of ordinary households.
 - The very top is a model, not data: no published table describes the top 0.01 % household by household.
 
 ## Next

@@ -343,7 +343,7 @@
   },
   {
     "date": "2026-12-25",
-    "sujet": "Panel de ménages : loyers, IFI et patrimoine (à confirmer)",
+    "sujet": "Panel de ménages : loyers, IFI et patrimoine",
     "choix": "Loyers passés au régime réel (30 Md€ nets), IFI calé par tranche (186 094 foyers, 2 159 M€) et patrimoine séparé entre immobilier et financier (asymptote immobilière 20 %).",
     "raison": "Le panel portait ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total. Les plus grandes fortunes étant surtout financières, la taxe sur le sol leur prend moins qu'affiché avant : les 0,1 % les plus aisés perdent 0,9 % de leur revenu avec le paquet complet, au lieu de 3,9 %, et gagnent 0,1 % avec « Choc d'offre », surtout parce que l'IFI y est supprimé.",
     "doc": "METHODOLOGIE.md",
@@ -354,7 +354,7 @@
   },
   {
     "date": "2026-12-25",
-    "sujet": "Panel de ménages : plus hauts salaires (à confirmer)",
+    "sujet": "Panel de ménages : plus hauts salaires",
     "choix": "Les 0,1 % de ménages aux plus hauts salaires reçoivent 1,9 % des salaires, au lieu de 3,3 %. La masse salariale ne change pas.",
     "raison": "C'est la part mesurée par l'Insee entre salariés. Les 0,1 % de ménages aux plus hauts revenus gagnaient 1,2 M€ de salaires par an dans le panel, environ le double des données fiscales. Avec le paquet complet, les 1 % les plus aisés perdent maintenant 3,5 % de leur revenu, au lieu de 2,7 %, et les 0,1 % en perdent 0,4 %, au lieu de 0,9 %. (2,2 % pour les 1 % depuis le 26 décembre : voir « salaires bruts ».) Le premier chiffre est sans doute surestimé : le panel compte trop de pensions élevées.",
     "doc": "METHODOLOGIE.md",

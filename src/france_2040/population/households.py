@@ -39,16 +39,27 @@ SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
 # Unemployment insurance pays 2.6 million people at any time, half of whom also work (Unédic, third
 # quarter 2025). Paid here: these shares of jobseekers and of others who work part of the year.
 # Rights run out: fewer of those out of work all year are paid (provisional).
-PAID_JOBSEEKERS = 0.80
+PAID_JOBSEEKERS = 0.82
 PAID_LONG_TERM = 0.35
-PAID_PART_YEAR = 0.42
-# Jobseekers who do not work at all in the year: those looking for a year or more (Insee, 2024:
-# 1.7 % of the labour force out of 7.4 %)
-LONG_TERM_JOBLESS = 0.23
-# People who work only part of the year, on top of those at work at a given date: without them
-# 28 million people would share the wages that about 32 million declare. Provisional.
-PART_YEAR = 0.11
-PART_YEAR_LOSS = 2.2  # how far they fall in the wage ranking
+PAID_PART_YEAR = 0.55
+# Jobseekers who do not work at all in the calendar year. Those looking for a year or more are 23 %
+# (Insee, 2024: 1.7 % of the labour force out of 7.4 %); shorter spells also fill a whole year.
+# Provisional.
+IDLE_JOBSEEKERS = 0.40
+# People neither at work nor looking at a given date who work at some point in the year, share of
+# their age group: many of the young (holiday and student jobs), few of the others. Provisional.
+# Together with the rates above, 32 million people work in the year, as on tax returns (30.4
+# million boxes for wages in 2024, plus the self-employed).
+PART_YEAR_FROM_AGE = (0, 25, 50, 60)
+PART_YEAR = (0.25, 0.03, 0.015, 0.0)
+STUDENT_JOB_PAY = 0.12  # pay of a child at home who works part of the year, share of the mean
+# Average share of the year they work, and how many of the people employed at a given date they are:
+# the average over the year is the published employment rate
+PART_YEAR_WORKED = (0.3, 0.5, 0.5, 0.5)
+PART_YEAR_LOSS = (
+    0.8,
+    2.6,
+)  # how far they fall in the wage ranking: fixed part, part for months off
 CHILD_PAY = 0.5  # pay of a working adult child at home, share of the mean; provisional
 CAPITAL_NOISE = 0.8  # spread of returns between households with the same wealth; provisional
 UNEMPLOYMENT_BENEFITS_MD = 37.2  # policyengine-fr, calibration_targets_fr.json, 2025
@@ -85,6 +96,8 @@ class Population:
     wage_children: np.ndarray  # adult children living at home, shape as ``children``
     jobless_a: np.ndarray  # unemployment benefit
     jobless_b: np.ndarray
+    months_a: np.ndarray  # months worked in the year
+    months_b: np.ndarray
     wealth: np.ndarray
     property_share: np.ndarray  # share of wealth held in property
     land_per_property: np.ndarray
@@ -247,8 +260,8 @@ def by_age(age: np.ndarray, starts: Sequence[int], values: np.ndarray) -> np.nda
 _JOB_AGES = (15, 25, 50, 55, 60, 65, 70)
 
 
-# 44.4 % of people aged 60-64 work (Insee 2025) and about 58 % are not retired. Retired people do
-# not work in this version, so employment above 65 is about half the published figure.
+# 44.4 % of people aged 60-64 work (Insee 2025) and about 58 % are not retired. Before 65 retired
+# people do not work in this version.
 JOB_RATE_NOT_RETIRED_60_PLUS = 0.77
 JOBLESS_RATE_NOT_RETIRED_60_PLUS = 0.045
 
@@ -259,8 +272,30 @@ def employment_rate(age: np.ndarray, woman: np.ndarray) -> np.ndarray:
     return np.clip((base + np.where(woman, -0.5, 0.5) * gap * (age < 65)) / 100.0, 0.0, 0.99)
 
 
+def part_year_rate(age: np.ndarray) -> np.ndarray:
+    return _by_part_year_age(age, PART_YEAR)
+
+
+def _by_part_year_age(age: np.ndarray, values: Sequence[float]) -> np.ndarray:
+    group = np.searchsorted(PART_YEAR_FROM_AGE, np.maximum(age, 0), side="right") - 1
+    return np.array(values)[group]
+
+
 def jobless_rate(age: np.ndarray) -> np.ndarray:
     return by_age(age, _JOB_AGES, T.value("unemployed_pct")) / 100.0
+
+
+def couple_shift(pop: Population, age: np.ndarray, woman: np.ndarray) -> np.ndarray:
+    """Change in the chance of a job at 25-59 for people alone or in a couple; single parents have
+    their own (``single_parent_shift``)."""
+    couple = pop.has_partner & ~pop.unrelated.astype(bool)
+    parent = ~pop.has_partner & np.any((pop.children >= 0) & (pop.children < 25), axis=1)
+    pts = np.select(
+        [parent, couple & woman, couple, woman],
+        [0.0, T.PARTNERED_WOMAN, T.PARTNERED_MAN, T.ALONE_WOMAN],
+        default=T.ALONE_MAN,
+    )
+    return np.where((age >= 25) & (age < 60), pts / 100.0, 0.0)
 
 
 def single_parent_shift(pop: Population) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -318,24 +353,40 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         # From 60, rates among people not yet retired: a later retirement age means more work
         job = np.where(age < 60, employment_rate(age, woman), JOB_RATE_NOT_RETIRED_60_PLUS)
         look = np.where(age < 60, jobless_rate(age), JOBLESS_RATE_NOT_RETIRED_60_PLUS)
+        job = np.clip(job + couple_shift(pop, age, woman), 0.0, 0.99)
         if s == "a":
             shift, ratio, pay = single_parent_shift(pop)
             job = np.clip(job + shift, 0.0, 0.99)
             look = np.minimum(look * ratio, 1.0 - job)
         u = 1.0 - _norm_cdf(getattr(pop, f"work_{s}"))
         looks = free & (u >= job) & (u < job + look)
-        part = free & (u >= job) & (u < job + look + PART_YEAR)
-        idle = looks & (_fixed_draw(pop, s, 1) < LONG_TERM_JOBLESS)  # no work this year
-        part &= ~idle
-        works = (free & (u < job)) | part
+        idle = looks & (_fixed_draw(pop, s, 1) < IDLE_JOBSEEKERS)  # no work this year
+        # People who work part of the year: the others above the employment rate, and as many below
+        # it as needed for the average over the year to be that rate
+        more = (1.0 - IDLE_JOBSEEKERS) * look + part_year_rate(age)
+        share = _by_part_year_age(age, PART_YEAR_WORKED)
+        first = np.maximum(job + more - more / (1.0 - share), 0.0)
+        part = free & (u >= first) & (u < job + look + part_year_rate(age)) & ~idle
+        # From 65, Insee's employment rate is that of all people, most of them retired
+        after = exists & ~free & (age >= 65) & (u < employment_rate(age, woman))
+        works = (free & (u < job)) | part | after
+        # Months worked: 1 to 11 around the average share
+        spread = np.minimum(share, 1.0 - share) * (2.0 * _fixed_draw(pop, s, 3) - 1.0)
+        months = np.where(part, np.clip(np.round(12.0 * (share + spread)), 1, 11), 12.0)
+        months = np.where(works, months, 0.0)
         skill, luck = getattr(pop, f"skill_{s}"), getattr(pop, f"luck_{s}")
         score = wage_rank_score(age, woman, skill, luck) + (pay if s == "a" else 0.0)
-        # Benefit all year for the former, half of the year for those who also work
         chance = np.select(
-            [idle, looks, part], [PAID_LONG_TERM, PAID_JOBSEEKERS, PAID_PART_YEAR], default=0.0
+            [idle, looks, part & (age >= 25)],
+            [PAID_LONG_TERM, PAID_JOBSEEKERS, PAID_PART_YEAR],
+            default=0.0,
         )
-        paid = np.where(_fixed_draw(pop, s, 2) < chance, np.where(idle, 1.0, 0.5), 0.0)
-        sides.append((works, paid, score, score - PART_YEAR_LOSS * part))
+        # Benefit for the months without work
+        paid = np.where(_fixed_draw(pop, s, 2) < chance, 1.0 - months / 12.0, 0.0)
+        fixed, by_month = PART_YEAR_LOSS
+        loss = np.where(part, fixed + by_month * (1.0 - months / 12.0), 2.2 * after)
+        setattr(pop, f"months_{s}", months)
+        sides.append((works, paid, score, score - loss))
     works = np.concatenate([x[0] for x in sides])
     paid = np.concatenate([x[1] for x in sides])  # share of the year on unemployment benefit
     full_score, score = (np.concatenate([x[k] for x in sides]) for k in (2, 3))
@@ -346,10 +397,15 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
     wage = np.where(works, wage_shape(np.interp(score, score[works][order], mid)), 0.0)
     # Jobseekers: place their wage would have had they worked all year
     potential = wage_shape(np.interp(full_score, score[works][order], mid))
-    # Adult children at home: one in two or three works, for low pay that follows the parents' skill
-    kids = pop.children
-    kids_work = (kids >= 18) & (_child_draw(pop) < employment_rate(kids, np.zeros_like(kids)))
-    kids_wage = kids_work * CHILD_PAY * np.exp(0.25 * pop.skill_a)[:, None]
+    # Adult children at home: one in two or three has a job, for low pay that follows the parents'
+    # skill; others work a few weeks
+    kids, draw = pop.children, _child_draw(pop)
+    kids_job = employment_rate(kids, np.zeros_like(kids))
+    fewer = np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0)
+    kids_job = np.maximum(kids_job + fewer, 0.0)
+    kids_work = (kids >= 18) & (draw < kids_job + part_year_rate(kids))
+    kids_pay = np.where(draw < kids_job, CHILD_PAY, STUDENT_JOB_PAY)
+    kids_wage = kids_work * kids_pay * np.exp(0.25 * pop.skill_a)[:, None]
     mass = float(np.sum(w * wage)) + float(np.sum(pop.weight[:, None] * kids_wage))
     if wage_bill_eur is not None:
         unit = wage_bill_eur / mass
@@ -605,6 +661,8 @@ def build_population(
         pension_b=zeros,
         jobless_a=zeros,
         jobless_b=zeros,
+        months_a=zeros,
+        months_b=zeros,
         wealth=zeros,
         property_share=zeros,
         land_per_property=zeros,
