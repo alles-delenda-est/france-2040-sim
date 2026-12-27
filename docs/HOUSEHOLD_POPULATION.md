@@ -169,7 +169,7 @@ Also to correct: people made to wait work as often here (77 %) as others not yet
 ## Known gaps
 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age, who lives outside the households described, and the yearly chances of leaving home, separating and forming a couple. Insee's census does not give the first by age; DREES publishes the second.
-- Income tax: on this population's own weights, policyengine-fr's law gives about 11 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
+- Income tax: on this population's own weights, policyengine-fr's law gives about 9 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
 - Adult children who live with very old parents get an assumed pension in the exported file only.
 - Too many poor among people living alone, too few among single parents and children.
 - Wealth: the national total follows output and only each household's place changes. Inheritance tax is not taken off.
