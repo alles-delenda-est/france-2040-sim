@@ -32,7 +32,7 @@ way, with the opposite sign. Demand falls with the net tax only.
 **Why 0.3 % for CSG.** The total response is about 3.4 % at the rate after the rise: our calculation from the mean elasticity in
 Neisser (2021), 0.296. That includes people working less, and 3.1 points of it are already counted as lower growth (−0.34 % of GDP per
 point × 9.2 % of CSG). What is left is avoidance: 0.3 %. Patrick confirmed the rule on 2026-12-24, with 1.2 % at the time. The rule gives
-0.3 % since 2026-12-25, because the growth effect went from −0.24 to −0.34; **the new value is for Patrick to confirm**. Keeping 1.2 %
+0.3 % since 2026-12-25, because the growth effect went from −0.24 to −0.34; Patrick confirmed the new value the same day. Keeping 1.2 %
 would count the same lost work twice. `budget_fr_sim_test` applies the same rule and gets 0.3 % (without its household simulation, which finds about 6 %).
 
 The 0.3 % is worked out for a rise of one point. The same rule gives 0.1 % for half a point, 0.5 % for the package's 1.5 points, nothing for a cut, and
