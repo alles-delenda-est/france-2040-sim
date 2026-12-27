@@ -212,7 +212,7 @@ def test_no_goal_is_reached_after_a_restructuring(main):
     fine = u.Outcome(
         good + 50, good, good + 1, good[:, 0] > 1, np.array([2035]), np.array([2035]), good, good
     )
-    chances = {g.id: g.reached(fine, fine, main.draws) for g in u.GOALS if "in_20" in g.id}
+    chances = {g.id: g.reached(fine, fine, main.draws) for g in u.GOALS if "deficit" in g.id}
     assert [bool(x[0]) for x in chances.values()] == [True, False, False]  # 2030, 2040, 2056
     assert not next(g for g in u.GOALS if g.id == "debt_below_today_2040").reached(fine, fine, None)
     assert u.fans(ref, ref)["debt_pct_gdp"][-1][2] is None  # most draws have been restructured
