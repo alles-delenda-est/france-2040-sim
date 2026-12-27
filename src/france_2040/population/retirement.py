@@ -15,6 +15,7 @@ from functools import lru_cache
 
 import numpy as np
 
+from france_2040.config import START_YEAR
 from france_2040.panel.generator import _norm_ppf
 
 from .households import (
@@ -38,6 +39,10 @@ _LONG = np.array([60, 60, 60, 60.08, 60.25, 60.44, 60.75, 61, 61.25, 61.75, 62])
 _QUARTERS = np.array([167, 168.3, 169, 170, 170, 170.75, 172, 172, 172, 172, 172])
 UNFIT_AGE = 62.0  # disability and unfitness for work: kept at 62 by the 2023 reform
 FULL_RATE_AGE = 67.0
+FIRST_EXIT, LAST_EXIT = (
+    59,
+    70,
+)  # nobody leaves before or after; 3 % leave before 59 (DREES, end of 2024)
 FIRST_GENERATION = 1965  # first one a new legal age applies to
 RAMP_GENERATIONS = 5  # it is reached in five generations, as 64 is under current law
 # Quarters validated by 30, by generation (DREES, EIC): the later the start, the later the end
@@ -46,7 +51,10 @@ _Q30 = np.array(
     [41.99, 41.33, 40.37, 39.32, 38.0, 37.0, 35.22, 34.94, 34.03, 33.14, 31.75, 31.64]
     + [31.63, 32.47, 32.19]
 )
-CATCH_UP = 0.5  # share of the later start made up afterwards; checked against COR's projection
+# Share of the later start made up afterwards. Between the generations of 1946 and 1972, men validate
+# as many quarters from 30 to 49 (about 65): nothing is made up. Women gain 7.9 (55.8 to 63.7), that is
+# 3.6 over the 12 generations from 1960, against 5.9 lost before 30 (DREES 2026, sheet 12). Calculation.
+CATCH_UP_WOMEN, CATCH_UP_MEN = 0.6, 0.0
 
 
 def legal_age(generation: np.ndarray) -> np.ndarray:
@@ -80,18 +88,34 @@ class Behaviour:
     after_67: float
 
 
-WOMEN = Behaviour(0.035, 0.161, 62.25, 3.15, 1.09, 0.32, 0.65, 1.63, 0.23, 0.71)
-MEN = Behaviour(0.059, 0.135, 61.14, 2.57, 0.77, 0.55, 0.70, 1.91, 0.17, 0.63)
+# Fit on 22 shares (59 to 69, end of 2024) and, by sex, five shares of routes (DREES, EIR 2020). The widest
+# gap is about 3 points (men at 60). COR's ages by generation and Destinie were not used.
+WOMEN = Behaviour(0.035, 0.161, 61.9, 3.30, 1.24, 0.28, 0.53, 1.96, 0.25, 0.68)
+MEN = Behaviour(0.059, 0.135, 60.7, 2.69, 0.96, 0.52, 0.61, 2.20, 0.22, 0.58)
+
+_FINE = 1e4  # ``career`` holds two numbers: the place, then a second one in the later decimals
 
 
-def _spread(u: np.ndarray, k: float) -> np.ndarray:
-    """A second number in (0, 1), evenly spread whatever the slice of ``u``."""
-    return np.mod(u * k, 1.0)
+def even_careers(place: np.ndarray, weight: np.ndarray | None = None) -> np.ndarray:
+    """``career`` for people whose places are given in order: their second numbers are spread evenly
+    whatever the slice, so that a hundred records retire as the whole generation would. Records of the
+    richest stand for few people: they are counted apart, so as not to disturb the others."""
+    turn = np.arange(place.size)
+    if weight is not None and place.size:
+        light = weight < 0.25 * np.average(weight, weights=weight)
+        turn = np.where(light, np.cumsum(light), np.cumsum(~light))
+    second = np.mod(turn * 0.6180339887 + 0.5, 1.0)
+    return (np.floor(place * _FINE) + np.clip(second, 1e-6, 1.0 - 1e-6)) / _FINE
+
+
+def _second(u: np.ndarray, k: int) -> np.ndarray:
+    """A number in (0, 1) unrelated to the place; one ``k`` for each use."""
+    return np.mod(np.asarray(u) * _FINE * k, 1.0)
 
 
 def birthday(u: np.ndarray) -> np.ndarray:
     """Share of a year since the last birthday on 1 January."""
-    return _spread(u, 173.2050808)
+    return _second(u, 53)
 
 
 def complete_career_age(u: np.ndarray, woman: np.ndarray, generation: np.ndarray) -> np.ndarray:
@@ -103,7 +127,8 @@ def complete_career_age(u: np.ndarray, woman: np.ndarray, generation: np.ndarray
     g = np.asarray(generation, dtype=float)
     later_start = np.interp(1960, _Q30_YEARS, _Q30) - np.interp(g, _Q30_YEARS, _Q30)
     more = np.interp(g, _GENERATIONS, _QUARTERS) - _QUARTERS[0]
-    return out + ((1.0 - CATCH_UP) * later_start + more) / 4.0
+    catch_up = np.where(woman, CATCH_UP_WOMEN, CATCH_UP_MEN)
+    return out + ((1.0 - catch_up) * later_start + more) / 4.0
 
 
 def retirement(
@@ -130,16 +155,14 @@ def retirement(
     def by_sex(name: str) -> np.ndarray:
         return np.where(woman, getattr(WOMEN, name), getattr(MEN, name))
 
-    status, long_, stay, late = (
-        _spread(u, k) for k in (37.6180340, 61.4142136, 97.7320508, 139.2360680)
-    )
+    status, stay, long_, late = (_second(u, k) for k in (1, 7, 19, 31))
     p_early, p_unfit = by_sex("early"), by_sex("unfit")
     # Regular careers. People choose from their situation under current law: whoever stays on after
     # the legal age for reasons of their own is only caught by a new one above that age
     waits = stay < by_sex("wait")
     delay = -by_sex("wait_years") * np.log(1.0 - np.clip(stay / by_sex("wait"), 0.0, 0.98))
     wish = np.where(waits, np.maximum(now, done) + delay, 0.0)
-    complete = done <= np.maximum(now, new)
+    complete = done <= now
     leaves_anyway = ~complete & (stay > 1.0 - by_sex("penalty"))
     age = np.maximum(
         new, np.where(complete, np.maximum(done, wish), np.minimum(done, FULL_RATE_AGE))
@@ -181,38 +204,42 @@ def even_out_careers(pop: Population, ages: np.ndarray) -> None:
             if m.size:
                 m = m[np.argsort(career[m], kind="stable")]
                 w = weight[m]
-                career[m] = (np.cumsum(w) - 0.5 * w) / w.sum()
+                career[m] = even_careers((np.cumsum(w) - 0.5 * w) / w.sum(), w)
     pop.career_a, pop.career_b = career[: pop.n].copy(), career[pop.n :].copy()
 
 
 def start_careers(pop: Population) -> None:
-    """Careers of the base year, in place. Whether each person is already retired comes from the base
-    year's own table: people swap careers within their age and sex until those of the retired are
-    complete as often as possible. Nothing else is touched."""
+    """Careers of the base year, in place. Who is already retired comes from the base year's own
+    table: within each age and sex, they get the careers that end first. Nothing else is touched."""
     for s in ("a", "b"):
         setattr(pop, f"career_{s}", career_draw(pop, s))
-    even_out_careers(pop, np.arange(55, 75))
     age = np.concatenate([pop.age_a, pop.age_b])
     woman = np.concatenate([pop.woman_a, pop.woman_b]).astype(bool)
     career = np.concatenate([pop.career_a, pop.career_b])
     retired = np.concatenate([pop.retired_a, pop.retired_b]).astype(bool)
-    leaves, _ = retirement(career, woman, pop.year - 1 - age)
-    ready = leaves <= age + birthday(career)
-    for a in range(60, 75):
-        for sex in (woman, ~woman):
-            m = (age == a) & sex
-            i, j = np.flatnonzero(m & retired & ~ready), np.flatnonzero(m & ~retired & ready)
-            k = min(i.size, j.size)
-            career[i[:k]], career[j[:k]] = career[j[:k]], career[i[:k]]
+    weight = np.concatenate([pop.weight, pop.weight])
+    grid = even_careers((np.arange(5_000) + 0.5) / 5_000)
+    for a in range(60, LAST_EXIT + 1):
+        for sex in (True, False):
+            leaves, _ = retirement(
+                grid, np.full(grid.size, sex), np.full(grid.size, pop.year - 1 - a)
+            )
+            soonest = grid[np.argsort(leaves - birthday(grid), kind="stable")]
+            m = np.flatnonzero((age == a) & (woman == sex))
+            if m.size:
+                m = m[np.lexsort((career[m], ~retired[m]))]
+                place = (np.cumsum(weight[m]) - 0.5 * weight[m]) / weight[m].sum()
+                career[m] = soonest[(place * grid.size).astype(int)]
     pop.career_a, pop.career_b = career[: pop.n].copy(), career[pop.n :].copy()
 
 
 # --- pensions --------------------------------------------------------------------------------------
 
 PENALTY_PER_YEAR = 0.05  # 1.25 % a quarter, for at most five years; the same for the bonus
-# A year more for someone with a complete career: only Agirc-Arrco points, 1/43 of the 43 % of the
-# pension that comes from supplementary schemes (DREES, EIR 2020). Calculation.
-MORE_PER_YEAR_COMPLETE = 0.010
+# One more year for someone whose career is complete. Points of supplementary schemes: 1/43 of the 43 %
+# of the pension they pay (DREES, EIR 2020), 1.0 %. A better reference pay: about 0.5 % (assumption: a last
+# year a quarter to a half above the worst of the best 25, at work two times in three or more).
+MORE_PER_YEAR_COMPLETE = 0.015  # range 0.010 to 0.030
 # Pension of each route compared with everyone of the same sex, once years, penalty and bonus are
 # taken out: what is left is mostly pay (DREES, EIR 2020, born in 1953). Calculation.
 #          early  long  unfit legal later penalty at 67
@@ -241,7 +268,7 @@ def pension_factor(
 @lru_cache(maxsize=2)
 def _factor_scale(woman: bool) -> tuple[float, float]:
     """Mean of the factor for the generation of 1960, and the spread of pay left beside it."""
-    u = (np.arange(4_000) + 0.5) / 4_000
+    u = even_careers((np.arange(4_000) + 0.5) / 4_000)
     w, g = np.full(u.size, woman), np.full(u.size, 1960)
     age, route = retirement(u, w, g)
     f = pension_factor(age, route, complete_career_age(u, w, g), g, legal_age(g))
@@ -281,7 +308,9 @@ def situation(
     u, woman = getattr(pop, f"career_{side}"), getattr(pop, f"woman_{side}").astype(bool)
     now = getattr(pop, f"age_{side}")
     g = pop.year - 1 - now
-    age, route = retirement(u, woman, g, target, long_careers_move=long_careers_move, ramp=ramp)
+    age, _ = retirement(u, woman, g, target, long_careers_move=long_careers_move, ramp=ramp)
+    # The route under current law: another law changes when people leave, not what they were paid
+    _, route = retirement(u, woman, g)
     law = legal_age(g) + (target - REFERENCE_LEGAL_AGE) * _phase(g, ramp)
     factor = pension_factor(age, route, complete_career_age(u, woman, g), g, law)
     gone = (now >= 0) & (age <= now + birthday(u))
@@ -289,7 +318,7 @@ def situation(
 
 
 def new_pension_mean(year: int, real_wage_growth: float, follows_wages: float) -> float:
-    return pension_mean_eur() * (1.0 + real_wage_growth) ** (follows_wages * (year - 2026))
+    return pension_mean_eur() * (1.0 + real_wage_growth) ** (follows_wages * (year - START_YEAR))
 
 
 # --- another legal age -----------------------------------------------------------------------------
@@ -299,14 +328,17 @@ UNCHANGED, WORK, UNEMPLOYED, OTHER_BENEFIT, NO_INCOME, RETIRED = range(6)
 STATUS = ("unchanged", "work", "unemployed", "other_benefit", "no_income", "retired")
 
 # What people held back do: at work, unemployed, on sickness, disability or minimum income, nothing.
-# "legal": people who leave at the legal age or later. Central: what those born in 1954 who left at the
-# legal age did the year before (DREES 2026, sheet 21, table 1: 41, 19, 24, 15), without the 38 % unfit
-# for work, who keep 62. Low: only the sick are taken out. High: women, 2010 reform (Dubois and Koubi,
-# Insee Analyses 30: 16 points at work, 6 unemployed). "long": careers begun early, same table (93, 4,
-# 1, 2); low: everyone born in 1954. The 5 % on other benefits are an assumption.
+# "legal": people who would have left at the legal age or later.
+#   central: those born in 1954 who left at the legal age, the year before: 41, 19, 24, 15 (DREES 2026,
+#     sheet 21, table 1), less the unfit for work, 38 % of them, who keep 62. Calculation. The 5 % on
+#     other benefits, out of the 16 % neither at work nor unemployed, are an assumption.
+#   low: 2010 reform, long careers aside (IPP, report 61, 2025, summary): half at work, a quarter on
+#     unemployment benefit. It still holds the unfit. The last quarter is split as in the DREES table.
+#   high: women, 2010 reform: 16 points at work, 6 unemployed (Dubois and Koubi, Insee Analyses 30).
+# "long": early exits, DREES table: 93, 4, 1, 2. low: everyone born in 1954 (71, 10, 7, 11).
 HELD_BACK = {
     "legal": {
-        "low": (0.54, 0.25, 0.05, 0.16),
+        "low": (0.50, 0.25, 0.15, 0.10),
         "central": (0.66, 0.18, 0.05, 0.11),
         "high": (0.73, 0.27, 0.0, 0.0),
     },
@@ -316,8 +348,12 @@ HELD_BACK = {
         "high": (0.93, 0.04, 0.01, 0.02),
     },
 }
-# Disability pension, category 2: half of former pay up to the social security ceiling of 2026
-DISABILITY_SHARE, CEILING_EUR = 0.5, 48_060.0
+# Average benefit of those paid because of a later legal age, EUR a year. Studies of a rise from 62 to 64,
+# in 2019 euros: 84,000 more people on unemployment benefit for 1.3 Md (Dares, COR document 11, January
+# 2022); 260,000 on disability pensions or minimum income for 2.6 Md (DREES, document 10). Raised by 18 %
+# (prices, 2019 to 2026, approximate) and, later, with pay.
+UNEMPLOYMENT_BENEFIT_EUR = 1.18 * 1.3e9 / 84_000
+OTHER_BENEFIT_EUR = 1.18 * 2.63e9 / 260_000
 
 
 @dataclass(frozen=True)
@@ -394,17 +430,6 @@ def _pay_if_at_work(pop: Population, side: str) -> np.ndarray:
     return np.interp(own, score[order], np.sort(wage))
 
 
-def _benefit_per_euro(pop: Population) -> float:
-    """Unemployment benefit for a full year, per euro of full-year pay (median of those paid)."""
-    ratios = []
-    for s in ("a", "b"):
-        m = getattr(pop, f"jobless_{s}") > 0.0
-        off = 1.0 - getattr(pop, f"months_{s}")[m] / 12.0
-        ratios.append(getattr(pop, f"jobless_{s}")[m] / off / _pay_if_at_work(pop, s)[m])
-    all_ = np.concatenate(ratios)
-    return float(np.median(all_)) if all_.size else 0.57
-
-
 def _split(shares: tuple[float, ...], key: np.ndarray, weight: np.ndarray) -> np.ndarray:
     """Give each person one of the statuses, in these shares by weight: the least attached to work get
     the last ones."""
@@ -423,6 +448,7 @@ def work_of_held_back(
     early_start: np.ndarray,
     case: str,
     rng: np.random.Generator,
+    pay_index: float,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Status, pay, unemployment benefit and other benefit of people held back by a legal age."""
     status = np.full(pop.n, UNCHANGED)
@@ -431,12 +457,14 @@ def work_of_held_back(
         if who.any():
             status[who] = _split(HELD_BACK[name][case], key[who], pop.weight[who])
     pay = _pay_if_at_work(pop, side)
-    other = DISABILITY_SHARE * np.minimum(pay, CEILING_EUR)
+    paid = status == UNEMPLOYED
+    # In proportion to pay, around the published average
+    mean = np.average(pay[paid], weights=pop.weight[paid]) if paid.any() else 1.0
     return (
         status,
         np.where(status == WORK, pay, 0.0),
-        np.where(status == UNEMPLOYED, _benefit_per_euro(pop) * pay, 0.0),
-        np.where(status == OTHER_BENEFIT, other, 0.0),
+        np.where(paid, UNEMPLOYMENT_BENEFIT_EUR * pay_index * pay / mean, 0.0),
+        np.where(status == OTHER_BENEFIT, OTHER_BENEFIT_EUR * pay_index, 0.0),
     )
 
 
@@ -460,6 +488,7 @@ def legal_age_change(
         raise ValueError(f"unknown case {case!r}")
     rng = np.random.default_rng([rng_seed, pop.year])
     mean = new_pension_mean(pop.year, real_wage_growth, new_pension_follows_wages)
+    index = (1.0 + real_wage_growth) ** (pop.year - START_YEAR)
     out: dict[str, np.ndarray] = {}
     for s in ("a", "b"):
         was, here = getattr(pop, f"retired_{s}").astype(bool), getattr(pop, f"age_{s}") >= 0
@@ -469,9 +498,11 @@ def legal_age_change(
         held, freed = was & law.gone & ~new.gone, here & ~was & new.gone & ~law.gone
         pension = getattr(pop, f"pension_{s}")
         first = first_pension(pop, s, new.factor, mean)
+        # Someone who leaves a year later also has the pension of a year with higher pay
+        later = (1.0 + real_wage_growth) ** (new_pension_follows_wages * (new.age - law.age))
         # A survivor's part does not depend on one's own career: only the rest changes
         own = np.where(pop.widowed.astype(bool) & (s == "a"), np.minimum(pension, first), pension)
-        after = pension + np.where(was & moved, own * (new.factor / law.factor - 1.0), 0.0)
+        after = pension + np.where(was & moved, own * (new.factor / law.factor * later - 1.0), 0.0)
         after = np.where(held, pension - own, np.where(freed, pension + first, after))
         status = np.where(freed, RETIRED, UNCHANGED)
         wage, jobless, months = (
@@ -481,7 +512,9 @@ def legal_age_change(
         for x in (wage, jobless, months):
             x[freed] = 0.0
         if held.any():
-            code, pay, paid, sick = work_of_held_back(pop, s, held, law.early_start, case, rng)
+            code, pay, paid, sick = work_of_held_back(
+                pop, s, held, law.early_start, case, rng, index
+            )
             status = np.where(held, code, status)
             wage, jobless, other = (
                 np.where(held, x, y) for x, y in ((pay, wage), (paid, jobless), (sick, other))

@@ -52,8 +52,6 @@ class DynamicsSettings:
 
 CURRENT_LAW = DynamicsSettings()
 
-FIRST_EXIT = 59  # nobody retires earlier here; 4 % do (DREES, end of 2024)
-
 # Yearly chances, provisional except their overall level where stated
 _LEAVE_HOME = ((18, 20, 25, 30), np.array([0.10, 0.20, 0.26, 0.12]))
 # Couples who separate: 3 % a year overall (Insee, three regional studies)
@@ -369,12 +367,13 @@ def _arrivals(pop: Population, scale: float, rng: np.random.Generator) -> Popula
 
 def _retire(pop: Population, s: DynamicsSettings) -> None:
     """Everyone whose age of retirement is reached leaves (``retirement``)."""
-    R.even_out_careers(pop, np.array([FIRST_EXIT]))
+    R.even_out_careers(pop, np.array([R.FIRST_EXIT]))
     mean = R.new_pension_mean(pop.year, s.real_wage_growth, s.new_pension_follows_wages)
     for side in ("a", "b"):
         now = R.situation(pop, side, s.legal_age, s.long_careers_move, s.ramp_generations)
         age, retired = getattr(pop, f"age_{side}"), getattr(pop, f"retired_{side}").astype(bool)
-        new = (age >= FIRST_EXIT) & now.gone & ~retired
+        # The few without a pension at 70 have none of their own
+        new = (age >= R.FIRST_EXIT) & (age <= R.LAST_EXIT) & now.gone & ~retired
         own = R.first_pension(pop, side, now.factor, mean)
         getattr(pop, f"pension_{side}")[new] += own[new]
         getattr(pop, f"retired_{side}")[new] = True
@@ -382,14 +381,16 @@ def _retire(pop: Population, s: DynamicsSettings) -> None:
 
 def _work_of_held_back(pop: Population, s: DynamicsSettings, rng: np.random.Generator) -> None:
     """People whom another legal age keeps from retiring work less than others of their age."""
+    index = (1.0 + s.real_wage_growth) ** (pop.year - START_YEAR)
     for side in ("a", "b"):
         law = R.situation(pop, side)
-        old = getattr(pop, f"age_{side}") >= FIRST_EXIT
+        age = getattr(pop, f"age_{side}")
+        old = (age >= R.FIRST_EXIT) & (age <= R.LAST_EXIT)
         held = old & law.gone & ~getattr(pop, f"retired_{side}").astype(bool)
         if not held.any():
             continue
         status, *money = R.work_of_held_back(
-            pop, side, held, law.early_start, s.held_back_work, rng
+            pop, side, held, law.early_start, s.held_back_work, rng, index
         )
         for name, x in zip(("wage", "jobless", "months"), (*money[:2], 12.0 * (status == R.WORK))):
             setattr(pop, f"{name}_{side}", np.where(held, x, getattr(pop, f"{name}_{side}")))
