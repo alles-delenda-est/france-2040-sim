@@ -108,6 +108,8 @@ def step_panel_year(
         revenus_capital=panel.revenus_capital * (1.0 + nominal_wage_growth),
         revenus_fonciers=panel.revenus_fonciers * 1.02,
         patrimoine_net=panel.patrimoine_net * 1.025,
+        patrimoine_immobilier=panel.patrimoine_immobilier * 1.025,
+        patrimoine_financier=panel.patrimoine_financier * 1.025,
         valeur_terrain=panel.valeur_terrain * 1.025,
         age_ref=age_next,
         n_children=panel.n_children,

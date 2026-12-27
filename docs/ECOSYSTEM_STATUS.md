@@ -1,6 +1,6 @@
 # France 2040 Ecosystem Status
 
-> Current state of the 6 linked repositories, **as of 2026-12-25**. Update this page when a PR in the table below lands or a new one opens; it records where things stand, not a merge plan.
+> Current state of the 6 linked repositories, **as of 2026-12-27**. Update this page when a PR in the table below lands or a new one opens; it records where things stand, not a merge plan.
 > Rule: land changes **upstream** (`LVTShift`, `CapiModel`, `policyengine-fr`) before re-exporting or refitting **downstream** (`budget_fr_sim_test`, `france-2040-sim`).
 > Patrick reviews and merges every PR against `main`.
 
@@ -21,9 +21,9 @@ weekend-review (standalone audit log & process rules)
 | `LVTShift` | none | `#91` France 2040 integration note (17 Dec); `#92` site claims for the ten new territories. |
 | `weekend-review` | none | `#1` review process, `#2` routine-disabled note, `#3` LVTShift total corrected. |
 | `CapiModel` | none | `#69`–`#71`, `#73`, `#75`, `#76` (18–20 Dec); `#77`–`#79` Équinoxe 2025 total, pension allowance counted once, risk margin on refinanced debt only (24 Dec; the Chile variant here is fitted on `#78`); `#80` « Équinoxe 2025 » everywhere, `#81` the crisis year counts pensions only, `#82` (25 Dec). |
-| `policyengine-fr` | none | `#58`–`#61`, `#63` (18 Dec); `#64`–`#66` (21 Dec); `#67` income-tax response: two errors. This repo still pins `20ec262` (18 Dec): bump on purpose, then rebuild the export. `#67` changes no figure here. |
-| `budget_fr_sim_test` | none | `#74`–`#80`, `#82`, `#84`, `#85` (18–23 Dec); `#86`–`#97` shared assumptions, common no-reform path and crisis rule, most France 2040 measures; `#100`, `#104`–`#106` (25 Dec), the last with the CSG effect on hours. |
-| `france-2040-sim` | `#26` household panel: the richest set to tax data (rebuilt on `main` on 25 Dec; parameters for Patrick to confirm) | See below. |
+| `policyengine-fr` | none | `#68`–`#71` (27 Dec): flat-tax base, Insee 2024 targets, household population built here, disability and family benefits, tax-return deductions, care homes; `#58`–`#61`, `#63` (18 Dec); `#64`–`#66` (21 Dec); `#67` income-tax response: two errors. This repo still pins `20ec262` (18 Dec): bump on purpose, then rebuild the export. `#67` changes no figure here. |
+| `budget_fr_sim_test` | `#107` hides the effect of measures on poverty | `#74`–`#80`, `#82`, `#84`, `#85` (18–23 Dec); `#86`–`#97` shared assumptions, common no-reform path and crisis rule, most France 2040 measures; `#100`, `#104`–`#106` (25 Dec), the last with the CSG effect on hours. |
+| `france-2040-sim` | none | See below. |
 
 ## `france-2040-sim`: what landed
 
@@ -38,13 +38,14 @@ weekend-review (standalone audit log & process rules)
 | `#25`, `#27` | 23 Dec | Linear minimum-wage relief (about 2.1 bn); AI-capture options |
 | `#30`–`#53` | 25 Dec | Pension cuts and VAT indexation in the household table; net tax yields; common no-reform path, borrowing rate and crisis rule; health savings at their real size; values read from the budget simulator's shared file; phone layout |
 | `#54` | 25 Dec | CSG: full effect on hours, 0.3 % avoidance |
+| `#26`, `#56`, `#59` | 27 Dec | Household panel: capital income 68 Md€, wealth tax by bracket, top wages, gross pay; parameters confirmed by Patrick |
+| `#58`, `#60`–`#62` | 27 Dec | New household population, from Insee's tables; used by `policyengine-fr`, not yet by the Atlas |
 
 Current results are in [`METHODOLOGIE.md`](METHODOLOGIE.md), section 2. They are generated from the export and
 are not repeated here.
 
 Next:
-- Confirm and merge `#26`.
-- One household population: move this repository's panel to `policyengine-fr` once `#26` is settled, since both change it. The new population also needs the right number of pensioners (15.0 M here, 17.2 M in DREES).
+- One household population: move this repository's panel to `policyengine-fr`'s population, built here, which has the right number of pensioners (15.0 M in the panel, 17.2 M in DREES).
 - One budget engine: the budget simulator now covers most levers of the France 2040 packages (`#93`, `#95`–`#97`). Still missing there: housing, dismissal rules, education
   reallocation, immigration, social-housing sales, the Swedish variant and the land-tax tiers. Once these are in, the packages can link to it.
 - Open calibration questions: [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md).

@@ -1,0 +1,122 @@
+"""Build ``data/insee-demography.json`` from Insee's published files.
+
+    python -m france_2040.population.import_insee FOLDER
+
+FOLDER holds the files listed in ``FILES``, downloaded from insee.fr (the two web pages saved as
+HTML). Needs openpyxl. The result keeps each file's address and SHA-256.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+_FILE = "https://www.insee.fr/fr/statistiques/fichier/"
+_PAGE = "https://www.insee.fr/fr/statistiques/"
+FILES = {
+    "00_central.xlsx": _FILE + "8990852/00_central.xlsx",
+    "morta_niv.xlsx": _FILE + "8670202/morta_niv.xlsx",
+    "men5.html": _PAGE + "9005648?geo=FE-1",
+    "fam1.html": _PAGE + "9005622?geo=FE-1",
+    "enf.html": _PAGE + "2381504",
+}
+OUT = Path(__file__).resolve().parent.parent / "data" / "insee-demography.json"
+FIRST, LAST = 2026, 2070
+POPULATION_YEARS = (2023, 2026, 2030, 2035, 2040, 2045, 2050, 2056, 2060, 2070)
+OLDEST = 105
+
+
+def _number(text: str) -> float | str:
+    t = re.sub(r"[\s\u202f\xa0]", "", text).replace(",", ".")
+    return float(t) if re.fullmatch(r"-?\d+(\.\d+)?", t) else " ".join(text.split())
+
+
+def _html_rows(path: Path) -> dict[str, list[float]]:
+    """Every table row of a page: first cell -> numbers. The first table wins on equal labels."""
+    out: dict[str, list[float]] = {}
+    for row in re.findall(r"<tr.*?</tr>", path.read_text(encoding="utf-8"), re.DOTALL):
+        cells = [
+            _number(html.unescape(re.sub(r"<[^>]+>", "", c)))
+            for c in re.findall(r"<t[hd].*?</t[hd]>", row, re.DOTALL)
+        ]
+        if len(cells) > 1 and all(isinstance(c, float) for c in cells[1:]):
+            out.setdefault(str(cells[0]).replace("\u2019", "'"), cells[1:])
+    return out
+
+
+def _by_age(sheet, years: range | tuple[int, ...], first: int, last: int, digits: int):
+    """{year: values at ages first..last} from a sheet with ages in column A, years in row 2."""
+    rows = [list(r) for r in sheet.iter_rows(values_only=True)]
+    column = {y: rows[1].index(y) for y in years}
+    line = {}
+    for r in rows[2:]:
+        age = r[0]
+        if isinstance(age, str) and re.fullmatch(r"\d+\+?", age.strip()):
+            age = int(age.strip().rstrip("+"))
+        if isinstance(age, int) and age not in line:  # later blocks repeat the ages
+            line[age] = r
+    return {
+        str(y): [round(float(line[a][c] or 0.0), digits) for a in range(first, last + 1)]
+        for y, c in column.items()
+    }
+
+
+def build(folder: Path) -> dict:
+    import openpyxl
+
+    sheets = openpyxl.load_workbook(folder / "00_central.xlsx", read_only=True, data_only=True)
+    years = range(FIRST, LAST + 1)
+    out: dict = {
+        "sources": [
+            {"file": n, "url": u, "sha256": hashlib.sha256((folder / n).read_bytes()).hexdigest()}
+            for n, u in FILES.items()
+        ],
+        "population_women": _by_age(sheets["populationF"], POPULATION_YEARS, 0, OLDEST, 0),
+        "population_men": _by_age(sheets["populationH"], POPULATION_YEARS, 0, OLDEST, 0),
+        "deaths_per_100000_women": _by_age(sheets["hyp_mortaliteF"], years, 0, 110, 1),
+        "deaths_per_100000_men": _by_age(sheets["hyp_mortaliteH"], years, 0, 110, 1),
+        "births_per_10000_women_15_50": _by_age(sheets["hyp_fecondite"], years, 15, 50, 1),
+        "net_migration": _by_age(sheets["solde_migratoire"], (FIRST,), 0, OLDEST, 0)[str(FIRST)],
+    }
+    niv = openpyxl.load_workbook(folder / "morta_niv.xlsx", read_only=True, data_only=True)
+    for key, name in (("women", "F - 2020_2024"), ("men", "H - 2020_2024")):
+        rows = [list(r) for r in niv[name].iter_rows(values_only=True)]
+        table = {r[0]: r for r in rows if isinstance(r[0], int)}
+        labels = [(i, str(c)) for i, c in enumerate(rows[5]) if c and "%" in str(c)]
+        if len(labels) != 20:
+            raise ValueError(f"expected 20 living-standard groups, found {len(labels)}")
+        # Deaths of each twentieth relative to everyone of that sex and age
+        out[f"death_ratio_by_twentieth_{key}"] = [
+            [round(table[a][i] / table[a][1], 3) for a in range(105)] for i, _ in labels
+        ]
+    men5, fam1, enf = (_html_rows(folder / f) for f in ("men5.html", "fam1.html", "enf.html"))
+    single = "Famille principale monoparentale composée"
+    out["households_2023_by_age"] = {
+        "man_alone": men5["Homme vivant seul"],
+        "woman_alone": men5["Femme vivant seule"],
+        "several_people_no_family": men5["Plusieurs personnes ne comprenant aucune famille"],
+        "single_father": men5[f"{single} d'un homme avec enfant(s)"],
+        "single_mother": men5[f"{single} d'une femme avec enfant(s)"],
+        "couple": men5["Famille principale couple"],
+        "all": men5["Ensemble"],
+    }
+    out["families_2023_by_children_under_25"] = {
+        "couple_without_child": fam1["Couple sans enfant"],
+        "couple_with_children": fam1["Couples avec enfants"],
+        "single_parent": fam1["Familles monoparentales"],
+    }
+    groups = ("0 à 2", "3 à 5", "6 à 17", "18 à 24", "25 à 39")
+    out["children_at_home_2023_thousands"] = [enf[f"{g} ans"][0] for g in groups] + [
+        enf["40 ans ou plus"][0]
+    ]
+    return out
+
+
+if __name__ == "__main__":
+    data = build(Path(sys.argv[1]))
+    OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", "utf-8")
+    print(f"{OUT} written, {OUT.stat().st_size // 1024} kB")
