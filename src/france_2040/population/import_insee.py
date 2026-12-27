@@ -13,6 +13,8 @@ import html
 import json
 import re
 import sys
+import zipfile
+from collections import Counter
 from pathlib import Path
 
 _FILE = "https://www.insee.fr/fr/statistiques/fichier/"
@@ -23,6 +25,9 @@ FILES = {
     "men5.html": _PAGE + "9005648?geo=FE-1",
     "fam1.html": _PAGE + "9005622?geo=FE-1",
     "enf.html": _PAGE + "2381504",
+    "men7.html": _PAGE + "9005652?geo=FE-1",
+    "BTT_TD_MEN7_2010.zip": _FILE + "2053587/BTT_TD_MEN7_2010.zip",
+    "BTT_TD_MEN7_2015.zip": _FILE + "3565602/BTT_TD_MEN7_2015.zip",
 }
 OUT = Path(__file__).resolve().parent.parent / "data" / "insee-demography.json"
 FIRST, LAST = 2026, 2070
@@ -65,6 +70,32 @@ def _by_age(sheet, years: range | tuple[int, ...], first: int, last: int, digits
     }
 
 
+# Codes of the places in the household in the census files by town
+_PLACES = {
+    "child": ("11", "12"),
+    "couple": ("21", "22"),
+    "single_parent": ("23",),
+    "other": ("31",),
+    "alone": ("32",),
+}
+
+
+def _people_by_place(path: Path) -> dict[str, list[int]]:
+    """People by place in the household and five-year age group from 15, added over all towns."""
+    count: Counter = Counter()
+    with zipfile.ZipFile(path) as z, z.open(z.namelist()[0]) as f:
+        names = [n.removeprefix("C_") for n in f.readline().decode("latin-1").strip().split(";")]
+        place, age, n = (
+            next(i for i, name in enumerate(names) if name.startswith(k))
+            for k in ("MOCO", "AGEQ", "NB")
+        )
+        for line in f:
+            cells = line.decode("latin-1").strip().split(";")
+            count[cells[place], cells[age]] += float(cells[n].replace(",", "."))
+    ages = [f"{a:03d}" for a in range(15, 85, 5)]
+    return {k: [round(sum(count[c, a] for c in v)) for a in ages] for k, v in _PLACES.items()}
+
+
 def build(folder: Path) -> dict:
     import openpyxl
 
@@ -93,7 +124,9 @@ def build(folder: Path) -> dict:
         out[f"death_ratio_by_twentieth_{key}"] = [
             [round(table[a][i] / table[a][1], 3) for a in range(105)] for i, _ in labels
         ]
-    men5, fam1, enf = (_html_rows(folder / f) for f in ("men5.html", "fam1.html", "enf.html"))
+    men5, fam1, enf, men7 = (
+        _html_rows(folder / f) for f in ("men5.html", "fam1.html", "enf.html", "men7.html")
+    )
     single = "Famille principale monoparentale composée"
     out["households_2023_by_age"] = {
         "man_alone": men5["Homme vivant seul"],
@@ -113,6 +146,20 @@ def build(folder: Path) -> dict:
     out["children_at_home_2023_thousands"] = [enf[f"{g} ans"][0] for g in groups] + [
         enf["40 ans ou plus"][0]
     ]
+    # People aged 15 and over by place in the household and five-year age group, 80 and over last. The
+    # nine columns: children of a couple, of a new union, of a single parent; adults of a couple without child, with
+    # children, in a new union; single parents; others living with someone; people alone
+    rows = [men7[f"{a} à {a + 4} ans"] for a in range(15, 80, 5)] + [men7["80 ans ou plus"]]
+    out["people_2023_by_place"] = {
+        "child": [sum(r[0:3]) for r in rows],
+        "couple": [sum(r[3:6]) for r in rows],
+        "single_parent": [r[6] for r in rows],
+        "other": [r[7] for r in rows],
+        "alone": [r[8] for r in rows],
+    }
+    # The same in 2010 and 2015, for the yearly rates of ``living.py``
+    for y in (2010, 2015):
+        out[f"people_{y}_by_place"] = _people_by_place(folder / f"BTT_TD_MEN7_{y}.zip")
     return out
 
 

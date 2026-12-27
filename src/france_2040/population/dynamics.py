@@ -16,6 +16,7 @@ import numpy as np
 
 from france_2040.config import START_YEAR
 
+from . import living as L
 from . import retirement as R
 from . import tables as T
 from .households import (
@@ -28,6 +29,7 @@ from .households import (
     career_draw,
     concat,
     living_standard_rank,
+    much_property,
     set_work,
     sort_key,
 )
@@ -52,13 +54,8 @@ class DynamicsSettings:
 
 CURRENT_LAW = DynamicsSettings()
 
-# Yearly chances, provisional except their overall level where stated
-_LEAVE_HOME = ((18, 20, 25, 30), np.array([0.10, 0.20, 0.26, 0.12]))
-# Couples who separate: 3 % a year overall (Insee, three regional studies)
-_SEPARATE = ((18, 30, 40, 50, 65), np.array([0.085, 0.055, 0.040, 0.018, 0.003]))
-_PAIR_UP = ((18, 25, 30, 40, 50, 65), np.array([0.14, 0.29, 0.26, 0.16, 0.075, 0.008]))
-_PARENTS_PAIR_UP = 0.5  # single parents pair up half as often; keeps their share near today's
-_WITH_MOTHER = 0.75  # children after a separation
+# Chances of leaving home, forming a couple, separating and sharing a home: ``living``
+_WITH_MOTHER = 0.75  # children after a separation; provisional
 _LUCK_KEPT, _WORK_KEPT = 0.85, 0.90  # from one year to the next
 _SURVIVOR_SHARE = 0.54  # of the late partner's pension
 _BUY_HOME = 0.045  # tenants aged 25 to 60 with some savings
@@ -180,7 +177,8 @@ def _blank_side_b(pop: Population) -> None:
 
 
 def _children_leave(pop: Population, rng: np.random.Generator) -> Population:
-    p = np.where(pop.children >= 18, by_age(pop.children, *_LEAVE_HOME), 0.0)
+    leave = by_age(pop.children, L.LEAVE_AGES, L.yearly_chances()["leave"])
+    p = np.where(pop.children >= 18, leave, 0.0)
     rows, cols = np.nonzero(_happens(p, pop.weight, rng))
     if rows.size == 0:
         return pop
@@ -208,9 +206,24 @@ def _children_leave(pop: Population, rng: np.random.Generator) -> Population:
     return concat([pop, new])
 
 
+def _separation_chances(pop: Population) -> np.ndarray:
+    """Published chance at each age, more often in couples with a child under 18 than in others."""
+    base = by_age(pop.age_a, *L.SEPARATE)
+    couple = pop.has_partner & ~pop.unrelated
+    minor = np.any((pop.children >= 0) & (pop.children < 18), axis=1)
+    ratio = np.where(minor, L.SEPARATE_WITH_MINORS, 1.0)
+    group = np.searchsorted(L.SEPARATE[0], pop.age_a, side="right")
+    size = L.SEPARATE[1].size + 1
+    mass = np.bincount(group, pop.weight * couple, size)
+    shifted = np.bincount(group, pop.weight * couple * ratio, size)
+    level = mass / np.maximum(shifted, 1e-9)  # so that the chance at each age does not move
+    chance = np.where(couple, base * ratio * level[group], base * L.STOP_SHARING)
+    return np.minimum(chance, 0.9) * pop.has_partner
+
+
 def _separations(pop: Population, rng: np.random.Generator) -> tuple[Population, float]:
-    p = by_age(pop.age_a, *_SEPARATE) * np.where(pop.unrelated, 6.0, 1.0)
-    rows = np.flatnonzero(_happens(p * pop.has_partner, pop.weight, rng))
+    p = _separation_chances(pop)
+    rows = np.flatnonzero(_happens(p, pop.weight, rng))
     n = float(np.sum(pop.weight[rows] * ~pop.unrelated[rows]))
     new = pop.take(rows)
     _partner_to_reference(new, np.arange(new.n))
@@ -246,8 +259,8 @@ def _pair(w_men: np.ndarray, w_women: np.ndarray) -> tuple[np.ndarray, np.ndarra
 
 def _unions(pop: Population, rng: np.random.Generator) -> tuple[Population, float]:
     single = ~pop.has_partner
-    p = np.where(single, by_age(pop.age_a, *_PAIR_UP), 0.0)
-    p = p * np.where(pop.n_children > 0, _PARENTS_PAIR_UP, 1.0)
+    p = np.where(single, by_age(pop.age_a, L.UNION_AGES, L.yearly_chances()["union"]), 0.0)
+    p = p * np.where(pop.n_children > 0, L.parents_less_often(), 1.0)
     woman = pop.woman_a.astype(bool)
     expected = [pop.total(p * woman), pop.total(p * ~woman)]
     p = p * np.where(
@@ -267,8 +280,15 @@ def _unions(pop: Population, rng: np.random.Generator) -> tuple[Population, floa
         for block in np.array_split(np.arange(side.size), 12):
             score = pop.skill_a[side[block]] + 1.2 * rng.standard_normal(block.size)
             side[block] = side[block][np.argsort(score)]
-    im, iw, size = _pair(pop.weight[men], pop.weight[women])
-    m, f = men[im], women[iw]
+    return _join(pop, men, women)
+
+
+def _join(
+    pop: Population, first: np.ndarray, second: np.ndarray, *, couples: bool = True
+) -> tuple[Population, float]:
+    """Households of two adults made of the rows of two ordered lists, as many as the shorter one."""
+    im, iw, size = _pair(pop.weight[first], pop.weight[second])
+    m, f = first[im], second[iw]
     both = pop.take(m, size)
     other = pop.take(f, size)
     for field in _SIDE_FIELDS:
@@ -287,7 +307,8 @@ def _unions(pop: Population, rng: np.random.Generator) -> tuple[Population, floa
     both.owner = both.owner | other.owner
     both.zone = np.where(keeps_hers, other.zone, both.zone)
     both.social_tenant = both.social_tenant & ~both.owner
-    both.unmarried = np.ones(both.n, bool)
+    both.unmarried = np.full(both.n, couples)
+    both.unrelated = np.full(both.n, not couples)
     both.widowed = np.zeros(both.n, bool)
     # What is left of each side stays single
     w = pop.weight.copy()
@@ -295,6 +316,17 @@ def _unions(pop: Population, rng: np.random.Generator) -> tuple[Population, floa
     np.subtract.at(w, f, size)
     left = np.flatnonzero(w > 1e-9 * pop.weight)
     return concat([pop.take(left, w[left]), both]), float(size.sum())
+
+
+def _share_homes(pop: Population, rng: np.random.Generator) -> Population:
+    """People living alone who start sharing a home without being a couple, with someone of their age."""
+    alone = ~pop.has_partner & (pop.n_children == 0)
+    chance = by_age(pop.age_a, L.SHARE_AGES, L.yearly_chances()["share"]) * L.SHARERS_DESCRIBED
+    rows = np.flatnonzero(_happens(chance * alone, pop.weight, rng))
+    rows = rows[np.argsort(pop.age_a[rows] + rng.random(rows.size))]
+    if rows.size < 2:
+        return pop
+    return _join(pop, rows[::2], rows[1::2], couples=False)[0]
 
 
 _MOTHER_AGES = (15, 25, 30, 35, 40)  # up to 50
@@ -315,21 +347,40 @@ def _expected_births(pop: Population) -> np.ndarray:
     return np.add.reduceat(by_age_of_mother, np.array(_MOTHER_AGES) - 15)
 
 
-def _births(pop: Population, scale: float, rng: np.random.Generator) -> float:
+# Births by rank: first, second, third, fourth or later (Insee Première n° 1642, 2017: births of 2012)
+BIRTHS_BY_RANK = np.array([0.43, 0.35, 0.15, 0.07])
+# Chance of a birth by age of the youngest child, 1 to 10 and over, relative. Assumed shape; the mean gap
+# between children is a test: 4.0 years for a second child, 4.4 for a third (same source)
+_SPACING = np.array([0.15, 0.8, 1.2, 1.1, 0.85, 0.6, 0.45, 0.35, 0.25, 0.10])
+_BIRTH_ALONE = 0.18  # chance for a woman without a partner relative to a couple; provisional
+
+
+def _birth_chances(pop: Population, scale: float) -> np.ndarray:
+    """Chance of a birth in each household: Insee's births by age of the mother and by rank together.
+    Rank is read from the children at home."""
     mother = np.where(pop.woman_a, pop.age_a, np.where(pop.woman_b, pop.age_b, NONE))
     couple = pop.has_partner & ~pop.unrelated
-    group = np.searchsorted(_MOTHER_AGES, mother, side="right") - 1
-    group = np.where((mother >= 15) & (mother <= 50), group, -1)
-    expected = _expected_births(pop) * scale
+    ages = _expected_births(pop) * scale
+    ranks = BIRTHS_BY_RANK * ages.sum()
     n_children = pop.n_children
-    chance = np.where(couple, 1.0, 0.18) * np.array([1.0, 1.1, 0.75, 0.25, 0.15, 0.0])[n_children]
-    p = np.zeros(pop.n)
-    for g, births in enumerate(expected):
-        m = group == g
-        mass = float(np.sum(pop.weight[m] * chance[m]))
-        if mass > 0.0:
-            p[m] = np.minimum(chance[m] * births / mass, 0.6)
-    rows = np.flatnonzero(_happens(p, pop.weight, rng))
+    rank = np.minimum(n_children, 3)
+    group = np.searchsorted(_MOTHER_AGES, mother, side="right") - 1
+    can = (mother >= 15) & (mother <= 50) & (n_children < MAX_CHILDREN)
+    youngest = np.where(pop.children >= 0, pop.children, 99).min(axis=1)
+    chance = can * np.where(couple, 1.0, _BIRTH_ALONE)
+    chance = chance * np.where(n_children > 0, _SPACING[np.clip(youngest - 1, 0, 9)], 1.0)
+    group = np.where(can, group, 0)
+    cell = 4 * group + rank
+    mass = np.bincount(cell, pop.weight * chance, 4 * ages.size).reshape(ages.size, 4)
+    factor = np.ones_like(mass)
+    for _ in range(50):  # both margins in turn
+        factor *= ranks / np.maximum((mass * factor).sum(axis=0), 1e-9)
+        factor *= (ages / np.maximum((mass * factor).sum(axis=1), 1e-9))[:, None]
+    return np.minimum(chance * factor.ravel()[cell], 0.6)
+
+
+def _births(pop: Population, scale: float, rng: np.random.Generator) -> float:
+    rows = np.flatnonzero(_happens(_birth_chances(pop, scale), pop.weight, rng))
     slot = np.argmin(pop.children[rows], axis=1)
     pop.children[rows, slot] = 0
     # Half of the couples marry or register their union around a birth
@@ -338,19 +389,55 @@ def _births(pop: Population, scale: float, rng: np.random.Generator) -> float:
 
 
 _ARRIVALS = 60  # records a year
+_MIGRANT_AGES = (1, 5, 10, 15, 20, 25, 30, 35, 40, 50, 60)
+
+
+def _balance(scale: float) -> np.ndarray:
+    """Insee's net arrivals by age, under one left out (taken off births)."""
+    balance = scale * np.asarray(T.INSEE["net_migration"], dtype=float)
+    balance[0] = 0.0
+    return balance
+
+
+def _departures(
+    pop: Population, scale: float, rng: np.random.Generator
+) -> tuple[Population, float]:
+    """At the ages when more people leave France than arrive (17 to 24), those who go live with their
+    parents or alone. Beyond 60 the balance is nil or nearly so and is left out."""
+    leaving = np.maximum(-_balance(scale), 0.0)[:60]
+    alone = ~pop.has_partner & (pop.n_children == 0) & (pop.age_a < 60)
+    child = (pop.children >= 0) & (pop.children < 60)
+    here = np.bincount(pop.age_a[alone], pop.weight[alone], 60)
+    here += np.bincount(pop.children[child], pop.weight[np.nonzero(child)[0]], 60)
+    chance = np.minimum(leaving / np.maximum(here, 1.0), 0.5)
+    gone_child = _happens(
+        np.where(child, chance[np.clip(pop.children, 0, 59)], 0.0), pop.weight, rng
+    )
+    gone = _happens(np.where(alone, chance[np.clip(pop.age_a, 0, 59)], 0.0), pop.weight, rng)
+    n = pop.total(gone_child.sum(axis=1) + gone)
+    pop.children[gone_child] = NONE
+    return pop.take(np.flatnonzero(~gone)), n
 
 
 def _arrivals(pop: Population, scale: float, rng: np.random.Generator) -> Population:
-    """Net migration as new households, with little wealth. Reference persons have the ages at
-    which Insee's balance is positive; departures of young adults are netted off."""
-    balance = np.asarray(T.INSEE["net_migration"], dtype=float)
-    persons = scale * balance[1:].sum()
+    """Households with little wealth, drawn so that their members have the ages at which more people
+    arrive in France than leave it."""
+    coming = np.maximum(_balance(scale), 0.0)
+    persons = float(coming[:60].sum())
     if persons <= 0.0:
         return pop
-    by_group = np.maximum(np.add.reduceat(balance[20:60], np.arange(0, 40, 5)), 0.0)
-    group = np.where((pop.age_a >= 20) & (pop.age_a < 60), (pop.age_a - 20) // 5, -1)
-    here = np.bincount(group[group >= 0], pop.weight[group >= 0], 8)
-    p = np.where(group >= 0, pop.weight * (by_group / here)[group], 0.0)
+    goal = np.add.reduceat(coming[:60], _MIGRANT_AGES[:-1])
+    ages = np.column_stack([pop.age_a, pop.age_b, pop.children])
+    group = np.searchsorted(_MIGRANT_AGES, ages, side="right") - 1
+    count = np.stack([np.sum((group == g) & (ages >= 1), axis=1) for g in range(goal.size)], axis=1)
+    p = pop.weight * (ages.max(axis=1) < 60) * np.all((count == 0) | (goal > 0.0), axis=1)
+    known = goal > 0.0
+    for _ in range(40):  # each age group in turn
+        now = p @ count
+        factor = np.where(known & (now > 0.0), goal / np.maximum(now, 1e-9), 1.0)
+        # A household moves by the average of its members' factors
+        members = np.maximum(count.sum(axis=1), 1)
+        p = p * np.exp((count @ np.log(factor)) / members)
     rows = rng.choice(pop.n, size=_ARRIVALS, p=p / p.sum())
     new = pop.take(rows)
     new.children[new.children == 0] = 1
@@ -482,7 +569,9 @@ def step_year(
     pop = _children_leave(pop, rng)
     pop, events["separations"] = _separations(pop, rng)
     pop, events["unions"] = _unions(pop, rng)
+    pop = _share_homes(pop, rng)
     events["naissances"] = _births(pop, settings.births, rng)
+    pop, events["departs"] = _departures(pop, settings.migration, rng)
     pop = _arrivals(pop, settings.migration, rng)
     _traits(pop, rng)
     _retire(pop, settings)
@@ -492,7 +581,9 @@ def step_year(
     if settings.legal_age != R.REFERENCE_LEGAL_AGE:
         _work_of_held_back(pop, settings, rng)
     _wealth(pop, events["successions_eur"], growth, base, rng)
-    rows, weight = restratify(pop.income, pop.weight, sort_key(pop), rng, strata)
+    rows, weight = restratify(
+        pop.income, pop.weight, sort_key(pop), rng, strata, apart=much_property(pop)
+    )
     return pop.take(rows, weight), events
 
 
