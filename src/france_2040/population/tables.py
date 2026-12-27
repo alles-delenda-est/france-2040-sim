@@ -105,7 +105,19 @@ TABLES: dict[str, Table] = {
     "employment_gap_men_women": _t(
         [5.3], "sourced", "Insee 2024 : 71,5 % des hommes, 66,2 % des femmes (8391807)"
     ),
-    # Share of people of each age 60..70 who already draw a pension of their own
+    # The same at ages 59..70 at the end of 2024, published. ``retirement`` is set on them and gives the
+    # shares of every year after 2026
+    "retired_women_2024": _t(
+        [0.033, 0.058, 0.125, 0.431, 0.689, 0.756, 0.828, 0.840, 0.931, 0.960, 0.991, 0.985],
+        "sourced",
+        "COR, rapport annuel de juin 2026, figure 4.6 (Drees, modèle Ancètre), fichier de données",
+    ),
+    "retired_men_2024": _t(
+        [0.049, 0.120, 0.269, 0.534, 0.726, 0.826, 0.870, 0.898, 0.957, 0.983, 1.000, 0.999],
+        "sourced",
+        "COR, rapport annuel de juin 2026, figure 4.6 (Drees, modèle Ancètre), fichier de données",
+    ),
+    # Share of people of each age 60..70 who already draw a pension of their own: base year only
     "retired_by_age": _t(
         [0.15, 0.22, 0.46, 0.66, 0.80, 0.88, 0.93, 0.97, 0.98, 0.98, 0.98],
         "provisional",

@@ -19,7 +19,6 @@ from france_2040.config import START_YEAR
 from france_2040.panel.generator import _norm_ppf
 
 from .households import (
-    PENSION_SIGMA,
     Population,
     _pay_group,
     career_draw,
@@ -55,6 +54,11 @@ _Q30 = np.array(
 # as many quarters from 30 to 49 (about 65): nothing is made up. Women gain 7.9 (55.8 to 63.7), that is
 # 3.6 over the 12 generations from 1960, against 5.9 lost before 30 (DREES 2026, sheet 12). Calculation.
 CATCH_UP_WOMEN, CATCH_UP_MEN = 0.6, 0.0
+
+
+# Shares retired by age say who is short of years at 67, not by how much. Set so that people who leave at
+# 67 have 57 % of the years required on average (DREES, EIR 2020, born in 1953)
+INCOMPLETE = 3.4
 
 
 def legal_age(generation: np.ndarray) -> np.ndarray:
@@ -128,7 +132,8 @@ def complete_career_age(u: np.ndarray, woman: np.ndarray, generation: np.ndarray
     later_start = np.interp(1960, _Q30_YEARS, _Q30) - np.interp(g, _Q30_YEARS, _Q30)
     more = np.interp(g, _GENERATIONS, _QUARTERS) - _QUARTERS[0]
     catch_up = np.where(woman, CATCH_UP_WOMEN, CATCH_UP_MEN)
-    return out + ((1.0 - catch_up) * later_start + more) / 4.0
+    out = out + ((1.0 - catch_up) * later_start + more) / 4.0
+    return np.where(out > FULL_RATE_AGE, FULL_RATE_AGE + INCOMPLETE * (out - FULL_RATE_AGE), out)
 
 
 def retirement(
@@ -265,27 +270,30 @@ def pension_factor(
     return part * rate * (1.0 + MORE_PER_YEAR_COMPLETE * beyond) * _LEVEL[route]
 
 
+# Spread of pensions between people with the same career (log). With careers, new pensions have a Gini
+# of 0.32, a ninth decile 1.97 times the median and 5.0 times the first decile; DREES, born in 1953:
+# 0.345, 1.94 and 6.8. Without careers: 0.295, 1.99 and 4.0
+PAY_SPREAD = 0.40
+
+
 @lru_cache(maxsize=2)
-def _factor_scale(woman: bool) -> tuple[float, float]:
-    """Mean of the factor for the generation of 1960, and the spread of pay left beside it."""
+def _factor_mean(woman: bool) -> float:
+    """Mean of the factor for the generation of 1960: DREES's mean by sex is that of everyone."""
     u = even_careers((np.arange(4_000) + 0.5) / 4_000)
     w, g = np.full(u.size, woman), np.full(u.size, 1960)
     age, route = retirement(u, w, g)
-    f = pension_factor(age, route, complete_career_age(u, w, g), g, legal_age(g))
-    return float(f.mean()), float(np.sqrt(max(PENSION_SIGMA**2 - np.var(np.log(f)), 0.04)))
+    done = complete_career_age(u, w, g)
+    return float(np.mean(pension_factor(age, route, done, g, legal_age(g))))
 
 
 def first_pension(pop: Population, side: str, factor: np.ndarray, mean_eur: float) -> np.ndarray:
-    """Yearly pension on leaving: DREES's mean by sex and spread between people, part of it from
-    careers (``factor``) and the rest from pay."""
+    """Yearly pension on leaving: DREES's mean by sex, a part that comes from the career (``factor``)
+    and one that comes from pay."""
     woman = getattr(pop, f"woman_{side}").astype(bool)
-    scale, sigma = (
-        np.where(woman, a, b) for a, b in zip(_factor_scale(True), _factor_scale(False))
-    )
     pay = new_pension(
-        woman, getattr(pop, f"skill_{side}"), getattr(pop, f"luck_{side}"), mean_eur, sigma
+        woman, getattr(pop, f"skill_{side}"), getattr(pop, f"luck_{side}"), mean_eur, PAY_SPREAD
     )
-    return pay * factor / scale
+    return pay * factor / np.where(woman, _factor_mean(True), _factor_mean(False))
 
 
 @dataclass(frozen=True)
@@ -486,6 +494,8 @@ def legal_age_change(
     changes who, among people held back, does what. With 64, nothing changes."""
     if case not in ("low", "central", "high"):
         raise ValueError(f"unknown case {case!r}")
+    if not 60.0 <= legal_age_target <= 68.0:
+        raise ValueError(f"legal age {legal_age_target} is outside 60 to 68")
     rng = np.random.default_rng([rng_seed, pop.year])
     mean = new_pension_mean(pop.year, real_wage_growth, new_pension_follows_wages)
     index = (1.0 + real_wage_growth) ** (pop.year - START_YEAR)
