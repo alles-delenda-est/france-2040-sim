@@ -43,7 +43,7 @@ from france_2040.shared_assumptions import (
 from france_2040.simulator import SimulationRequest, run_simulation
 
 SEED = 20261227
-N_DRAWS = 4000
+N_DRAWS = 5000
 YEARS = np.arange(START_YEAR, END_YEAR + 1)
 N_YEARS = len(YEARS)
 NEVER = 9999  # "no crisis by 2056"
@@ -74,9 +74,8 @@ class Item:
     ceiling: float = np.inf
 
 
-def _shared(parameter: str) -> tuple[float, float, float]:
-    low, high = shared_range(parameter)
-    return low, shared_value(parameter), high
+def _around(central: float, ends: tuple[float, float]) -> tuple[float, float, float]:
+    return ends[0], central, ends[1]
 
 
 _CATALOGUE = "budget_fr_sim_test, "
@@ -109,7 +108,7 @@ WORLD: tuple[Item, ...] = (
     Item(
         "premium_slope",
         "premium_slope",
-        *_shared("dette.beta"),
+        *_around(shared_value("dette.beta"), shared_range("dette.beta")),
         0,
         "basis points per point of debt above 119 %",
         _CATALOGUE + "dette.beta (docs/RISK_PREMIUM.md)",
@@ -117,7 +116,7 @@ WORLD: tuple[Item, ...] = (
     Item(
         "health_ageing",
         "health_ageing",
-        *_shared("ref.derive.a_sante"),
+        *_around(shared_value("ref.derive.a_sante"), shared_range("ref.derive.a_sante")),
         0,
         "point of GDP a year",
         _CATALOGUE
@@ -127,7 +126,7 @@ WORLD: tuple[Item, ...] = (
     Item(
         "other_spending",
         "other_spending",
-        *_shared("ref.derive.b_autres"),
+        *_around(shared_value("ref.derive.b_autres"), shared_range("ref.derive.b_autres")),
         0,
         "point of GDP a year",
         _CATALOGUE + "ref.derive.b_autres (internal estimate on Eurostat data)",
@@ -135,7 +134,7 @@ WORLD: tuple[Item, ...] = (
     Item(
         "tax_take",
         "tax_take",
-        *_shared("fisc.eps_offre"),
+        *_around(shared_value("fisc.eps_offre"), shared_range("fisc.eps_offre")),
         0,
         "euro of balance per euro of lasting GDP",
         _CATALOGUE + "fisc.eps_offre",
@@ -143,7 +142,7 @@ WORLD: tuple[Item, ...] = (
     Item(
         "multiplier",
         "multiplier",
-        *_shared("dem.m.prestations"),
+        *_around(shared_value("dem.m.prestations"), shared_range("dem.m.prestations")),
         0,
         "euro of GDP lost at first per euro of savings",
         _CATALOGUE + "dem.m.prestations (same centre as the model's 0.45)",
@@ -218,7 +217,7 @@ REFORM: tuple[Item, ...] = (
     Item(
         "vat_leakage",
         "vat_leakage",
-        *_shared("comp.theta.tva"),
+        *_around(shared_value("comp.theta.tva"), shared_range("comp.theta.tva")),
         -1,
         "share of the yield",
         _CATALOGUE + "comp.theta.tva",
@@ -226,7 +225,9 @@ REFORM: tuple[Item, ...] = (
     Item(
         "vat_indexation",
         "vat_indexation",
-        *_shared("comp.offset.tva_indexation"),
+        *_around(
+            shared_value("comp.offset.tva_indexation"), shared_range("comp.offset.tva_indexation")
+        ),
         -1,
         "share of the yield",
         _CATALOGUE + "comp.offset.tva_indexation",
@@ -234,7 +235,7 @@ REFORM: tuple[Item, ...] = (
     Item(
         "profit_shifting",
         "profit_shifting",
-        *_shared("comp.theta.is"),
+        *_around(shared_value("comp.theta.is"), shared_range("comp.theta.is")),
         +1,  # every package that touches corporate tax cuts it: more profits come back
         "share of the yield",
         _CATALOGUE + "comp.theta.is",
@@ -242,7 +243,7 @@ REFORM: tuple[Item, ...] = (
     Item(
         "profit_return",
         "profit_return",
-        *_shared("comp.is.asym_baisse"),
+        *_around(shared_value("comp.is.asym_baisse"), shared_range("comp.is.asym_baisse")),
         +1,
         "reaction to a cut, relative to a rise",
         _CATALOGUE + "comp.is.asym_baisse",
@@ -251,7 +252,7 @@ REFORM: tuple[Item, ...] = (
     Item(
         "pension_age_leakage",
         "pension_age_leakage",
-        *_shared("comp.offset.age_legal"),
+        *_around(shared_value("comp.offset.age_legal"), shared_range("comp.offset.age_legal")),
         -1,
         "share of the saving paid as other benefits",
         _CATALOGUE + "comp.offset.age_legal",
@@ -351,12 +352,14 @@ class Draws:
     def __len__(self) -> int:
         return len(self.gap_pct)
 
-    def factors(self) -> dict[str, np.ndarray]:
-        """One series per separate source of uncertainty (first item of each), for ``importance``."""
+    def factors(self, until: int = END_YEAR) -> dict[str, np.ndarray]:
+        """One series per separate source of uncertainty (first item of each), for ``importance``.
+        Recessions: GDP lost, added up over the years to ``until``."""
         out: dict[str, np.ndarray] = {}
         for item in ITEMS:
             out.setdefault(item.factor, self.values[item.id])
-        out["recessions"] = self.gap_pct.sum(axis=1) + self.scar_pct.sum(axis=1)
+        lost = self.gap_pct + self.scar_pct
+        out["recessions"] = lost[:, : until - START_YEAR + 1].sum(axis=1)
         return out
 
 
@@ -814,10 +817,12 @@ def rank_correlation(x: np.ndarray, y: np.ndarray) -> float:
     return float(np.corrcoef(a, b)[0, 1])
 
 
-def importance(draws: Draws, outcome: np.ndarray, *, top: int = 5) -> list[dict[str, float | str]]:
+def importance(
+    draws: Draws, outcome: np.ndarray, *, until: int = END_YEAR, top: int = 5
+) -> list[dict[str, float | str]]:
     """The inputs that move ``outcome`` most, by rank correlation. ``share_pct``: its square, as a share of
     the sum of squares; close to a share of the variance when inputs are drawn separately."""
-    found = {f: rank_correlation(x, outcome) for f, x in draws.factors().items()}
+    found = {f: rank_correlation(x, outcome) for f, x in draws.factors(until).items()}
     total = sum(r * r for r in found.values()) or 1.0
     ordered = sorted(found.items(), key=lambda kv: -abs(kv[1]))[:top]
     return [
