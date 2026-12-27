@@ -25,6 +25,7 @@ from france_2040.population.family_table import (
 from france_2040.population.households import (
     _norm_ppf,
     _size_by_diploma,
+    _work_within_family,
     family_work,
 )
 
@@ -50,8 +51,8 @@ def rate(line: tuple[float, float]) -> float:
 
 
 def test_employment_by_family_follows_insee(draws):
-    """Every published line with enough records, within its sampling error (4 standard errors) and
-    3 points: levels are those of 2025, the table is of 2020."""
+    """Every published line with enough records, within its sampling error (3 standard errors) and
+    2.5 points: levels are those of 2025, the table is of 2020."""
     tables = [employment_by_family(p) for p in draws]
     checked = 0
     for group, lines in T.WORK_BY_FAMILY.items():
@@ -61,8 +62,8 @@ def test_employment_by_family_follows_insee(draws):
                 continue
             got = np.average([t[group][name] for t in tables], weights=n)
             goal = rate(line)
-            error = 4.0 * np.sqrt(goal * (1.0 - goal) / n.sum())
-            assert got == pytest.approx(goal, abs=error + 0.03), (group, name)
+            error = 3.0 * np.sqrt(goal * (1.0 - goal) / n.sum())
+            assert got == pytest.approx(goal, abs=error + 0.025), (group, name)
             checked += 1
     assert checked >= 18
 
@@ -72,6 +73,18 @@ def test_employment_by_sex_is_still_that_of_2025(draws):
     got = [employment_by_family(p) for p in draws]
     assert np.mean([t["woman_all"]["all"] for t in got]) == pytest.approx(0.795, abs=0.015)
     assert np.mean([t["man_all"]["all"] for t in got]) == pytest.approx(0.862, abs=0.015)
+
+
+def test_diploma_does_not_lower_jobs_twice(draws):
+    """Parents of three have lower diplomas, which Insee's rates by family already count."""
+    for sex, goal in (("man", 0.889), ("woman", 0.686)):
+        rows = [employment_by_family(p)[f"{sex}_couple"] for p in draws]
+        got = np.average([r["3"] for r in rows], weights=[r["3_records"] for r in rows])
+        assert got == pytest.approx(goal, abs=0.045), sex
+    for p in draws:
+        a = _work_within_family(p, "b")
+        m = p.has_partner & (p.age_b >= 25) & (p.age_b < 60) & (p.n_children > 2)
+        assert np.average(a[m], weights=p.weight[m]) == pytest.approx(0.0, abs=0.12)
 
 
 def test_effect_of_family_is_centred_and_reads_only_the_family(pop):
@@ -194,12 +207,10 @@ def test_homes_by_type_and_age(draws):
         assert total == pytest.approx(58.0, abs=1.5)
 
 
-# --- not fitted ----------------------------------------------------------------------------------
-
-
-def test_facts_not_used_to_build_families(draws):
-    """Insee: mothers head 82 % of single-parent families with a minor (8612510, 2022); minors per
-    family, 1.82 in couples and 1.59 with a single parent (same source)."""
+def test_family_totals_hold_together(draws):
+    """Not independent of the settings: they follow from the totals of children and families, and from
+    the sex of single parents by age. Insee (8612510, 2022): mothers head 82 % of single-parent
+    families with a minor; 1.82 minors per couple, 1.59 per single parent."""
     for p in draws:
         minors = np.sum((p.children >= 0) & (p.children < 18), axis=1)
         lone, couple = ~p.has_partner & (minors > 0), p.has_partner & (minors > 0)
@@ -207,6 +218,9 @@ def test_facts_not_used_to_build_families(draws):
         assert np.average(p.woman_a[lone], weights=w[lone]) == pytest.approx(0.82, abs=0.05)
         assert np.average(minors[couple], weights=w[couple]) == pytest.approx(1.82, abs=0.08)
         assert np.average(minors[lone], weights=w[lone]) == pytest.approx(1.59, abs=0.08)
+
+
+# --- not fitted ----------------------------------------------------------------------------------
 
 
 def test_income_by_family_against_insee(draws):

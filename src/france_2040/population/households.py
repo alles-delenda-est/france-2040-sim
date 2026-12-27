@@ -293,6 +293,22 @@ def _family_cell(pop: Population) -> np.ndarray:
     return np.where(n > 0, 2 * (n - 1) + ~small, -1)
 
 
+def _work_within_family(pop: Population, side: str) -> np.ndarray:
+    """Attachment to work compared with people in the same family situation, at 25-59.
+
+    Insee's rates by family already hold the effect of diploma, and parents of large families
+    have lower diplomas here: without this, it would count twice."""
+    age, woman = getattr(pop, f"age_{side}"), getattr(pop, f"woman_{side}").astype(bool)
+    work = getattr(pop, f"work_{side}").copy()
+    couple = pop.has_partner & ~pop.unrelated.astype(bool)
+    group = 100 * woman + 10 * couple + _family_cell(pop) + 1
+    adult = (age >= 25) & (age < 60)
+    for g in np.unique(group[adult]):
+        m = adult & (group == g)
+        work[m] -= np.average(work[m], weights=pop.weight[m])
+    return work
+
+
 def _pay_group(pop: Population) -> np.ndarray:
     """Children under 18 at home: 0, 1, 2, 3 or more."""
     return np.minimum(np.sum((pop.children >= 0) & (pop.children < 18), axis=1), 3)
@@ -391,7 +407,7 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         shift, ratio = family_work(pop, age, woman, exists)
         job = np.clip(job + shift, 0.0, 0.99)
         look = np.minimum(look * ratio, 1.0 - job)
-        u = 1.0 - _norm_cdf(getattr(pop, f"work_{s}"))
+        u = 1.0 - _norm_cdf(_work_within_family(pop, s))
         looks = free & (u >= job) & (u < job + look)
         idle = looks & (_fixed_draw(pop, s, 1) < IDLE_JOBSEEKERS)  # no work this year
         # People who work part of the year: the others above the employment rate, and as many below
