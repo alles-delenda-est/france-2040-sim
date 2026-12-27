@@ -124,8 +124,8 @@ too small.
 - **AI:** should readers be able to vary the starting share (0.72)? Deferred, and less pressing now that AI gains are off by default.
 - **Household table:** it counts the pensions lost to a later legal age but not the wages earned instead, and
   the panel has too many high pensions. Capital income, rents, IFI and wealth composition are now calibrated
-  to DGFiP and Insee; top wages remain overstated (about 1.2 M€ per household in the top 0.1 %, roughly twice the
-  tax data), and the CSG on income outside the PFU base is missing. The main benefit expected from the minimum-wage reform,
+  to DGFiP and Insee; top wages are set to Insee's concentration. It has too few pensioners (15.0 M against
+  17.2), and the CSG on income outside the PFU base is missing. The main benefit expected from the minimum-wage reform,
   better pay progression, is not modelled.
 - **Crises:** the thresholds are choices, and the model says nothing about what a restructuring would do to the economy. A crisis at
   today's debt level, for political reasons, is not modelled. Nor are the Commission's stress tests.

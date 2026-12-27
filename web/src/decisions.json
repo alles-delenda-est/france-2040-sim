@@ -353,10 +353,18 @@
     }
   },
   {
+    "date": "2026-12-25",
+    "sujet": "Panel de ménages : plus hauts salaires (à confirmer)",
+    "choix": "Les 0,1 % de ménages aux plus hauts salaires reçoivent 1,9 % des salaires, au lieu de 3,3 %. La masse salariale ne change pas.",
+    "raison": "C'est la part mesurée par l'Insee entre salariés. Les 0,1 % de ménages aux plus hauts revenus gagnaient 1,2 M€ de salaires par an dans le panel, environ le double des données fiscales. Avec le paquet complet, les 1 % les plus aisés perdent maintenant 3,5 % de leur revenu, au lieu de 2,7 %, et les 0,1 % en perdent 0,4 %, au lieu de 0,9 %. Le premier chiffre est sans doute surestimé : le panel compte trop de pensions élevées.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "part_salaires_top_0_1": 0.019 }
+  },
+  {
     "date": "2026-12-27",
     "sujet": "Panel de ménages : revenus du capital",
     "choix": "68 Md€ de revenus du capital soumis au prélèvement forfaitaire (fourchette 61 à 81), dont la moitié pour les 0,1 % de ménages aux plus hauts revenus.",
-    "raison": "Les déclarations donnent 61 Md€ en 2023 et 81 en 2024, année où des dividendes ont été versés en avance ; l'impôt payé en 2025 correspond à environ 66. Nous visons une année ordinaire. La valeur précédente, 80, était le niveau de 2024. Le panel portait 266 Md€ avant la revue de décembre. Les 0,1 % ont payé 55 % de cet impôt en 2024 et 44 % en 2025. Seul le tableau des ménages change : avec le paquet complet, les 0,1 % les plus aisés perdent 0,9 % de leur revenu, au lieu de 1,1 %. Dans la vue « long terme », ils gagnent 0,1 %.",
+    "raison": "Les déclarations donnent 61 Md€ en 2023 et 81 en 2024, année où des dividendes ont été versés en avance ; l'impôt payé en 2025 correspond à environ 66. Nous visons une année ordinaire. La valeur précédente, 80, était le niveau de 2024. Le panel portait 266 Md€ avant la revue de décembre. Les 0,1 % ont payé 55 % de cet impôt en 2024 et 44 % en 2025. Seul le tableau des ménages change : avec le paquet complet, les 0,1 % les plus aisés perdent 0,4 % de leur revenu, au lieu de 0,7 %. Dans la vue « long terme », ils gagnent 0,3 %.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "revenus_capital_total": 68.0, "revenus_capital_part_top_0_1": 0.5 }
   }
