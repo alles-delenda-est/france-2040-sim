@@ -1,6 +1,7 @@
 """Backtest: start in 2015, run the yearly rules to 2023 and compare with what happened.
 
     python -m france_2040.population.backtest [--draws 10] [--out docs/backtest.json]
+    python -m france_2040.population.backtest --tables-only   # rewrite the tables of docs/BACKTEST.md
 
 The rules are those of ``dynamics.py``, unchanged. Only their inputs are replaced, for the time of the
 run, by those of 2015 (``world_of_2015``). Two variants:
@@ -329,6 +330,7 @@ def _from_ways_of_living(x: dict[str, np.ndarray]) -> dict[str, float]:
         "under_20": 100 * ages(everyone, 0, 20) / n,
         "aged_65": 100 * ages(everyone, 65) / n,
         "aged_75": 100 * ages(everyone, 75) / n,
+        "aged_80": 100 * ages(everyone, 80) / n,
         "alone": float(x["alone"].sum()),
         "alone_under_40": ages(x["alone"], 0, 40),
         "alone_40_64": ages(x["alone"], 40, 65),
@@ -416,6 +418,7 @@ def measure(pop: H.Population) -> dict[str, float]:
     out = _from_ways_of_living(ways_of_living(pop)) | _at_work(pop) | _taxed_shares(pop)
     out["households"] = float(pop.weight.sum())
     out["people_per_household"] = out["people"] / out["households"]
+    out["sharers"] = pop.total(pop.unrelated)
     out["pensioners"] = pop.total(pop.retired_a * 1.0 + pop.retired_b)
     out["owners"] = 100.0 * float(np.average(pop.owner, weights=pop.weight))
     pay = np.concatenate([pop.wage_a, pop.wage_b, pop.wage_children.ravel()])
@@ -446,11 +449,15 @@ def published(year: int) -> dict[str, float | None]:
             "under_20": 100 * everyone[:20].sum() / n,
             "aged_65": 100 * everyone[65:].sum() / n,
             "aged_75": 100 * everyone[75:].sum() / n,
+            "aged_80": 100 * everyone[80:].sum() / n,
+            "sharers": h["several_people_no_family"],
         }
     else:
         living = {k: np.asarray(v, float) for k, v in DATA[f"people_{y}_by_way_of_living"].items()}
         out |= _from_ways_of_living(living)
-        out["households"] = DATA[f"households_{y}_by_age"]["all"][-1]
+        households = DATA[f"households_{y}_by_age"]
+        out["households"] = households["all"][-1]
+        out["sharers"] = households["several_people_no_family"][-1]
         d1, d5, d9 = PAY[y]
         prices = 1.0 if year == END else MEAN_PAY_2015[1] / MEAN_PAY_2015[0]
         out |= {"median_pay": d5 * prices, "pay_d9_d5": d9 / d5, "pay_d5_d1": d5 / d1}
@@ -486,6 +493,7 @@ ITEMS: dict[str, Item] = {
     "under_20": Item("Aged under 20", True, "%"),
     "aged_65": Item("Aged 65 and over", True, "%"),
     "aged_75": Item("Aged 75 and over", True, "%"),
+    "aged_80": Item("Aged 80 and over", True, "%"),
     "alone": Item("People living alone", unit="million"),
     "alone_under_40": Item("- under 40", unit="million"),
     "alone_40_64": Item("- 40 to 64", unit="million"),
@@ -494,6 +502,7 @@ ITEMS: dict[str, Item] = {
     "couples_no_child": Item("Couples without a child at home", unit="million"),
     "couples_child": Item("Couples with a child at home", unit="million"),
     "single_parents": Item("Single parents", unit="million"),
+    "sharers": Item("Households of people who are not a family", unit="million"),
     "at_parents_20_24": Item("Living with their parents, 20-24", True, "%"),
     "at_parents_25_34": Item("Living with their parents, 25-34", True, "%"),
     "in_work": Item("People in work", unit="million"),
@@ -535,20 +544,46 @@ def run(pop: H.Population, variant: str, seed: int) -> tuple[H.Population, dict[
         return pop, flows
 
 
+def _leaving(k: float) -> dict[str, object]:
+    ages, chance = D._LEAVE_HOME
+    return {"_LEAVE_HOME": (ages, chance * k)}
+
+
+def _pairing_from_40(k: float) -> dict[str, object]:
+    ages, chance = D._PAIR_UP
+    return {
+        "_PAIR_UP": (ages, chance * np.where((np.array(ages) >= 40) & (np.array(ages) < 65), k, 1))
+    }
+
+
+# Not forecasts: the observed flows again with other yearly chances, to find where the errors come
+# from. The multiples were chosen by looking at 2023, so their success proves nothing.
+WHAT_IF: dict[str, dict[str, object]] = {
+    "leaving_home_x0.75": _leaving(0.75),
+    "leaving_home_x0.75_new_couples_from_40_x0.6": _leaving(0.75) | _pairing_from_40(0.6),
+}
+
+
 def _measure(pop: H.Population) -> dict[str, float]:
     with world_of_2015(VARIANTS[0]):
         return measure(pop)
 
 
-def simulate_draws(draws: int, variants: Sequence[str] = VARIANTS, **size: int) -> dict:
+def simulate_draws(
+    draws: int, variants: Sequence[str] = VARIANTS, what_if: Sequence[str] = (), **size: int
+) -> dict:
     """``start`` and each variant: {item: one value per draw}."""
-    out: dict = {"start": [], **{v: [] for v in variants}}
+    out: dict = {"start": [], **{v: [] for v in (*variants, *what_if)}}
     for seed in range(1, draws + 1):
         pop = start_population(seed, **size)
         out["start"].append(_measure(pop))
         for v in variants:
             end, flows = run(pop, v, seed)
             out[v].append(_measure(end) | flows)
+        for name in what_if:
+            with _swapped((D, WHAT_IF[name])):
+                end, flows = run(pop, "observed_flows", seed)
+            out[name].append(_measure(end) | flows)
     return {k: {i: np.array([r[i] for r in rows]) for i in rows[0]} for k, rows in out.items()}
 
 
@@ -589,6 +624,9 @@ def compare(results: dict) -> list[dict]:
                 "spread_of_one_draw": spread,
                 "against_no_change": _verdict(error, row["error_no_change"], noise),
             }
+            # Without the correction for the start: what the simulated population shows
+            raw = float(results[v][item].mean() - now[item])
+            row[v]["error_uncorrected"] = raw
             if row["error_trend"] is not None:
                 row[v]["against_trend"] = _verdict(error, row["error_trend"], noise)
         rows.append(row)
@@ -604,7 +642,7 @@ def _rounded(x):
 
 
 def report(draws: int) -> dict:
-    results = simulate_draws(draws)
+    results = simulate_draws(draws, what_if=tuple(WHAT_IF))
     share, shift, young = retired_share_2015()
     seen = {k: sum(DATA[k].values()) for k in ("births", "deaths")}
     return _rounded(
@@ -613,6 +651,14 @@ def report(draws: int) -> dict:
             "to": END,
             "draws": draws,
             "items": compare(results),
+            "what_if_error": {
+                name: {
+                    i: float(forecast(i, results["start"][i], results[name][i]).mean())
+                    - published(END)[i]
+                    for i in WHAT_IF_ITEMS
+                }
+                for name in ("observed_flows", *WHAT_IF)
+            },
             "flows_2015_2022": {
                 k: {"observed_whole_population": n}
                 | {v: float(results[v][k].mean()) for v in VARIANTS}
@@ -625,55 +671,126 @@ def report(draws: int) -> dict:
     )
 
 
-# --- the table of docs/BACKTEST.md ---------------------------------------------------------------------
+# --- the tables of docs/BACKTEST.md -----------------------------------------------------------------
+
+DOCS = Path(__file__).resolve().parents[3] / "docs"
+WHAT_IF_ITEMS = (
+    *("households", "alone", "alone_under_40", "alone_40_64", "couples_no_child"),
+    *("couples_child", "single_parents", "at_parents_20_24", "at_parents_25_34", "owners"),
+)
+_WORDS = {"better": "yes", "worse": "**no**", "same": "same"}
 
 
-def _show(x: float | None, row: dict, sign: bool = False) -> str:
+def _show(x: float | None, unit: str, sign: bool = False) -> str:
     if x is None:
         return "-"
-    if row["unit"] == "million":
-        x, digits = x / 1e6, 2
-    else:
-        digits = 0 if row["unit"] == "EUR" else 1 if row["unit"] == "%" else 2
-    text = f"{x:+,.{digits}f}" if sign else f"{x:,.{digits}f}"
-    return text
+    x = x / 1e6 if unit == "million" else x
+    digits = {"EUR": 0, "%": 1}.get(unit, 2)
+    return f"{x:{'+' if sign else ''},.{digits}f}"
 
 
-def markdown_table(data: dict, variant: str) -> str:
-    lines = [
-        "| | 2015 | Model, 2023 | Observed, 2023 | Error | One draw (±) | Error, no change |"
-        " Error, trend | Better than no change? | Better than trend? |",
-        "|---|---|---|---|---|---|---|---|---|---|",
-    ]
-    words = {"better": "yes", "worse": "**no**", "same": "same", None: "-"}
+def _label(item: str) -> str:
+    about = ITEMS[item]
+    return f"{about.label} ({about.unit})" if about.unit in ("million", "%") else about.label
+
+
+def _table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
+    lines = [head, ["---"] * len(head), *rows]
+    return "\n".join("| " + " | ".join(x) + " |" for x in lines)
+
+
+def variant_table(data: dict, variant: str) -> str:
+    head = ("", "2015", "Model 2023", "Observed 2023", "Error (± one draw)", "Error: no change")
+    rows = []
     for r in data["items"]:
-        v = r[variant]
-        unit = f" ({r['unit']})" if r["unit"] in ("million", "%") else ""
-        cells = [
-            r["label"] + unit,
-            _show(r["start"], r),
-            _show(v["model"], r),
-            _show(r["observed"], r),
-            _show(v["error"], r, True),
-            _show(v["spread_of_one_draw"], r),
-            _show(r["error_no_change"], r, True),
-            _show(r["error_trend"], r, True),
-            words[v["against_no_change"]],
-            words[v.get("against_trend")],
-        ]
-        lines.append("| " + " | ".join(cells) + " |")
-    return "\n".join(lines)
+        v, u = r[variant], r["unit"]
+        verdicts = [_WORDS[v[k]] if k in v else "-" for k in ("against_no_change", "against_trend")]
+        rows.append(
+            [
+                _label(r["item"]) + (" (set)" if r["fixed"] else ""),
+                *(_show(x, u) for x in (r["start"], v["model"], r["observed"])),
+                f"{_show(v['error'], u, True)} (± {_show(v['spread_of_one_draw'], u)})",
+                _show(r["error_no_change"], u, True),
+                _show(r["error_trend"], u, True),
+                " / ".join(verdicts),
+            ]
+        )
+    return _table((*head, "Error: trend", "Better than no change / trend?"), rows)
+
+
+def what_if_table(data: dict) -> str:
+    runs = data["what_if_error"]
+    rows = [
+        [_label(i), *(_show(x[i], ITEMS[i].unit, True) for x in runs.values())]
+        for i in WHAT_IF_ITEMS
+    ]
+    head = ("Error in 2023", "Rules as they are", "Leaving home x 0.75")
+    return _table((*head, "and new couples at 40-64 x 0.6"), rows)
+
+
+def start_table(data: dict) -> str:
+    """Items whose start value in the simulation is more than 2 % (or one point) from the
+    published one."""
+    rows = []
+    for r in data["items"]:
+        gap = r["start_in_model"] - r["start"]
+        if (
+            abs(gap) > (1.0 if r["unit"] == "%" else 0.02 * r["start"])
+            and r["item"] != "median_pay"
+        ):
+            u = r["unit"]
+            both = [_show(r[v]["error_uncorrected"], u, True) for v in VARIANTS]
+            rows.append(
+                [_label(r["item"]), _show(r["start"], u), _show(r["start_in_model"], u), *both]
+            )
+    head = ("", "Published 2015", "Simulated 2015", "Uncorrected error 2023, known in 2015")
+    return _table((*head, "same, observed flows"), rows)
+
+
+def score(data: dict, variant: str) -> str:
+    """How many items beat each naive forecast."""
+    items = [r for r in data["items"] if not r["fixed"]]
+    out = []
+    for k, name in (("against_no_change", "no change"), ("against_trend", "the trend")):
+        got = [r[variant][k] for r in items if k in r[variant]]
+        n = {w: got.count(w) for w in ("better", "same", "worse")}
+        out.append(
+            f"against {name}: better on {n['better']}, same on {n['same']}, worse on {n['worse']}"
+            f" of {len(got)}"
+        )
+    return "; ".join(out) + "."
+
+
+def tables(data: dict) -> dict[str, str]:
+    out = {v: f"{score(data, v).capitalize()}\n\n{variant_table(data, v)}" for v in VARIANTS}
+    return out | {"what_if": what_if_table(data), "start": start_table(data)}
+
+
+def fill(text: str, data: dict) -> str:
+    """Put the tables between their marks, ``<!-- table: NAME -->`` and ``<!-- end -->``."""
+    for name, table in tables(data).items():
+        mark = f"<!-- table: {name} -->"
+        before, rest = text.split(mark)
+        after = rest.split("<!-- end -->", 1)[1]
+        text = f"{before}{mark}\n{table}\n<!-- end -->{after}"
+    return text
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--draws", type=int, default=10)
-    parser.add_argument("--out", type=Path, default=Path("docs/backtest.json"))
+    parser.add_argument("--out", type=Path, default=DOCS / "backtest.json")
+    parser.add_argument("--tables-only", action="store_true")
     args = parser.parse_args()
-    data = report(args.draws)
-    args.out.write_text(json.dumps(data, indent=1) + "\n", "utf-8")
-    for v in VARIANTS:
-        print(f"\n{v}\n{markdown_table(data, v)}")
+    if not args.tables_only:
+        text = json.dumps(report(args.draws), indent=1)
+        args.out.write_text(text + "\n", "utf-8")
+    data = json.loads(args.out.read_text("utf-8"))
+    for name, table in tables(data).items():
+        print(f"\n{name}\n{table}")
+    doc = DOCS / "BACKTEST.md"
+    if args.out.resolve() == DOCS / "backtest.json" and doc.exists():
+        doc.write_text(fill(doc.read_text("utf-8"), data), "utf-8")
 
 
 if __name__ == "__main__":
