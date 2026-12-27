@@ -187,7 +187,7 @@ Le simulateur budgétaire `budget_fr_sim_test` porte sur les mêmes impôts. Il 
 | Réforme | PIB (%) | Solde primaire (points de PIB) | Écart |
 |---|---|---|---|
 | TVA, taux normal : +1 point | −0,12 / −0,12 | +0,13 / +0,13 | non |
-| CSG : +1 point | −0,49 / −0,50 | +0,28 / +0,30 | non |
+| CSG : +1 point | −0,49 / −0,50 | +0,29 / +0,30 | non |
 | Impôt sur le revenu : +10 % | −0,49 / −0,50 | +0,05 / +0,04 | non |
 | Impôt sur les sociétés : −5 points | +0,50 / +0,50 | −0,16 / −0,16 | non |
 | Impôt sur les sociétés : +5 points | −0,50 / −0,50 | +0,09 / +0,09 | non |
