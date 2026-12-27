@@ -19,6 +19,7 @@ import pytest
 from france_2040.adapters import PublishedTablesAdapter
 from france_2040.panel.generator import (
     _calibrate_capital_income,
+    _calibrate_rental_income,
     _split_real_estate_and_financial_wealth,
     build_synthetic_panel,
 )
@@ -85,6 +86,33 @@ def test_capital_income_calibration_rejects_bad_inputs():
         _calibrate_capital_income(
             np.zeros_like(base), other, w, total_eur=1e6, top_shares=(0.5, 0.32, 0.11)
         )
+    with pytest.raises(ValueError, match="positive total"):  # a NaN that is not the first share
+        _calibrate_capital_income(base, other, w, total_eur=1e6, top_shares=(0.5, np.nan, 0.11))
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -1.0])
+def test_calibrations_reject_bad_weights(bad):
+    rng = np.random.default_rng(0)
+    values, w = rng.lognormal(12.0, 1.5, 1_000), np.ones(1_000)
+    w[7] = bad
+    with pytest.raises(ValueError, match="weights must be finite"):
+        _calibrate_capital_income(values, values, w, total_eur=1e6, top_shares=(0.5, 0.32, 0.11))
+    with pytest.raises(ValueError, match="weights must be finite"):
+        _calibrate_rental_income(values, w, total_eur=1e6, top_mean_eur=2e3, top_share=0.01)
+    with pytest.raises(ValueError, match="weights must be finite"):
+        _ifi_taxable_bases(values, w, TARGETS)
+    with pytest.raises(ValueError, match="same shape"):
+        _ifi_taxable_bases(values, w[:-1], TARGETS)
+
+
+def test_ifi_calibration_rejects_undefined_targets_and_values():
+    values, w = np.full(1_000, 2e6), np.full(1_000, 1_000.0)
+    broken = {**TARGETS, f"ifi_moyen_{_IFI_BRACKETS[1][-1]}_eur": float("nan")}
+    with pytest.raises(ValueError, match="positive and finite"):
+        _ifi_taxable_bases(values, w, broken)
+    values[3] = np.nan
+    with pytest.raises(ValueError, match="property values must be finite"):
+        _ifi_taxable_bases(values, w, TARGETS)
 
 
 @pytest.mark.parametrize(

@@ -11,7 +11,7 @@ from france_2040.adapters import PublishedTablesAdapter
 from france_2040.config import MIN_CELL_RECORDS
 from france_2040.macro.rgdu_cost import rgdu_design
 from france_2040.macro.tax_financing import params_for
-from france_2040.panel.generator import SyntheticPanel
+from france_2040.panel.generator import SyntheticPanel, check_weights
 from france_2040.parameters import (
     EMPLOYER_SSC_WAGE_PASS_THROUGH,
     EMPLOYER_SSC_WAGE_PASS_THROUGH_OPTIONS,
@@ -152,8 +152,12 @@ def _ifi_taxable_bases(
     n_payers = float(targets["foyers_ifi"])
     shares = np.array([targets[f"ifi_part_foyers_{k}"] for *_, k in _IFI_BRACKETS])
     mean_tax = [float(targets[f"ifi_moyen_{k}_eur"]) for *_, k in _IFI_BRACKETS]
-    if not (n_payers > 0.0 and np.all(shares > 0.0) and min(mean_tax) > 0.0):
-        raise ValueError("IFI targets must be positive")
+    # Written so that a NaN is refused too
+    if not all(0.0 < x < np.inf for x in (n_payers, *shares, *mean_tax)):
+        raise ValueError("IFI targets must be positive and finite")
+    check_weights(weights, property_rank_value)
+    if not np.all(np.isfinite(property_rank_value)):
+        raise ValueError("property values must be finite")
     shares = shares / shares.sum()
     value = np.maximum(np.asarray(property_rank_value, dtype=np.float64), 0.0)
     if float(np.sum(weights[value > 0.0])) < n_payers:

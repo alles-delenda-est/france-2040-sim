@@ -148,6 +148,14 @@ class SyntheticPanel:
 MAX_HOUSEHOLD_PENSION_EUR: float = 200_000.0
 
 
+def check_weights(weights: np.ndarray, values: np.ndarray) -> None:
+    """Refuse household weights that would silently distort a calibration."""
+    if weights.shape != values.shape:
+        raise ValueError("weights must have the same shape as the values")
+    if not (np.all(np.isfinite(weights)) and np.all(weights >= 0.0) and np.sum(weights) > 0.0):
+        raise ValueError("weights must be finite and non-negative, with a positive total")
+
+
 def _calibrate_rental_income(
     wealth: np.ndarray,
     weights: np.ndarray,
@@ -160,12 +168,9 @@ def _calibrate_rental_income(
     ``total_eur`` and the wealthiest ``top_share`` of households average ``top_mean_eur``."""
     if total_eur <= 0.0 or top_mean_eur <= 0.0 or not 0.0 < top_share < 1.0:
         raise ValueError("rental income targets must be positive and top_share in (0, 1)")
-    if not (
-        np.all(np.isfinite(wealth))
-        and np.all(np.isfinite(weights))
-        and float(np.sum(weights)) > 0.0
-    ):
-        raise ValueError("wealth and weights must be finite with positive total weight")
+    check_weights(weights, wealth)
+    if not np.all(np.isfinite(wealth)):
+        raise ValueError("wealth must be finite")
     w_pos = np.maximum(wealth, 0.0)
     if not np.any(w_pos > 0.0):
         raise ValueError("rental income calibration requires positive wealth")
@@ -213,8 +218,10 @@ def _calibrate_capital_income(
     ordering inside a group is kept. Groups depend on the result, so the scaling is iterated
     until group membership stops changing."""
     shares = (*top_shares, 1.0 - math.fsum(top_shares))
-    if not (np.isfinite(total_eur) and total_eur > 0.0) or min(shares) <= 1e-9:
+    # Written so that a NaN is refused too
+    if not (0.0 < total_eur < math.inf and all(s > 1e-9 for s in shares)):
         raise ValueError("capital income needs a positive total and shares summing below 1")
+    check_weights(weights, base)
     if not (np.all(np.isfinite(base)) and np.all(base >= 0.0)):
         raise ValueError("capital income base must be finite and non-negative")
     if not np.all(np.isfinite(other_income)):
