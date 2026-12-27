@@ -401,7 +401,8 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
     # skill; others work a few weeks
     kids, draw = pop.children, _child_draw(pop)
     kids_job = employment_rate(kids, np.zeros_like(kids))
-    kids_job = kids_job + np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0)
+    fewer = np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0)
+    kids_job = np.maximum(kids_job + fewer, 0.0)
     kids_work = (kids >= 18) & (draw < kids_job + part_year_rate(kids))
     kids_pay = np.where(draw < kids_job, CHILD_PAY, STUDENT_JOB_PAY)
     kids_wage = kids_work * kids_pay * np.exp(0.25 * pop.skill_a)[:, None]
