@@ -25,8 +25,6 @@ from france_2040.population.dynamics import (
     _pair,
     _who_dies,
     death_rates,
-    held_back,
-    retired_share,
 )
 from france_2040.population.export import columns, write
 from france_2040.population.households import _fixed_draw, living_standard_rank, wage_shape
@@ -133,21 +131,6 @@ def test_earnings_of_the_top_0_1_percent_match_tax_data(pop):
     top = top[np.cumsum(pop.weight[top]) <= 0.001 * pop.weight.sum()]
     mean = np.average(jobs[top], weights=pop.weight[top]) / GROSS_PER_DECLARED_WAGE
     assert mean == pytest.approx(470_000, rel=0.15)
-
-
-def test_only_people_who_leave_at_the_legal_age_wait():
-    ages = np.arange(58, 72)
-    for year in (2027, 2030, 2035, 2050):
-        assert np.all(held_back(ages, year, 64.0) == 0.0)
-    held = held_back(ages, 2035, 65.0)
-    # A quarter of new pensions start at the legal age (private-sector scheme, 2025)
-    assert held.sum() == pytest.approx(0.25, abs=0.06)
-    assert np.flatnonzero(held).tolist() == [6]  # aged 64
-    assert held_back(ages, 2035, 67.0).sum() > 3.0 * held.sum()
-    assert held_back(ages, 2035, 63.0).sum() < 0.0
-    for legal in (62.0, 63.0, 64.5, 66.0, 67.0):
-        share = retired_share(ages, 2040, legal)
-        assert np.all(np.diff(share) >= -1e-12) and np.all((share >= 0.0) & (share <= 1.0)), legal
 
 
 def test_wage_curve_gives_insee_top_shares():

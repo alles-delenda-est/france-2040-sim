@@ -106,6 +106,9 @@ class Population:
     owner: np.ndarray
     social_tenant: np.ndarray
     zone: np.ndarray  # housing-benefit zone, 1 to 3
+    # Place, 0 to 1, in the order in which a generation completes its career (``retirement``)
+    career_a: np.ndarray
+    career_b: np.ndarray
 
     @property
     def n(self) -> int:
@@ -374,14 +377,18 @@ PENSION_SIGMA = 0.48
 
 
 def new_pension(
-    woman: np.ndarray, skill: np.ndarray, luck: np.ndarray, mean_eur: float
+    woman: np.ndarray,
+    skill: np.ndarray,
+    luck: np.ndarray,
+    mean_eur: float,
+    sigma: np.ndarray | float = PENSION_SIGMA,
 ) -> np.ndarray:
-    """Yearly pension of a person with a full career behind them (``mean_eur``: both sexes)."""
+    """Yearly pension, before what depends on the career (``mean_eur``: both sexes)."""
     ratio = T.PENSION_WOMEN_TO_MEN
     men = mean_eur / (0.47 + 0.53 * ratio)  # women: 53 % of pensioners
     mean = np.where(woman, ratio * men, men)
     z = 0.8 * skill + 0.6 * luck
-    return mean * np.exp(PENSION_SIGMA * z - PENSION_SIGMA**2 / 2.0)
+    return mean * np.exp(sigma * z - sigma**2 / 2.0)
 
 
 def pension_mean_eur() -> float:
@@ -478,6 +485,12 @@ def _fixed_draw(pop: Population, side: str, use: int) -> np.ndarray:
     ``use``: two decisions read from the same number would go together."""
     seed = np.abs(getattr(pop, f"luck_{side}") * 9.71 + getattr(pop, f"work_{side}") * 5.3)
     return np.mod(seed * 78.233 * (1.0 + 0.6180339887 * use) + 0.37 * use, 1.0)
+
+
+def career_draw(pop: Population, side: str) -> np.ndarray:
+    """Place in the order in which a generation completes its career, unrelated to pay: the pensions
+    of each route show little difference in pay once years are allowed for (``retirement``)."""
+    return _fixed_draw(pop, side, 11)
 
 
 def _child_draw(pop: Population) -> np.ndarray:
@@ -758,6 +771,8 @@ def build_population(
         owner=np.zeros(n, dtype=bool),
         social_tenant=np.zeros(n, dtype=bool),
         zone=rng.choice([1, 2, 3], size=n, p=[0.25, 0.50, 0.25]),
+        career_a=zeros,
+        career_b=zeros,
     )
     set_work(
         pop,
@@ -778,7 +793,12 @@ def build_population(
     pop.pension_a = pop.pension_a + np.where(pop.widowed, SURVIVOR_PENSION_EUR, 0.0)
     _set_wealth(pop, wealth_score, adapter, rng)
     rows, weight = restratify(pop.income, pop.weight, sort_key(pop), rng, strata, force=True)
-    return pop.take(rows, weight)
+    pop = pop.take(rows, weight)
+    # Last, and without a random draw: the exported base year does not depend on it
+    from .retirement import start_careers
+
+    start_careers(pop)
+    return pop
 
 
 def _unmarried_share(age: np.ndarray) -> np.ndarray:
