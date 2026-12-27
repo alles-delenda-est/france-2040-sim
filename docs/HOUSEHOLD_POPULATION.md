@@ -53,7 +53,7 @@ far too low.
   in a couple); women hardly differ (Insee, 2020 and 2022). Adults over 25 who live with their parents work
   less than people living alone: how much less is assumed.
 - **Retired people over 65** work at Insee's rate (11 % at 65-69).
-- **Still assumed:** 40 % of jobseekers do not work at all in the calendar year (23 % have been looking for a year
+- **Still assumed,** accepted as provisional by Patrick on 27 December 2026: 40 % of jobseekers do not work at all in the calendar year (23 % have been looking for a year
   or more, Insee 2024); the share of the young who only work a few weeks; who among them receives unemployment benefit.
 
 ## Use by policyengine-fr
