@@ -343,15 +343,21 @@
   },
   {
     "date": "2026-12-25",
-    "sujet": "Panel de ménages : capital, loyers, IFI et patrimoine (à confirmer)",
-    "choix": "Revenus du capital calés sur 80 Md€ (base PFU, 50 % aux 0,1 %), loyers passés au régime réel (30 Md€ nets), IFI calé par tranche (186 094 foyers, 2 159 M€) et patrimoine séparé entre immobilier et financier (asymptote immobilière 20 %).",
-    "raison": "Le panel portait 266 Md€ de revenus du capital et ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total. Les plus grandes fortunes étant surtout financières, la taxe sur le sol leur prend moins qu'affiché avant : les 0,1 % les plus aisés perdent 1,1 % de leur revenu avec le paquet complet, au lieu de 3,9 %, et gagnent 0,1 % avec « Choc d'offre », surtout parce que l'IFI y est supprimé.",
+    "sujet": "Panel de ménages : loyers, IFI et patrimoine (à confirmer)",
+    "choix": "Loyers passés au régime réel (30 Md€ nets), IFI calé par tranche (186 094 foyers, 2 159 M€) et patrimoine séparé entre immobilier et financier (asymptote immobilière 20 %).",
+    "raison": "Le panel portait ~78 000 redevables IFI trop riches ; le foncier suivait à tort le patrimoine total. Les plus grandes fortunes étant surtout financières, la taxe sur le sol leur prend moins qu'affiché avant : les 0,1 % les plus aisés perdent 0,9 % de leur revenu avec le paquet complet, au lieu de 3,9 %, et gagnent 0,1 % avec « Choc d'offre », surtout parce que l'IFI y est supprimé.",
     "doc": "METHODOLOGIE.md",
     "parametres": {
       "ifi_rendement_cible": 2159.0,
-      "revenus_capital_total": 80.0,
-      "revenus_capital_part_top_0_1": 0.5,
       "part_immobilier_haut_patrimoine": 0.2
     }
+  },
+  {
+    "date": "2026-12-27",
+    "sujet": "Panel de ménages : revenus du capital",
+    "choix": "68 Md€ de revenus du capital soumis au prélèvement forfaitaire (fourchette 61 à 81), dont la moitié pour les 0,1 % de ménages aux plus hauts revenus.",
+    "raison": "Les déclarations donnent 61 Md€ en 2023 et 81 en 2024, année où des dividendes ont été versés en avance ; l'impôt payé en 2025 correspond à environ 66. Nous visons une année ordinaire. La valeur précédente, 80, était le niveau de 2024. Le panel portait 266 Md€ avant la revue de décembre. Les 0,1 % ont payé 55 % de cet impôt en 2024 et 44 % en 2025. Seul le tableau des ménages change : avec le paquet complet, les 0,1 % les plus aisés perdent 0,9 % de leur revenu, au lieu de 1,1 %. Dans la vue « long terme », ils gagnent 0,1 %.",
+    "doc": "METHODOLOGIE.md",
+    "parametres": { "revenus_capital_total": 68.0, "revenus_capital_part_top_0_1": 0.5 }
   }
 ]

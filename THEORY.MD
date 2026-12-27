@@ -106,7 +106,7 @@ too small.
 - **Name a scenario for what it assumes.** The "prudent floor" removed every gain; once it also counted
   every cost, calling it prudent misled readers. It is now the very pessimistic case.
 - **Calibrate a tax to its payers and brackets, not just its total (2026-12-22).** The panel's capital
-  income was 3x too high (266 vs ~80 bn PFU base) yet concentrated only 14 % in the top 0.1 %; its IFI
+  income was 4x too high (266 vs ~68 bn PFU base) yet concentrated only 14 % in the top 0.1 %; its IFI
   hit 2.2 bn with 78,000 payers instead of 186,000, so the top 0.1 % by income paid 62 % instead of
   ~23 %. Ranking deciles on Insee-concept disposable income (before property/wealth taxes) also kept
   asset-rich, cash-poor households out of D1.
