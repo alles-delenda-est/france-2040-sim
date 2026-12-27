@@ -24,6 +24,7 @@ from france_2040.panel.generator import (
 )
 
 from . import tables as T
+from . import work_path as W
 from .strata import DEFAULT_STRATA, IncomeStratum, check_strata, rank, restratify
 
 MAX_CHILDREN = 5
@@ -397,9 +398,39 @@ def pension_mean_eur() -> float:
     return (T.PENSIONS_DESCRIBED_MD * 1e9 - survivors) / T.PENSIONERS_DESCRIBED
 
 
-def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: float | None) -> None:
+def _retired_at_work(
+    pop: Population, share_not_retired: np.ndarray, target: np.ndarray, side: str
+) -> np.ndarray:
+    """Chance that a retired person of 65 or over works. Insee's rate is that of all people of the
+    age: what those not yet retired already make of it is taken off, by five-year age group."""
+    age = np.concatenate([pop.age_a, pop.age_b])
+    free = np.concatenate([~pop.retired_a.astype(bool), ~pop.retired_b.astype(bool)])
+    w = np.concatenate([pop.weight, pop.weight])
+    out = np.zeros(pop.n)
+    own = getattr(pop, f"age_{side}")
+    for lo, hi in ((65, 70), (70, 200)):
+        m, mine = (age >= lo) & (age < hi), (own >= lo) & (own < hi)
+        if m.any() and mine.any():
+            still = np.average(free[m], weights=w[m])
+            rest = target[mine] - still * share_not_retired[mine]
+            out[mine] = np.maximum(rest, 0.0) / max(1.0 - still, 1e-9)
+    return out
+
+
+def set_work(
+    pop: Population,
+    *,
+    wage_bill_eur: float | None,
+    mean_wage_eur: float | None,
+    path: str | None = None,
+) -> None:
     """Who works, who looks for a job and for how much, in place. Give the wage bill (base year)
-    or the mean wage per job (later years)."""
+    or the mean wage per job (later years). ``path``: how rates by age move after the base year
+    (``work_path``); without it, those of the base year."""
+    looking, old_ratio = 1.0, 1.0
+    if path is not None:
+        looking = W.jobseekers_ratio(pop.year, path)
+        old_ratio = W.old_workers_ratio(pop.year)
     sides = []
     minors = _pay_group(pop)
     parent = ~pop.has_partner & (_family_cell(pop) >= 0)
@@ -410,6 +441,9 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         # From 60, rates among people not yet retired: a later retirement age means more work
         job = np.where(age < 60, employment_rate(age, woman), JOB_RATE_NOT_RETIRED_60_PLUS)
         look = np.where(age < 60, jobless_rate(age), JOBLESS_RATE_NOT_RETIRED_60_PLUS)
+        job, look = job + (1.0 - looking) * look, looking * look
+        if path is not None:
+            job = job + W.labour_force_change(pop.year, age, woman)
         # The partner of a single parent does not exist: ``free`` is false for them
         shift, ratio = family_work(pop, age, woman, exists)
         job = np.clip(job + shift, 0.0, 0.99)
@@ -424,7 +458,8 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         first = np.maximum(job + more - more / (1.0 - share), 0.0)
         part = free & (u >= first) & (u < job + look + part_year_rate(age)) & ~idle
         # From 65, Insee's employment rate is that of all people, most of them retired
-        after = exists & ~free & (age >= 65) & (u < employment_rate(age, woman))
+        after = exists & ~free & (age >= 65)
+        after &= u < _retired_at_work(pop, job, old_ratio * employment_rate(age, woman), s)
         works = (free & (u < job)) | part | after
         # Months worked: 1 to 11 around the average share
         spread = np.minimum(share, 1.0 - share) * (2.0 * _fixed_draw(pop, s, 3) - 1.0)
@@ -459,6 +494,7 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
     # skill; others work a few weeks
     kids, draw = pop.children, _child_draw(pop)
     kids_job = employment_rate(kids, np.zeros_like(kids))
+    kids_job = kids_job + (1.0 - looking) * jobless_rate(kids)
     fewer = np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0)
     kids_job = np.maximum(kids_job + fewer, 0.0)
     kids_work = (kids >= 18) & (draw < kids_job + part_year_rate(kids))
