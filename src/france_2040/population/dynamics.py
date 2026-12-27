@@ -128,7 +128,7 @@ def _who_dies(pop: Population, rng: np.random.Generator) -> tuple[np.ndarray, ..
 
 _SIDE_FIELDS = (
     *("woman", "age", "skill", "work", "luck", "retired"),
-    *("wage", "pension", "jobless"),
+    *("wage", "pension", "jobless", "months"),
 )
 
 
@@ -141,7 +141,7 @@ def _partner_to_reference(pop: Population, rows: np.ndarray) -> None:
 
 def _remove_partner(pop: Population, rows: np.ndarray) -> None:
     pop.age_b[rows] = NONE
-    for f in ("wage", "pension", "jobless"):
+    for f in ("wage", "pension", "jobless", "months"):
         getattr(pop, f"{f}_b")[rows] = 0.0
     pop.retired_b[rows] = False
     pop.unmarried[rows] = pop.unrelated[rows] = False

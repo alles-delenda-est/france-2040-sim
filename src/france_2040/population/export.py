@@ -41,7 +41,7 @@ def columns(pop: Population, seed: int = SEED) -> dict[str, np.ndarray]:
         out[f"age_{s}"] = getattr(pop, f"age_{s}")
         out[f"woman_{s}"] = flag(getattr(pop, f"woman_{s}"))
         out[f"retired_{s}"] = flag(getattr(pop, f"retired_{s}"))
-        for name in ("wage", "pension", "jobless"):
+        for name in ("wage", "pension", "jobless", "months"):
             out[f"{name}_{s}"] = euros(getattr(pop, f"{name}_{s}"))
     for j in range(MAX_CHILDREN):
         out[f"child_age_{j + 1}"] = pop.children[:, j]
