@@ -1,0 +1,139 @@
+"""Yearly chances of leaving one's parents, forming a couple, separating and sharing a home.
+
+Separations come from Insee's panel. The other chances are calculated from two censuses, 2010 and 2015: people
+aged 20-24 in 2010 are those aged 25-29 in 2015, so the change in where they live gives the
+yearly chances. Nothing here looks at a later year: 2023 and Insee's projections are tests
+(docs/HOUSEHOLD_POPULATION.md).
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+import numpy as np
+
+from . import tables as T
+
+# Share of people in a couple who separate in the year, by age (Insee Flash Île-de-France n° 102, 2025,
+# complementary figure 1: panel 2014-2020, Île-de-France, 2.7 % overall). For France as a whole:
+# 425,000 separations a year in 2011-2014 (Costemalle, Insee, France portrait social 2017), 2.6 %.
+SEPARATE = ((18, 30, 40, 50, 60, 75), np.array([0.083, 0.038, 0.028, 0.025, 0.014, 0.010]))
+# Couples with a child under 18 against others of the same age. Set so that half of separations are
+# theirs, as published: 44 % of separations of unmarried couples, 68 % of divorces, 41 % of civil unions
+# ended, that is 51 % in all, 2011-2014 (Costemalle, 2017, figure 8; the total is our calculation)
+SEPARATE_WITH_MINORS = 1.6
+# People who share a home without being a couple stop doing so this many times as often. Assumed.
+STOP_SHARING = 6.0
+# Single parents who form a couple in the first, second, third and fourth year after separating: 18, 10, 7 and 5 % of
+# the initial number (Insee, France portrait social 2019, dossier 1, figure 5)
+PARENTS_AGAIN = (0.18, 0.10, 0.07, 0.05)
+
+# Of the adults that the census finds living with others outside a family, those in a household without
+# any family (2023: 535,000 households of two or more in table MEN5, 1.6 million adults in MEN7). The others
+# are hosted by a family and are not described
+SHARERS_DESCRIBED = 0.67
+
+LEAVE_AGES = (18, 20, 25, 30, 35, 45)
+UNION_AGES = (18, 25, 30, 35, 40, 50, 60)
+SHARE_AGES = (18, 25, 40, 65)
+_FIRST, _LAST = 10, 69
+_AGES = np.arange(_FIRST, _LAST + 1)
+
+
+def _group(age: np.ndarray, starts: tuple[int, ...]) -> np.ndarray:
+    return np.clip(np.searchsorted(starts, age, side="right") - 1, 0, len(starts) - 1)
+
+
+def _shares(year: int) -> np.ndarray:
+    """Child, in a couple, alone or single parent, with others: shares by five-year age group from 15."""
+    x = {k: np.asarray(v, dtype=float) for k, v in T.INSEE[f"people_{year}_by_place"].items()}
+    y = np.stack([x["child"], x["couple"], x["alone"] + x["single_parent"], x["other"]])
+    return y / y.sum(axis=0)
+
+
+# At 15 to 17, nearly everyone lives with a parent: child, in a couple, alone, with others. Assumed; the
+# census groups them with those of 18 and 19, who are often students living on their own
+_UNDER_18 = np.array([0.965, 0.0, 0.010, 0.025])
+
+
+def _by_single_age(shares: np.ndarray) -> np.ndarray:
+    """A curve by single year of age, with the same mean as the census in each group."""
+    middle = np.array([17.0, 18.5, *range(22, 72, 5)])
+    nodes, goal = shares[:, :11].copy(), shares[:, :11]
+    for _ in range(300):
+        x = np.stack(
+            [np.interp(_AGES, middle, [u, *n]) for u, n in zip(_UNDER_18, nodes, strict=True)]
+        )
+        nodes += 0.5 * (goal - x.reshape(4, 12, 5).mean(axis=2)[:, 1:])
+    x = np.clip(x, 0.0, 1.0)
+    return x / x.sum(axis=0)
+
+
+def _widowed(age: np.ndarray) -> np.ndarray:
+    """Chance of losing one's partner: mean of a man two years older and a woman two years younger."""
+    women = np.asarray(T.INSEE["deaths_per_100000_women"]["2026"]) / 1e5
+    men = np.asarray(T.INSEE["deaths_per_100000_men"]["2026"]) / 1e5
+    return 0.5 * (men[age + 2] + women[age - 2])
+
+
+def _five_years(rates: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """Shares five years later of people who are 10 to 64 at the start, by five-year group."""
+    leave, union, share = np.split(rates, np.cumsum([len(LEAVE_AGES), len(UNION_AGES)]))
+    child, couple, single, other = x[:, : _LAST + 1 - 5 - _FIRST]
+    age = _AGES[: child.size]
+    for _ in range(5):
+        age = age + 1
+        adult = age >= 18
+        gone = child * leave[_group(age, LEAVE_AGES)] * adult
+        apart = SEPARATE[1][_group(age, SEPARATE[0])]
+        lost = couple * np.minimum(apart + _widowed(age), 1.0) * adult
+        stop = other * np.minimum(STOP_SHARING * apart, 0.9) * adult
+        free = single + gone + lost + stop
+        new_couple = free * union[_group(age, UNION_AGES)] * adult
+        new_share = (free - new_couple) * share[_group(age, SHARE_AGES)] * adult
+        child, couple = child - gone, couple - lost + new_couple
+        other, single = other - stop + new_share, free - new_couple - new_share
+    return np.stack([child, couple, single, other]).reshape(4, -1, 5).mean(axis=2)
+
+
+@lru_cache(maxsize=1)
+def yearly_chances() -> dict[str, np.ndarray]:
+    """``leave``, ``union`` and ``share`` by age group: the chances that turn the census of 2010 into
+    that of 2015, closest in the least-squares sense (17 chances, 33 figures)."""
+    x, goal = _by_single_age(_shares(2010)), _shares(2015)[:, :11]
+    sizes = [len(LEAVE_AGES), len(UNION_AGES), len(SHARE_AGES)]
+    z = np.log(np.repeat([0.15, 0.12, 0.03], sizes))
+
+    def gap(z: np.ndarray) -> np.ndarray:
+        # Weak pull towards the neighbouring age group, for groups that the data hardly tell apart
+        smooth = np.concatenate([np.diff(p) for p in np.split(z, np.cumsum(sizes)[:-1])])
+        miss = (_five_years(np.exp(z), x) - goal)[[0, 1, 3]].ravel()
+        return np.concatenate([miss, 2e-3 * smooth])
+
+    damping, g = 1e-3, gap(z)
+    for _ in range(60):
+        jac = np.stack([(gap(z + 1e-5 * e) - g) / 1e-5 for e in np.eye(z.size)], axis=1)
+        step = np.linalg.solve(jac.T @ jac + damping * np.eye(z.size), jac.T @ g)
+        trial = np.clip(z - np.clip(step, -0.3, 0.3), np.log(5e-4), np.log(0.6))
+        after = gap(trial)
+        if after @ after < g @ g:
+            z, g, damping = trial, after, damping / 3.0
+        else:
+            damping *= 5.0
+    return dict(zip(("leave", "union", "share"), np.split(np.exp(z), np.cumsum(sizes)[:-1])))
+
+
+@lru_cache(maxsize=1)
+def parents_less_often() -> float:
+    """Chance that a single parent forms a couple, relative to all people without a partner.
+
+    Of 100 parents, 18, 10, 7 and 5 do so in the first four years. The yearly chance among those left
+    falls as a power of time; it is extended to twelve years, the time a child stays, and averaged."""
+    years = np.arange(1.0, 13.0)
+    left = 100.0 - np.concatenate([[0.0], np.cumsum(PARENTS_AGAIN[:-1])]) * 100.0
+    chance = np.array(PARENTS_AGAIN) * 100.0 / left
+    slope, level = np.polyfit(np.log(years[:4]), np.log(chance), 1)
+    chance = np.exp(level + slope * np.log(years))
+    stay = np.cumprod(np.concatenate([[1.0], 1.0 - chance[:-1]]))
+    everyone = yearly_chances()["union"][_group(np.arange(30, 50), UNION_AGES)].mean()
+    return float(min(np.sum(stay * chance) / stay.sum() / everyone, 1.0))

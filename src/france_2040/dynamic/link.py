@@ -103,7 +103,8 @@ class Growth:
     pay_behind: float  # productivity gains that pay has not caught up with yet
     jobs_unemployed: float  # to people on benefit or working part of the year
     jobs_inactive: float
-    # Share of these jobs whose saved benefits the accounts do not count (unemployment insurance)
+    # Jobs from unemployment insurance reform, millions, included above: the accounts do not count
+    # the benefits they save
     uncounted_jobs: float
 
 
@@ -238,7 +239,7 @@ class Scenario:
             ),
             jobs_unemployed=per_pct * unemployed + through_jobs * workers / 100.0,
             jobs_inactive=per_pct * (sum(jobs.values()) - unemployed),
-            uncounted_jobs=sum(jobs[k] for k in _JOBS) / max(sum(jobs.values()), 1e-9),
+            uncounted_jobs=per_pct * sum(jobs[k] for k in _JOBS),
         )
 
     def package(self, year: Year) -> Package:
@@ -338,9 +339,10 @@ def mix(e: Effects, g: Growth, p_later: float = 1.0) -> Mixed:
         "growth": year.total(growth) + PROFIT_TAX_RATE * pay_mass * g.pay_behind / 100.0,
         "contributions_cut": pay_taxes + PROFIT_TAX_RATE * kept,
         "later_retirement": age_taxes - BENEFIT_TAX_RETURN_SHARE * year.total(d_age["pensions"]),
-        "unemployment_benefit": -g.uncounted_jobs
-        * (1.0 - BENEFIT_TAX_RETURN_SHARE)
-        * year.total(chance * change(e.one_more_job, "unemployment")),
+        "unemployment_benefit": -(1.0 - BENEFIT_TAX_RETURN_SHARE)
+        * year.total(
+            _spread(g.uncounted_jobs, e.jobs_unemployed, w) * change(e.one_more_job, "unemployment")
+        ),
     }
     return Mixed(
         d_pay=step * change(e.pay_up, "income"),
