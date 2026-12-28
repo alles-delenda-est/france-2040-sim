@@ -6,17 +6,7 @@ import { fmt } from '../../format.js'
 import DocLink from '../DocLink.jsx'
 import { PlainTable } from './DataTable.jsx'
 import DataSection, { Part } from './Frame.jsx'
-import { COLORS, DYNAMIC, eur, eurChange, hidden, pct, TOP_IDS, useDataFile } from './data.js'
-
-const FILE = ['no_reform.json', (d) => Array.isArray(d?.efforts) && Boolean(d?.crisis)]
-
-/** Mean change over the ten tenths, which have the same number of people. */
-const meanChange = (run, year) => {
-  const tenths = (run?.households?.[year]?.by_tenth ?? []).filter((r) => !TOP_IDS.includes(r.id))
-  if (tenths.length !== 10 || tenths.some(hidden)) return null
-  const [before, after] = ['income_ref', 'income'].map((k) => tenths.reduce((sum, r) => sum + r[k], 0) / 10)
-  return { eur: after - before, pct: 100 * (after / before - 1) }
-}
+import { COLORS, DYNAMIC, eur, eurChange, NO_REFORM, pct, useDataFile } from './data.js'
 
 const debtLevel = (v) => (typeof v === 'number' ? `${fmt(v, 0)}\u00a0%` : 'restructurée')
 const points = (v) => `${fmt(v)} point${v >= 2 ? 's' : ''}`
@@ -137,7 +127,7 @@ function Results({ data, dynamic, scenarios, presetId }) {
     .map((s) => ({
       ...s,
       effort: data.packages_pct_gdp[s.id],
-      change: meanChange(dynamic?.scenarios?.[s.id]?.bands?.central, year),
+      result: dynamic?.scenarios?.[s.id]?.bands?.central?.households?.[year],
       stop: dynamic?.scenarios?.[s.id]?.bands?.central?.restructuring_year,
     }))
   const most = Math.max(...data.efforts.map((e) => e.pct_gdp), ...packages.map((p) => p.effort))
@@ -187,9 +177,11 @@ function Results({ data, dynamic, scenarios, presetId }) {
               color={COLORS.reform}
               chosen={p.id === presetId}
             >
-              {p.change
-                ? `Niveau de vie moyen : ${eurChange(p.change.eur)} par an (${pct(p.change.pct)}) par rapport à la France sans réforme.`
-                : 'Effet sur le niveau de vie moyen : pas encore calculé.'}
+              {typeof p.result?.mean_change_household_eur === 'number'
+                ? `Revenu des ménages : ${eurChange(p.result.mean_change_household_eur)} par an et par ménage en moyenne.`
+                : 'Effet sur le revenu des ménages : pas encore calculé.'}
+              {p.result?.effort?.services_md >= 0.5 &&
+                ` En plus, ${fmt(p.result.effort.services_md, 0)} Md€ de moins pour les services publics.`}
               {p.stop && ` La dette serait tout de même restructurée vers ${p.stop}.`}
             </EffortRow>
           ))}
@@ -217,10 +209,10 @@ function Results({ data, dynamic, scenarios, presetId }) {
           faites en entier, aucune récession) et compte aussi les recettes tirées de la croissance. L&apos;« effort propre » du tableau ne les compte pas.
         </p>
         <p className="hh-note">
-          <strong>Les deux montants en euros ne se comparent pas directement.</strong> Le premier répartit tout
-          l&apos;effort entre les ménages. Le second mesure ce que les ménages perdent ou gagnent dans le calcul :
-          il tient compte des emplois et des salaires en plus, et de la taille de chaque ménage. Il ne compte pas les
-          services publics réduits.
+          <strong>Pour comparer les euros.</strong> Tous sont par an et par ménage. Mais l&apos;effort ordonné fait tout
+          payer aux ménages, sans compter d&apos;effet durable sur l&apos;emploi ou les salaires. Le chiffre des paquets compte
+          les emplois et les salaires en plus, et laisse à part les services publics réduits. Il est aussi au niveau de
+          revenu de {year}, l&apos;autre à celui de 2026.
         </p>
         <ul className="hh-limits">
           <li>L&apos;effort ordonné ne dit pas quels impôts monter ni quelles dépenses baisser : c&apos;est un choix politique.</li>
@@ -240,7 +232,7 @@ function Results({ data, dynamic, scenarios, presetId }) {
 export default function WithoutReformSection(props) {
   const dynamic = useDataFile(...DYNAMIC)
   return (
-    <DataSection id="sans-reforme" title="Et sans réforme ?" file={useDataFile(...FILE)} choice={props.presetId}>
+    <DataSection id="sans-reforme" title="Et sans réforme ?" file={useDataFile(...NO_REFORM)} choice={props.presetId}>
       {(data) => <Results data={data} dynamic={dynamic.data} {...props} />}
     </DataSection>
   )

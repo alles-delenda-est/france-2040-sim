@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { signed } from '../../format.js'
 import ChangeBars from './ChangeBars.jsx'
 import DataTable from './DataTable.jsx'
+import EffortBars from './EffortBars.jsx'
 import {
   bandRange,
   changeExtent,
@@ -215,6 +216,7 @@ export default function IncomePanel({ scenario, result, year, isReference, stude
           ...precisionColumns(rows, draws),
         ]}
       />
+      <EffortBars effort={result.effort} year={year} />
     </>
   )
 }

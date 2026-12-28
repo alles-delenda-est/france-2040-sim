@@ -94,7 +94,9 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
           {transitionFin !== 'deficit' && ' elle suppose que la transition des retraites est financée par l’emprunt'}.
         </p>
       )}
-      {result && !isReference && <KeyPoints result={result} year={year} refStop={refStop} run={run} />}
+      {result && !isReference && (
+        <KeyPoints presetId={presetId} result={result} year={year} refStop={refStop} run={run} />
+      )}
 
       <Part id="hh-income" title="1. Ce que cela change pour les gens">
         {result ? (
@@ -132,6 +134,7 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
           year={year}
           isReference={isReference}
           households={meta.households}
+          draws={meta.draws}
         />
       </Part>
 

@@ -104,6 +104,11 @@ export default function CasesPanel({ cases, scenario, statuQuo, casesBand, band,
           ]}
         />
       )}
+      <p className="muted-note">
+        Revenus après impôts, taxe foncière comprise. La prime de Noël et les aides locales ne sont pas comptées. Une
+        personne qui part plus tard à la retraite gagne un revenu, mais perd du temps libre : cette perte n&apos;est pas
+        comptée.
+      </p>
       {refStop && refStop <= 2056 && !isReference && (
         <p className="muted-note">
           Sans réforme, la dette serait restructurée vers {refStop}. Les revenus « sans réforme » ne comptent pas les

@@ -69,28 +69,9 @@ export default function WinnersPanel({ scenario, run, result, year, isReference,
       points: householdPoints(run, refField),
     },
   ]
-  // Same reform, but counted with the poverty line of the no-reform France
-  const fixedLine = isReference ? [] : householdPoints(run, 'poverty_fixed_pct')
-  const poverty = [
-    ...pair('poverty_pct', 'poverty_ref_pct'),
-    ...(fixedLine.length
-      ? [
-          {
-            id: 'fixed',
-            label: 'Avec réforme, seuil inchangé',
-            color: COLORS.reform,
-            dash: '2 4',
-            points: fixedLine,
-            stopYear,
-          },
-        ]
-      : []),
-  ]
-  // The line falls with the median income: say so when the two measures point to opposite ways
-  const byLine = result.poverty_pct - result.poverty_ref_pct
-  const byFixedLine = result.poverty_fixed_pct - result.poverty_ref_pct
-  const misleading =
-    !isReference && result.median < result.median_ref && byLine < 0.05 && byFixedLine >= 0.05
+  const falling = !isReference && result.median < result.median_ref
+  const fixedUp = result.poverty_fixed_pct - result.poverty_fixed_ref_pct >= 0.05
+  const officialUp = result.poverty_pct - result.poverty_ref_pct >= 0.05
   const years = Object.keys(run.households ?? {}).map(Number).filter((y) => y > 2026 && y <= last)
   return (
     <>
@@ -136,22 +117,18 @@ export default function WinnersPanel({ scenario, run, result, year, isReference,
       <div className="hh-chart-grid">
         <div className="hh-part">
           <LineChart
-            title={`Taux de pauvreté${studentNote ? ' *' : ''}`}
+            title={`Pauvreté, taux officiel${studentNote ? ' *' : ''}`}
             unit="%"
-            series={poverty}
+            series={pair('poverty_pct', 'poverty_ref_pct')}
             year={year}
             markers
             minSpan={3}
-            note={`Part des habitants sous 60 % du niveau de vie médian. Le seuil bouge avec le niveau médian.${
-              fixedLine.length ? ' « Seuil inchangé » : on garde le seuil de la France sans réforme.' : ''
-            }`}
+            note="Part des habitants sous 60 % du niveau de vie médian, avant taxe foncière. Le seuil bouge avec le niveau médian."
           />
-          {misleading && (
+          {falling && !officialUp && fixedUp && (
             <p className="hh-warning">
-              <strong>Attention à la lecture.</strong> En {year}, le taux de pauvreté ne monte pas ({fmt(result.poverty_ref_pct)}
-              &nbsp;% sans réforme, {fmt(result.poverty_pct)}&nbsp;% avec). Mais c&apos;est parce que le niveau de vie
-              médian baisse, et le seuil avec lui. Au seuil de la France sans réforme, {fmt(result.poverty_fixed_pct)}&nbsp;%
-              des habitants seraient pauvres.
+              <strong>Attention à la lecture.</strong> En {year}, le taux officiel ne monte pas, parce que le niveau de vie
+              médian baisse et le seuil avec lui. À seuil fixe, la pauvreté monte.
             </p>
           )}
           {studentNote && (
@@ -160,6 +137,15 @@ export default function WinnersPanel({ scenario, run, result, year, isReference,
             </p>
           )}
         </div>
+        <LineChart
+          title="Pauvreté à seuil fixe, après tous les impôts"
+          unit="%"
+          series={pair('poverty_fixed_pct', 'poverty_fixed_ref_pct')}
+          year={year}
+          markers
+          minSpan={3}
+          note="Le seuil est celui de la France sans réforme, avec et sans réforme. À ne pas comparer au taux officiel : les impôts comptés ne sont pas les mêmes."
+        />
         <LineChart
           title="Inégalités : indice de Gini"
           unit=""

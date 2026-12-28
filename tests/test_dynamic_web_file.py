@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / "web/public/data/dynamic.json"
 PAGE = ROOT / "web/src/components/households/data.js"
 
+EFFORT = ("households", "services", "companies", "other")  # as in EffortBars.jsx
+
 pytestmark = pytest.mark.skipif(not FILE.exists(), reason="dynamic.json is not built")
 
 
@@ -42,6 +44,14 @@ def test_households_for_every_year_that_can_be_drawn(data):
                 assert [r["id"] for r in result["by_tenth"]] == tenths, where
                 shares = result["gain_pct"] + result["lose_pct"] + result["same_pct"]
                 assert shares == pytest.approx(100, abs=0.3), where
+                assert {"median", "median_ref", "mean_change_household_eur"} <= set(result), where
+                assert {f"poverty_{k}pct" for k in ("", "ref_", "fixed_", "fixed_ref_")} <= set(
+                    result
+                ), where
+                assert all(r["n"] > 0 for r in result["by_age"] + result["by_type"]), where
+                effort = result["effort"]
+                payers = [effort[f"{k}_md"] for k in EFFORT]
+                assert sum(payers) == pytest.approx(effort["total_md"], abs=0.3), where
                 for row in result["by_tenth"]:
                     assert set(row["parts_pct"]) <= known, where
                     change = 100 * (row["income"] / row["income_ref"] - 1)
@@ -51,3 +61,12 @@ def test_households_for_every_year_that_can_be_drawn(data):
 def test_typical_households_have_every_package(data):
     for case in data["cases"]:
         assert set(case["by_scenario"]) == set(data["scenarios"]), case["id"]
+
+
+def test_no_reform_changes_nothing(data):
+    for band, run in data["scenarios"]["statu_quo"]["bands"].items():
+        for year, result in run["households"].items():
+            where = f"{band}, {year}"
+            assert result["median"] == result["median_ref"], where
+            assert result["poverty_fixed_pct"] == result["poverty_fixed_ref_pct"], where
+            assert result["mean_change_household_eur"] == 0 == result["effort"]["total_md"], where

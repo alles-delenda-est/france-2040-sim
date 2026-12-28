@@ -61,7 +61,7 @@ function spanOf(scenario, field) {
     })
 }
 
-export default function EvolutionPanel({ scenario, run, reference, year, isReference, households }) {
+export default function EvolutionPanel({ scenario, run, reference, year, isReference, households, draws }) {
   const last = lastValidYear(run)
   const stopOf = (r) => (Number.isFinite(lastValidYear(r)) ? lastValidYear(r) + 1 : null)
   const older = run.path_without_households ?? []
@@ -124,13 +124,14 @@ export default function EvolutionPanel({ scenario, run, reference, year, isRefer
             En {year}, la dette est de <strong>{fmt(now.debt_pct_gdp, 0)}&nbsp;% du PIB</strong> avec le nouveau
             calcul et de <strong>{fmt(then.debt_pct_gdp, 0)}&nbsp;%</strong> avec l&apos;ancien.
             {Math.abs(now.debt_pct_gdp - then.debt_pct_gdp) < 3 &&
-              ' Les deux courbes se touchent presque : compter les ménages change peu la dette.'}
+              ' Compter les ménages change peu la dette de cette année-là.'}
           </>
         )}
       </p>
       {Number.isFinite(last) && (
         <p className="hh-warning">
           <strong>{isReference ? 'Sans réforme' : 'Avec ce paquet'}, la dette est restructurée vers {last + 1}.</strong>{' '}
+          {draws > 1 && 'C’est l’année du tirage où cela arrive le plus tôt. '}
           Les prêteurs s&apos;arrêtent et l&apos;État ne rembourse plus tout. Le modèle ne sait pas décrire la suite :
           les courbes s&apos;arrêtent là.
         </p>
@@ -158,12 +159,6 @@ export default function EvolutionPanel({ scenario, run, reference, year, isRefer
             ]}
           />
         </>
-      )}
-      {run.loop && !run.loop.converged && (
-        <p className="hh-warning">
-          Le calcul fait plusieurs allers-retours entre les ménages et les comptes publics. Ici, il ne s&apos;est pas
-          stabilisé (dernier changement : {fmt(run.loop.largest_change_pct, 2)} %). Lisez ces chiffres avec prudence.
-        </p>
       )}
     </>
   )

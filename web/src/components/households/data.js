@@ -178,4 +178,5 @@ export function useDataFile(name, complete) {
   return state
 }
 
+export const NO_REFORM = ['no_reform.json', (d) => Array.isArray(d?.efforts) && Boolean(d?.crisis)]
 export const DYNAMIC = ['dynamic.json', (d) => Boolean(d?.scenarios) && Array.isArray(d?.meta?.eval_years)]
