@@ -54,7 +54,6 @@ def after_rent(e: Effects, m: Mixed) -> dict:
     counted = (y.weights >= 1.0) & ~y.student
     before = (e.base.income - y.rent) / y.uc
     cases = [(p, before + (d + y.rent - e.rent) / y.uc) for p, d in situations(e, m)]
-    w = (y.weights * y.persons)[counted]
 
     def median(rows: list[tuple[np.ndarray, np.ndarray]], who: np.ndarray) -> float:
         x = np.concatenate([v[who] for _, v in rows])
@@ -69,21 +68,17 @@ def after_rent(e: Effects, m: Mixed) -> dict:
 
     one = [(np.ones(y.n), before)]
     adults = pop.age >= 18
-    private, saved = y.private_tenant & counted, y.rent - e.rent
+    # The same change for every private tenant
+    private = y.private_tenant & (y.rent > 0.0)
+    paid = max(float(y.rent[private].sum()), 1.0)
     return {
         "median_ref": median(one, counted),
         "median": median(cases, counted),
         "median_tenants_ref": median(one, counted & ~pop.is_owner),
         "median_tenants": median(cases, counted & ~pop.is_owner),
         "under_40_better_off_pct": round(better(adults & (pop.age < 40)), 1),
-        "private_rent_change_pct": round(
-            -100.0
-            * float(
-                np.sum(w * saved[counted]) / np.sum(w * np.where(private, y.rent, 0.0)[counted])
-            ),
-            1,
-        ),
-        "saved_by_tenants_md": round(y.total(saved) * y.euros, 1),
+        "private_rent_change_pct": round(100.0 * float(e.rent[private].sum() / paid - 1.0), 1),
+        "saved_by_tenants_md": round(y.total(y.rent - e.rent) * y.euros, 1),
     }
 
 

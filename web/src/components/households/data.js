@@ -28,6 +28,7 @@ export const PARTS = [
   },
   { id: 'prestations', short: 'Aides', label: 'Aides pour la famille, le logement et les bas revenus' },
   { id: 'salaires_emplois', short: 'Travail', label: 'Salaires et emplois' },
+  { id: 'loyers_recus', short: 'Loyers', label: 'Loyers reçus par ceux qui louent un logement, après impôts' },
 ]
 
 export const TOP_IDS = ['top_1', 'top_0_1']
