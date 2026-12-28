@@ -24,6 +24,7 @@ from france_2040.panel.generator import (
 )
 
 from . import tables as T
+from . import work_path as W
 from .strata import DEFAULT_STRATA, IncomeStratum, check_strata, rank, restratify
 
 MAX_CHILDREN = 5
@@ -33,7 +34,14 @@ NONE = -1  # age of a partner or child who does not exist
 PARTNER_SKILL = 0.45
 PARENT_CHILD_SKILL = 0.45
 SKILL_IN_WAGE = 0.80  # the rest of the wage rank is luck and job history
-SKILL_IN_WEALTH = 0.45
+# Income and wealth, two settings, each on published joint figures (docs/HOUSEHOLD_POPULATION.md):
+# - rank of wealth against income per consumption unit, within an age group: 5.3 % of households are both in the
+#   top tenth by wealth and in the top tenth by standard of living (Insee, France portrait social 2025, 2021 survey)
+# - rank of property against wealth, among owners: 6,900 tax units are in the top 0.1 % (40,700) both by income and by
+#   property, and the 40,700 with the highest income pay 15 % of the property wealth tax (National Assembly,
+#   report n° 3056, 2026, p. 144: DGFiP, 2022). No value gives both here: this one lies in between
+INCOME_IN_WEALTH = 0.80
+WEALTH_IN_PROPERTY = 0.60
 SKILL_IN_JOB = 0.35
 SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
 # Unemployment insurance pays 2.6 million people at any time, half of whom also work (Unédic, third
@@ -103,6 +111,7 @@ class Population:
     land_per_property: np.ndarray
     capital_yield: np.ndarray  # taxed capital income per euro of financial wealth
     rent_yield: np.ndarray  # rent received per euro of wealth
+    return_luck: np.ndarray  # lasting difference in returns (logarithm): what savings are held in
     owner: np.ndarray
     social_tenant: np.ndarray
     zone: np.ndarray  # housing-benefit zone, 1 to 3
@@ -203,6 +212,11 @@ def sort_key(pop: Population) -> np.ndarray:
     kind = 10 * pop.has_partner + 2 * np.minimum(pop.n_children, 4) + pop.woman_a
     band = np.minimum(pop.age_a // 10, 9)
     return 100.0 * kind + 10.0 * band + 9.0 * rank(pop.income, pop.weight)
+
+
+def much_property(pop: Population) -> np.ndarray:
+    """The 1 % of households with the most property: they get records of their own (``restratify``)."""
+    return rank(pop.property_value, pop.weight) >= 0.99
 
 
 # --- wages, pensions, wealth ---------------------------------------------------------------------
@@ -397,9 +411,39 @@ def pension_mean_eur() -> float:
     return (T.PENSIONS_DESCRIBED_MD * 1e9 - survivors) / T.PENSIONERS_DESCRIBED
 
 
-def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: float | None) -> None:
+def _retired_at_work(
+    pop: Population, share_not_retired: np.ndarray, target: np.ndarray, side: str
+) -> np.ndarray:
+    """Chance that a retired person of 65 or over works. Insee's rate is that of all people of the
+    age: what those not yet retired already make of it is taken off, by five-year age group."""
+    age = np.concatenate([pop.age_a, pop.age_b])
+    free = np.concatenate([~pop.retired_a.astype(bool), ~pop.retired_b.astype(bool)])
+    w = np.concatenate([pop.weight, pop.weight])
+    out = np.zeros(pop.n)
+    own = getattr(pop, f"age_{side}")
+    for lo, hi in ((65, 70), (70, 200)):
+        m, mine = (age >= lo) & (age < hi), (own >= lo) & (own < hi)
+        if m.any() and mine.any():
+            still = np.average(free[m], weights=w[m])
+            rest = target[mine] - still * share_not_retired[mine]
+            out[mine] = np.maximum(rest, 0.0) / max(1.0 - still, 1e-9)
+    return out
+
+
+def set_work(
+    pop: Population,
+    *,
+    wage_bill_eur: float | None,
+    mean_wage_eur: float | None,
+    path: str | None = None,
+) -> None:
     """Who works, who looks for a job and for how much, in place. Give the wage bill (base year)
-    or the mean wage per job (later years)."""
+    or the mean wage per job (later years). ``path``: how rates by age move after the base year
+    (``work_path``); without it, those of the base year."""
+    looking, old_ratio = 1.0, 1.0
+    if path is not None:
+        looking = W.jobseekers_ratio(pop.year, path)
+        old_ratio = W.old_workers_ratio(pop.year)
     sides = []
     minors = _pay_group(pop)
     parent = ~pop.has_partner & (_family_cell(pop) >= 0)
@@ -410,6 +454,9 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         # From 60, rates among people not yet retired: a later retirement age means more work
         job = np.where(age < 60, employment_rate(age, woman), JOB_RATE_NOT_RETIRED_60_PLUS)
         look = np.where(age < 60, jobless_rate(age), JOBLESS_RATE_NOT_RETIRED_60_PLUS)
+        job, look = job + (1.0 - looking) * look, looking * look
+        if path is not None:
+            job = job + W.labour_force_change(pop.year, age, woman)
         # The partner of a single parent does not exist: ``free`` is false for them
         shift, ratio = family_work(pop, age, woman, exists)
         job = np.clip(job + shift, 0.0, 0.99)
@@ -424,7 +471,8 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         first = np.maximum(job + more - more / (1.0 - share), 0.0)
         part = free & (u >= first) & (u < job + look + part_year_rate(age)) & ~idle
         # From 65, Insee's employment rate is that of all people, most of them retired
-        after = exists & ~free & (age >= 65) & (u < employment_rate(age, woman))
+        after = exists & ~free & (age >= 65)
+        after &= u < _retired_at_work(pop, job, old_ratio * employment_rate(age, woman), s)
         works = (free & (u < job)) | part | after
         # Months worked: 1 to 11 around the average share
         spread = np.minimum(share, 1.0 - share) * (2.0 * _fixed_draw(pop, s, 3) - 1.0)
@@ -459,6 +507,7 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
     # skill; others work a few weeks
     kids, draw = pop.children, _child_draw(pop)
     kids_job = employment_rate(kids, np.zeros_like(kids))
+    kids_job = kids_job + (1.0 - looking) * jobless_rate(kids)
     fewer = np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0)
     kids_job = np.maximum(kids_job + fewer, 0.0)
     kids_work = (kids >= 18) & (draw < kids_job + part_year_rate(kids))
@@ -590,30 +639,38 @@ def _family_pool(n: int, rng: np.random.Generator) -> dict[str, np.ndarray]:
 def _calibrate(w: np.ndarray, x: np.ndarray, goal: np.ndarray) -> np.ndarray:
     """Weights closest to ``w`` whose totals of the columns of ``x`` equal ``goal`` (raking)."""
     lam = np.zeros(goal.size)
-    x_scaled = x / goal
+    x_scaled = x / goal.astype(np.float32)
+    # By blocks, to spare memory: the table has some 100 columns and 800,000 lines
+    blocks = [slice(i, i + 50_000) for i in range(0, w.size, 50_000)]
     for _ in range(60):
         new = w * np.exp(np.clip(x_scaled @ lam, -4.0, 4.0))
-        gap = x_scaled.T @ new - 1.0
+        total, jac = np.zeros(goal.size), np.zeros((goal.size, goal.size))
+        for part in blocks:
+            weighted = x_scaled[part] * new[part, None]
+            total += weighted.sum(axis=0)
+            jac += weighted.T @ x_scaled[part]
+        gap = total - 1.0
         if np.max(np.abs(gap)) < 1e-6:
             return new
-        jac = (x_scaled.T * new) @ x_scaled
         step = np.linalg.solve(jac + 1e-9 * np.trace(jac) * np.eye(goal.size), gap)
         lam -= step * min(1.0, 2.0 / float(np.max(np.abs(x_scaled @ step))))
     raise RuntimeError(f"family tables cannot be matched together (gap {np.max(np.abs(gap)):.3f})")
 
 
-ADULT_AGES = (18, *range(20, 95, 5))  # first age of each group; the last is 90 and over
-
-
-def _people_goal(children: np.ndarray, adults: float) -> np.ndarray:
-    """People by adult age group (``ADULT_AGES``) in the households described: Insee's population
-    less those living elsewhere, whose number makes adults and children add up."""
-    people = T.insee_population(START_YEAR)
-    away = by_age(np.arange(people.size), (0, 25, 40, 65, 80, 85, 90), T.value("outside_by_age"))
-    grown = np.arange(people.size) >= ADULT_AGES[0]
-    missing = people[grown].sum() - adults - children[3:].sum()
-    here = people * (1.0 - away * missing / float(np.sum((people * away)[grown])))
-    return np.add.reduceat(here, np.array(ADULT_AGES))
+def _adults_by_place(goal: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """People by place in the household and age (``T.PLACE_AGES``), brought to the totals of the
+    households described: relatives hosted by a family are left out, one adult "with others" in three."""
+    place = {k: v.copy() for k, v in T.people_by_place_2026().items()}
+    parents = goal["single_father"] + goal["single_mother"]
+    band = np.searchsorted([lo for lo, _ in T.AGE_BANDS], T.PLACE_AGES, side="right") - 1
+    for name, total in (
+        ("alone", goal["man_alone"] + goal["woman_alone"]),
+        ("single_parent", parents),
+    ):
+        place[name] *= (total / np.bincount(band, place[name], len(T.AGE_BANDS)))[band]
+    place["couple"] *= 2.0 * goal["couple"].sum() / place["couple"].sum()
+    place["other"] *= 2.0 * goal["several_people_no_family"].sum() / place["other"].sum()
+    return place
 
 
 # Partners' diplomas go together: with the full effect of both, it would count twice
@@ -662,7 +719,19 @@ def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
         add(alone & ~woman & (band == b), goal["man_alone"][b])
         add(couple & (band == b), goal["couple"][b])
         add(parent & (band == b), parents[b])
-    add(fam["unrelated"], goal["several_people_no_family"].sum())
+    place = _adults_by_place(goal)
+    ends = (*T.PLACE_AGES[1:], 200)
+
+    def adults(who: np.ndarray, lo: int, hi: int) -> np.ndarray:
+        """Reference persons and partners of these ages, by household."""
+        return who * sum(((x >= lo) & (x < hi)).astype(float) for x in (fam["age_a"], fam["age_b"]))
+
+    for lo, hi, total in zip(T.PLACE_AGES, ends, place["couple"]):
+        add(adults(couple, lo, hi), total)
+    # Two adults who are not a couple: wide age groups
+    for lo, hi in ((18, 25), (25, 40), (40, 65), (65, 200)):
+        m = (T.PLACE_AGES >= lo) & (T.PLACE_AGES < hi)
+        add(adults(fam["unrelated"], lo, hi), place["other"][m].sum())
     families = T.INSEE["families_2023_by_children_under_25"]
     share = families["couple_with_children"][5] / (
         families["couple_with_children"][5] + families["couple_without_child"][5]
@@ -692,13 +761,24 @@ def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
         people = T.insee_population(START_YEAR)[ages]
         for a, share in zip(ages, people / people.sum()):
             add(np.sum(fam["children"] == a, axis=1), total * share)
-    adults = goal["all"].sum() + goal["couple"].sum() + goal["several_people_no_family"].sum()
-    people = _people_goal(children, adults)
+    # Adult children again, by finer age
+    for lo, k in ((20, 1), (25, 2)):
+        add(np.sum((fam["children"] >= lo) & (fam["children"] < lo + 5), axis=1), place["child"][k])
+    # Everyone by age. From 80, the published total is split by finer age: Insee's population less
+    # people living elsewhere
+    people = sum(place.values())
     everyone = np.column_stack([fam["age_a"], fam["age_b"], fam["children"]])
-    group = np.searchsorted(ADULT_AGES, everyone, side="right") - 1
-    for g, total in enumerate(people):
-        add(np.sum(group == g, axis=1), total)
-    return _calibrate(w, np.column_stack(cols).astype(np.float64), np.array(goals))
+    old = np.add.reduceat(T.insee_population(START_YEAR)[80:], [0, 5, 10])
+    away = old * T.value("elsewhere_from_80")
+    old = old - away * (old.sum() - people[-1]) / away.sum()
+    for lo, hi, total in zip(
+        (*T.PLACE_AGES, 85, 90), (*T.PLACE_AGES[1:], 85, 90, 200), (*people[:-1], *old)
+    ):
+        add(np.sum((everyone >= lo) & (everyone < hi), axis=1), total)
+    add(adults(couple, 85, 200), T.COUPLES_FROM_85 * old[1:].sum())
+    return _calibrate(
+        w, np.column_stack([np.asarray(c, dtype=np.float32) for c in cols]), np.array(goals)
+    )
 
 
 def _pool(n_candidates: int, n_common: int, rng: np.random.Generator) -> tuple[np.ndarray, ...]:
@@ -706,14 +786,14 @@ def _pool(n_candidates: int, n_common: int, rng: np.random.Generator) -> tuple[n
     sa, sb, la, lb, wn = rng.standard_normal((5, n_candidates), dtype=np.float32)
     sb = PARTNER_SKILL * sa + np.sqrt(1 - PARTNER_SKILL**2) * sb
     pay = SKILL_IN_WAGE * np.stack([sa, sb]) + np.sqrt(1 - SKILL_IN_WAGE**2) * np.stack([la, lb])
-    wealth = SKILL_IN_WEALTH * np.maximum(sa, sb) + np.sqrt(1 - SKILL_IN_WEALTH**2) * wn
+    wealth = INCOME_IN_WEALTH * pay.max(axis=0) + np.sqrt(1 - INCOME_IN_WEALTH**2) * wn
     maybe_rich = (pay.max(axis=0) > 2.0) | (wealth > 2.0)
     rest = np.flatnonzero(~maybe_rich)
     common = rest[: min(n_common, rest.size)]  # draws are independent: the first are a sample
     keep = np.concatenate([np.flatnonzero(maybe_rich), common])
     w = np.where(maybe_rich[keep], 1.0, rest.size / common.size)
     w = w * (N_HOUSEHOLDS / float(np.sum(w)))
-    return tuple(np.asarray(x[keep], dtype=np.float64) for x in (sa, sb, la, lb, wealth)) + (w,)
+    return tuple(np.asarray(x[keep], dtype=np.float64) for x in (sa, sb, la, lb, wn)) + (w,)
 
 
 def build_population(
@@ -728,7 +808,7 @@ def build_population(
     rng = np.random.default_rng(seed)
     adapter = PublishedTablesAdapter().load_tables()
     goal = adapter.macro_targets_2026
-    sa, sb, la, lb, wealth_score, w = _pool(n_candidates, n_common, rng)
+    sa, sb, la, lb, luck_in_wealth, w = _pool(n_candidates, n_common, rng)
     n = w.size
     fam = _family_pool(n, rng)
     w = _match_families(w * _size_by_diploma(fam, sa, sb), fam)
@@ -768,6 +848,7 @@ def build_population(
         land_per_property=zeros,
         capital_yield=zeros,
         rent_yield=zeros,
+        return_luck=zeros,
         owner=np.zeros(n, dtype=bool),
         social_tenant=np.zeros(n, dtype=bool),
         zone=rng.choice([1, 2, 3], size=n, p=[0.25, 0.50, 0.25]),
@@ -791,8 +872,10 @@ def build_population(
         )
         setattr(pop, f"pension_{s}", np.where(getattr(pop, f"retired_{s}"), own, 0.0))
     pop.pension_a = pop.pension_a + np.where(pop.widowed, SURVIVOR_PENSION_EUR, 0.0)
-    _set_wealth(pop, wealth_score, adapter, rng)
-    rows, weight = restratify(pop.income, pop.weight, sort_key(pop), rng, strata, force=True)
+    _set_wealth(pop, luck_in_wealth, adapter, rng)
+    rows, weight = restratify(
+        pop.income, pop.weight, sort_key(pop), rng, strata, force=True, apart=much_property(pop)
+    )
     pop = pop.take(rows, weight)
     # Last, and without a random draw: the exported base year does not depend on it
     from .retirement import start_careers
@@ -880,9 +963,47 @@ def _social_chance(
     return chance
 
 
-def _set_wealth(pop: Population, score: np.ndarray, adapter, rng: np.random.Generator) -> None:
+def _normal_rank(x: np.ndarray, w: np.ndarray) -> np.ndarray:
+    return _norm_ppf(np.clip(rank(x, w), 1e-9, 1.0 - 1e-9))
+
+
+def _wealth_score(pop: Population, luck: np.ndarray) -> np.ndarray:
+    """Order of wealth: income per consumption unit among people of the same age, luck, age, couple."""
+    income = pop.income / pop.uc  # capital income is still zero here
+    place = np.empty(pop.n)
+    group = np.searchsorted(_WEALTH_AGES, pop.age_a, side="right")
+    for g in np.unique(group):
+        m = group == g
+        place[m] = _normal_rank(income[m], pop.weight[m])
+    own = INCOME_IN_WEALTH * place + np.sqrt(1.0 - INCOME_IN_WEALTH**2) * luck
+    return own + by_age(pop.age_a, _WEALTH_AGES, _WEALTH_AGE_SHIFT) + 0.35 * pop.has_partner
+
+
+def _share_out_property(
+    prop: np.ndarray, fin: np.ndarray, w: np.ndarray, rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
+    """Property and financial wealth of owners, no longer in the same order.
+
+    Property given as a share of wealth put the largest properties and the largest portfolios, whose
+    income makes the highest incomes, in the same hands. Here the same amounts of property change hands:
+    their distribution does not move. Financial wealth is then adjusted so that total wealth keeps
+    Insee's distribution as well as possible."""
+    amounts, places = np.sort(prop), np.sort(rank(prop, w))
+    score = WEALTH_IN_PROPERTY * _normal_rank(prop, w)
+    score += np.sqrt(1.0 - WEALTH_IN_PROPERTY**2) * rng.standard_normal(w.size)
+    total = prop + fin
+    totals, total_places = np.sort(total), np.sort(rank(total, w))
+    new = np.interp(rank(score, w), places, amounts)
+    other = fin
+    for _ in range(8):
+        wanted = np.interp(rank(new + other, w), total_places, totals)
+        other = np.maximum(wanted - new, 0.02 * new)
+    return new, other * (np.sum(w * fin) / np.sum(w * other))
+
+
+def _set_wealth(pop: Population, luck: np.ndarray, adapter, rng: np.random.Generator) -> None:
     goal, w = adapter.macro_targets_2026, pop.weight
-    score = score + by_age(pop.age_a, _WEALTH_AGES, _WEALTH_AGE_SHIFT) + 0.35 * pop.has_partner
+    score = _wealth_score(pop, luck)
     pop.wealth = wealth_at(rank(score, w), adapter.wealth_pareto_alpha)
     starts = (18, 25, 30, 40, 50, 60, 70, 80)
     band = np.searchsorted(starts, pop.age_a, side="right") - 1
@@ -894,20 +1015,24 @@ def _set_wealth(pop: Population, score: np.ndarray, adapter, rng: np.random.Gene
         likely, w, band, home, social, ~pop.owner.astype(bool)
     )
     prop, fin = _split_real_estate_and_financial_wealth(pop.wealth, pop.owner)
+    own = pop.owner.astype(bool)
+    prop[own], fin[own] = _share_out_property(prop[own], fin[own], w[own], rng)
+    pop.wealth = prop + fin
     pop.property_share = prop / pop.wealth
     land = goal["sol_menages_meur"] * 1e6 / pop.total(prop)
     pop.land_per_property = np.full(pop.n, land)
     rents = _calibrate_rental_income(
-        np.where(pop.owner, pop.wealth, 0.0),
+        prop,
         w,
         total_eur=goal["revenus_fonciers_meur"] * 1e6,
         top_mean_eur=goal["revenus_fonciers_moyen_foyers_ifi_eur"],
         top_share=goal["foyers_ifi"] / adapter.n_households,
     )
     pop.rent_yield = rents / pop.wealth
+    pop.return_luck = rng.normal(0.0, CAPITAL_NOISE, pop.n)
     pop.capital_yield = (
         _capital_income(
-            fin * np.exp(rng.normal(0.0, CAPITAL_NOISE, pop.n)),
+            fin * np.exp(pop.return_luck),
             pop.income,  # capital yield is still zero here
             w,
             total_eur=goal["revenus_capital_meur"] * 1e6,

@@ -40,6 +40,12 @@ DEFAULT_STRATA: tuple[IncomeStratum, ...] = (
 )
 
 
+# Part of each group's records kept for households with a lot of property (the ``apart`` of ``restratify``).
+# Most of those who pay the property wealth tax are outside the top 1 % by income, where one record
+# stands for thousands of households: a few records would carry the whole tax
+RECORDS_APART = 0.10
+
+
 def check_strata(strata: Sequence[IncomeStratum]) -> None:
     if not strata or strata[0].p_lo != 0.0 or strata[-1].p_hi != 1.0:
         raise ValueError("strata must cover 0 to 1")
@@ -91,9 +97,11 @@ def restratify(
     *,
     min_efficiency: float = 0.7,
     force: bool = False,
+    apart: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Rows to keep (repeated when split) and their weights. A group is left alone while it has
-    80 to 125 % of its records and its weights are even enough."""
+    80 to 125 % of its records and its weights are even enough. Households marked ``apart`` get at least
+    ``RECORDS_APART`` of the records of their group, with smaller weights: totals do not change."""
     check_strata(strata)
     group = stratum_of(income, weights, strata)
     rows, new_w = [], []
@@ -107,9 +115,16 @@ def restratify(
             rows.append(idx)
             new_w.append(w)
             continue
-        picked, step = draw(w, sort_key[idx], s.n_records, rng)
-        rows.append(idx[picked])
-        new_w.append(np.full(s.n_records, step))
+        parts = [(idx, s.n_records)]
+        if apart is not None and 0 < apart[idx].sum() < idx.size:
+            inside, others = idx[apart[idx]], idx[~apart[idx]]
+            share = max(float(weights[inside].sum() / w.sum()), RECORDS_APART)
+            n = min(max(round(share * s.n_records), 1), s.n_records - 1)
+            parts = [(others, s.n_records - n), (inside, n)]
+        for part, n in parts:
+            picked, step = draw(weights[part], sort_key[part], n, rng)
+            rows.append(part[picked])
+            new_w.append(np.full(n, step))
     return np.concatenate(rows), np.concatenate(new_w)
 
 
