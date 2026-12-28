@@ -60,6 +60,10 @@ LIMITS = (
         "Les 0,1 % du haut sont mal connus : leurs revenus et leur patrimoine sont reconstitués à partir "
         "de totaux publiés."
     ),
+    (
+        "La variante « bascule chilienne » donne ici les mêmes revenus que le paquet complet : l'épargne versée "
+        "sur les comptes individuels n'est pas comptée comme un revenu."
+    ),
 )
 NOTE_STUDENTS = (
     "Une partie des étudiants qui vivent seuls figurent parmi les plus modestes. Leur revenu déclaré "
