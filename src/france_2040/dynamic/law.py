@@ -70,8 +70,11 @@ class Outcome:
 class Year:
     """The population of one year and the law applied to it."""
 
-    def __init__(self, year: int, law: SyntheticFrancePopulation, euros: float) -> None:
+    def __init__(
+        self, year: int, law: SyntheticFrancePopulation, euros: float, people: Population
+    ) -> None:
         self.year, self.law = year, law
+        self.people = people  # the same households, before the law's own adjustments
         self.euros = euros  # 2026 euros for one unit of ``law``'s amounts
         pop = law.pop
         self.persons = pop.persons.astype(float)
@@ -151,6 +154,15 @@ def _mean_pension(cols: dict[str, np.ndarray]) -> float:
     return sum(m.sum() for m, _ in paid) / sum(cols["weight"][has].sum() for _, has in paid)
 
 
+@dataclass(frozen=True)
+class Future:
+    """France without reform."""
+
+    years: dict[int, Year]  # under the law, for the years asked
+    people: dict[int, Population]  # every year
+    summary: list[dict[str, float]]  # every year
+
+
 def _is_amount(column: str) -> bool:
     return column.startswith(_AMOUNTS)
 
@@ -164,15 +176,17 @@ def build_years(
     seed: int = 1,
     with_cases: bool = True,
     indexation: Indexation = "pay",
-) -> tuple[dict[int, Year], list[dict[str, float]]]:
-    """The population of each year under the law, and the yearly demographic summary.
+) -> Future:
+    """The population of each year under the law.
 
     ``with_cases``: add the typical households (``cases.py``).
     ``indexation``: what tax thresholds and benefits follow until 2056. "pay" (default) keeps taxes
     at their share of GDP, as the no-reform path does; "prices" is the law as written for most of them:
     benefits then fall behind pay every year."""
     start: Population = build_population(SEED)
-    summary, kept = simulate(start, max(years), CURRENT_LAW, seed=seed, keep_years=years)
+    summary, kept = simulate(
+        start, max(years), CURRENT_LAW, seed=seed, keep_years=range(START_YEAR, max(years) + 1)
+    )
     first = columns(start)
     if with_cases:
         first = add_cases(first, 1.0)
@@ -193,8 +207,8 @@ def build_years(
             pension = _mean_pension(cols) / _mean_pension(first)
             law = copy.copy(law)
             law.pop = settle(law.pop, pay, pension * pay)
-        out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026)
-    return out, summary
+        out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026, kept[year])
+    return Future(out, kept, summary)
 
 
 def _on(cols: dict[str, np.ndarray], start) -> SyntheticFrancePopulation:

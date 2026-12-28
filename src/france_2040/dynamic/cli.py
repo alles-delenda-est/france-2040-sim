@@ -17,14 +17,14 @@ import numpy as np
 
 from france_2040.config import BANDS, GDP_2026_MD, START_YEAR
 from france_2040.parameters import REFERENCE_LEGAL_AGE, SHARED_YIELD_TO_2026
+from france_2040.population.retirement import legal_age_change
 from france_2040.presets import PRESETS
 from france_2040.simulator import SimulationRequest, SimulationResult
 
 from .cases import CASES
-from .effects import kept_from_retiring_m
-from .law import LAW_YEAR, Year, build_years
+from .law import LAW_YEAR, build_years
 from .link import EVAL_YEARS, YEARS, Households, LinkResult, interpolate, pass_through, solve
-from .parameters import HELD_BACK_AT_WORK
+from .parameters import HELD_BACK_CASE
 from .results import case_incomes, income_table
 
 LIMITS = (
@@ -89,22 +89,23 @@ def _accounts_path(run: SimulationResult, ref: SimulationResult) -> list[dict[st
     ]
 
 
-def _jobs_and_pay(r: LinkResult) -> tuple[list[float], list[float]]:
+def _jobs_and_pay(r: LinkResult, people) -> tuple[list[float], list[float]]:
     """Year by year: thousands of jobs, and mean gross pay (%), against no reform."""
-    known = {y: e.year for y, e in r.effects.items()}
-    workers = interpolate({y: v.workers_m for y, v in known.items()})
+    workers = interpolate({y: e.year.workers_m for y, e in r.effects.items()})
     age = r.request.levers.get("age_legal", REFERENCE_LEGAL_AGE)
-    full_rise = {y: e.mean_pay_rise_pct / max(_progress(y), 1e-9) for y, e in r.effects.items()}
-    full_rise[START_YEAR] = full_rise[min(y for y in known if y > START_YEAR)]
+    full_rise = {
+        y: e.mean_pay_rise_pct / _progress(y) for y, e in r.effects.items() if y > START_YEAR
+    }
     rise = interpolate(full_rise)
+    share = interpolate({y: m.p_later for y, m in r.mixed.items() if y > START_YEAR})
     jobs, pay = [], []
     for i, y in enumerate(YEARS):
         g = r.scenario.growth(r.accounts, y, workers[i])
-        before = max(k for k in known if k <= y)
-        after = min(k for k in known if k >= y)
-        near = [kept_from_retiring_m(known[k], y, age) for k in (before, after)]
-        kept = float(np.interp(y, [before, after], near)) if after > before else near[0]
-        jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive + HELD_BACK_AT_WORK * kept))
+        kept = 0.0
+        if age != REFERENCE_LEGAL_AGE and y in people:
+            found = legal_age_change(people[y], age, case=HELD_BACK_CASE).summary(people[y])
+            kept = share[i] * found["work"] / 1e3
+        jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive) + kept)
         pay.append(g.pay + rise[i] * _progress(y))
     return jobs, pay
 
@@ -150,9 +151,9 @@ def _effort(r: LinkResult, y: int) -> dict[str, float]:
     }
 
 
-def package_result(r: LinkResult) -> dict[str, object]:
+def package_result(r: LinkResult, people) -> dict[str, object]:
     path = _accounts_path(r.accounts, r.reference)
-    jobs, pay = _jobs_and_pay(r)
+    jobs, pay = _jobs_and_pay(r, people)
     taxes = interpolate({y: _household_taxes_md(r, y) for y in r.effects})
     for row, *values in zip(path, jobs, pay, taxes, strict=True):
         names = ("jobs_vs_ref_k", "real_wage_vs_ref_pct", "household_taxes_vs_ref_md")
@@ -177,14 +178,13 @@ def package_result(r: LinkResult) -> dict[str, object]:
 
 
 def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=BANDS) -> dict:
-    by_year: dict[int, Year]
-    by_year, summary = build_years(tuple(years), seed=seed)
+    future = build_years(tuple(years), seed=seed)
     scenarios: dict[str, dict] = {}
     cases = [
         {"id": c.id, "label": c.label, "description": c.description, "by_scenario": {}}
         for c in CASES
     ]
-    households = Households(by_year)
+    households = Households(future)
     for preset in presets:
         done = {}
         for band in bands:
@@ -197,7 +197,7 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
                 ),
                 households,
             )
-            done[band] = package_result(r)
+            done[band] = package_result(r, households.people)
             if band == "central":
                 by_case = [case_incomes(r.effects[y], r.mixed[y]) for y in years]
                 for i, case in enumerate(cases):
@@ -208,7 +208,7 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
     return {
         "meta": {
             "law_year": LAW_YEAR,
-            "households": by_year[START_YEAR].n - len(CASES),
+            "households": future.years[START_YEAR].n - len(CASES),
             "years": list(YEARS),
             "eval_years": list(years),
             "bands": list(bands),
@@ -219,7 +219,7 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
             "note_students": NOTE_STUDENTS,
             "limits": list(LIMITS),
         },
-        "population": population_path(summary),
+        "population": population_path(future.summary),
         "scenarios": scenarios,
         "cases": cases,
     }
