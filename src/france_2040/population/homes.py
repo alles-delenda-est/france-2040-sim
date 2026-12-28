@@ -25,13 +25,28 @@ SMALL_GROUP = 50_000.0  # households; below, the share of the whole age group is
 
 # Social homes that change tenants in a year: 7.1 % in 2024 (Insee and SDES, register of social housing)
 LEAVE_SOCIAL = 0.071
-POORER = (
-    0.7  # new social tenants come from the poorer 70 % of private tenants, as in the first year
-)
+# New social tenants come from the poorer 70 % of private tenants, as in the first year
+POORER = 0.7
+# How much more often high incomes buy: power of their place among tenants. Set so that the incomes of
+# owners and tenants stay about as far apart as in the first year. Buyers were picked by savings alone before:
+# by 2040 the median income of private tenants gained 37 % on pay. It still gains 18 % (two draws)
+BUYERS_BY_INCOME = 8
 
 
 def _sums(group: np.ndarray, kind: np.ndarray, x: np.ndarray, n: int) -> np.ndarray:
     return np.bincount(group * _TYPES + kind, weights=x, minlength=n * _TYPES).reshape(n, _TYPES)
+
+
+def _shared_out(place: np.ndarray, w: np.ndarray, number: float) -> np.ndarray:
+    """Chances in proportion to ``place``, none above 1, that give ``number`` on average."""
+    scale = 0.0
+    for _ in range(30):
+        chance = np.minimum(scale * place, 1.0)
+        missing, free = number - np.sum(w * chance), chance < 1.0
+        if missing <= 1e-6 * number or not free.any():
+            break
+        scale += missing / np.sum((w * place)[free])
+    return np.minimum(scale * place, 1.0)
 
 
 @dataclass(frozen=True)
@@ -64,7 +79,7 @@ class OwnerRates:
 
     def buyers(self, pop: Population, rng: np.random.Generator) -> np.ndarray:
         """Which households buy: the owners missing at each age (five-year groups), among the types of
-        household that lack some, more often the wealthier. Widows and widowers keep their home, so one
+        household that lack some, above all those with a high income. Widows and widowers keep their home, so one
         type can have too many owners: the others then buy less."""
         age, kind, w = (
             np.clip(pop.age_a, 18, 89).astype(int) // 5 - 3,
@@ -78,9 +93,9 @@ class OwnerRates:
         for a, k in np.argwhere(lacking * kept[:, None] > 0.0):
             tenants = np.flatnonzero((age == a) & (kind == k) & ~pop.owner)
             if tenants.size:
-                place = rank(pop.wealth[tenants], w[tenants])
-                at_one = np.sum(w[tenants] * place)
-                chance[tenants] = np.minimum(place * lacking[a, k] * kept[a] / at_one, 1.0)
+                income = pop.income[tenants] / pop.uc[tenants]
+                place = rank(income, w[tenants]) ** BUYERS_BY_INCOME
+                chance[tenants] = _shared_out(place, w[tenants], lacking[a, k] * kept[a])
         return happens(chance, w, rng)
 
 
