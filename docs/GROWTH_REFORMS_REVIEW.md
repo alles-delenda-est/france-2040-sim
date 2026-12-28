@@ -26,6 +26,8 @@ Economic Survey of June 2026, table 1.7. Effect on the level of GDP; the OECD as
 | Research tax credit | Research spending up 0.5 point of GDP | 0.1 % | 0.8 % | Missing, small by 2040 |
 | **Total** | | **4.6 %** | **10.5 %** | |
 
+The totals are the OECD's. Its 25-year rows add up to 10.3, not 10.5: rounding, or something the table does not say.
+
 Most rows are results to reach, not measures. The table does not say which law would bring one more young person into work.
 
 ## Proposed values
@@ -86,7 +88,9 @@ Staff thresholds for firms: DG Trésor (2018) put the change made by the PACTE l
 ## What it does to the goals
 
 Trial runs, not published results: the extra growth is added as a gain in productivity that builds up over 8 years. Two draws of the population for the
-amounts, one for the chances (1,500 draws, which use the whole range).
+amounts (seeds 1 and 2), one for the chances (seed 1; 1,500 draws, which use the whole range). To repeat: add the extra growth to the low, central and high values of
+`energie_deregulation`, which all three packages set to 1. The third package is `debt_near_108` of `dynamic/goals.py` with `indexation_pensions` at -1.5 and
+`tva_normal` at 0.
 
 | Package | Extra GDP | Median vs 2026 | Debt 2040 | Under 100 % and falling, % of draws |
 |---|---|---|---|---|
