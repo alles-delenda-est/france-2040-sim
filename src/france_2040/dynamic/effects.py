@@ -32,6 +32,7 @@ from .parameters import (
     PASS_THROUGH_FULL_FROM_SMIC,
     SMIC_GROSS_YEAR_2025,
 )
+from .rents import RENTS_TO_PEOPLE
 
 # Levers applied to people's pensions and unemployment benefit, not to the law
 _ON_INPUTS = ("indexation_pensions", "travail_assurance_chomage")
@@ -54,6 +55,7 @@ class Package:
     held_back_case: str = "central"  # how many people kept from retiring work
     contributions_cut_md: float = 0.0  # employers' contributions
     pay_rise_md: float = 0.0  # the part of that cut that reaches gross pay
+    private_rent_change: float = 0.0  # share, negative when more homes are built
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,8 @@ class Effects:
     contributions_cut: float  # billions
     before_pay: Outcome  # the reform without the pay rise from lower employers' contributions
     mean_pay_rise_pct: float  # that pay rise
+    rent: np.ndarray  # rent paid with the reform
+    landlords_receipts: float  # tax on rents that landlords no longer receive (negative), billions
 
     @property
     def base(self) -> Outcome:
@@ -141,9 +145,21 @@ def compute_effects(year: Year, package: Package) -> Effects:
     benefit = pop.allocation_chomage_brute.astype(float)
     new_benefit = benefit * (1.0 + levers.get("travail_assurance_chomage", 0.0) / 100.0)
 
+    # Lower private rents: tenants pay less (``rent`` below), landlords receive less. Housing benefit hardly
+    # moves, because most rents are above its ceiling: left out
+    rent, landlords = year.rent, {}
     taxed = year.run(reform, allocation_chomage_brute=new_benefit)
+    after_rents = taxed
+    if package.private_rent_change:
+        saved = -package.private_rent_change * np.where(year.private_tenant, rent, 0.0)
+        rent = rent - saved
+        received = pop.revenus_fonciers_bruts.astype(float)
+        total = float(np.sum(received * year.weights[pop.ff_to_hh])) / 1e9
+        kept = max(1.0 - RENTS_TO_PEOPLE * year.total(saved) / total, 0.0)
+        landlords = {"revenus_fonciers_bruts": received * kept}
+        after_rents = year.run(reform, allocation_chomage_brute=new_benefit, **landlords)
     cut_pensions = year.run(
-        reform, allocation_chomage_brute=new_benefit, pension_retraite=new_pension
+        reform, allocation_chomage_brute=new_benefit, pension_retraite=new_pension, **landlords
     )
 
     vat_cost = package.vat_points * vat_per_point(year)
@@ -176,6 +192,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
             "salaire_brut": raised,
             "allocation_chomage_brute": new_benefit,
             "pension_retraite": new_pension,
+            **landlords,
         }
         return finish(year.run(reform, **(inputs | changed)))
 
@@ -210,7 +227,8 @@ def compute_effects(year: Year, package: Package) -> Effects:
     parts = {
         "impots_directs": taxed.income - base.income - benefits - land_tax,
         "prestations": benefits,
-        "pensions": cut_pensions.income - taxed.income,
+        "loyers_recus": after_rents.income - taxed.income,
+        "pensions": cut_pensions.income - after_rents.income,
         "tva": before_pay.income - cut_pensions.income + land_tax,
         "salaires_emplois": after.income - before_pay.income,
     }
@@ -236,6 +254,8 @@ def compute_effects(year: Year, package: Package) -> Effects:
         contributions_cut=package.contributions_cut_md,
         before_pay=before_pay,
         mean_pay_rise_pct=100.0 * (year.total(year.by_household(raised)) / total_pay - 1.0),
+        rent=rent,
+        landlords_receipts=year.total(after_rents.receipts - taxed.receipts),
     )
 
 

@@ -22,6 +22,7 @@ from france_2040.population.households import Population, build_population
 from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
 
 from .cases import add_cases, settle
+from .rents import rent_scales, rents_paid
 
 if TYPE_CHECKING:
     from policyengine_fr.population import SyntheticFrancePopulation
@@ -71,9 +72,17 @@ class Year:
     """The population of one year and the law applied to it."""
 
     def __init__(
-        self, year: int, law: SyntheticFrancePopulation, euros: float, people: Population
+        self,
+        year: int,
+        law: SyntheticFrancePopulation,
+        euros: float,
+        people: Population,
+        social_tenant: np.ndarray,
     ) -> None:
         self.year, self.law = year, law
+        self.social_tenant = social_tenant & ~law.pop.is_owner
+        self.private_tenant = ~social_tenant & ~law.pop.is_owner
+        self.rent_scales: tuple[float, float] | None = None  # those of the base year
         self.people = people  # the same households, before the law's own adjustments
         self.euros = euros  # 2026 euros for one unit of ``law``'s amounts
         pop = law.pop
@@ -133,6 +142,18 @@ class Year:
     @property
     def workers_m(self) -> float:
         return float(np.sum(self.weights * self.workers)) / 1e6
+
+    @cached_property
+    def rent(self) -> np.ndarray:
+        """Rent paid by each household without reform (``rents.py``)."""
+        # Units in which income keeps its share of pay, whatever the thresholds follow
+        growth = (1.0 + CURRENT_LAW.real_wage_growth) ** (self.year - START_YEAR)
+        unit = growth * SHARED_YIELD_TO_2026 / self.euros
+        income = (self.base.income + self.base.property_taxes) / unit
+        who = (income, self.private_tenant, self.social_tenant)
+        if self.rent_scales is None:
+            self.rent_scales = rent_scales(*who, self.student, self.weights)
+        return unit * rents_paid(*who, self.rent_scales)
 
     @cached_property
     def rank(self) -> np.ndarray:
@@ -207,7 +228,8 @@ def build_years(
             pension = _mean_pension(cols) / _mean_pension(first)
             law = copy.copy(law)
             law.pop = settle(law.pop, pay, pension * pay)
-        out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026, kept[year])
+        social = cols["social_tenant"].astype(bool)
+        out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026, kept[year], social)
     return Future(out, kept, summary)
 
 

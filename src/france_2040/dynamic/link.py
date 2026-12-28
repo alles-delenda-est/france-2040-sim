@@ -66,6 +66,7 @@ from .parameters import (
     PAY_OF_EMPLOYEES_MD,
     PROFIT_TAX_RATE,
 )
+from .rents import private_rent_change
 
 YEARS = tuple(range(START_YEAR, END_YEAR + 1))
 # Years for which the law is applied; the others are interpolated
@@ -276,6 +277,12 @@ class Scenario:
             * ramp
             * pass_through(year.year)
             * units(year),
+            private_rent_change=private_rent_change(
+                levers.get("logement_offre_plu", 0.0),
+                year.year,
+                self.request.band,
+                self.request.sigma_zero_floor,
+            ),
         )
 
 
@@ -339,6 +346,7 @@ def mix(e: Effects, g: Growth, p_later: float = 1.0) -> Mixed:
         "growth": year.total(growth) + PROFIT_TAX_RATE * pay_mass * g.pay_behind / 100.0,
         "contributions_cut": pay_taxes + PROFIT_TAX_RATE * kept,
         "later_retirement": age_taxes - BENEFIT_TAX_RETURN_SHARE * year.total(d_age["pensions"]),
+        "rents": e.landlords_receipts,
         "unemployment_benefit": -(1.0 - BENEFIT_TAX_RETURN_SHARE)
         * year.total(
             _spread(g.uncounted_jobs, e.jobs_unemployed, w) * change(e.one_more_job, "unemployment")
@@ -364,9 +372,10 @@ class Households:
 
     def __init__(self, future: Future) -> None:
         self.years, self.people = dict(future.years), future.people
-        scale = household_vat_scale(self.years[START_YEAR])
+        first = self.years[START_YEAR]
+        scale, _ = household_vat_scale(first), first.rent  # sets ``first.rent_scales``
         for year in self.years.values():
-            year.vat_scale = scale
+            year.vat_scale, year.rent_scales = scale, first.rent_scales
         self._effects: dict[tuple, Effects] = {}
         self._yields: dict[tuple, float] = {}
 

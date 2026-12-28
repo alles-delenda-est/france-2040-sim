@@ -112,6 +112,7 @@ def measure(r: LinkResult) -> dict[str, float]:
         poor = sum(np.sum(w * p * (income / year.uc * year.euros < line)) for p, income in outcomes)
         return 100.0 * float(poor / w.sum())
 
+    rent, rent_today = table["after_rent"], today["after_rent"]
     line = _POVERTY_LINE * today["median_ref"]
     adults = pop.age >= 18
     debt = [a.debt_pct_gdp for a in r.accounts.apu_rows]
@@ -119,6 +120,11 @@ def measure(r: LinkResult) -> dict[str, float]:
     return {
         "median_vs_2026_pct": 100.0 * (table["median"] / today["median_ref"] - 1.0),
         "under_40_better_off_pct": share(adults & (pop.age < 40), lambda x: x > 0.0),
+        "median_after_rent_pct": 100.0 * (rent["median"] / rent_today["median_ref"] - 1.0),
+        "under_40_better_off_after_rent_pct": rent["under_40_better_off_pct"],
+        "tenants_after_rent_pct": 100.0
+        * (rent["median_tenants"] / rent_today["median_tenants_ref"] - 1.0),
+        "private_rents_pct": rent["private_rent_change_pct"],
         "lose_pct": table["lose_pct"],
         "lose_under_65_pct": share(pop.age < 65, lambda x: x < -1.0),
         "lose_65_plus_pct": share(pop.age >= 65, lambda x: x < -1.0),
