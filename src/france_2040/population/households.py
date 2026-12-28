@@ -436,10 +436,14 @@ def set_work(
     wage_bill_eur: float | None,
     mean_wage_eur: float | None,
     path: str | None = None,
+    from_60: np.ndarray | None = None,
 ) -> None:
     """Who works, who looks for a job and for how much, in place. Give the wage bill (base year)
     or the mean wage per job (later years). ``path``: how rates by age move after the base year
-    (``work_path``); without it, those of the base year."""
+    (``work_path``); without it, those of the base year. ``from_60``: shares at work and looking for
+    work among people not yet retired, at 60-64 then from 65; without it, those of the base year."""
+    if from_60 is None:
+        from_60 = np.tile([JOB_RATE_NOT_RETIRED_60_PLUS, JOBLESS_RATE_NOT_RETIRED_60_PLUS], (2, 1))
     looking, old_ratio = 1.0, 1.0
     if path is not None:
         looking = W.jobseekers_ratio(pop.year, path)
@@ -452,8 +456,9 @@ def set_work(
         exists = age >= 18
         free = exists & ~getattr(pop, f"retired_{s}")
         # From 60, rates among people not yet retired: a later retirement age means more work
-        job = np.where(age < 60, employment_rate(age, woman), JOB_RATE_NOT_RETIRED_60_PLUS)
-        look = np.where(age < 60, jobless_rate(age), JOBLESS_RATE_NOT_RETIRED_60_PLUS)
+        late = (age >= 65).astype(int)
+        job = np.where(age < 60, employment_rate(age, woman), from_60[late, 0])
+        look = np.where(age < 60, jobless_rate(age), from_60[late, 1])
         job, look = job + (1.0 - looking) * look, looking * look
         if path is not None:
             job = job + W.labour_force_change(pop.year, age, woman)
@@ -894,7 +899,7 @@ _WEALTH_AGES = (18, 30, 40, 50, 60, 70)
 _WEALTH_AGE_SHIFT = np.array([-1.05, -0.30, 0.08, 0.28, 0.25, 0.16])
 
 
-def _home_type(pop: Population) -> np.ndarray:
+def home_type(pop: Population) -> np.ndarray:
     """Position in ``T.HOME_TYPES``, -1 for unrelated adults."""
     couple = pop.has_partner & ~pop.unrelated.astype(bool)
     n, old = pop.n_children, pop.age_a >= 65
@@ -908,6 +913,20 @@ def _home_type(pop: Population) -> np.ndarray:
         couple,
     ]
     return np.select(cases, [5, 6, 0, 1, 2, 3, 4], default=-1)
+
+
+# Ages of Insee's survey, with the sixties cut in two. Homes by type of household are published apart under and
+# over 65: with one group from 60 to 69, owners jumped from 59 % at 60-64 to 83 % at 65-69
+HOME_AGES = (18, 25, 30, 40, 50, 60, 65, 70, 80)
+
+
+def _split_the_sixties(by_ten_years: np.ndarray) -> np.ndarray:
+    """Shares at 60-64 and 65-69 in line with the groups before and after, and the published mean."""
+    before, sixties, after = by_ten_years[4:7]
+    slope = (after - before) / 20.0
+    return np.concatenate(
+        [by_ten_years[:5], [sixties - 2.5 * slope, sixties + 2.5 * slope], by_ten_years[6:]]
+    )
 
 
 def _choose_owners(
@@ -1005,11 +1024,12 @@ def _set_wealth(pop: Population, luck: np.ndarray, adapter, rng: np.random.Gener
     goal, w = adapter.macro_targets_2026, pop.weight
     score = _wealth_score(pop, luck)
     pop.wealth = wealth_at(rank(score, w), adapter.wealth_pareto_alpha)
-    starts = (18, 25, 30, 40, 50, 60, 70, 80)
-    band = np.searchsorted(starts, pop.age_a, side="right") - 1
-    owners, social = T.value("owners_pct") / 100.0, T.value("social_tenants_pct") / 100.0
+    band = np.searchsorted(HOME_AGES, pop.age_a, side="right") - 1
+    owners, social = (
+        _split_the_sixties(T.value(k) / 100.0) for k in ("owners_pct", "social_tenants_pct")
+    )
     likely = score + 0.35 * rng.standard_normal(pop.n)
-    home = _home_type(pop)
+    home = home_type(pop)
     pop.owner[:] = _choose_owners(likely, w, band, home, owners)
     pop.social_tenant[:] = rng.random(pop.n) < _social_chance(
         likely, w, band, home, social, ~pop.owner.astype(bool)

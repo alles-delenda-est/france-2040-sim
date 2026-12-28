@@ -17,6 +17,7 @@ import numpy as np
 from france_2040.config import START_YEAR
 
 from . import care_homes as C
+from . import homes as O
 from . import living as L
 from . import retirement as R
 from . import savings as S
@@ -24,6 +25,8 @@ from . import tables as T
 from .draws import happens as _happens
 from .draws import pair as _pair
 from .households import (
+    JOB_RATE_NOT_RETIRED_60_PLUS,
+    JOBLESS_RATE_NOT_RETIRED_60_PLUS,
     MAX_CHILDREN,
     NONE,
     PARENT_CHILD_SKILL,
@@ -65,7 +68,7 @@ CURRENT_LAW = DynamicsSettings()
 _WITH_MOTHER = 0.75  # children after a separation; provisional
 _LUCK_KEPT, _WORK_KEPT = 0.85, 0.90  # from one year to the next
 _SURVIVOR_SHARE = 0.54  # of the late partner's pension
-_BUY_HOME = 0.045  # tenants aged 25 to 60 with some savings
+_HOME_SHARE_OF_BUYERS = 0.75  # of their wealth; assumed
 
 
 @lru_cache(maxsize=256)
@@ -567,6 +570,29 @@ def _traits(pop: Population, rng: np.random.Generator) -> None:
         setattr(pop, f"work_{s}", SKILL_IN_JOB * skill + noise * own)
 
 
+def _not_retired(pop: Population) -> np.ndarray:
+    """At 60-64, then 65-69, under the law of today: people kept by another legal age are left out."""
+    n = np.zeros((2, 2))
+    for side in ("a", "b"):
+        age = getattr(pop, f"age_{side}")
+        gone = getattr(pop, f"retired_{side}").astype(bool) | R.situation(pop, side).gone
+        for k, start in enumerate((60, 65)):
+            here = (age >= start) & (age < start + 5)
+            n[k] += pop.weight[here & ~gone].sum(), pop.weight[here].sum()
+    return n[:, 0] / np.maximum(n[:, 1], 1.0)
+
+
+def _work_from_60(pop: Population, base: Anchors) -> np.ndarray:
+    """Shares at work and looking for work among people not yet retired. When more of them wait for their
+    pension than in the first year, the extra ones work less: as many as those whom a later legal
+    age keeps from retiring (``retirement.HELD_BACK``)."""
+    first = np.array([JOB_RATE_NOT_RETIRED_60_PLUS, JOBLESS_RATE_NOT_RETIRED_60_PLUS])
+    held_back = np.array(R.HELD_BACK["legal"]["central"][:2])
+    now = _not_retired(pop)
+    extra = np.maximum(now - base.not_retired, 0.0) / np.maximum(now, 1e-9)
+    return first + extra[:, None] * (held_back - first)
+
+
 @dataclass(frozen=True)
 class Anchors:
     """Base-year values that later years grow from."""
@@ -580,6 +606,8 @@ class Anchors:
     saving: tuple[np.ndarray, np.ndarray]
     returns: S.Returns
     shape: S.Shape
+    owners: O.OwnerRates
+    not_retired: np.ndarray  # share of people of 60-64, then 65-69, not yet retired
 
     @classmethod
     def of(cls, pop: Population) -> Anchors:
@@ -598,6 +626,8 @@ class Anchors:
             saving=S.saving_rates(pop),
             returns=S.Returns.of(pop),
             shape=S.Shape.of(pop),
+            owners=O.OwnerRates.of(pop),
+            not_retired=_not_retired(pop),
         )
 
 
@@ -618,16 +648,10 @@ def _wealth(pop: Population, growth: float, base: Anchors, rng: np.random.Genera
     modelled is each household's place. Income from wealth follows from what it now owns."""
     S.save(pop, base.saving)
     pop.wealth = np.maximum(pop.wealth, 300.0)
-    buys = (
-        ~pop.owner
-        & (pop.age_a >= 25)
-        & (pop.age_a < 60)
-        & (pop.wealth > 15_000.0)
-        & (rng.random(pop.n) < _BUY_HOME * 1.6)
-    )
+    buys = base.owners.buyers(pop, rng)
     pop.owner[buys] = True
     pop.social_tenant[buys] = False
-    pop.property_share[buys] = 0.75
+    pop.property_share[buys] = _HOME_SHARE_OF_BUYERS
     scale = growth * pop.total(1.0 + pop.has_partner) / base.adults
     base.shape.apply(pop, base.wealth * scale)
     base.returns.apply(pop, growth, base.capital * scale, base.rents * scale)
@@ -687,7 +711,13 @@ def step_year(
     _traits(pop, rng)
     _retire(pop, settings)
     growth = (1.0 + settings.real_wage_growth) ** t
-    set_work(pop, wage_bill_eur=None, mean_wage_eur=base.mean_wage * growth, path=settings.work)
+    set_work(
+        pop,
+        wage_bill_eur=None,
+        mean_wage_eur=base.mean_wage * growth,
+        path=settings.work,
+        from_60=_work_from_60(pop, base),
+    )
     pop.jobless_a, pop.jobless_b = (x * base.benefit_scale for x in (pop.jobless_a, pop.jobless_b))
     if settings.legal_age != R.REFERENCE_LEGAL_AGE:
         _work_of_held_back(pop, settings, rng)

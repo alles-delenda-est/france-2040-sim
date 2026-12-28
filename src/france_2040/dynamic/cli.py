@@ -50,7 +50,7 @@ LIMITS = (
     ),
     (
         "Le vieillissement de la population suit des règles testées sur 2015-2023. Elles y font des erreurs : "
-        "trop peu de propriétaires et d'emplois, et une part des plus hauts revenus qui baisse un peu alors "
+        "trop peu d'emplois, surtout chez les jeunes, et une part des plus hauts revenus qui reste stable alors "
         "qu'elle a monté."
     ),
     "Les naissances, les couples et les départs de France ne changent pas avec les réformes.",

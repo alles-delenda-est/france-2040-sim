@@ -417,5 +417,12 @@
     "choix": "Chaque personne simulée a une carrière, qui décide de l'âge auquel elle part. Avec un âge légal plus élevé, les départs anticipés pour carrière longue reculent aussi, comme en 2023.",
     "raison": "L'ancienne règle donnait à tous la même chance de partir à chaque âge.",
     "doc": "HOUSEHOLD_POPULATION.md"
+  },
+  {
+    "date": "2026-12-28",
+    "sujet": "Propriétaires, revenus du capital et travail après 60 ans",
+    "choix": "Dans la population simulée, chaque âge et chaque type de ménage garde sa part de propriétaires, et les 1 % aux plus hauts revenus gardent leur part des revenus du capital. Ceux qui attendent plus longtemps leur retraite travaillent un peu moins que les autres.",
+    "raison": "Lancées en 2015 et comparées à 2023, les anciennes règles perdaient des propriétaires, faisaient baisser la part des plus riches et donnaient trop de travail après 60 ans.",
+    "doc": "BACKTEST.md"
   }
 ]
