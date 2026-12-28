@@ -58,17 +58,18 @@ IDLE_JOBSEEKERS = 0.40
 # their age group: many of the young (holiday and student jobs), few of the others. Provisional.
 # Together with the rates above, 32 million people work in the year, as on tax returns (30.4
 # million boxes for wages in 2024, plus the self-employed).
-PART_YEAR_FROM_AGE = (0, 25, 50, 60)
-PART_YEAR = (0.25, 0.03, 0.015, 0.0)
+PART_YEAR_FROM_AGE = (0, 18, 20, 25, 50, 60)
+PART_YEAR = (0.0, 0.30, 0.15, 0.03, 0.015, 0.0)
 STUDENT_JOB_PAY = 0.12  # pay of a child at home who works part of the year, share of the mean
 # Average share of the year they work, and how many of the people employed at a given date they are:
 # the average over the year is the published employment rate
-PART_YEAR_WORKED = (0.3, 0.5, 0.5, 0.5)
+PART_YEAR_WORKED = (0.3, 0.3, 0.3, 0.5, 0.5, 0.5)
 PART_YEAR_LOSS = (
     0.8,
     2.6,
 )  # how far they fall in the wage ranking: fixed part, part for months off
 CHILD_PAY = 0.5  # pay of a working adult child at home, share of the mean; provisional
+MINOR_PAY = 0.2  # the same under 18, apprentices above all; provisional
 CAPITAL_NOISE = 0.8  # spread of returns between households with the same wealth; provisional
 UNEMPLOYMENT_BENEFITS_MD = 37.2  # policyengine-fr, calibration_targets_fr.json, 2025
 
@@ -286,7 +287,12 @@ JOBLESS_RATE_NOT_RETIRED_60_PLUS = 0.045
 def employment_rate(age: np.ndarray, woman: np.ndarray) -> np.ndarray:
     gap = float(T.value("employment_gap_men_women")[0])
     base = by_age(age, _JOB_AGES, T.value("employment_pct"))
+    base = base * _under_25(age, T.EMPLOYMENT_UNDER_25)
     return np.clip((base + np.where(woman, -0.5, 0.5) * gap * (age < 65)) / 100.0, 0.0, 0.99)
+
+
+def _under_25(age: np.ndarray, profile: np.ndarray) -> np.ndarray:
+    return np.where(np.asarray(age) < 25, by_age(age, T.UNDER_25, profile), 1.0)
 
 
 def part_year_rate(age: np.ndarray) -> np.ndarray:
@@ -299,7 +305,8 @@ def _by_part_year_age(age: np.ndarray, values: Sequence[float]) -> np.ndarray:
 
 
 def jobless_rate(age: np.ndarray) -> np.ndarray:
-    return by_age(age, _JOB_AGES, T.value("unemployed_pct")) / 100.0
+    base = by_age(age, _JOB_AGES, T.value("unemployed_pct")) / 100.0
+    return base * _under_25(age, T.UNEMPLOYED_UNDER_25)
 
 
 def _family_cell(pop: Population) -> np.ndarray:
@@ -508,15 +515,12 @@ def set_work(
     wage = np.where(works, wage_shape(np.interp(score, score[works][order], mid)), 0.0)
     # Jobseekers: place their wage would have had they worked all year
     potential = wage_shape(np.interp(full_score, score[works][order], mid))
-    # Adult children at home: one in two or three has a job, for low pay that follows the parents'
-    # skill; others work a few weeks
+    # Children at home, from 15: low pay that follows the parents' skill; others work a few weeks
     kids, draw = pop.children, _child_draw(pop)
-    kids_job = employment_rate(kids, np.zeros_like(kids))
-    kids_job = kids_job + (1.0 - looking) * jobless_rate(kids)
-    fewer = np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0)
-    kids_job = np.maximum(kids_job + fewer, 0.0)
-    kids_work = (kids >= 18) & (draw < kids_job + part_year_rate(kids))
-    kids_pay = np.where(draw < kids_job, CHILD_PAY, STUDENT_JOB_PAY)
+    kids_job = child_job_rate(kids, looking)
+    kids_work = draw < kids_job + part_year_rate(kids)
+    full = np.where(kids < 18, MINOR_PAY, CHILD_PAY)
+    kids_pay = np.where(draw < kids_job, full, STUDENT_JOB_PAY)
     kids_wage = kids_work * kids_pay * np.exp(0.25 * pop.skill_a)[:, None]
     mass = float(np.sum(w * wage)) + float(np.sum(pop.weight[:, None] * kids_wage))
     if wage_bill_eur is not None:
@@ -545,6 +549,14 @@ def career_draw(pop: Population, side: str) -> np.ndarray:
     """Place in the order in which a generation completes its career, unrelated to pay: the pensions
     of each route show little difference in pay once years are allowed for (``retirement``)."""
     return _fixed_draw(pop, side, 11)
+
+
+def child_job_rate(kids: np.ndarray, looking: float) -> np.ndarray:
+    """Chance that a child at home has a job at a given date, 0 under 15. ``looking``: number of
+    jobseekers relative to the base year."""
+    rate = employment_rate(kids, np.zeros_like(kids)) + (1.0 - looking) * jobless_rate(kids)
+    rate = rate + np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0)
+    return np.where(kids >= 15, np.maximum(rate, 0.0), 0.0)
 
 
 def _child_draw(pop: Population) -> np.ndarray:

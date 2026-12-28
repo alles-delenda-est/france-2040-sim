@@ -166,6 +166,14 @@ TABLES: dict[str, Table] = {
     ),
 }
 
+# Work and job search under 25: at 15-17, 18-19 and 20-24, relative to the rate of 15-24 above. Employment:
+# 15 % at 15-19 (Haut-commissariat à la stratégie et au plan, December 2026, p. 18) and 34.5 % at 15-24
+# leave 56 % at 20-24 [calculated]. The split of 15-19 (7 and 27 %) is an assumption that gives the
+# 15 %, and so is that of job search (1.5, 8 and 13 %).
+UNDER_25 = (15, 18, 20)
+EMPLOYMENT_UNDER_25 = np.array([0.20, 0.78, 1.625])
+UNEMPLOYED_UNDER_25 = np.array([0.18, 0.94, 1.57])
+
 UNMARRIED_SHARE = 0.17  # Insee, Bretagne et Provence 2014-2020 : couples en union libre
 
 # Earnings: shares received by the top 1 % and top 0.1 % of people in work. Here "wages" stand for
