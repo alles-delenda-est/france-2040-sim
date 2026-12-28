@@ -51,7 +51,9 @@ tax at equal yield, building, energy and immigration levers at full strength. VA
    one, times its size. In the model these cuts almost pay for themselves. We know of no such experience at this scale.
 3. **Rises in corporate and flat taxes are picked because they look cheap here:** their effect on GDP is small or nil. Without them the median is the same and
    debt 4 points higher.
-4. **The search is approximate** (effects are added up, then checked by the full model).
+4. **The search is approximate** (effects are added up, then checked by the full model), and other mixes come out nearly equal. The table holds the mixes found before the
+   population was corrected on 28 December. Run again after it (one draw), the search kept the same levers but cut pensions by 1.5 points instead of 3
+   and left VAT alone: same debt, median 14 % above 2026, and 42 % of people of 65 and over lose instead of about 56.
 
 ## Where more could come from
 

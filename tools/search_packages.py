@@ -28,7 +28,7 @@ CLOSE_ENOUGH = 1.5  # points of GDP
 
 
 def run(households: Households, levers: dict[str, float]) -> dict[str, float]:
-    r = solve(SimulationRequest(levers=levers, ai_enabled=False), households)
+    r = solve(SimulationRequest(levers=levers, financement={}, ai_enabled=False), households)
     households.forget()
     return measure(r)
 
