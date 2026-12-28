@@ -547,8 +547,9 @@ def _work_of_held_back(pop: Population, s: DynamicsSettings, rng: np.random.Gene
         held = old & law.gone & ~getattr(pop, f"retired_{side}").astype(bool)
         if not held.any():
             continue
+        pay = R.last_pay(pop, side, law, index)
         status, *money = R.work_of_held_back(
-            pop, side, held, law.early_start, s.held_back_work, rng, index
+            pop, side, held, law.early_start, s.held_back_work, rng, index, pay
         )
         for name, x in zip(("wage", "jobless", "months"), (*money[:2], 12.0 * (status == R.WORK))):
             setattr(pop, f"{name}_{side}", np.where(held, x, getattr(pop, f"{name}_{side}")))

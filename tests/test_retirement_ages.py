@@ -172,6 +172,33 @@ def test_what_people_held_back_do(runs):
         R.legal_age_change(pop, 72.0)
 
 
+def test_pay_of_people_held_back(runs):
+    """Insee, 2023: people paid at 55 and over earn 28,730 euros net a year, part time and part years
+    included, that is about 40,000 gross in 2026 (x 1.32 x 1.06). Not used to set the model."""
+    pop = runs[0][2035]
+    c = R.legal_age_change(pop, 66.5)
+    pay = people = part = 0.0
+    for s in SIDES:
+        at_work = getattr(c, f"status_{s}") == R.WORK
+        w = pop.weight[at_work]
+        pay += w @ getattr(c, f"wage_{s}")[at_work] / 1.007 ** (2035 - 2026)
+        people += w.sum()
+        full = R.last_pay(pop, s, R.situation(pop, s), 1.007 ** (2035 - 2026))[at_work]
+        part += w @ (getattr(c, f"wage_{s}")[at_work] < 0.99 * full)
+    assert pay / people == pytest.approx(40_000, rel=0.15)
+    assert part / people == pytest.approx(0.30, abs=0.06)
+
+
+def test_a_larger_rise_catches_more_people_per_year():
+    """Each further year also holds back those who would have left during the year before."""
+    shift = {}
+    for legal in (65.0, 66.5):
+        shift[legal] = np.mean(
+            [(ages(w, 1975, legal)[0] - ages(w, 1975)[0]).mean() for w in (True, False)]
+        )
+    assert 2.5 * 1.1 < shift[66.5] / shift[65.0] < 2.5 * 1.4
+
+
 def test_against_destinie(runs):
     """A legal age one year higher passes. One year lower passes in the first period only: afterwards
     this population loses too much of the cost (docs). The gap is stated here so that it is seen."""

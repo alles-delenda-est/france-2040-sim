@@ -357,6 +357,23 @@ IPP gives the first two numbers of the low line; how the last quarter is split, 
 - People held back on sickness or minimum income: their benefit is in the result, not in `Population`.
 - Nobody retires before 59 (3 % do) or after 70. No effect on work before 60, although IPP finds one.
 
+### Pay of people held back, and more than one year (28 December 2026)
+
+People held back who work earned 63,000 € a year on average, against 43,000 for everyone at work: they were all ranked at the top of
+the age scale, at full time. Their pay now comes from their own pension and the published replacement rate (75.4 %, net, DREES 2026), and
+part-time work has the share seen after the 2010 reform (7 women in 16, 3 men in 17: Dubois and Koubi, quoted by Dares). They earn about 40,000 €.
+
+The saving grows more than in proportion to the age (three draws, billions of 2026 euros of pay):
+
+| Legal age instead of 64 | 65 | 66 | 66.5 | 67 |
+|---|---|---|---|---|
+| Pensions saved in 2040 | 6.3 | 13.9 | 18.8 | 24.3 |
+| Pensions saved in 2056 | 3.5 | 9.3 | 13.7 | 17.8 |
+| People held back who work in 2040, thousands | 236 | 507 | 664 | 838 |
+
+Reason: each further year also reaches people who already left after 64. The shared accounts count 4.95 billion for each year of age, so 12.4 for 66.5. We found
+no published figure for 66 or 67 to test this, so the accounts keep their value and the household results are scaled to it (`DYNAMIC.md`).
+
 ## Known gaps
 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age in the base year, and who lives in a care home after 80, by age.

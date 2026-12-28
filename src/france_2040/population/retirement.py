@@ -20,11 +20,9 @@ from france_2040.panel.generator import _norm_ppf
 
 from .households import (
     Population,
-    _pay_group,
     career_draw,
     new_pension,
     pension_mean_eur,
-    wage_rank_score,
 )
 
 # --- the law, by generation ------------------------------------------------------------------------
@@ -303,6 +301,7 @@ class Situation:
     age: np.ndarray  # of retirement
     gone: np.ndarray  # that age is reached
     factor: np.ndarray  # of the pension
+    level: np.ndarray  # that part of the factor which comes from pay
     early_start: np.ndarray  # leaves early for a long career or a hazardous job
 
 
@@ -322,7 +321,7 @@ def situation(
     law = legal_age(g) + (target - REFERENCE_LEGAL_AGE) * _phase(g, ramp)
     factor = pension_factor(age, route, complete_career_age(u, woman, g), g, law)
     gone = (now >= 0) & (age <= now + birthday(u))
-    return Situation(age, gone, factor, np.isin(route, (EARLY, LONG_CAREER)))
+    return Situation(age, gone, factor, _LEVEL[route], np.isin(route, (EARLY, LONG_CAREER)))
 
 
 def new_pension_mean(year: int, real_wage_growth: float, follows_wages: float) -> float:
@@ -415,27 +414,23 @@ class LegalAgeChange:
         return out
 
 
-def _pay_if_at_work(pop: Population, side: str) -> np.ndarray:
-    """Full-year pay each adult would have: that of people at work with the same place in the ranking."""
-    minors = _pay_group(pop)
-    score, wage = [], []
-    for s in ("a", "b"):
-        x = wage_rank_score(
-            getattr(pop, f"age_{s}"),
-            getattr(pop, f"woman_{s}").astype(bool),
-            getattr(pop, f"skill_{s}"),
-            getattr(pop, f"luck_{s}"),
-            minors,
-        )
-        if s == side:
-            own = x
-        m = (getattr(pop, f"months_{s}") == 12) & (getattr(pop, f"age_{s}") < 65)
-        score.append(x[m])
-        wage.append(getattr(pop, f"wage_{s}")[m])
-    score, wage = np.concatenate(score), np.concatenate(wage)
-    order = np.argsort(score, kind="stable")
-    # Same ranking for both, so that a few single parents do not make the curve go down
-    return np.interp(own, score[order], np.sort(wage))
+# Pay before retirement, from the pension itself. Median net pension with a complete career, 75.4 % of
+# net full-time pay before leaving (DREES 2026, sheet 6, born in 1953); net pension 92.4 % of gross (DREES,
+# EIR 2020); gross pay 1.32 times net (Insee Première 2132, private sector, 2025). Calculation.
+PAY_PER_PENSION = 0.924 / 0.754 * 1.32
+# Part-time jobs among those of people held back by the 2010 reform: 7 points of 16 for women, 3 of 17
+# for men (Dubois and Koubi, quoted by Dares, COR document 11, January 2022). They work 0.51 / 0.85 of
+# the time of full-time employees over a year (Insee, revenu salarial 2023, 8733097)
+PART_TIME_WOMEN, PART_TIME_MEN = 7.0 / 16.0, 3.0 / 17.0
+PART_TIME_HOURS = 0.60
+
+
+def last_pay(pop: Population, side: str, law: Situation, pay_index: float) -> np.ndarray:
+    """Yearly gross pay of people about to retire, all at full time: what their pension would be with a
+    complete career, over the replacement rate. Ranking them among people at work instead gave pay
+    40 % too high: it put them all at the top of the age scale and left out part-time work."""
+    # Pay follows wages, new pensions only part of them
+    return PAY_PER_PENSION * pay_index * first_pension(pop, side, law.level, pension_mean_eur())
 
 
 def _split(shares: tuple[float, ...], key: np.ndarray, weight: np.ndarray) -> np.ndarray:
@@ -457,6 +452,7 @@ def work_of_held_back(
     case: str,
     rng: np.random.Generator,
     pay_index: float,
+    pay: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Status, pay, unemployment benefit and other benefit of people held back by a legal age."""
     status = np.full(pop.n, UNCHANGED)
@@ -464,13 +460,22 @@ def work_of_held_back(
     for name, who in (("long", held & early_start), ("legal", held & ~early_start)):
         if who.any():
             status[who] = _split(HELD_BACK[name][case], key[who], pop.weight[who])
-    pay = _pay_if_at_work(pop, side)
     paid = status == UNEMPLOYED
+    working = np.flatnonzero(status == WORK)
+    woman = getattr(pop, f"woman_{side}").astype(bool)
+    hours = np.ones(pop.n)
+    for sex, share in ((woman, PART_TIME_WOMEN), (~woman, PART_TIME_MEN)):
+        who = working[sex[working]]
+        if who.size:
+            # The same people whatever the law compared, in the published share by weight
+            who = who[np.argsort(_second(getattr(pop, f"career_{side}")[who], 73), kind="stable")]
+            w = pop.weight[who]
+            hours[who[(np.cumsum(w) - 0.5 * w) / w.sum() < share]] = PART_TIME_HOURS
     # In proportion to pay, around the published average
     mean = np.average(pay[paid], weights=pop.weight[paid]) if paid.any() else 1.0
     return (
         status,
-        np.where(status == WORK, pay, 0.0),
+        np.where(status == WORK, pay * hours, 0.0),
         np.where(paid, UNEMPLOYMENT_BENEFIT_EUR * pay_index * pay / mean, 0.0),
         np.where(status == OTHER_BENEFIT, OTHER_BENEFIT_EUR * pay_index, 0.0),
     )
@@ -522,12 +527,13 @@ def legal_age_change(
         for x in (wage, jobless, months):
             x[freed] = 0.0
         if held.any():
-            code, pay, paid, sick = work_of_held_back(
-                pop, s, held, law.early_start, case, rng, index
+            pay = last_pay(pop, s, law, index)
+            code, earned, paid, sick = work_of_held_back(
+                pop, s, held, law.early_start, case, rng, index, pay
             )
             status = np.where(held, code, status)
             wage, jobless, other = (
-                np.where(held, x, y) for x, y in ((pay, wage), (paid, jobless), (sick, other))
+                np.where(held, x, y) for x, y in ((earned, wage), (paid, jobless), (sick, other))
             )
             months = np.where(held, 12.0 * (code == WORK), months)
         out |= {
