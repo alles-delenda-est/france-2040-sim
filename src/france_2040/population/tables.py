@@ -163,28 +163,103 @@ PENSIONERS_DESCRIBED = (
 SURVIVORS_DESCRIBED = 2_800_000.0  # widowed people among them; checked by a test
 PENSION_WOMEN_TO_MEN = 1_306.0 / 2_089.0
 
-# Employment of single parents, points of difference with others of their sex. Insee, 2024 (Emploi,
-# chômage, revenus du travail 2025, D1), against everyone: mothers -7.6, with a child under six
-# -23.8, fathers +5.8. Less the gap between women or men and everyone (2.65).
-LONE_MOTHER = 0.0  # gives -5 on average with the next line
-LONE_MOTHER_SMALL_CHILD = -21.0
-LONE_FATHER = 3.0
-# Share out of work and looking: 14 % against 7 % (Insee Analyses Corse n° 55; Insee Flash
-# Auvergne-Rhône-Alpes n° 164: 13 against 7)
-LONE_PARENT_JOBLESS_RATIO = 1.9
+# Activity rate, unemployment rate (% of the active) at 25-49, by family (Insee, Femmes et hommes 2022,
+# fiche 2.3, figure 1, labour force survey 2020). Only differences between lines are used: levels
+# are those of 2025, by age and sex (``employment_pct``).
+# Families: number of children at home (1, 2, 3 or more), the youngest under 3 or not.
+FAMILY_CELLS = ("1_small", "1", "2_small", "2", "3_small", "3")
+WORK_BY_FAMILY: dict[str, tuple[tuple[float, float], ...]] = {
+    "woman_couple": (
+        (82.2, 6.0),
+        (86.8, 6.1),
+        (74.9, 5.6),
+        (89.3, 4.0),
+        (47.5, 12.1),
+        (73.4, 6.6),
+    ),
+    "man_couple": ((94.7, 6.4), (95.0, 3.9), (96.5, 4.3), (96.6, 3.2), (92.6, 9.7), (94.4, 5.8)),
+    # Without a partner, the source has one line for two children or more
+    "woman_alone": (
+        (72.5, 14.8),
+        (83.9, 10.1),
+        (41.7, 26.3),
+        (78.9, 11.5),
+        (41.7, 26.3),
+        (78.9, 11.5),
+    ),
+    # Lone fathers of a child under 3: too few to be published, taken as the others
+    "man_alone": ((91.2, 7.0), (91.2, 7.0), (95.0, 4.5), (95.0, 4.5), (95.0, 4.5), (95.0, 4.5)),
+}
+WORK_COUPLE_WITHOUT_CHILD = {"woman": (88.0, 6.9), "man": (93.8, 6.4)}
+WORK_ALL = {"woman": (82.5, 7.5), "man": (91.9, 7.4)}
+# Yearly pay of women below that of men with as many children (0, 1, 2, 3 or more), everything
+# counted: hourly pay, part time, months worked. Private sector, 2022: 6 % at equal time and 8 % fewer
+# hours without children; 20 and 12 % for parents; 28 % at equal time with three or more (Insee for the
+# HCREP, March 2025). Parents are split by number of children as in 2017 (24.1, 32.3 and 47.5 %,
+# Insee, 4514861). A calculation, not a published line; the public sector is taken as the private.
+PAY_GAP_BY_CHILDREN = (0.135, 0.22, 0.30, 0.42)
 # Place in the pay ranking, standard deviations: 16 % are in senior jobs against 22 % of other parents
 # (Insee Flash Auvergne-Rhône-Alpes n° 164), the gap between two points of a normal curve
 LONE_PARENT_PAY_SHIFT = -0.22
-# Chance of a job at 25-59, points, against others of the same age and sex. Without a child at home
-# at 25-49, 81.3 % of men and 81.8 % of women work (Insee enquête Emploi 2022, in COR, document 16,
-# October 2023); those in a couple, 87.8 and 81.9 % (activity 93.8 and 88.0 %, unemployment 6.4 and
-# 6.9 % in 2020, Insee 6047759). Hence about 77 and 82 % for those without a partner, against 86.2
-# and 79.5 % of all men and women in 2025. The partnered make up the difference. Among those without
-# a partner, people over 25 who live with their parents work less than people living alone: how
-# much less is assumed.
+# Chance of a job at 25-59, points, for people without partner or child against others of their sex.
+# Without a child at home at 25-49, 81.3 % of men and 81.8 % of women work (Insee enquête Emploi 2022,
+# in COR, document 16, October 2023); those in a couple, 87.8 and 81.9 %. Hence about 77 and 82 % for
+# those without a partner. The table above cannot be used for them: it mixes people living alone
+# and people over 25 who live with their parents, who work less: how much less is assumed.
 ALONE_MAN, ALONE_WOMAN = -6.0, 4.0
 CHILD_AT_HOME_OVER_25 = -18.0
-PARTNERED_MAN, PARTNERED_WOMAN = 3.6, 0.0
+
+# Families with at least one child under 18, thousands, 2022 (Insee, 8612510): couples (first or new
+# union) and single parents. Shares with 1, 2, 3, 4 or more children at home, of any age, 2020 (Insee
+# Focus n° 249, figure 2; first unions 5,293 thousand, others 717).
+FAMILIES_WITH_MINOR = {"couple": 5_953.0, "single_parent": 1_985.0}
+MINORS_2022 = 14_007.0  # thousands, same source
+SIZE_WITH_MINOR = {
+    "couple": tuple(
+        (5_293.0 * a + 717.0 * b) / 6_010.0
+        for a, b in ((0.338, 0.226), (0.455, 0.390), (0.158, 0.252), (0.050, 0.132))
+    ),
+    "single_parent": (0.476, 0.355, 0.120, 0.049),
+}
+
+# Of these families, those with three children under 18 or more (Insee, 4277630, 2016 census)
+THREE_MINORS_OR_MORE = 0.17
+
+# Parents living with a child under 18, by diploma (none; lower secondary or vocational; end of
+# secondary; two years after; more): their share, then how many children are at home, 1, 2, 3, 4 or
+# more (Insee Première n° 1531, figure 2, 2011). Diploma is read as a rank of ``skill``.
+CHILDREN_BY_DIPLOMA = {
+    "man": (
+        (14.0, 29.5, 38.1, 21.1, 11.3),
+        (36.3, 34.1, 44.0, 16.8, 5.1),
+        (17.7, 36.9, 45.0, 14.6, 3.5),
+        (14.2, 34.9, 47.1, 14.8, 3.2),
+        (17.8, 31.6, 44.7, 18.0, 5.7),
+    ),
+    "woman": (
+        (14.6, 27.8, 34.4, 23.5, 14.3),
+        (27.8, 35.1, 41.1, 18.3, 5.5),
+        (19.9, 38.6, 43.5, 14.2, 3.7),
+        (19.9, 36.8, 47.0, 13.6, 2.6),
+        (17.8, 36.0, 45.4, 15.5, 3.1),
+    ),
+}
+
+# Owners and social tenants (%) by type of household, early 2024 (Insee Première n° 2090, housing
+# survey): person alone, single parent, couple without child, with 1 or 2, with 3 or more, all under 65;
+# then 65 and over: people without a partner, couples. Social tenants from 65: not read, those by age
+# are kept.
+HOME_TYPES = (
+    "alone",
+    "single_parent",
+    "couple",
+    "couple_1_2",
+    "couple_3",
+    "old_alone",
+    "old_couple",
+)
+OWNERS_BY_TYPE = (32.7, 36.9, 61.9, 70.9, 55.5, 64.3, 85.0)
+SOCIAL_BY_TYPE = (21.0, 35.9, 9.1, 11.5, 29.3, None, None)
 
 
 def mix_of_children(kind: str) -> np.ndarray:

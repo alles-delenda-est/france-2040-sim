@@ -39,9 +39,9 @@ SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
 # Unemployment insurance pays 2.6 million people at any time, half of whom also work (Unédic, third
 # quarter 2025). Paid here: these shares of jobseekers and of others who work part of the year.
 # Rights run out: fewer of those out of work all year are paid (provisional).
-PAID_JOBSEEKERS = 0.82
+PAID_JOBSEEKERS = 0.88
 PAID_LONG_TERM = 0.35
-PAID_PART_YEAR = 0.55
+PAID_PART_YEAR = 0.58
 # Jobseekers who do not work at all in the calendar year. Those looking for a year or more are 23 %
 # (Insee, 2024: 1.7 % of the labour force out of 7.4 %); shorter spells also fill a whole year.
 # Provisional.
@@ -285,40 +285,88 @@ def jobless_rate(age: np.ndarray) -> np.ndarray:
     return by_age(age, _JOB_AGES, T.value("unemployed_pct")) / 100.0
 
 
-def couple_shift(pop: Population, age: np.ndarray, woman: np.ndarray) -> np.ndarray:
-    """Change in the chance of a job at 25-59 for people alone or in a couple; single parents have
-    their own (``single_parent_shift``)."""
+def _family_cell(pop: Population) -> np.ndarray:
+    """Position in ``T.FAMILY_CELLS``, -1 without a child under 25 at home."""
+    kids = (pop.children >= 0) & (pop.children < 25)
+    small = np.any((pop.children >= 0) & (pop.children < 3), axis=1)
+    n = np.minimum(kids.sum(axis=1), 3)
+    return np.where(n > 0, 2 * (n - 1) + ~small, -1)
+
+
+def _work_within_family(pop: Population, side: str) -> np.ndarray:
+    """Attachment to work compared with people in the same family situation, at 25-59.
+
+    Insee's rates by family already hold the effect of diploma, and parents of large families
+    have lower diplomas here: without this, it would count twice."""
+    age, woman = getattr(pop, f"age_{side}"), getattr(pop, f"woman_{side}").astype(bool)
+    work = getattr(pop, f"work_{side}").copy()
     couple = pop.has_partner & ~pop.unrelated.astype(bool)
-    parent = ~pop.has_partner & np.any((pop.children >= 0) & (pop.children < 25), axis=1)
-    pts = np.select(
-        [parent, couple & woman, couple, woman],
-        [0.0, T.PARTNERED_WOMAN, T.PARTNERED_MAN, T.ALONE_WOMAN],
-        default=T.ALONE_MAN,
-    )
-    return np.where((age >= 25) & (age < 60), pts / 100.0, 0.0)
+    group = 100 * woman + 10 * couple + _family_cell(pop) + 1
+    adult = (age >= 25) & (age < 60)
+    for g in np.unique(group[adult]):
+        m = adult & (group == g)
+        work[m] -= np.average(work[m], weights=pop.weight[m])
+    return work
 
 
-def single_parent_shift(pop: Population) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Single parents against others of their sex: change in the chance of a job, by how much to
-    multiply the chance of looking for one, and shift in the pay ranking."""
-    child = pop.children >= 0
-    parent = ~pop.has_partner & np.any(child & (pop.children < 25), axis=1)
-    small = np.any(child & (pop.children < 6), axis=1)
-    woman = pop.woman_a.astype(bool)
-    pts = np.where(woman, np.where(small, T.LONE_MOTHER_SMALL_CHILD, T.LONE_MOTHER), T.LONE_FATHER)
-    return (
-        np.where(parent, pts / 100.0, 0.0),
-        np.where(parent, T.LONE_PARENT_JOBLESS_RATIO, 1.0),
-        np.where(parent, T.LONE_PARENT_PAY_SHIFT, 0.0),
-    )
+def _pay_group(pop: Population) -> np.ndarray:
+    """Children under 18 at home: 0, 1, 2, 3 or more."""
+    return np.minimum(np.sum((pop.children >= 0) & (pop.children < 18), axis=1), 3)
+
+
+def family_work(
+    pop: Population, age: np.ndarray, woman: np.ndarray, exists: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Effect of family on the chance of a job (shift) and on that of looking for one (ratio).
+
+    Zero on average for each sex at 25-49 and at 50-59, so that Insee's rates by age and sex
+    stay. Under 25 (few parents) it is not centred."""
+    couple = pop.has_partner & ~pop.unrelated.astype(bool)
+    cell = _family_cell(pop)
+    job, look = np.empty(pop.n), np.empty(pop.n)
+
+    def rates(active: float, jobless: float) -> tuple[float, float]:
+        return active * (1.0 - jobless / 100.0) / 100.0, active * jobless / 1e4
+
+    for sex, is_sex in (("woman", woman), ("man", ~woman)):
+        job0, look0 = rates(*T.WORK_ALL[sex])
+        alone = (T.ALONE_WOMAN if sex == "woman" else T.ALONE_MAN) / 100.0
+        job[is_sex], look[is_sex] = alone, 1.0
+        a, b = rates(*T.WORK_COUPLE_WITHOUT_CHILD[sex])
+        m = is_sex & couple
+        job[m], look[m] = a - job0, b / look0
+        for name, who in (("couple", couple), ("alone", ~pop.has_partner)):
+            for k, line in enumerate(T.WORK_BY_FAMILY[f"{sex}_{name}"]):
+                a, b = rates(*line)
+                m = is_sex & who & (cell == k)
+                job[m], look[m] = a - job0, b / look0
+        for lo, hi in ((25, 50), (50, 60)):
+            m = is_sex & exists & (age >= lo) & (age < hi)
+            if m.any():
+                job[m] -= np.average(job[m], weights=pop.weight[m])
+                look[m] /= np.average(look[m], weights=pop.weight[m])
+    young = (age < 25) & (cell < 0)
+    job = np.where(young | (age >= 60), 0.0, job)
+    return job, np.where(young | (age >= 60), 1.0, look)
+
+
+# Place in the pay ranking of women, standard deviations, by number of children under 18 (0, 1, 2, 3 or
+# more); men with as many children are at zero. Set so that the gap in yearly pay is
+# ``T.PAY_GAP_BY_CHILDREN``; checked by a test.
+WOMEN_PAY_SHIFT = (-0.23, -0.33, -0.49, -0.80)
 
 
 def wage_rank_score(
-    age: np.ndarray, woman: np.ndarray, skill: np.ndarray, luck: np.ndarray
+    age: np.ndarray,
+    woman: np.ndarray,
+    skill: np.ndarray,
+    luck: np.ndarray,
+    minors: np.ndarray,
 ) -> np.ndarray:
     a = np.clip(age, 18, 62)
     profile = 1.1 * (1.0 - ((58.0 - a) / 40.0) ** 2)  # pay rises with age, then flattens
-    return SKILL_IN_WAGE * skill + np.sqrt(1 - SKILL_IN_WAGE**2) * luck + profile - 0.30 * woman
+    shift = np.where(woman, np.array(WOMEN_PAY_SHIFT)[minors], 0.0)
+    return SKILL_IN_WAGE * skill + np.sqrt(1 - SKILL_IN_WAGE**2) * luck + profile + shift
 
 
 # Lognormal spread of one sex's pensions; gives DREES's split of the money between brackets
@@ -346,6 +394,8 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
     """Who works, who looks for a job and for how much, in place. Give the wage bill (base year)
     or the mean wage per job (later years)."""
     sides = []
+    minors = _pay_group(pop)
+    parent = ~pop.has_partner & (_family_cell(pop) >= 0)
     for s in ("a", "b"):
         age, woman = getattr(pop, f"age_{s}"), getattr(pop, f"woman_{s}").astype(bool)
         exists = age >= 18
@@ -353,12 +403,11 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         # From 60, rates among people not yet retired: a later retirement age means more work
         job = np.where(age < 60, employment_rate(age, woman), JOB_RATE_NOT_RETIRED_60_PLUS)
         look = np.where(age < 60, jobless_rate(age), JOBLESS_RATE_NOT_RETIRED_60_PLUS)
-        job = np.clip(job + couple_shift(pop, age, woman), 0.0, 0.99)
-        if s == "a":
-            shift, ratio, pay = single_parent_shift(pop)
-            job = np.clip(job + shift, 0.0, 0.99)
-            look = np.minimum(look * ratio, 1.0 - job)
-        u = 1.0 - _norm_cdf(getattr(pop, f"work_{s}"))
+        # The partner of a single parent does not exist: ``free`` is false for them
+        shift, ratio = family_work(pop, age, woman, exists)
+        job = np.clip(job + shift, 0.0, 0.99)
+        look = np.minimum(look * ratio, 1.0 - job)
+        u = 1.0 - _norm_cdf(_work_within_family(pop, s))
         looks = free & (u >= job) & (u < job + look)
         idle = looks & (_fixed_draw(pop, s, 1) < IDLE_JOBSEEKERS)  # no work this year
         # People who work part of the year: the others above the employment rate, and as many below
@@ -375,7 +424,9 @@ def set_work(pop: Population, *, wage_bill_eur: float | None, mean_wage_eur: flo
         months = np.where(part, np.clip(np.round(12.0 * (share + spread)), 1, 11), 12.0)
         months = np.where(works, months, 0.0)
         skill, luck = getattr(pop, f"skill_{s}"), getattr(pop, f"luck_{s}")
-        score = wage_rank_score(age, woman, skill, luck) + (pay if s == "a" else 0.0)
+        score = wage_rank_score(age, woman, skill, luck, minors)
+        if s == "a":
+            score = score + np.where(parent, T.LONE_PARENT_PAY_SHIFT, 0.0)
         chance = np.select(
             [idle, looks, part & (age >= 25)],
             [PAID_LONG_TERM, PAID_JOBSEEKERS, PAID_PART_YEAR],
@@ -552,6 +603,31 @@ def _people_goal(children: np.ndarray, adults: float) -> np.ndarray:
     return np.add.reduceat(here, np.array(ADULT_AGES))
 
 
+# Partners' diplomas go together: with the full effect of both, it would count twice
+BOTH_PARENTS = 0.8
+
+
+def _size_by_diploma(fam: dict[str, np.ndarray], sa: np.ndarray, sb: np.ndarray) -> np.ndarray:
+    """How much more often than others parents of this diploma have this number of children."""
+    kids = fam["children"]
+    minor = np.any((kids >= 0) & (kids < 18), axis=1)
+    n = np.clip(np.sum(kids >= 0, axis=1), 1, 4) - 1
+    couple = (fam["age_b"] >= 0) & ~fam["unrelated"]
+    out = np.ones(sa.size)
+    for skill, woman, exists in (
+        (sa, fam["woman_a"], np.ones(sa.size, dtype=bool)),
+        (sb, fam["woman_b"], couple),
+    ):
+        for sex, is_sex in (("woman", woman), ("man", ~woman)):
+            table = np.array(T.CHILDREN_BY_DIPLOMA[sex])
+            share, sizes = table[:, 0] / table[:, 0].sum(), table[:, 1:]
+            ratio = sizes / (share @ sizes)
+            level = np.searchsorted(_norm_ppf(np.cumsum(share)[:-1]), skill)
+            tilt = ratio[level, n] ** np.where(couple, BOTH_PARENTS, 1.0)
+            out = np.where(minor & exists & is_sex, out * tilt, out)
+    return out
+
+
 def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
     """Weights that give Insee's households by type and age, children by age, and age pyramid."""
     goal = T.households_2026()
@@ -583,6 +659,17 @@ def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
     for k in range(4):
         add(couple & (n_children == k + 1), mix[k])
     children = T.children_at_home_2026()
+    # Families with a child under 18, by number of children at home.
+    minor = np.any((fam["children"] >= 0) & (fam["children"] < 18), axis=1)
+    since_2022 = children[:3].sum() / (T.MINORS_2022 * 1000.0)
+    for kind, who in (("couple", couple), ("single_parent", parent)):
+        total = T.FAMILIES_WITH_MINOR[kind] * 1000.0 * since_2022
+        for k, part in enumerate(T.SIZE_WITH_MINOR[kind]):
+            size = n_children == k + 1 if k < 3 else n_children > 3
+            add(who & minor & size, total * part)
+    n_minors = np.sum((fam["children"] >= 0) & (fam["children"] < 18), axis=1)
+    families = sum(T.FAMILIES_WITH_MINOR.values()) * 1000.0 * since_2022
+    add(n_minors > 2, T.THREE_MINORS_OR_MORE * families)
     for (lo, hi), total in zip(T.CHILD_AGES, children):
         # Minors year by year of age, in proportion to Insee's population
         ages = np.arange(lo, hi + 1) if hi < 18 else None
@@ -631,7 +718,7 @@ def build_population(
     sa, sb, la, lb, wealth_score, w = _pool(n_candidates, n_common, rng)
     n = w.size
     fam = _family_pool(n, rng)
-    w = _match_families(w, fam)
+    w = _match_families(w * _size_by_diploma(fam, sa, sb), fam)
     age_a, age_b = fam["age_a"], fam["age_b"]
     noise = np.sqrt(1 - SKILL_IN_JOB**2)
     retired = [rng.random(n) < _retired_share(x) for x in (age_a, age_b)]
@@ -704,6 +791,75 @@ _WEALTH_AGES = (18, 30, 40, 50, 60, 70)
 _WEALTH_AGE_SHIFT = np.array([-1.05, -0.30, 0.08, 0.28, 0.25, 0.16])
 
 
+def _home_type(pop: Population) -> np.ndarray:
+    """Position in ``T.HOME_TYPES``, -1 for unrelated adults."""
+    couple = pop.has_partner & ~pop.unrelated.astype(bool)
+    n, old = pop.n_children, pop.age_a >= 65
+    cases = [
+        old & ~pop.has_partner,
+        old & couple,
+        ~pop.has_partner & (n == 0),
+        ~pop.has_partner,
+        couple & (n == 0),
+        couple & (n < 3),
+        couple,
+    ]
+    return np.select(cases, [5, 6, 0, 1, 2, 3, 4], default=-1)
+
+
+def _choose_owners(
+    likely: np.ndarray, w: np.ndarray, band: np.ndarray, home: np.ndarray, by_age_: np.ndarray
+) -> np.ndarray:
+    """Owners: in each age group, those with the highest score, shifted by type of household so that
+    each type has its published share. The two surveys differ by a point or two: ages come last."""
+    kinds = range(len(T.HOME_TYPES))
+    total = np.sum(w * by_age_[band])
+    # Unrelated adults: none published, left at their level
+    known = sum(w[home == k].sum() * T.OWNERS_BY_TYPE[k] / 100.0 for k in kinds)
+    known += np.sum((w * by_age_[band])[home < 0])
+    goal = [T.OWNERS_BY_TYPE[k] / 100.0 * total / known for k in kinds]
+    shift = np.zeros(len(goal) + 1)
+    for _ in range(40):
+        score = likely + shift[home]
+        owner = np.zeros(w.size, dtype=bool)
+        for b in range(by_age_.size):
+            idx = np.flatnonzero(band == b)
+            owner[idx] = rank(score[idx], w[idx]) > 1.0 - by_age_[b]
+        gaps = [goal[k] - np.average(owner[home == k], weights=w[home == k]) for k in kinds]
+        if max(abs(g) for g in gaps) < 2e-3:
+            break
+        shift[: len(goal)] += 2.0 * np.array(gaps)
+    return owner
+
+
+def _social_chance(
+    likely: np.ndarray,
+    w: np.ndarray,
+    band: np.ndarray,
+    home: np.ndarray,
+    by_age_: np.ndarray,
+    tenant: np.ndarray,
+) -> np.ndarray:
+    """Chance of social housing: among the poorer 70 % of tenants of each type of household, more or
+    less often by age and type. Published by age and, under 65, by type; types come last."""
+    poorer = np.zeros(w.size, dtype=bool)
+    for k in np.unique(home):
+        idx = np.flatnonzero((home == k) & tenant)
+        poorer[idx] = rank(likely[idx], w[idx]) < 0.7
+    chance = np.where(poorer, 0.5, 0.0)
+    for _ in range(60):
+        for group, goal in (
+            (band, by_age_ * 100.0),
+            (home, np.array(T.SOCIAL_BY_TYPE, dtype=float)),
+        ):
+            for k, x in enumerate(goal):
+                m = group == k
+                now = np.average(chance[m], weights=w[m]) if m.any() else 0.0
+                if np.isfinite(x) and now > 0.0:
+                    chance[m] = np.minimum(chance[m] * x / 100.0 / now, 0.95)
+    return chance
+
+
 def _set_wealth(pop: Population, score: np.ndarray, adapter, rng: np.random.Generator) -> None:
     goal, w = adapter.macro_targets_2026, pop.weight
     score = score + by_age(pop.age_a, _WEALTH_AGES, _WEALTH_AGE_SHIFT) + 0.35 * pop.has_partner
@@ -712,14 +868,11 @@ def _set_wealth(pop: Population, score: np.ndarray, adapter, rng: np.random.Gene
     band = np.searchsorted(starts, pop.age_a, side="right") - 1
     owners, social = T.value("owners_pct") / 100.0, T.value("social_tenants_pct") / 100.0
     likely = score + 0.35 * rng.standard_normal(pop.n)
-    for b in range(len(starts)):
-        idx = np.flatnonzero(band == b)
-        r = rank(likely[idx], w[idx])
-        pop.owner[idx] = r > 1.0 - owners[b]
-        # Social tenants come from the poorer 70 % of tenants
-        tenants = 1.0 - owners[b]
-        chance = np.where(r < 0.7 * tenants, social[b] / (0.7 * tenants), 0.0)
-        pop.social_tenant[idx] = rng.random(idx.size) < np.minimum(chance, 1.0)
+    home = _home_type(pop)
+    pop.owner[:] = _choose_owners(likely, w, band, home, owners)
+    pop.social_tenant[:] = rng.random(pop.n) < _social_chance(
+        likely, w, band, home, social, ~pop.owner.astype(bool)
+    )
     prop, fin = _split_real_estate_and_financial_wealth(pop.wealth, pop.owner)
     pop.property_share = prop / pop.wealth
     land = goal["sol_menages_meur"] * 1e6 / pop.total(prop)
