@@ -32,10 +32,10 @@ until now. Changes of income in 2040 in %, against the France without reform, af
 <!-- table:dynamic-results -->
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Consolidation classique | 157.9 (158.1) | restructured | −0.7 | −1.4 | −1.3 | −1.4 | −1.3 | −1.4 | −1.5 | 15.4 → 15.9 | 85 / 0 |
-| Choc d'offre + Réforme de l'État | 145.9 (148.5) | restructured | −0.8 | −0.7 | 0.0 | +2.6 | −1.1 | −0.6 | −0.8 | 15.4 → 15.9 | 36 / 17 |
-| Paquet complet France 2040 | 92.2 (94.8) | 66.9 (77.0) | −3.2 | −4.7 | −2.9 | +2.4 | −7.2 | −3.7 | −5.3 | 15.4 → 17.5 | 93 / 3 |
-| Paquet complet — variante bascule chilienne | 125.9 (128.8) | 99.8 (110.5) | −3.2 | −4.7 | −2.9 | +2.4 | −7.2 | −3.7 | −5.3 | 15.4 → 17.5 | 93 / 3 |
+| Consolidation classique | 157.9 (158.1) | restructured | −0.7 | −1.4 | −1.3 | −1.4 | −1.3 | −1.4 | −1.5 | 15.8 → 16.2 | 85 / 0 |
+| Choc d'offre + Réforme de l'État | 145.9 (148.5) | restructured | −0.7 | −0.7 | 0.0 | +2.6 | −1.1 | −0.6 | −0.8 | 15.8 → 16.2 | 36 / 17 |
+| Paquet complet France 2040 | 92.2 (94.8) | 67.0 (77.0) | −3.2 | −4.7 | −2.8 | +2.4 | −7.2 | −3.7 | −5.2 | 15.8 → 17.8 | 93 / 3 |
+| Paquet complet — variante bascule chilienne | 126.0 (128.8) | 99.8 (110.5) | −3.2 | −4.7 | −2.8 | +2.4 | −7.2 | −3.7 | −5.2 | 15.8 → 17.8 | 93 / 3 |
 <!-- /table:dynamic-results -->
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
@@ -50,10 +50,10 @@ are in place in 2040, before growth and pay react (billions of euros at the GDP 
 <!-- table:dynamic-effort -->
 | Package | Effort | Households | Public services | Companies | Other | Change of income per household, € |
 |---|---|---|---|---|---|---|
-| Consolidation classique | 44.6 | 17.0 | 20.9 | 0.0 | 6.8 | −690 |
-| Choc d'offre + Réforme de l'État | 30.9 | 24.3 | 33.5 | −28.8 | 1.9 | −314 |
-| Paquet complet France 2040 | 168.8 | 96.7 | 84.5 | −34.1 | 21.8 | −2,345 |
-| Paquet complet — variante bascule chilienne | 168.8 | 96.7 | 84.5 | −34.1 | 21.8 | −2,345 |
+| Consolidation classique | 44.6 | 16.9 | 20.9 | 0.0 | 6.8 | −690 |
+| Choc d'offre + Réforme de l'État | 31.0 | 24.3 | 33.5 | −28.8 | 1.9 | −315 |
+| Paquet complet France 2040 | 168.8 | 96.6 | 84.5 | −34.1 | 21.8 | −2,343 |
+| Paquet complet — variante bascule chilienne | 168.8 | 96.6 | 84.5 | −34.1 | 21.8 | −2,343 |
 <!-- /table:dynamic-effort -->
 
 "Companies" is negative because they receive the cuts in contributions and corporate tax. "Other" is VAT paid by
@@ -89,8 +89,8 @@ Billions of euros at the GDP of 2025, in 2040:
 |---|---|---|---|---|---|---|
 | Consolidation classique | −5.2 | 0.0 | 0.0 | 0.0 | +5.4 | +0.2 |
 | Choc d'offre + Réforme de l'État | +13.4 | 0.0 | +10.6 | +1.4 | −18.9 | +6.6 |
-| Paquet complet France 2040 | +4.2 | +12.7 | +12.4 | +2.0 | −24.1 | +7.3 |
-| Paquet complet — variante bascule chilienne | +4.2 | +12.7 | +12.4 | +2.0 | −24.1 | +7.3 |
+| Paquet complet France 2040 | +4.3 | +12.7 | +12.4 | +2.0 | −24.1 | +7.3 |
+| Paquet complet — variante bascule chilienne | +4.3 | +12.7 | +12.4 | +2.0 | −24.1 | +7.3 |
 <!-- /table:dynamic-receipts -->
 
 | Risk | Rule |
@@ -139,7 +139,7 @@ The other case is in the table below. **To be decided by Patrick.** Pensions fol
 Full package, one draw of the population, three years calculated: the central line differs a little from the table above.
 
 <!-- table:dynamic-sensitivity -->
-| Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Poverty, points |
+| Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
 | Central | 92.9 | 68.4 | −2.8 | −4.9 | −2.8 | −0.3 |
 | Thresholds and benefits follow prices, not pay | 93.0 | 68.6 | −2.9 | −5.2 | −2.7 | −0.2 |
