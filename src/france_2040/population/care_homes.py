@@ -9,7 +9,7 @@ Sources and checks: docs/HOUSEHOLD_POPULATION.md, "Care homes".
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -128,61 +128,53 @@ def partner_ratio(age: np.ndarray) -> np.ndarray:
 
 @dataclass
 class CareHomes:
-    """Residents, counted and not described: rows women and men, columns ages 0 to 110."""
+    """Residents: counted, with their pension and savings, but not described as households."""
 
-    people: np.ndarray
-    pension: np.ndarray  # EUR a year, total by sex and age
+    woman: np.ndarray
+    age: np.ndarray
+    weight: np.ndarray
+    pension: np.ndarray  # EUR a year
     savings: np.ndarray  # EUR, passed on at death
     trend: str = "central"
-    entered: float = field(default=0.0)
 
     @classmethod
-    def start(cls, year: int, households: np.ndarray, trend: str = "central") -> CareHomes:
-        """Residents on 1 January. ``households``: people by sex and age in ordinary households,
-        used for years without a published population."""
-        people = np.zeros((2, 111))
-        for i, woman in enumerate((True, False)):
-            share = share_in_homes(woman, year, trend)
-            if str(year) in T.INSEE["population_women"]:
-                everyone = T.insee_population(year, woman)
-                people[i, : everyone.size] = everyone * share[: everyone.size]
-            else:
-                people[i] = households[i] * share / (1.0 - share)
-        return cls(people, np.zeros((2, 111)), np.zeros((2, 111)), trend)
-
-    def one_year_later(self, death_rates: tuple[np.ndarray, np.ndarray]) -> tuple[float, float]:
-        """Everyone is a year older and some die. Returns deaths and the savings they leave.
-        ``death_rates``: of residents, women then men, by age reached."""
-        out = []
-        for name in ("people", "savings", "pension"):
-            x = getattr(self, name)
-            older = np.zeros_like(x)
-            older[:, 1:] = x[:, :-1]
-            older[:, -1] += x[:, -1]
-            gone = older * np.stack(death_rates)
-            setattr(self, name, older - gone)
-            out.append(float(gone.sum()))
-        self.entered = 0.0
-        return out[0], out[1]
-
-    def welcome(
-        self,
-        woman: np.ndarray,
-        age: np.ndarray,
-        weight: np.ndarray,
+    def start(
+        cls,
+        year: int,
+        households: np.ndarray,
         pension: np.ndarray,
         savings: np.ndarray,
-    ) -> None:
-        where = (np.where(woman, 0, 1), np.minimum(age, 110))
-        np.add.at(self.people, where, weight)
-        np.add.at(self.pension, where, weight * pension)
-        np.add.at(self.savings, where, weight * savings)
-        self.entered += float(weight.sum())
+        trend: str = "central",
+    ) -> CareHomes:
+        """Residents on 1 January. ``households``: people by sex and age in ordinary households,
+        used for years without a published population. Pensions and savings are those given, in turn."""
+        cells = []
+        for i, woman in enumerate((True, False)):
+            share = share_in_homes(woman, year, trend)
+            people = households[i] * share / (1.0 - share)
+            if str(year) in T.INSEE["population_women"]:
+                everyone = T.insee_population(year, woman)
+                people = np.zeros(111)
+                people[: everyone.size] = everyone * share[: everyone.size]
+            cells += [(woman, a, people[a]) for a in _ALL_AGES[FROM_AGE:] if people[a] > 0.0]
+        copies = 6  # per sex and age, each with other savings
+        woman, age, weight = (np.repeat([c[k] for c in cells], copies) for k in range(3))
+        turn = (np.arange(age.size) * 0.6180339887) % 1.0
+        row = (turn * pension.size).astype(int)
+        return cls(woman, age, weight / copies, pension[row].copy(), savings[row].copy(), trend)
+
+    def keep(self, rows: np.ndarray) -> None:
+        for f in ("woman", "age", "weight", "pension", "savings"):
+            setattr(self, f, getattr(self, f)[rows])
+
+    def welcome(self, **people: np.ndarray) -> None:
+        for f, x in people.items():
+            setattr(self, f, np.concatenate([getattr(self, f), x]))
 
     def summary(self) -> dict[str, float]:
         """For the yearly summary: policyengine-fr adds residents to national totals."""
         return {
-            "residents_ehpa": float(self.people.sum()) + UNDER_65,
-            "residents_ehpa_85_plus": float(self.people[:, 85:].sum()),
-            "pensions_residents_eur": float(self.pension.sum()),
+            "residents_ehpa": float(self.weight.sum()) + UNDER_65,
+            "residents_ehpa_85_plus": float(self.weight[self.age >= 85].sum()),
+            "pensions_residents_eur": float(np.sum(self.weight * self.pension)),
         }

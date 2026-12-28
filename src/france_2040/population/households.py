@@ -104,6 +104,7 @@ class Population:
     land_per_property: np.ndarray
     capital_yield: np.ndarray  # taxed capital income per euro of financial wealth
     rent_yield: np.ndarray  # rent received per euro of wealth
+    return_luck: np.ndarray  # lasting difference in returns (logarithm): what savings are held in
     owner: np.ndarray
     social_tenant: np.ndarray
     zone: np.ndarray  # housing-benefit zone, 1 to 3
@@ -804,6 +805,7 @@ def build_population(
         land_per_property=zeros,
         capital_yield=zeros,
         rent_yield=zeros,
+        return_luck=zeros,
         owner=np.zeros(n, dtype=bool),
         social_tenant=np.zeros(n, dtype=bool),
         zone=rng.choice([1, 2, 3], size=n, p=[0.25, 0.50, 0.25]),
@@ -941,9 +943,10 @@ def _set_wealth(pop: Population, score: np.ndarray, adapter, rng: np.random.Gene
         top_share=goal["foyers_ifi"] / adapter.n_households,
     )
     pop.rent_yield = rents / pop.wealth
+    pop.return_luck = rng.normal(0.0, CAPITAL_NOISE, pop.n)
     pop.capital_yield = (
         _capital_income(
-            fin * np.exp(rng.normal(0.0, CAPITAL_NOISE, pop.n)),
+            fin * np.exp(pop.return_luck),
             pop.income,  # capital yield is still zero here
             w,
             total_eur=goal["revenus_capital_meur"] * 1e6,

@@ -18,7 +18,10 @@ from france_2040.config import START_YEAR
 
 from . import care_homes as C
 from . import retirement as R
+from . import savings as S
 from . import tables as T
+from .draws import happens as _happens
+from .draws import pair as _pair
 from .households import (
     MAX_CHILDREN,
     NONE,
@@ -66,7 +69,6 @@ _WITH_MOTHER = 0.75  # children after a separation
 _LUCK_KEPT, _WORK_KEPT = 0.85, 0.90  # from one year to the next
 _SURVIVOR_SHARE = 0.54  # of the late partner's pension
 _BUY_HOME = 0.045  # tenants aged 25 to 60 with some savings
-_SAVING_BY_GROUP = np.array([0.05, 0.12, 0.15, 0.15, 0.15])  # of gross income
 
 
 @lru_cache(maxsize=256)
@@ -80,19 +82,6 @@ def death_rates(women: bool, year: int) -> np.ndarray:
 def _death_ratios(women: bool) -> np.ndarray:
     """Deaths of each twentieth of living standards relative to everyone, by age 0 to 104."""
     return np.asarray(T.INSEE[f"death_ratio_by_twentieth_{'women' if women else 'men'}"])
-
-
-def _happens(p: np.ndarray, weight: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Which records an event of chance ``p`` falls on. Draws are spread evenly, so the number of
-    events among records of similar weight is the expected one, give or take one: with 2,500
-    records for 90 % of households, independent draws would make births jump by 8 % a year."""
-    flat = np.clip(np.where(np.isfinite(p), p, 0.0), 0.0, 1.0).ravel()
-    w = np.broadcast_to(weight if p.ndim == 1 else weight[:, None], p.shape).ravel()
-    order = np.lexsort((rng.random(flat.size), w))
-    cum = np.cumsum(flat[order]) + rng.random()
-    out = np.zeros(flat.size, bool)
-    out[order] = np.floor(cum) > np.floor(cum - flat[order])
-    return out.reshape(p.shape)
 
 
 _DEATH_GROUPS = (0, 20, 40, 60, 70, 80, 90)
@@ -170,7 +159,7 @@ def _adult_child_takes_over(pop: Population, gone: np.ndarray, rng) -> np.ndarra
 
 def _deaths(
     pop: Population, rng: np.random.Generator, homes_trend: str = "central"
-) -> tuple[Population, dict]:
+) -> tuple[Population, dict, tuple[np.ndarray, np.ndarray]]:
     a, b, kid = _who_dies(pop, rng, homes_trend)
     n_dead = pop.total(a.astype(float) + b + kid.sum(axis=1))
     pop.children[kid] = NONE
@@ -186,9 +175,9 @@ def _deaths(
     _remove_partner(pop, np.flatnonzero(b & ~a))
     ends = _adult_child_takes_over(pop, a & (~partner | b), rng)
     orphans = pop.total(np.where(ends, pop.n_children, 0))
-    estate = pop.total(np.where(ends, pop.wealth, 0.0))
+    estates = pop.weight[ends].copy(), pop.wealth[ends].copy()
     kept = pop.take(np.flatnonzero(~ends))
-    return kept, {"deces": n_dead, "successions_eur": estate, "enfants_perdus": orphans}
+    return kept, {"deces": n_dead, "enfants_perdus": orphans}, estates
 
 
 def _people_by_sex_and_age(pop: Population) -> np.ndarray:
@@ -199,17 +188,25 @@ def _people_by_sex_and_age(pop: Population) -> np.ndarray:
     return out
 
 
-def _care_home_deaths(homes: C.CareHomes, year: int) -> tuple[float, float]:
-    """Deaths of residents during the year before, and the savings they leave."""
-    return homes.one_year_later(
-        tuple(
-            C.death_rates_apart(death_rates(women, year - 1), women, year, homes.trend)[1]
-            for women in (True, False)
-        )
-    )
+def _care_home_deaths(
+    homes: C.CareHomes, year: int, rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
+    """Residents who died during the year before, in place: their number and what each one leaves."""
+    homes.age = homes.age + 1
+    p = np.zeros(homes.age.size)
+    for women in (True, False):
+        rates = C.death_rates_apart(death_rates(women, year - 1), women, year, homes.trend)[1]
+        m = homes.woman == women
+        p[m] = rates[np.minimum(homes.age[m], 110)]
+    dead = _happens(p, homes.weight, rng) | (homes.age > 110)
+    left = homes.weight[dead], homes.savings[dead]
+    homes.keep(~dead)
+    return left
 
 
-def _enter_care_homes(pop: Population, homes: C.CareHomes, rng: np.random.Generator) -> Population:
+def _enter_care_homes(
+    pop: Population, homes: C.CareHomes, rng: np.random.Generator
+) -> tuple[Population, float]:
     """People of 65 and over who leave their household for a care home. Those without a partner go
     more often. A partner who stays receives a survivor's pension at once, a little early; someone
     who lived alone takes their savings along, and passes them on at death."""
@@ -244,15 +241,16 @@ def _enter_care_homes(pop: Population, homes: C.CareHomes, rng: np.random.Genera
     a, b = a | together, b | together
     last = a & (~pop.has_partner | b)
     ends = last & (pop.children.max(axis=1) < 18)
+    entered = pop.total(a.astype(float) + b)
     for s, go, other in (("a", a, b), ("b", b, a)):
         rows = np.flatnonzero(go)
         savings = np.where(ends, pop.wealth, 0.0) / np.where(pop.has_partner, 2.0, 1.0)
         homes.welcome(
-            getattr(pop, f"woman_{s}")[rows].astype(bool),
-            getattr(pop, f"age_{s}")[rows],
-            pop.weight[rows],
-            getattr(pop, f"pension_{s}")[rows],
-            savings[rows],
+            woman=getattr(pop, f"woman_{s}")[rows].astype(bool),
+            age=getattr(pop, f"age_{s}")[rows],
+            weight=pop.weight[rows],
+            pension=getattr(pop, f"pension_{s}")[rows],
+            savings=savings[rows],
         )
         t = "b" if s == "a" else "a"
         left = go & partner & ~other
@@ -261,7 +259,7 @@ def _enter_care_homes(pop: Population, homes: C.CareHomes, rng: np.random.Genera
     _partner_to_reference(pop, np.flatnonzero(a & pop.has_partner & ~b))
     _remove_partner(pop, np.flatnonzero(b & ~a))
     ends = _adult_child_takes_over(pop, last, rng)
-    return pop.take(np.flatnonzero(~ends))
+    return pop.take(np.flatnonzero(~ends)), entered
 
 
 def _blank_side_b(pop: Population) -> None:
@@ -315,22 +313,6 @@ def _separations(pop: Population, rng: np.random.Generator) -> tuple[Population,
     new.property_share, new.rent_yield = np.zeros(new.n), np.zeros(new.n)
     new.widowed[:] = False
     return concat([pop, new]), n
-
-
-def _pair(w_men: np.ndarray, w_women: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Match two ordered lists of weighted people: row in each list and weight of every couple."""
-    cm, cw = np.cumsum(w_men), np.cumsum(w_women)
-    end = min(cm[-1], cw[-1])
-    edges = np.unique(np.concatenate([cm[cm < end], cw[cw < end], [end]]))
-    start = np.concatenate([[0.0], edges[:-1]])
-    size = edges - start
-    keep = size > 1e-9 * end
-    mid = (start + 0.5 * size)[keep]
-    return (
-        np.searchsorted(cm, mid, side="right"),
-        np.searchsorted(cw, mid, side="right"),
-        size[keep],
-    )
 
 
 def _unions(pop: Population, rng: np.random.Generator) -> tuple[Population, float]:
@@ -507,6 +489,9 @@ class Anchors:
     capital: float
     rents: float
     adults: float
+    saving: tuple[np.ndarray, np.ndarray]
+    returns: S.Returns
+    shape: S.Shape
 
     @classmethod
     def of(cls, pop: Population) -> Anchors:
@@ -522,19 +507,28 @@ class Anchors:
             capital=pop.total(pop.capital_income),
             rents=pop.total(pop.rents),
             adults=pop.total(1.0 + pop.has_partner),
+            saving=S.saving_rates(pop),
+            returns=S.Returns.of(pop),
+            shape=S.Shape.of(pop),
         )
 
 
-def _wealth(pop: Population, estate: float, growth: float, base: Anchors, rng) -> None:
-    """Saving by income group, estates to people aged 45 to 69, then the national total follows
-    output, so only each household's place in the distribution is modelled."""
-    group = np.minimum(stratum_of(pop.income, pop.weight), _SAVING_BY_GROUP.size - 1)
-    pop.wealth = pop.wealth + _SAVING_BY_GROUP[group] * pop.income
-    heirs = (pop.age_a >= 45) & (pop.age_a < 70) & (rng.random(pop.n) < 0.05)
-    share = np.exp(1.1 * np.maximum(pop.skill_a, -2.0) + 0.8 * rng.standard_normal(pop.n)) * heirs
-    mass = pop.total(share)
-    if mass > 0.0:
-        pop.wealth = pop.wealth + estate * share / mass
+def _pass_on(
+    pop: Population, estates: tuple[np.ndarray, np.ndarray], rng: np.random.Generator
+) -> tuple[Population, dict[str, float]]:
+    """Estates of the year, then gifts between the living (``savings``)."""
+    pop = S.receive(pop, *estates, S.HEIRS, rng)
+    pop, gifts = S.give(pop, *estates, rng)
+    return pop, {
+        "successions_eur": float(np.sum(estates[0] * estates[1])),
+        "donations_eur": gifts,
+    }
+
+
+def _wealth(pop: Population, growth: float, base: Anchors, rng: np.random.Generator) -> None:
+    """Saving, then the national total follows output and its distribution keeps its shape: what is
+    modelled is each household's place. Income from wealth follows from what it now owns."""
+    S.save(pop, base.saving)
     pop.wealth = np.maximum(pop.wealth, 300.0)
     buys = (
         ~pop.owner
@@ -547,20 +541,26 @@ def _wealth(pop: Population, estate: float, growth: float, base: Anchors, rng) -
     pop.social_tenant[buys] = False
     pop.property_share[buys] = 0.75
     scale = growth * pop.total(1.0 + pop.has_partner) / base.adults
-    pop.wealth *= base.wealth * scale / pop.total(pop.wealth)
-    pop.capital_yield *= base.capital * scale / pop.total(pop.capital_income)
-    pop.rent_yield *= base.rents * scale / pop.total(pop.rents)
+    base.shape.apply(pop, base.wealth * scale)
+    base.returns.apply(pop, growth, base.capital * scale, base.rents * scale)
 
 
 def start_care_homes(pop: Population, settings: DynamicsSettings = CURRENT_LAW) -> C.CareHomes:
     """Residents beside this population. Pensions and savings: those of people of 80 and over who
     live alone, for want of a survey."""
-    homes = C.CareHomes.start(pop.year, _people_by_sex_and_age(pop), settings.care_homes)
-    alike = ~pop.has_partner & (pop.age_a >= 80)
-    if alike.any():
-        homes.pension = homes.people * np.average(pop.pension_a[alike], weights=pop.weight[alike])
-        homes.savings = homes.people * np.average(pop.wealth[alike], weights=pop.weight[alike])
-    return homes
+    alike = np.flatnonzero(~pop.has_partner & (pop.age_a >= 80))
+    if alike.size == 0:
+        alike = np.arange(pop.n)
+    # One line for each equal number of people
+    cum = np.cumsum(pop.weight[alike])
+    alike = alike[np.searchsorted(cum, (np.arange(500) + 0.5) / 500 * cum[-1])]
+    return C.CareHomes.start(
+        pop.year,
+        _people_by_sex_and_age(pop),
+        pop.pension_a[alike],
+        pop.wealth[alike],
+        settings.care_homes,
+    )
 
 
 def step_year(
@@ -582,16 +582,18 @@ def step_year(
         setattr(pop, f, np.where(x >= 0, x + 1, NONE))
     pop.children = np.where(pop.children >= 0, pop.children + 1, NONE)
     t = pop.year - START_YEAR
-    pop, events = _deaths(pop, rng, homes.trend)
-    events["deces_ehpa"], left_by_residents = _care_home_deaths(homes, pop.year)
-    events["successions_eur"] += left_by_residents
-    pop = _enter_care_homes(pop, homes, rng)
-    events["entrees_ehpa"] = homes.entered
+    pop, events, estates = _deaths(pop, rng, homes.trend)
+    residents = _care_home_deaths(homes, pop.year, rng)
+    events["deces_ehpa"] = float(residents[0].sum())
+    estates = tuple(np.concatenate(x) for x in zip(estates, residents))
+    pop, events["entrees_ehpa"] = _enter_care_homes(pop, homes, rng)
     pop = _children_leave(pop, rng)
     pop, events["separations"] = _separations(pop, rng)
     pop, events["unions"] = _unions(pop, rng)
     events["naissances"] = _births(pop, settings.births, rng)
     pop = _arrivals(pop, settings.migration, rng)
+    pop, passed_on = _pass_on(pop, estates, rng)
+    events |= passed_on
     _traits(pop, rng)
     _retire(pop, settings)
     growth = (1.0 + settings.real_wage_growth) ** t
@@ -599,7 +601,7 @@ def step_year(
     pop.jobless_a, pop.jobless_b = (x * base.benefit_scale for x in (pop.jobless_a, pop.jobless_b))
     if settings.legal_age != R.REFERENCE_LEGAL_AGE:
         _work_of_held_back(pop, settings, rng)
-    _wealth(pop, events["successions_eur"], growth, base, rng)
+    _wealth(pop, growth, base, rng)
     rows, weight = restratify(pop.income, pop.weight, sort_key(pop), rng, strata)
     return pop.take(rows, weight), events
 
