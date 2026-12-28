@@ -34,6 +34,7 @@ from france_2040.parameters import (
     EQUINOXE_SAVINGS_MD,
     REFERENCE_LEGAL_AGE,
     SHARED_YIELD_TO_2026,
+    YOUTH_JOB_OUTPUT,
 )
 from france_2040.shared_assumptions import shared_value
 from france_2040.simulator import (
@@ -78,7 +79,10 @@ _HOURS = (
     *("cotis_patronales_delta", "smic_rgdu_slope"),
     *("tva_normal", "csg_activite_delta", "ir_bareme_delta"),
 )
-_PRODUCTIVITY = ("logement_offre_plu", "is_impots_prod", "energie_deregulation")
+_PRODUCTIVITY = (
+    *("logement_offre_plu", "is_impots_prod", "energie_deregulation"),
+    "services_concurrence",
+)
 _JOBS = ("travail_assurance_chomage",)
 # Levers policyengine-fr applies to these households, with the value that means "no change"
 _LAW_LEVERS = {
@@ -107,6 +111,7 @@ class Growth:
     # Jobs from unemployment insurance reform, millions, included above: the accounts do not count
     # the benefits they save
     uncounted_jobs: float
+    jobs_young: float = 0.0  # to people under 25, from the measures for them
 
 
 @dataclass(frozen=True)
@@ -120,6 +125,7 @@ class Mixed:
     d_age_pensions: np.ndarray
     p_job: np.ndarray
     p_lose: np.ndarray
+    p_young: np.ndarray  # one more job for someone under 25
     p_later: float  # share of later retirements kept, to hold the pensions saved in the accounts
     # What growth and the measures bring beyond the yields the accounts start from, by cause;
     # billions of the year's units
@@ -237,10 +243,12 @@ class Scenario:
                 + sum(jobs.values())
                 + demand
                 + float(self.lasting["age_legal"][i])
+                + float(self.lasting["emploi_jeunes"][i])
             ),
             jobs_unemployed=per_pct * unemployed + through_jobs * workers / 100.0,
             jobs_inactive=per_pct * (sum(jobs.values()) - unemployed),
             uncounted_jobs=per_pct * sum(jobs[k] for k in _JOBS),
+            jobs_young=workers / 100.0 * float(self.lasting["emploi_jeunes"][i]) / YOUTH_JOB_OUTPUT,
         )
 
     def package(self, year: Year) -> Package:
@@ -272,6 +280,7 @@ class Scenario:
             equinoxe_progress=min(i / 10.0, 1.0),
             held_back_case=HELD_BACK_CASE,
             legal_age=levers.get("age_legal", REFERENCE_LEGAL_AGE),
+            young_jobs=levers.get("emploi_jeunes", 0.0) > 0.0,
             contributions_cut_md=-self.static["cotis_patronales_delta"] * ramp * units(year),
             pay_rise_md=-self.static["cotis_patronales_delta"]
             * ramp
@@ -313,6 +322,7 @@ def mix(e: Effects, g: Growth, p_later: float = 1.0) -> Mixed:
     )
     fewer = max(-g.jobs_unemployed, 0.0) + max(-g.jobs_inactive, 0.0)
     risk = _spread(fewer, e.jobs_at_risk, w)
+    young = _spread(g.jobs_young, e.jobs_young, w)
 
     def change(o: Outcome, name: str) -> np.ndarray:
         return getattr(o, name) - getattr(ref, name)
@@ -326,12 +336,16 @@ def mix(e: Effects, g: Growth, p_later: float = 1.0) -> Mixed:
     growth = (
         chance * change(e.one_more_job, "receipts")
         + risk * change(e.one_job_less, "receipts")
+        + young * change(e.young_job, "receipts")
         + step * change(e.pay_up, "receipts")
         + CAPITAL_TAX_RATE * more_capital
     )
     paid = CAPITAL_TAX_RATE * more_capital + sum(
         times * (change(o, "taxes") + change(o, "vat"))
-        for times, o in ((chance, e.one_more_job), (risk, e.one_job_less), (step, e.pay_up))
+        for times, o in (
+            *((chance, e.one_more_job), (risk, e.one_job_less), (step, e.pay_up)),
+            (young, e.young_job),
+        )
     )
     evenly = change(e.pay_up, "receipts") / WAGE_STEP + CAPITAL_TAX_RATE * e.capital
     pay_mass = PAY_OF_EMPLOYEES_MD * year.law.growth.wages  # billions of units
@@ -354,12 +368,15 @@ def mix(e: Effects, g: Growth, p_later: float = 1.0) -> Mixed:
     }
     return Mixed(
         d_pay=step * change(e.pay_up, "income"),
-        d_jobs=chance * change(e.one_more_job, "income") + risk * change(e.one_job_less, "income"),
+        d_jobs=chance * change(e.one_more_job, "income")
+        + risk * change(e.one_job_less, "income")
+        + young * change(e.young_job, "income"),
         d_capital=(1.0 - CAPITAL_TAX_RATE) * more_capital,
         d_age=d_age["income"],
         d_age_pensions=d_age["pensions"],
         p_job=chance,
         p_lose=risk,
+        p_young=young,
         p_later=p_later,
         receipts=receipts,
         shared_evenly=year.total(evenly) / 100.0,

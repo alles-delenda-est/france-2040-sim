@@ -57,6 +57,7 @@ SEARCHED: dict[str, dict[str, float]] = {
 }
 _BEST = SEARCHED["debt_near_108"]
 _NO_RETURN = {"pass_through": lambda _: 0.0, "PROFIT_TAX_RATE": 0.0}
+_NEW_LEVERS = {"services_concurrence": 1.0, "emploi_jeunes": 1.0}
 _HALF_SAVINGS = {"dep_admin_millesfeuille": 7.5, "ondam": -2.0, "dep_regalien_education": -2.5}
 _CURRENT = PRESET_BY_ID["paquet_complet_2040"]
 
@@ -64,6 +65,13 @@ _CURRENT = PRESET_BY_ID["paquet_complet_2040"]
 CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
     "no_reform": ("No reform", {}, {}, "central", {}),
     "current": ("Full package, as published", _CURRENT.levers, _CURRENT.financement, "central", {}),
+    "current_new_levers": (
+        "- with competition in services and work of the under-25s",
+        _CURRENT.levers | _NEW_LEVERS,
+        _CURRENT.financement,
+        "central",
+        {},
+    ),
     "debt_near_100": (
         "Searched, debt near 100 %",
         SEARCHED["debt_near_100"],
@@ -80,6 +88,13 @@ CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
         {},
         "central",
         _NO_RETURN,
+    ),
+    "new_levers": (
+        "- with competition in services and work of the under-25s",
+        _BEST | _NEW_LEVERS,
+        {},
+        "central",
+        {},
     ),
     "capital_taxes_unchanged": (
         "- corporate and flat taxes unchanged",
@@ -119,11 +134,9 @@ def measure(r: LinkResult) -> dict[str, float]:
     i = YEAR - START_YEAR
     return {
         "median_vs_2026_pct": 100.0 * (table["median"] / today["median_ref"] - 1.0),
-        "under_40_better_off_pct": share(adults & (pop.age < 40), lambda x: x > 0.0),
+        "under_40_better_off_pct": share(adults & (pop.age < 40), lambda x: x > 1.0),
         "median_after_rent_pct": 100.0 * (rent["median"] / rent_today["median_ref"] - 1.0),
         "under_40_better_off_after_rent_pct": rent["under_40_better_off_pct"],
-        "tenants_after_rent_pct": 100.0
-        * (rent["median_tenants"] / rent_today["median_tenants_ref"] - 1.0),
         "private_rents_pct": rent["private_rent_change_pct"],
         "lose_pct": table["lose_pct"],
         "lose_under_65_pct": share(pop.age < 65, lambda x: x < -1.0),
@@ -194,7 +207,9 @@ def build(seeds: Sequence[int] = (1, 2, 3, 4), n_draws: int = N_DRAWS) -> dict[s
 
 COLUMNS = {
     "median_vs_2026_pct": "Median against 2026, %",
+    "median_after_rent_pct": "Median after rent, %",
     "under_40_better_off_pct": "Under 40 better off, %",
+    "under_40_better_off_after_rent_pct": "The same after rent, %",
     "poverty_line_2026_pct": "Under the poverty line of 2026, %",
     "debt_pct": "Debt, % of GDP",
     "debt_change_pts": "Change in the year, points",

@@ -101,6 +101,7 @@ from france_2040.parameters import (
     YIELD_IS_IMPOTS_PROD_MD_PER_PT,
     YIELD_PFU_MD_PER_PT,
     YIELD_TVA_NORMAL_MD_PER_PT,
+    YOUTH_COST_MD,
 )
 from france_2040.tax_benefit.policyengine_bridge import (
     PolicyEngineBridgeResult,
@@ -261,6 +262,7 @@ def _estimate_lever_impacts_2026_md(
         "ondam": -levers.get("ondam", 0.0) * TIER3_ONDAM_MD_PER_PP,
         "dep_regalien_education": -levers.get("dep_regalien_education", 0.0)
         * TIER3_REGALIEN_ED_MD_PER_UNIT,
+        "emploi_jeunes": -levers.get("emploi_jeunes", 0.0) * YOUTH_COST_MD,
     }
     haircut = min(1.0, max(0.0, tier3_haircut))
     tier3_by_lever: dict[str, float] = {
@@ -292,7 +294,7 @@ def _estimate_lever_impacts_2026_md(
     csg_fund_needed = 0.0
     lvt_fund_needed = 0.0
     dep_fund_requested = 0.0
-    total_dep_savings = sum(tier3_by_lever.values())
+    total_dep_savings = sum(v for k, v in tier3_by_lever.items() if k != "emploi_jeunes")
 
     for lid, spec in LEVER_BY_ID.items():
         if not spec.supports_financement:

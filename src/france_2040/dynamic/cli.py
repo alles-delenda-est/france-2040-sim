@@ -127,7 +127,7 @@ def _jobs_and_pay(r: LinkResult, people) -> tuple[list[float], list[float]]:
         if started and y in people:
             found = legal_age_change(people[y], age, case=HELD_BACK_CASE).summary(people[y])
             kept = share[i] * found["work"] / 1e3
-        jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive) + kept)
+        jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive + g.jobs_young) + kept)
         pay.append(g.pay + rise[i] * _progress(y))
     return jobs, pay
 

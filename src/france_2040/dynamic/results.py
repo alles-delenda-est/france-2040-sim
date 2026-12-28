@@ -43,6 +43,8 @@ def situations(e: Effects, m: Mixed) -> list[tuple[np.ndarray, np.ndarray]]:
     always = e.reform.income - e.base.income + m.d_pay + m.d_capital
     moved = e.later.income != e.reform.income
     events = [(m.p_job, e.one_more_job), (m.p_lose, e.one_job_less), (m.p_later * moved, e.later)]
+    if m.p_young.any():
+        events.append((m.p_young, e.young_job))
     none = np.clip(1.0 - np.sum([p for p, _ in events], axis=0), 0.0, 1.0)
     return [(none, always)] + [(p, always + o.income - e.reform.income) for p, o in events]
 
@@ -61,10 +63,13 @@ def after_rent(e: Effects, m: Mixed) -> dict:
         return round(_quantile(x, weight, 0.5) * y.euros)
 
     def better(who: np.ndarray) -> float:
-        """Share of these people whose income after rent rises, %."""
+        """Share of these people whose income after rent rises by more than 1 %, in %."""
         here = who & (y.weights >= 1.0)[home]
         count = np.bincount(home[here], weights=y.weights[home][here], minlength=y.n)
-        return 100.0 * float(sum(np.sum(count * p * (x > before)) for p, x in cases) / count.sum())
+        return 100.0 * float(
+            sum(np.sum(count * p * (x > before + 0.01 * np.maximum(before, 1.0))) for p, x in cases)
+            / count.sum()
+        )
 
     one = [(np.ones(y.n), before)]
     adults = pop.age >= 18
