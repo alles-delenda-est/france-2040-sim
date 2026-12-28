@@ -34,8 +34,9 @@ LIMITS = (
         "aides décrocheraient peu à peu des salaires."
     ),
     (
-        "La taille des effets sur la croissance vient d'études publiées, pas de ce calcul. Les ménages "
-        "décident seulement de qui gagne, de qui perd et de ce que cela change pour les comptes."
+        "La taille des effets sur la croissance ne vient pas de ce calcul. Elle vient d'études publiées "
+        "pour les impôts, l'âge légal et l'assurance chômage. Pour le logement, l'énergie, l'immigration "
+        "et les allègements près du SMIC, c'est surtout une hypothèse."
     ),
     (
         "La France sans réforme sert de comparaison, mais sa dette monte sans arrêt : elle ne peut pas "
@@ -49,7 +50,8 @@ LIMITS = (
     ),
     (
         "Le vieillissement de la population suit des règles testées sur 2015-2023. Elles y font des erreurs : "
-        "trop peu de propriétaires et d'emplois, par exemple."
+        "trop peu de propriétaires et d'emplois, et une part des plus hauts revenus qui baisse un peu alors "
+        "qu'elle a monté."
     ),
     "Les naissances, les couples et les départs de France ne changent pas avec les réformes.",
     (

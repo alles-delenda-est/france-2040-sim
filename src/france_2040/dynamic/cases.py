@@ -51,6 +51,13 @@ CASES: tuple[Case, ...] = (
         wage_a=SMIC,
     ),
     _case(
+        "seul_salaire_moyen",
+        "Personne seule, salaire moyen",
+        "35 ans, 2 700 € bruts par mois, temps plein, locataire du privé",
+        age_a=35,
+        wage_a=32_400,
+    ),
+    _case(
         "seul_rsa",
         "Personne seule au RSA",
         "45 ans, sans emploi, logement social",
@@ -116,6 +123,18 @@ CASES: tuple[Case, ...] = (
         woman_a=1,
         pension_a=15_000,
         retired_a=1,
+    ),
+    _case(
+        "retraitee_moyenne",
+        "Retraitée seule, pension moyenne",
+        "68 ans, 1 900 € bruts par mois, propriétaire d'un logement de 180 000 €",
+        age_a=68,
+        woman_a=1,
+        pension_a=22_800,
+        retired_a=1,
+        owner=1,
+        property=180_000,
+        financial_wealth=30_000,
     ),
     _case(
         "couple_retraites",
