@@ -42,6 +42,11 @@ LIMITS = (
         "durer. Une partie des pertes affichées ici serait donc à subir de toute façon, sous une autre "
         "forme."
     ),
+    "Une baisse des cotisations fait monter les salaires et les bénéfices, qui paient des impôts. Le "
+    "nouveau calcul compte ce retour, pas les chiffres publiés ailleurs sur ce site. Il explique, pour "
+    "le paquet complet, environ 4 points de dette en moins en 2040 et 12 en 2056.",
+    "Le vieillissement de la population suit des règles testées sur 2015-2023. Elles y font des erreurs : "
+    "trop peu de propriétaires et d'emplois, par exemple.",
     "Les naissances, les couples et les départs de France ne changent pas avec les réformes.",
     (
         "Les économies sur les services publics (santé, écoles, administration) ne sont pas comptées "
@@ -256,6 +261,7 @@ def merge(parts: list[dict]) -> dict:
         raise ValueError("The files do not come from the same calculation")
     out = _average(parts)
     out["meta"] = {"built": date.today().isoformat()} | parts[0]["meta"] | {"draws": len(parts)}
+    out["meta"] |= {"limits": list(LIMITS), "note_students": NOTE_STUDENTS}
     for scenario in out["scenarios"].values():
         for run in scenario["bands"].values():
             for table in run["households"].values():

@@ -83,7 +83,8 @@ Billions of euros at the GDP of 2025, in 2040:
 
 **The return on the cut in contributions is the largest item, and it favours the packages.** It follows from the arithmetic (pay
 is taxed, profits are taxed), but the published accounts do not have it, and the budget simulator uses a smaller
-return for the same measure. The table of sensitivities shows what happens if nothing reaches pay.
+return for the same measure. Without any return, debt with the full package is about 4 points higher in 2040 and 12 in 2056: slightly
+above the published accounts instead of below them (table of sensitivities). **To be confirmed by Patrick.**
 
 ## Values used
 
@@ -99,8 +100,8 @@ return for the same measure. The table of sensitivities shows what happens if no
 | Pay above which it reaches pay in full | 1.6 minimum wages, nothing at the minimum | | Assumption: the minimum wage is set by law |
 | New jobs that go to people on benefit or working part of the year | 75 % (contributions), 50 % (CSG, income tax, VAT), 100 % (unemployment insurance) | | Assumption guided by [CAE Focus 136](https://cae-eco.fr/static/pdf/Focus_136_Exo-charges_Workshop_260616.pdf) and the [2025 evaluation](https://www.vie-publique.fr/files/rapport/pdf/298088.pdf) of unemployment insurance |
 | Output of a new job relative to the average | shared value `emploi.productivite_retour` | | Budget simulator |
-| Kept from retiring by a later legal age: at work / on benefit / neither | 64 / 28 / 8 % | 45 to 80 % at work | Calculated from Dubois and Koubi (Insee 2017), second-hand |
-| Last pay before retirement | first pension / 0.60 | | Assumption |
+| Later legal age: who waits, who works meanwhile, pay, pension | `population/retirement.py` | low and high cases | `HOUSEHOLD_POPULATION.md`. About 66 % of people held back work |
+| Later legal age: pensions saved | the 4.95 billion a year of age of the shared accounts | | The households alone would save half as much again for 66.5; each later retirement counts for about two thirds, so that totals agree |
 | Share of the VAT yield paid by households | 75.8 % | | DG Trésor (September 2025), as in the other household table. Recorded spending alone gives 62 %, so one factor (about 1.2) is applied to all |
 
 ## Thresholds and benefits: pay or prices?
@@ -126,11 +127,17 @@ of the random draws. Pay follows average pay; pensions follow the mean pension. 
 taxes and a yearly share of transfer duties, in 2026 euros. Pensioners' losses from the Équinoxe brackets use the published
 rate of their bracket. Christmas bonus and local help are left out.
 
-## Challenged by independent reviewers (27 December 2026)
+## Challenged by independent reviewers (27 and 28 December 2026)
 
 Four reviewers who had not written the code tried to break it. What changed:
 
 - The tax return on the cut in contributions was missing, and too much of the cut reached pay (67 % instead of the stated share). Fixed.
+- People who retire later were paid 63,000 € a year on average. Their pay now comes from their pension and the published replacement rate: about 40,000 €.
+- Property was tied too closely to income: the top 0.1 % by income paid 45 % of the wealth tax, against 15 % published. Now 22 %. Their gain from the full package falls from about 7 to 2 %.
+- Children left home too early, nobody entered a care home, jobs by age were frozen, capital income stayed with the rich of 2026. Corrected with published
+  rates (`HOUSEHOLD_POPULATION.md`), then tested on 2015-2023 (`BACKTEST.md`).
+- In-work benefit: two rules were wrong in policyengine-fr. A single person at the minimum wage has about 900 € more a year than first shown.
+- In the prudent band, a division by a number of jobs that can be zero sent debt to nothing. Fixed; a test now runs the other bands.
 - Later retirement escaped the rule applied to all other growth. Fixed: it lowers what comes back.
 - Households paid 62 % of the VAT yield instead of the project's 75.8 %. Fixed.
 - The median was shown before property taxes, although the packages raise them by 32 billion. It is now after all taxes.
