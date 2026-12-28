@@ -74,16 +74,20 @@ def main(targets: list[float]) -> None:
             )
             print(f"{lever.id} = {end:g}: median %+.2f, debt %+.1f" % effects[lever.id, end])
     for target in targets:
-        asked = target - 7.0
+        asked, got = target - 7.0, None
         for _ in range(6):
             levers = pick(effects, base, asked)
-            if levers is None:
+            if levers is None:  # nothing goes that low: ask for less
+                got = None
                 asked += 5.0
                 continue
             got = run(households, levers)
             if abs(got["debt_pct"] - target) < CLOSE_ENOUGH:
                 break
             asked += target - got["debt_pct"]
+        if got is None:
+            print(f"\nDebt {target:g} %: no mix found")
+            continue
         print(f"\nDebt {target:g} %:", levers, {k: round(v, 1) for k, v in got.items()}, sep="\n")
 
 
