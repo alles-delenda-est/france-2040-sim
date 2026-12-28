@@ -46,6 +46,7 @@ function words({ levers, bands }) {
     levers.logement_offre_plu > 0 && 'construire',
     levers.travail_licenciement > 0 && 'licencier',
     levers.energie_deregulation > 0 && 'produire de l’énergie',
+    levers.services_concurrence > 0 && 'ouvrir des commerces et exercer des professions réglementées',
   ].filter(Boolean)
   return { asks, gives, rules, levers }
 }
@@ -57,6 +58,7 @@ export default function PackageWords({ atlas }) {
   const others = [
     rules.length > 0 && `règles assouplies pour ${list(rules)}`,
     levers.immigration_selection > 0 && 'immigration davantage choisie selon la qualification',
+    levers.emploi_jeunes > 0 && 'aide au travail des moins de 25 ans',
     levers.pension_mode === 3 &&
       'une partie des cotisations retraite versée sur des comptes d’épargne individuels, et un emprunt pour payer les pensions en attendant',
     levers.hlm_cdc_transition > 0 && 'vente de logements sociaux',

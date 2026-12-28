@@ -164,6 +164,9 @@ Effet sur le PIB en 2040, en %, bande centrale :
 | Effet d'offre durable de la refonte RGDU (intensité 1) | % du PIB | 0,03 | 0,1 | 0,2 | hypothèse |
 | 100 000 logements de plus par an (intensité 1) | % du PIB | 0,05 | 0,08 | 0,6 | hypothèse |
 | Énergie et permis industriels, hors IA (intensité 1) | % du PIB | 0 | 0,1 | 0,3 | hypothèse |
+| Concurrence dans les services (intensité 1) | % du PIB | 0,2 | 0,5 | 1,3 | hypothèse |
+| Effet sur le PIB en 2040 : emploi des moins de 25 ans (intensité 1) | % du PIB | 0 | 0,4 | 1 | hypothèse |
+| Coût public des mesures pour l'emploi des jeunes (intensité 1) | Md€ 2026 par an | 5 | 7 | 11 | hypothèse |
 | Immigration plus qualifiée (intensité 1) | % du PIB | 0 | 0,2 | 0,45 | hypothèse |
 <!-- /table:effets-croissance -->
 
@@ -288,6 +291,8 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-27 | **Coût d'une crise de la dette** | L'Atlas le montre dans un volet fermé, avec trois cas ensemble, et à côté de l'effort ordonné qui évite la crise. Il n'entre dans aucun résultat. | Montrer un seul cas, ou la crise sans l'alternative, ferait paraître les réformes plus utiles qu'elles ne le sont. | [CRISIS_COST](CRISIS_COST.md) |
 | 2026-12-27 | **Départ à la retraite** | Chaque personne simulée a une carrière, qui décide de l'âge auquel elle part. Avec un âge légal plus élevé, les départs anticipés pour carrière longue reculent aussi, comme en 2023. | L'ancienne règle donnait à tous la même chance de partir à chaque âge. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2026-12-28 | **Propriétaires, revenus du capital et travail après 60 ans** | Dans la population simulée, chaque âge et chaque type de ménage garde sa part de propriétaires, et les 1 % aux plus hauts revenus gardent leur part des revenus du capital. Ceux qui attendent plus longtemps leur retraite travaillent un peu moins que les autres. | Lancées en 2015 et comparées à 2023, les anciennes règles perdaient des propriétaires, faisaient baisser la part des plus riches et donnaient trop de travail après 60 ans. | [BACKTEST](BACKTEST.md) |
+| 2026-12-28 | **Loyers** | Le niveau de vie est aussi montré une fois le loyer payé. Quand on construit plus, les loyers du privé baissent : 1,5 % pour 1 % de logements en plus (1 à 2 %). Les propriétaires qui louent reçoivent moins. | Le niveau de vie de l'Insee n'enlève pas le loyer. Sans cette mesure, construire ne montrait que ce que perdent les bailleurs, pas ce que gagnent les locataires, souvent plus jeunes. | [RENTS](RENTS.md) |
+| 2026-12-28 | **Emploi des jeunes et logement social dans la population simulée** | 34,5 % des 15-24 ans travaillent, comme le publie l'Insee. Les locataires du parc social partent et sont remplacés par des ménages modestes. | Il manquait environ 750 000 emplois de jeunes, et le parc social se vidait peu à peu de ses locataires. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -321,6 +326,9 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Effet d'offre durable de la refonte RGDU (intensité 1) | 0,1 % du PIB | 0,03 à 0,2 |
 | Effet sur le PIB : 100 000 logements de plus par an (intensité 1) | 0,08 % du PIB | 0,05 à 0,6 |
 | Effet sur le PIB : énergie et permis industriels, hors IA (intensité 1) | 0,1 % du PIB | 0 à 0,3 |
+| Effet sur le PIB : concurrence dans les services (intensité 1) | 0,5 % du PIB | 0,2 à 1,3 |
+| Effet sur le PIB en 2040 : emploi des moins de 25 ans (intensité 1) | 0,4 % du PIB | 0 à 1 |
+| Coût public des mesures pour l'emploi des jeunes (intensité 1) | 7 Md€ 2026 par an | 5 à 11 |
 | Effet sur le PIB : immigration plus qualifiée (intensité 1) | 0,2 % du PIB | 0 à 0,45 |
 | Dette à partir de laquelle la prime commence | 119 % PIB | — |
 | Pente de la prime pour une réforme crédible | 1 pb / pt dette | — |
