@@ -115,23 +115,14 @@ export default function EvolutionPanel({ scenario, run, reference, year, isRefer
   return (
     <>
       <p>
-        Le nouveau calcul suit {fmt(households, 0)} ménages simulés : leurs impôts, leurs aides et leurs revenus
-        changent chaque année et reviennent dans les comptes publics. L&apos;ancien calcul gardait le
-        rendement de chaque impôt à une part fixe du PIB et partageait la croissance également entre tous.
-        {!isReference && now && then && (
-          <>
-            {' '}
-            En {year}, la dette est de <strong>{fmt(now.debt_pct_gdp, 0)}&nbsp;% du PIB</strong> avec le nouveau
-            calcul et de <strong>{fmt(then.debt_pct_gdp, 0)}&nbsp;%</strong> avec l&apos;ancien.
-            {Math.abs(now.debt_pct_gdp - then.debt_pct_gdp) < 3 &&
-              ' Compter les ménages change peu la dette de cette année-là.'}
-          </>
-        )}
+        {isReference
+          ? 'Ces courbes montrent la France sans réforme.'
+          : 'Ces courbes comparent la France avec et sans ce paquet.'}
       </p>
       {Number.isFinite(last) && (
         <p className="hh-warning">
           <strong>{isReference ? 'Sans réforme' : 'Avec ce paquet'}, la dette est restructurée vers {last + 1}.</strong>{' '}
-          {draws > 1 && 'C’est l’année du tirage où cela arrive le plus tôt. '}
+          {draws > 1 && 'C’est l’année du calcul où cela arrive le plus tôt. '}
           Les prêteurs s&apos;arrêtent et l&apos;État ne rembourse plus tout. Le modèle ne sait pas décrire la suite :
           les courbes s&apos;arrêtent là.
         </p>
@@ -143,11 +134,20 @@ export default function EvolutionPanel({ scenario, run, reference, year, isRefer
       </div>
       {!isReference && (
         <>
+          <details className="hh-details">
+            <summary>Nouveau calcul, ancien calcul : quelle différence ?</summary>
+            <p className="muted-note">
+              Le nouveau calcul suit {fmt(households, 0)} ménages simulés : leurs impôts et leurs aides changent chaque
+              année et reviennent dans les comptes publics. L&apos;ancien gardait le rendement de chaque impôt à une part
+              fixe du PIB et partageait la croissance également entre tous. Il ne donnait ni les emplois ni les salaires.
+              {now &&
+                then &&
+                ` En ${year}, la dette est de ${fmt(now.debt_pct_gdp, 0)}\u00a0% du PIB avec le nouveau, de ${fmt(then.debt_pct_gdp, 0)}\u00a0% avec l’ancien.`}
+            </p>
+          </details>
           <p className="muted-note">
-            « Nouveau calcul » et « Ancien calcul » : tous deux avec le paquet choisi. L&apos;ancien ne donnait ni les
-            emplois ni les salaires. Dans les trois premiers graphiques, zéro veut dire « comme sans réforme ». Un
-            écart de PIB de +1 % ne veut pas dire 1 % de croissance en plus chaque année, mais un pays 1 % plus riche
-            cette année-là.
+            Dans les trois premiers graphiques, zéro veut dire « comme sans réforme ». Un écart de PIB de +1 % veut
+            dire un pays 1 % plus riche cette année-là, pas 1 % de croissance en plus chaque année.
           </p>
           <DataTable
             summary="Voir les impôts des ménages, année par année"

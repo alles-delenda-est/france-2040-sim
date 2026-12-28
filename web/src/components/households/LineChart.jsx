@@ -59,7 +59,10 @@ export default function LineChart({
   note = null,
 }) {
   const [boxRef, width] = useWidth()
-  const [pointed, setPointed] = useState(null)
+  // The year under the finger or the keys, forgotten when the year of the section changes
+  const [picked, setPicked] = useState(null)
+  const pointed = picked?.section === year ? picked.x : null
+  const setPointed = (x) => setPicked(x === null ? null : { x, section: year })
   const titleId = useId()
 
   const shown = series.filter((s) => s.points.length > 0)
@@ -134,10 +137,15 @@ export default function LineChart({
         aria-valuemin={years[0]}
         aria-valuemax={years[years.length - 1]}
         aria-valuenow={active}
-        aria-valuetext={`${active} : ${shown.map((s) => `${s.label}, ${valueText(s, active)}`).join(' ; ')}`}
+        aria-valuetext={`${active} : ${shown
+          .map((s) => `${s.label}, ${valueText(s, active)}`)
+          .concat(areas.map((a) => `${a.label}, ${spanText(a, active)}`))
+          .join(' ; ')}`}
         onPointerMove={onPointer}
         onPointerDown={onPointer}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setPointed(null)}
+        // The browser takes over to scroll the page: the finger was not choosing a year
+        onPointerCancel={() => setPointed(null)}
         onKeyDown={onKey}
         onBlur={() => setPointed(null)}
       >
@@ -171,14 +179,24 @@ export default function LineChart({
                 </text>
               ))}
               {areas.map((a) => (
-                <path
-                  key={a.label}
-                  d={`${line(a.points.map((p) => ({ x: p.x, y: p.high })))}${line(
-                    [...a.points].reverse().map((p) => ({ x: p.x, y: p.low })),
-                  ).replace('M', 'L')}Z`}
-                  fill={a.color}
-                  opacity="0.16"
-                />
+                <g key={a.label}>
+                  <path
+                    d={`${line(a.points.map((p) => ({ x: p.x, y: p.high })))}${line(
+                      [...a.points].reverse().map((p) => ({ x: p.x, y: p.low })),
+                    ).replace('M', 'L')}Z`}
+                    fill={a.color}
+                    opacity="0.16"
+                  />
+                  {['low', 'high'].map((edge) => (
+                    <path
+                      key={edge}
+                      d={line(a.points.map((p) => ({ x: p.x, y: p[edge] })))}
+                      fill="none"
+                      stroke={a.color}
+                      strokeOpacity="0.55"
+                    />
+                  ))}
+                </g>
               ))}
               {limit && (
                 <>

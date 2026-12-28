@@ -25,7 +25,7 @@ const SHARES = [
   { id: 'lose_pct', label: 'Perdent plus de 1 %', color: COLORS.loss, ink: '#1f0d04' },
 ]
 
-// Below this share (%), the figure does not fit in the bar on a phone: it goes in the legend
+// Below this share (%), the figure does not fit in the bar on a phone: the legend has them all
 const LABEL_MIN = 14
 
 function ShareBar({ result }) {
@@ -43,7 +43,7 @@ function ShareBar({ result }) {
           <li key={s.id}>
             <span className="hh-square" style={{ background: s.color }} aria-hidden="true" />
             <span>{s.label}</span>
-            <strong className={result[s.id] >= LABEL_MIN ? 'visually-hidden' : ''}>{fmt(result[s.id], 0)}&nbsp;%</strong>
+            <strong>{fmt(result[s.id], 0)}&nbsp;%</strong>
           </li>
         ))}
       </ul>
@@ -133,7 +133,7 @@ export default function WinnersPanel({ scenario, run, result, year, isReference,
           )}
           {studentNote && (
             <p className="hh-note">
-              <strong>* Pauvreté et étudiants.</strong> {studentNote}
+              * Comme celui de l&apos;Insee, ce taux laisse de côté les étudiants qui vivent seuls.
             </p>
           )}
         </div>

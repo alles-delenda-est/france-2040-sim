@@ -6,6 +6,7 @@ import { fmt } from '../../format.js'
 import DocLink from '../DocLink.jsx'
 import { PlainTable } from './DataTable.jsx'
 import DataSection, { Part } from './Frame.jsx'
+import SlidingBox from './SlidingBox.jsx'
 import { COLORS, DYNAMIC, eur, eurChange, NO_REFORM, pct, useDataFile } from './data.js'
 
 const debtLevel = (v) => (typeof v === 'number' ? `${fmt(v, 0)}\u00a0%` : 'restructurée')
@@ -54,7 +55,7 @@ function CrisisFold({ data }) {
           chiffres viennent d&apos;autres pays et d&apos;autres époques : ils donnent un ordre de grandeur, pas une
           prévision. <strong>Lisez les trois cas ensemble.</strong> Aucun autre chiffre de l&apos;Atlas ne les utilise.
         </p>
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="Trois cas de crise">
+        <SlidingBox label="Trois cas de crise">
           <table className="hh-bars hh-crisis">
             <caption>
               Écart avec la même année sans crise, en gros la valeur centrale, en petit la fourchette
@@ -85,7 +86,7 @@ function CrisisFold({ data }) {
               )}
             </tbody>
           </table>
-        </div>
+        </SlidingBox>
         <ul className="hh-limits">
           {KINDS.map((k) => (
             <li key={k.id}>
@@ -130,6 +131,7 @@ function Results({ data, dynamic, scenarios, presetId }) {
       result: dynamic?.scenarios?.[s.id]?.bands?.central?.households?.[year],
       stop: dynamic?.scenarios?.[s.id]?.bands?.central?.restructuring_year,
     }))
+  const shown = packages.map((p) => ({ ...p, ...data.same_effort[p.id] })).find((p) => p.id === presetId)
   const most = Math.max(...data.efforts.map((e) => e.pct_gdp), ...packages.map((p) => p.effort))
   return (
     <>
@@ -204,10 +206,27 @@ function Results({ data, dynamic, scenarios, presetId }) {
           valent les effets des réformes sur la croissance dans ce modèle. Si ces effets n&apos;arrivent pas,
           l&apos;écart disparaît.
         </p>
+        {shown?.package_stabilised && !shown.same_effort_stabilised && (
+          <p>
+            Sans ces effets, la dette de « {shown.label} » n&apos;est plus stabilisée
+            {shown.same_effort_debt_2051 < shown.same_effort_debt['2056'] &&
+              (shown.same_effort_debt_2051 < shown.same_effort_debt['2040']
+                ? ' : elle remonte après 2051'
+                : ' : elle ne cesse de monter')}{' '}
+            et le déficit atteint{' '}
+            {fmt(shown.same_effort_deficit_2056)}&nbsp;% du PIB en 2056.
+          </p>
+        )}
         <p className="muted-note">
           Points de PIB : gain sur le solde public avant intérêts. Pour les paquets, il vient du calcul central (économies
           faites en entier, aucune récession) et compte aussi les recettes tirées de la croissance. L&apos;« effort propre » du tableau ne les compte pas.
         </p>
+        {shown && (
+          <p>
+            Compté de la même façon que l&apos;effort ordonné, l&apos;effort propre du paquet ferait environ{' '}
+            <strong>{eur(shown.effort_eur_per_household)} par an et par ménage</strong>.
+          </p>
+        )}
         <p className="hh-note">
           <strong>Pour comparer les euros.</strong> Tous sont par an et par ménage. Mais l&apos;effort ordonné fait tout
           payer aux ménages, sans compter d&apos;effet durable sur l&apos;emploi ou les salaires. Le chiffre des paquets compte

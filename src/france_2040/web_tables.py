@@ -15,8 +15,16 @@ import json
 from pathlib import Path
 from typing import Any, get_args
 
+from france_2040.config import GDP_2026_MD, N_HOUSEHOLDS, START_YEAR
 from france_2040.macro.crisis_cost import KINDS, CrisisSize, profile_pct
-from france_2040.macro.orderly_adjustment import PHASE_IN_YEARS
+from france_2040.macro.orderly_adjustment import (
+    PHASE_IN_YEARS,
+    package_effort_pct,
+    same_effort,
+    stabilised,
+)
+from france_2040.presets import PRESET_BY_ID
+from france_2040.simulator import SimulationRequest, run_simulation
 from france_2040.uncertainty_report import orderly_payload
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -123,6 +131,25 @@ def uncertainty_payload() -> dict[str, Any]:
     }
 
 
+def _beside(preset_id: str) -> dict[str, Any]:
+    """More on a package and on its own effort without growth effects, central band."""
+    p = PRESET_BY_ID[preset_id]
+    run = run_simulation(SimulationRequest(p.levers, p.financement), age_panel=False)
+    same = same_effort(run.apu_rows)
+    at = {r.year: r for r in same}
+    own_effort = package_effort_pct(run.apu_rows)[COMPARED_IN - START_YEAR] / 100
+    after = [r.debt_pct_gdp for r in same if r.year >= COMPARED_IN]
+    return {
+        "effort_eur_per_household": round(own_effort * GDP_2026_MD * 1e9 / N_HOUSEHOLDS),
+        "package_stabilised": stabilised(run.apu_rows),
+        "same_effort_stabilised": stabilised(same),
+        "same_effort_debt_2051": round(at[2051].debt_pct_gdp, 1),
+        "same_effort_deficit_2056": round(-at[2056].maastricht_balance_pct_gdp, 1),
+        # Lowest after 2040 but higher again in 2056
+        "same_effort_rises_after_2040": after[-1] > min(after) + 0.5,
+    }
+
+
 def no_reform_payload() -> dict[str, Any]:
     central = {k: s["bands"]["central"] for k, s in _load(EXPORT)["scenarios"].items()}
     base = central["statu_quo"]
@@ -140,11 +167,15 @@ def no_reform_payload() -> dict[str, Any]:
             for k in CRISIS_YEARS
         }
 
+    orderly = orderly_payload()
+    for name, row in orderly["same_effort"].items():
+        row |= _beside(name)
+
     return {
         "restructuring_year": base["restructuring_year"],
         "restructuring_year_if_panic": base["restructuring_year_if_panic"],
         "phase_in_years": PHASE_IN_YEARS,
-        **orderly_payload(),
+        **orderly,
         "compared_in": COMPARED_IN,
         "packages_pct_gdp": {
             k: round(balance(r) - balance(base), 1) for k, r in central.items() if k != "statu_quo"

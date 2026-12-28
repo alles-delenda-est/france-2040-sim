@@ -53,12 +53,23 @@ export default function DataSection({ id, title, file, choice, children }) {
   )
 }
 
-export const Part = ({ id, title, children }) => (
-  <section className="panel-card hh-part" aria-labelledby={id}>
-    <h3 id={id}>{title}</h3>
-    {children}
-  </section>
-)
+/** `folded`: closed until the reader opens it. */
+export const Part = ({ id, title, folded = false, children }) =>
+  folded ? (
+    <section className="panel-card" aria-labelledby={id}>
+      <details className="hh-fold">
+        <summary>
+          <h3 id={id}>{title}</h3>
+        </summary>
+        <div className="hh-part">{children}</div>
+      </details>
+    </section>
+  ) : (
+    <section className="panel-card hh-part" aria-labelledby={id}>
+      <h3 id={id}>{title}</h3>
+      {children}
+    </section>
+  )
 
 export const PackageSelect = ({ scenarios, value, onChange }) => (
   <label className="hh-select-package">

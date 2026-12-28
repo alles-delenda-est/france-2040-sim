@@ -2,19 +2,22 @@
 
 import { fmt } from '../../format.js'
 import { COLORS } from './data.js'
+import { list, savingsOn } from './PackageWords.jsx'
 
 const PAYERS = [
   { id: 'households_md', label: 'Ménages', text: 'impôts en plus, pensions et aides en moins' },
-  { id: 'services_md', label: 'Services publics', text: 'économies prévues sur la santé et l’administration' },
+  { id: 'services_md', label: 'Services publics', text: null },
   { id: 'companies_md', label: 'Entreprises', text: 'cotisations et impôts' },
   { id: 'other_md', label: 'Autres', text: 'TVA des administrations, taxe sur le sol des entreprises, écarts de calcul' },
 ]
 
 const amount = (v) => `${fmt(Math.abs(v), 0)}\u00a0Md€`
 
-export default function EffortBars({ effort, year }) {
+export default function EffortBars({ effort, year, levers }) {
   if (!effort) return null
   const rows = PAYERS.filter((p) => typeof effort[p.id] === 'number')
+  const savings = savingsOn(levers ?? {})
+  const services = `économies prévues${savings.length ? ` sur ${list(savings)}` : ''}`
   const most = Math.max(...rows.map((p) => Math.abs(effort[p.id])), 1e-9)
   return (
     <>
@@ -39,7 +42,7 @@ export default function EffortBars({ effort, year }) {
                   style={{ width: `${(100 * Math.abs(v)) / most}%`, background: v < 0 ? COLORS.gain : COLORS.loss }}
                 />
               </span>
-              <small className="muted-note">{p.text}</small>
+              <small className="muted-note">{p.text ?? services}</small>
             </li>
           )
         })}

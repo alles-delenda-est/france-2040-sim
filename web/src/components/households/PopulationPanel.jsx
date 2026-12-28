@@ -1,4 +1,4 @@
-// 5. Who lives in France over time. The same with and without reform.
+// 5. Who lives in France over time, without reform.
 
 import { fmt } from '../../format.js'
 import LineChart from './LineChart.jsx'
@@ -12,6 +12,8 @@ const line = (rows, field, label, color = COLORS.people, dash) => ({
   points: rows.filter((r) => typeof r[field] === 'number').map((r) => ({ x: r.year, y: r[field] })),
 })
 
+const people = (v) => `${fmt(v)}\u00a0personne${Number(v.toFixed(1)) >= 2 ? 's' : ''}`
+
 export default function PopulationPanel({ population, year }) {
   const [first, last] = [population[0], population[population.length - 1]]
   return (
@@ -19,9 +21,13 @@ export default function PopulationPanel({ population, year }) {
       <p>
         De {first.year} à {last.year}, la France passe de {fmt(first.persons_m)} à{' '}
         <strong>{fmt(last.persons_m)} millions</strong> d&apos;habitants, et de {fmt(first.households_m)} à{' '}
-        {fmt(last.households_m)} millions de ménages. Pour un retraité, il y a {fmt(first.working_m / first.retired_m)}{' '}
-        personne en emploi en {first.year}, et <strong>{fmt(last.working_m / last.retired_m)}</strong> en {last.year}.
-        Ces chiffres sont les mêmes avec et sans réforme.
+        {fmt(last.households_m)} millions de ménages. Pour un retraité, il y a{' '}
+        {people(first.working_m / first.retired_m)} en emploi en {first.year}, et{' '}
+        <strong>{people(last.working_m / last.retired_m)}</strong> en {last.year}.
+      </p>
+      <p className="muted-note">
+        Ces chiffres sont ceux de la France sans réforme, hors maisons de retraite et autres foyers collectifs. Est
+        « en emploi » toute personne ayant travaillé dans l&apos;année.
       </p>
       <div className="hh-chart-grid">
         <LineChart

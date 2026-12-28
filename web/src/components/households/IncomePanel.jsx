@@ -5,6 +5,7 @@ import { signed } from '../../format.js'
 import ChangeBars from './ChangeBars.jsx'
 import DataTable from './DataTable.jsx'
 import EffortBars from './EffortBars.jsx'
+import SlidingBox from './SlidingBox.jsx'
 import {
   bandRange,
   changeExtent,
@@ -55,7 +56,7 @@ function PartsTable({ rows, parts, unit }) {
     )
   }
   return (
-    <div className="table-scroll" tabIndex={0} role="region" aria-label="De quoi est fait ce changement">
+    <SlidingBox label="De quoi est fait ce changement">
       <table className="hh-parts">
         <caption className="visually-hidden">
           Ce qui compose le changement, {unit === 'eur' ? 'en euros par an' : 'en % du niveau de vie'}
@@ -92,11 +93,11 @@ function PartsTable({ rows, parts, unit }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </SlidingBox>
   )
 }
 
-export default function IncomePanel({ scenario, result, year, isReference, studentNote, incomeWords, draws }) {
+export default function IncomePanel({ scenario, result, year, isReference, studentNote, incomeWords, draws, levers }) {
   const [unit, setUnit] = useState('pct')
   const rows = result.by_tenth ?? []
   const parts = partsIn(rows)
@@ -192,7 +193,6 @@ export default function IncomePanel({ scenario, result, year, isReference, stude
         </div>
       </div>
       <PartsTable rows={rows} parts={parts} unit={unit} />
-      <small className="muted-note hh-phone-only">S&apos;il dépasse, le tableau glisse sur le côté.</small>
       <p className="muted-note">
         Un signe + veut toujours dire plus d&apos;argent pour le ménage : une hausse de TVA compte donc en moins.{' '}
         {parts.map((p) => `${p.short} : ${p.label[0].toLowerCase()}${p.label.slice(1)}`.replace('tVA', 'TVA')).join('. ')}.
@@ -216,7 +216,7 @@ export default function IncomePanel({ scenario, result, year, isReference, stude
           ...precisionColumns(rows, draws),
         ]}
       />
-      <EffortBars effort={result.effort} year={year} />
+      <EffortBars effort={result.effort} year={year} levers={levers} />
     </>
   )
 }

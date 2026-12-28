@@ -8,6 +8,7 @@ import EvolutionPanel from './EvolutionPanel.jsx'
 import DataSection, { Message, PackageSelect, Part } from './Frame.jsx'
 import IncomePanel from './IncomePanel.jsx'
 import KeyPoints from './KeyPoints.jsx'
+import PackageWords from './PackageWords.jsx'
 import PopulationPanel from './PopulationPanel.jsx'
 import WinnersPanel from './WinnersPanel.jsx'
 import { DYNAMIC, lastValidYear, useDataFile } from './data.js'
@@ -22,10 +23,10 @@ const INCOME_WORDS = {
 
 const drawsText = (draws) =>
   draws > 1
-    ? `Chiffres : moyenne de ${draws} tirages des ménages.`
-    : 'Un seul tirage des ménages pour le moment : les chiffres peuvent encore bouger un peu.'
+    ? `Chiffres : moyenne de ${draws} calculs, chacun avec sa population simulée.`
+    : 'Un seul calcul pour le moment : les chiffres peuvent encore bouger un peu.'
 
-function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) {
+function Results({ data, atlas, presetId, onPreset, band, onBand, ai, transitionFin }) {
   const { meta } = data
   const scenarios = Object.entries(data.scenarios).map(([id, s]) => ({ ...s, id }))
   const statuQuo = data.scenarios.statu_quo
@@ -86,6 +87,8 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
         </div>
       </div>
 
+      <PackageWords atlas={atlas} />
+
       {(ai || transitionFin !== 'deficit') && !isReference && (
         <p className="hh-note">
           Cette partie ne suit pas tous vos réglages :
@@ -95,13 +98,14 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
         </p>
       )}
       {result && !isReference && (
-        <KeyPoints presetId={presetId} result={result} year={year} refStop={refStop} run={run} />
+        <KeyPoints presetId={presetId} band={band} result={result} year={year} refStop={refStop} run={run} />
       )}
 
       <Part id="hh-income" title="1. Ce que cela change pour les gens">
         {result ? (
           <IncomePanel
             draws={meta.draws}
+            levers={atlas?.levers}
             scenario={scenario}
             result={result}
             year={year}
@@ -126,7 +130,7 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
         />
       </Part>
 
-      <Part id="hh-evolution" title="3. Comment le pays évolue">
+      <Part folded id="hh-evolution" title="3. Comment le pays évolue">
         <EvolutionPanel
           scenario={scenario}
           run={run}
@@ -155,7 +159,7 @@ function Results({ data, presetId, onPreset, band, onBand, ai, transitionFin }) 
       </Part>
 
       {data.population?.length > 1 && (
-        <Part id="hh-population" title="5. Qui vit en France d'ici 2056">
+        <Part folded id="hh-population" title="5. Qui vit en France d'ici 2056">
           <PopulationPanel population={data.population} year={year} />
         </Part>
       )}

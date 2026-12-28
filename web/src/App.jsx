@@ -90,7 +90,7 @@ export default function App() {
       />
       <header className="hero-header">
         <div>
-          <span className="eyebrow">Atlas de campagne France 2040 · Simulateur micro-macro unifié</span>
+          <span className="eyebrow">Atlas France 2040 · Simulateur micro-macro unifié</span>
           <h1>France 2040 — Architecture budgétaire, foncière, retraites &amp; IA × Travail</h1>
           <p className="muted-note">
             Panel stratifié de <strong>{data.panel_meta.n_sample.toLocaleString('fr-FR')}</strong>{' '}
@@ -222,6 +222,7 @@ export default function App() {
       />
 
       <HouseholdsSection
+        atlas={baseScenario}
         presetId={activeScenario.id}
         onPreset={choosePreset}
         band={band}

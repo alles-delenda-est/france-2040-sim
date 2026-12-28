@@ -1,8 +1,10 @@
+import SlidingBox from './SlidingBox.jsx'
+
 /** A table always in view. `columns`: [{ label, value(row) }], first = row title. */
-export function PlainTable({ caption, columns, rows }) {
+export function PlainTable({ caption, columns, rows, className }) {
   const [head, ...rest] = columns
   return (
-    <div className="table-scroll hh-table-box" tabIndex={0} role="region" aria-label={caption}>
+    <SlidingBox label={caption} className={className}>
       <table className="incidence-table hh-table">
         <caption>
           <span>{caption}</span>
@@ -27,7 +29,7 @@ export function PlainTable({ caption, columns, rows }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </SlidingBox>
   )
 }
 
@@ -39,7 +41,7 @@ export default function DataTable({ summary = 'Voir les chiffres', ...table }) {
         {summary}
         <span className="visually-hidden"> : {table.caption}</span>
       </summary>
-      <PlainTable {...table} />
+      <PlainTable {...table} className="hh-table-box" />
     </details>
   )
 }

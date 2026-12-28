@@ -64,13 +64,15 @@ export default function CasesPanel({ cases, scenario, statuQuo, casesBand, band,
                 checked={c.id === current.id}
                 onChange={() => setChosen(c.id)}
               />
-              <span>{c.label}</span>
+              <span>
+                {c.label}
+                <small className="hh-level">{c.description}</small>
+              </span>
               {!isReference && year <= last && <strong>{pct(change(at(c)))}</strong>}
             </label>
           ))}
         </fieldset>
         <div>
-          <p className="hh-case-text">{current.description}</p>
           {now && !isReference && (
             <p className="hh-lead">
               En {year} : <strong>{eur(now.income)}</strong> par an avec réforme, au lieu de {eur(now.income_ref)}.

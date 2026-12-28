@@ -6,9 +6,8 @@ import DocLink from '../DocLink.jsx'
 import DataTable, { PlainTable } from './DataTable.jsx'
 import DataSection, { Message, PackageSelect, Part } from './Frame.jsx'
 import LineChart from './LineChart.jsx'
-import { COLORS, useDataFile } from './data.js'
+import { COLORS, UNCERTAINTY, useDataFile } from './data.js'
 
-const FILE = ['uncertainty.json', (d) => Boolean(d?.packages) && Array.isArray(d?.goals)]
 const YEAR = 2040
 const LIMIT = 250 // % of GDP: beyond, lenders stop (docs/RISK_PREMIUM.md)
 
@@ -32,7 +31,11 @@ function DebtFan({ study, result, isReference }) {
       const [a, b] = [result.debt_percentiles[i][low], result.debt_percentiles[i][high]]
       return { x, low: Math.min(a ?? LIMIT, LIMIT), high: Math.min(b ?? LIMIT, LIMIT), texts: [a, b] }
     }),
-    format: ({ texts }) => (isNumber(texts[0]) ? `${fmt(texts[0], 0)} à ${debt(texts[1])}` : 'restructurée'),
+    format: ({ texts }) => {
+      const [a, b] = texts
+      if (!isNumber(a)) return 'restructurée'
+      return isNumber(b) ? `${fmt(a, 0)} à ${debt(b)}` : `${debt(a)} à restructuration`
+    },
   })
   const stopOf = (list) => {
     const i = list.findIndex((v) => !isNumber(v))
@@ -49,13 +52,13 @@ function DebtFan({ study, result, isReference }) {
       top={LIMIT}
       limit={{ y: LIMIT, label: `${LIMIT} % : les prêteurs s'arrêtent` }}
       areas={[
-        { ...span(0, 4), label: '9 tirages sur 10' },
-        { ...span(1, 3), label: '1 tirage sur 2' },
+        { ...span(0, 4), label: '9 calculs sur 10' },
+        { ...span(1, 3), label: '1 calcul sur 2' },
       ]}
       series={[
         {
           id: 'median',
-          label: 'Tirage du milieu',
+          label: 'Calcul du milieu',
           color: COLORS.reform,
           points: points((i) => medians[i]),
           stopYear: stopOf(medians),
@@ -69,7 +72,7 @@ function DebtFan({ study, result, isReference }) {
           stopYear: stopOf(result.central_run_debt),
         },
       ]}
-      note="« Tirage du milieu » : la moitié des tirages finit au-dessus, l'autre moitié en dessous. Quand une zone touche le haut, la dette a été restructurée dans une partie des tirages."
+      note="« Calcul du milieu » : la moitié des calculs finit au-dessus, l'autre moitié en dessous. Quand une zone touche le haut, la dette a été restructurée dans une partie des calculs."
     />
   )
 }
@@ -103,11 +106,11 @@ function ByDate({ result, label }) {
       {first >= 10 && first >= 1.5 * last && (
         <p className="hh-lead">
           <strong>Quand ce paquet stabilise la dette, la hausse des coûts défait souvent le résultat ensuite.</strong> Le
-          critère est rempli dans {chance(first)} des tirages en {dates[0]}, mais dans {chance(last)} en {dates.at(-1)}.
+          critère est rempli dans {chance(first)} des calculs en {dates[0]}, mais dans {chance(last)} en {dates.at(-1)}.
         </p>
       )}
       <PlainTable
-        caption={`${label} : part des tirages, selon la date`}
+        caption={`${label} : part des calculs, selon la date`}
         rows={[
           { label: 'Dette stabilisée ou en baisse', values: result.stabilised_in_pct },
           { label: 'Dette plus basse qu\'en 2026', values: result.debt_below_2026_in_pct },
@@ -143,13 +146,13 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
         Ailleurs, sauf dans ses scénarios très pessimistes, l&apos;Atlas suppose que{' '}
         <strong>100&nbsp;% des économies prévues sont faites</strong> et qu&apos;il n&apos;y a{' '}
         <strong>aucune récession</strong> d&apos;ici 2056. C&apos;est le « calcul central ». Ici, le même modèle tourne {fmt(study.draws, 0)} fois. À chaque
-        tirage, les récessions, les taux d&apos;intérêt, la croissance, l&apos;effet des réformes et la part des économies
+        fois, les récessions, les taux d&apos;intérêt, la croissance, l&apos;effet des réformes et la part des économies
         vraiment faites changent ({middle}&nbsp;% au milieu, le plus souvent entre {low} et {high}&nbsp;%).
       </p>
       <p className="hh-warning">
         <strong>Ce ne sont pas les chances réelles de réussite.</strong> Les pourcentages disent combien de fois
-        l&apos;objectif est atteint si ce modèle est juste. La vraie incertitude est plus grande. Le calcul est fait à
-        l&apos;avance, avec des tirages fixes : il ne suit ni la fourchette ni les autres réglages de la page.
+        l&apos;objectif est atteint si ce modèle est juste. La vraie incertitude est plus grande. Tout est calculé à
+        l&apos;avance, avec les mêmes hasards : rien ici ne suit la fourchette ni les autres réglages de la page.
       </p>
       <div className="hh-controls is-static">
         <PackageSelect scenarios={scenarios} value={presetId} onChange={onPreset} />
@@ -157,9 +160,13 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
 
       <Part id="et-si-dette" title={`La dette : ${label}`}>
         <p className="hh-lead">
-          En {YEAR}, la dette du tirage du milieu est de <strong>{debt(median)} du PIB</strong>, contre{' '}
+          En {YEAR}, la dette du calcul du milieu est de <strong>{debt(median)} du PIB</strong>, contre{' '}
           <strong>{debt(central)}</strong> dans le calcul central. Seuls {fmt(result.draws_below_central_2040_pct, 0)}&nbsp;%
-          des tirages font mieux que le calcul central.
+          des calculs donnent moins de dette que le calcul central.
+        </p>
+        <p className="muted-note">
+          Cette étude utilise l&apos;ancien calcul, sans les ménages un par un : sa dette peut différer de celle affichée
+          plus haut.
         </p>
         <DebtFan study={study} result={result} isReference={isReference} />
         <p>
@@ -168,9 +175,9 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
         </p>
         <p className="muted-note">
           <strong>Jusqu&apos;en 2030, la zone est sans doute trop étroite.</strong> Sans réforme, l&apos;écart entre bons et
-          mauvais tirages (les 10&nbsp;% extrêmes mis à part de chaque côté) y est de {fmt(study.width_2030, 0)} points de
-          PIB en 2030. À cinq ans environ, la Commission européenne trouve 18 points, la Banque de France 25 à 29, la
-          Banque centrale européenne 38.
+          mauvais cas (les 10&nbsp;% extrêmes mis à part de chaque côté) y est de {fmt(study.width_2030, 0)} points de
+          PIB en 2030. À cinq ans environ, la Commission européenne trouve 18 points, la Banque de France 25 à 29 et,
+          selon elle, la Banque centrale européenne 38.
         </p>
         {result.low_to_high.length > 0 && (
           <DataTable
@@ -201,7 +208,7 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
               { label: 'Hypothèse', value: (r) => r.label },
               { label: 'Dette stabilisée en 2056', value: (r) => chance(r.stabilised_pct) },
               { label: 'Pas de restructuration', value: (r) => chance(r.no_restructuring_pct) },
-              { label: 'Dette de 2040, tirage du milieu', value: (r) => debt(r.median_debt_2040) },
+              { label: 'Dette de 2040, calcul du milieu', value: (r) => debt(r.median_debt_2040) },
             ]}
           />
         )}
@@ -211,7 +218,7 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
         <ByDate result={result} label={label} />
       </Part>
 
-      <Part id="et-si-buts" title="Combien de tirages atteignent chaque objectif ?">
+      <Part folded id="et-si-buts" title="Combien de calculs atteignent chaque objectif ?">
         <Chances study={study} result={result} reference={reference} isReference={isReference} />
         <p className="muted-note">
           Dette stabilisée : déficit de 3&nbsp;% du PIB au plus en 2056, et dette pas plus haute qu&apos;en 2051 (à un
@@ -221,7 +228,7 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
         </p>
         <DataTable
           summary="Comparer tous les paquets"
-          caption="Part des tirages qui atteignent l'objectif"
+          caption="Part des calculs qui atteignent l'objectif"
           rows={study.goals}
           columns={[
             { label: 'Objectif', value: (g) => g.label },
@@ -239,7 +246,7 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
           s&apos;est passé en 2009 et en 2020, mais deux cas sont peu.
         </p>
         <ul className="hh-limits">
-          <li>Les erreurs du modèle lui-même : ses équations sont les mêmes à chaque tirage.</li>
+          <li>Les erreurs du modèle lui-même : ses équations sont les mêmes à chaque fois.</li>
           <li>Ce que personne n&apos;a prévu : guerre, crise bancaire, crise de l&apos;euro, choc climatique plus rapide.</li>
           <li>
             La politique : chaque paquet est voté en entier en 2027 et jamais défait. Sans réforme, personne ne réagit,
@@ -251,8 +258,7 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
           <li>Les mauvaises nouvelles qui arrivent ensemble : ici, une récession ne fait pas monter les taux.</li>
         </ul>
         <p>
-          En tenir compte ferait surtout baisser les chances, ou élargirait l&apos;écart entre bons et mauvais tirages. Ces
-          comptes n&apos;incluent pas non plus le retour des ménages (« nouveau calcul »), qui change peu la dette de 2040.{' '}
+          En tenir compte ferait surtout baisser les chances, ou élargirait l&apos;écart entre bons et mauvais cas.{' '}
           <DocLink file="UNCERTAINTY.md">L&apos;étude complète (en anglais)</DocLink>
         </p>
       </Part>
@@ -265,7 +271,7 @@ export default function WhatIfSection(props) {
     <DataSection
       id="et-si"
       title="Et si tout ne se passe pas comme prévu ?"
-      file={useDataFile(...FILE)}
+      file={useDataFile(...UNCERTAINTY)}
       choice={props.presetId}
     >
       {(study) => <Results study={study} isReference={props.presetId === 'statu_quo'} {...props} />}

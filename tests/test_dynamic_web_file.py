@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from france_2040.presets import PRESETS
+
 ROOT = Path(__file__).resolve().parents[1]
 FILE = ROOT / "web/public/data/dynamic.json"
 PAGE = ROOT / "web/src/components/households/data.js"
@@ -70,3 +72,10 @@ def test_no_reform_changes_nothing(data):
             assert result["median"] == result["median_ref"], where
             assert result["poverty_fixed_pct"] == result["poverty_fixed_ref_pct"], where
             assert result["mean_change_household_eur"] == 0 == result["effort"]["total_md"], where
+
+
+def test_the_sentence_on_each_package_covers_all_its_measures():
+    text = (PAGE.parent / "PackageWords.jsx").read_text("utf-8")
+    for preset in PRESETS:
+        missing = [lever for lever in preset.levers if f"levers.{lever} " not in text + " "]
+        assert not missing, preset.id
