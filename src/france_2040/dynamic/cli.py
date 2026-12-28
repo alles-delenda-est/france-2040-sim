@@ -117,7 +117,9 @@ def _jobs_and_pay(r: LinkResult, people) -> tuple[list[float], list[float]]:
     for i, y in enumerate(YEARS):
         g = r.scenario.growth(r.accounts, y, workers[i])
         kept = 0.0
-        if age != REFERENCE_LEGAL_AGE and y in people:
+        # The new age applies once the accounts book its first savings (2028)
+        started = r.accounts.pension_summary.rows[i].age_effect_md != 0.0
+        if started and y in people:
             found = legal_age_change(people[y], age, case=HELD_BACK_CASE).summary(people[y])
             kept = share[i] * found["work"] / 1e3
         jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive) + kept)

@@ -63,7 +63,7 @@ from .parameters import (
     PASS_THROUGH_FIRST_YEARS,
     PASS_THROUGH_YEARS,
     PAY_AFTER_PRODUCTIVITY,
-    PAY_SHARE_OF_GDP,
+    PAY_OF_EMPLOYEES_MD,
     PROFIT_TAX_RATE,
 )
 
@@ -218,7 +218,7 @@ class Scenario:
         ]
         hours = float(sum(self.lasting[k][i] for k in _HOURS))
         jobs = {k: float(v[i]) for k, v in self.jobs.items()}
-        per_pct = workers / 100.0 / shared_value(OUTPUT_OF_NEW_JOBS)
+        per_pct = workers / 100.0 / OUTPUT_OF_NEW_JOBS
         unemployed = sum(NEW_JOBS_FROM_UNEMPLOYMENT.get(k, 0.75) * v for k, v in jobs.items())
         # Passing demand: 0.35 point of unemployment per point of GDP (shared value); the rest
         # through hours and bonuses
@@ -327,7 +327,7 @@ def mix(e: Effects, g: Growth, p_later: float = 1.0) -> Mixed:
         for times, o in ((chance, e.one_more_job), (risk, e.one_job_less), (step, e.pay_up))
     )
     evenly = change(e.pay_up, "receipts") / WAGE_STEP + CAPITAL_TAX_RATE * e.capital
-    pay_mass = shared_value(PAY_SHARE_OF_GDP) * year.law.growth.wages  # billions of units
+    pay_mass = PAY_OF_EMPLOYEES_MD * year.law.growth.wages  # billions of units
     # A cut in employers' contributions: what reaches pay is taxed as pay, the rest as profits
     more_pay = year.total(year.by_household(e.raised_pay))
     pay_taxes = year.total(ref.receipts - e.before_pay.receipts)
