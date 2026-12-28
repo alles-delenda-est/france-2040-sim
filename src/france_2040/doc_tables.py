@@ -47,7 +47,7 @@ DOCS: dict[str, tuple[str, ...]] = {
     "RISK_PREMIUM.md": ("risk-premium",),
     "TRANSITION_TAX_FINANCING.md": ("transition",),
     "PENSION_TRANSITION_CALIBRATION.md": ("pension-headline",),
-    "DYNAMIC.md": ("dynamic-results", "dynamic-receipts", "dynamic-effort", "dynamic-sensitivity"),
+    "DYNAMIC.md": ("dynamic-results", "dynamic-effort", "dynamic-receipts", "dynamic-sensitivity"),
 }
 _BLOCK = re.compile(r"(<!-- table:([\w-]+) -->\n)(.*?)(<!-- /table:\2 -->)", re.DOTALL)
 
