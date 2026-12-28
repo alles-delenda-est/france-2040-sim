@@ -100,6 +100,7 @@ Billions of euros at the GDP of 2025, in 2040:
 | A VAT rise lifts pensions and benefits | In the accounts through the shared 20 % offset; households receive it, but it is not sent back |
 | Later legal age | The accounts hold the pensions saved, less 21 % of tax lost on them and 20 % for other benefits. Households add the taxes on the work done, and the even share of that growth is subtracted, as for any other growth |
 | A cut in employers' contributions raises pay, and so does growth | Pay rises with the cut itself, for the part that reaches it. The tax on that pay, and corporate tax on what companies keep, are sent back: the accounts count the full cost of the cut and no return. Growth from the cut raises hours and jobs only |
+| Lower rents mean less tax from landlords | Sent back as "rents": the accounts do not have it |
 | Pay catches up with productivity over 20 years | What pay has not received yet is taxed as profits |
 
 **The return on the cut in contributions is the largest item, and it favours the packages.** It follows from the arithmetic (pay
@@ -185,7 +186,7 @@ Four reviewers who had not written the code tried to break it. What changed:
 ## Limits
 
 - The law is that of 2025, with the cap above. Behaviour such as claiming benefits stays as it is.
-- Migration, births, couples and housing do not react to reforms. New housing lowers rents in the accounts only.
+- Migration, births and couples do not react to reforms. More homes lower private rents ([RENTS](RENTS.md)); purchase prices and loans are not followed.
 - The Chile variant gives households the same results as the full package: what is saved on individual accounts is not counted as income.
 - New jobs go to people who could take one, with the same chance for all inside a group. Skills, region and health are not used.
 - People kept at work by a later legal age gain income. The free time they lose is not counted.

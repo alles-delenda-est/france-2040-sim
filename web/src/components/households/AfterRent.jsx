@@ -14,8 +14,7 @@ export default function AfterRent({ result, today, year }) {
     {
       label: 'Après le loyer, locataires seulement',
       ref: after.median_tenants_ref,
-      now: after.median_tenants,
-      start: today?.after_rent?.median_tenants_ref,
+      now: after.median_tenants, // no comparison with 2026: tenants are not the same people
     },
   ]
   return (
