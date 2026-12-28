@@ -59,7 +59,8 @@ tax at equal yield, building, energy and immigration levers at full strength. VA
 
 The levers on building, energy, immigration and corporate tax add less than 1 % of GDP together in the central case. Reaching 15 % with less
 debt needs more growth than they give, or reforms that the model does not have: competition and regulated professions, quality of
-education, building on a larger scale, work of the under-25s. None is costed here. Each needs its own review of the evidence before it gets a number.
+education, building on a larger scale, work of the under-25s. The evidence on them is reviewed in
+[GROWTH_REFORMS_REVIEW](GROWTH_REFORMS_REVIEW.md): about 0.9 % of GDP in 2040 in the centre (0.2 to 2.8), not in the model, and not enough for all the goals.
 
 ## Run again
 
