@@ -386,14 +386,14 @@
   {
     "date": "2026-12-27",
     "sujet": "Baisse des cotisations : impôts qui reviennent",
-    "choix": "Dans le nouveau calcul seulement, la part de la baisse qui va aux salaires paie des impôts, et le reste paie l'impôt sur les sociétés. À confirmer par Patrick.",
+    "choix": "Dans le nouveau calcul seulement, la part de la baisse qui va aux salaires paie des impôts, et le reste paie l'impôt sur les sociétés. Choix provisoire.",
     "raison": "Des relecteurs ont montré que ce retour manquait. Il avantage les paquets. Les chiffres publiés jusqu'ici ne le comptent pas.",
     "doc": "DYNAMIC.md"
   },
   {
     "date": "2026-12-27",
     "sujet": "Seuils des impôts et aides après 2026",
-    "choix": "Dans le nouveau calcul, ils suivent les salaires, avec et sans réforme. À confirmer par Patrick.",
+    "choix": "Dans le nouveau calcul, ils suivent les salaires, avec et sans réforme. Choix provisoire.",
     "raison": "La loi les fait plutôt suivre les prix, mais la trajectoire sans réforme garde des impôts stables en part du PIB. L'autre choix est chiffré dans la note.",
     "doc": "DYNAMIC.md"
   },
