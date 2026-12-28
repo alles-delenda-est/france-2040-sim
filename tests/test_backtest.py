@@ -11,7 +11,9 @@ import pytest
 from france_2040.population import backtest as B
 from france_2040.population import dynamics as D
 from france_2040.population import households as H
+from france_2040.population import retirement as R
 from france_2040.population import tables as T
+from france_2040.population import work_path as W
 
 SMALL = {"n_candidates": 600_000, "n_common": 80_000}
 
@@ -38,8 +40,8 @@ def test_published_figures_are_those_of_the_census_and_of_drees():
 
 
 def test_the_model_is_left_as_it_was_after_a_run(draw):
-    assert (H.START_YEAR, D.START_YEAR, D.LEGAL_AGE_2026) == (2026, 2026, 62.75)
-    assert D._legal_age_path.__module__ == D.__name__
+    assert (H.START_YEAR, D.START_YEAR, R.START_YEAR, W.BASE_YEAR) == (2026, 2026, 2026, 2025)
+    assert R.legal_age(1969) == 64.0 and W.unemployment(2025) == 7.7
     assert "backtest" not in {t.status for t in T.TABLES.values()}
     assert len(T.INSEE["population_women"]) == 10
     assert D.death_rates(True, 2030)[80] == T.INSEE["deaths_per_100000_women"]["2030"][80] / 1e5
@@ -61,6 +63,23 @@ def test_the_forecast_made_in_2015_uses_no_later_birth_death_or_arrival(monkeypa
     monkeypatch.setattr(B, "DATA", data)
     assert B._flows("known_in_2015") == before
     assert B._flows("observed_flows") != before
+
+
+def test_jobs_and_retirement_follow_what_was_published_in_2015():
+    """Both variants: observed employment rates must never enter."""
+    paths = []
+    for variant in B.VARIANTS:
+        with B.world_of_2015(variant):
+            assert R.legal_age(np.array([1950, 1953, 1955, 1963])) == pytest.approx(
+                [60.0, 61.167, 62.0, 62.0], abs=0.01
+            )
+            # The model counts quarters from the generation of 1960: 167 under the 2014 law
+            assert R._QUARTERS[0] == np.interp(1960, R._GENERATIONS, R._QUARTERS) == 167
+            assert W.unemployment(2015) == 10.1 and W.unemployment(2025) == 7.0
+            change = W.labour_force_change(2023, np.array([30, 57]), np.array([True, True]))
+            assert abs(change[0]) < 0.005 and 0.02 < change[1] < 0.04
+            paths.append((W.jobseekers_ratio(2023), W.old_workers_ratio(2023), *change))
+    assert paths[0] == paths[1]
 
 
 def test_retired_shares_of_2015_agree_with_the_mean_age_of_retirement():
@@ -87,7 +106,12 @@ def test_the_saved_results_are_those_of_the_present_rules(draw, saved):
     for item, tolerance in tight.items():
         got = B.forecast(item, draw["start"][item], draw["known_in_2015"][item])[0]
         assert got == pytest.approx(rows[item]["model"], rel=tolerance), item
-    for item, points in {"at_parents_25_34": 2.5, "owners": 2.0, "aged_75": 0.6}.items():
+    for item, points in {
+        "at_parents_25_34": 2.5,
+        "owners": 2.0,
+        "aged_75": 0.6,
+        "job_25_49": 1.5,
+    }.items():
         got = B.forecast(item, draw["start"][item], draw["known_in_2015"][item])[0]
         assert got == pytest.approx(rows[item]["model"], abs=points), item
 

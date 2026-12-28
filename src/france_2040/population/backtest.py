@@ -4,11 +4,16 @@
     python -m france_2040.population.backtest --tables-only   # rewrite the tables of docs/BACKTEST.md
 
 The rules are those of ``dynamics.py``, unchanged. Only their inputs are replaced, for the time of the
-run, by those of 2015 (``world_of_2015``). Two variants:
+run, by those of 2015 (``world_of_2015``): start population, law on retirement by generation, projections of the
+labour force and of unemployment published by June 2015. Two variants:
 
 - ``known_in_2015``: deaths, births and migration as someone could extend them in January 2015;
 - ``observed_flows``: death rates, fertility and net arrivals as they turned out. What remains is
-  the error of the rules.
+  the error of the rules. Jobs follow the paths known in 2015 here too: giving the observed employment rates to the
+  model would test nothing.
+
+Several rules were corrected after a first run of this test (``docs/backtest-before.json``). The test is
+therefore no longer blind.
 
 See docs/BACKTEST.md. ``import_backtest.py`` builds the data file from published tables.
 """
@@ -29,11 +34,17 @@ from france_2040.adapters import PublishedTablesAdapter
 
 from . import dynamics as D
 from . import households as H
+from . import living as L
+from . import retirement as R
 from . import tables as T
+from . import work_path as W
 from .strata import rank
 
 START, END, PAST = 2015, 2023, 2010
 VARIANTS = ("known_in_2015", "observed_flows")
+# As the first one, but unemployment does not fall: the COR tested a rate kept at 10 % in June 2015
+NO_FALL = "unemployment_stays"
+JOB_ITEMS = ("in_work", "job_25_49", "job_50_64", "job_60_64")
 DATA: dict = json.loads(
     (resources.files("france_2040") / "data" / "backtest-2015.json").read_text("utf-8")
 )
@@ -56,9 +67,41 @@ OWNERS_2013 = (7.1, 20.3, 46.2, 57.1, 64.2, 70.0, 70.0, 70.0)
 # 8733097 for 2023), and mean of both years in 2023 euros (8733097), which gives the change in prices
 PAY = {"2015": (2_470.0, 18_370.0, 37_160.0), "2023": (3_470.0, 22_270.0, 44_590.0)}
 MEAN_PAY_2015 = (20_540.0, 24_161.0)  # in 2015 euros, in 2023 euros
-# Age at which most people could retire, for those who were 61 on 1 January: born in 1953, 1954 and
-# from 1955 (law of 2010, sped up in 2011). Known in 2015.
-LEGAL_AGE = {2015: 61 + 2 / 12, 2016: 61 + 7 / 12, 2017: 62.0}
+# The law known in January 2015 (2010 reform sped up in 2011, 2012 decree on long careers, 2014 law), by generation.
+# It held until 2023. Legal age: 1951 and later rise by 4 then 5 months. Quarters required: table of the
+# 2014 law. Not modelled: 65 to 66 years and 7 months, not 67, for a full pension without penalty before
+# the generation of 1955. ``retirement`` counts its quarters from the first value, that of 1960.
+_LAW_OF_2015 = (  # generation, legal age, quarters
+    *((1900, 60.0, 167.0), (1948, 60.0, 160.0), (1949, 60.0, 161.0), (1950, 60.0, 162.0)),
+    *((1951, 60 + 1 / 6, 163.0), (1952, 60.75, 164.0), (1953, 61 + 1 / 6, 165.0)),
+    *((1954, 61 + 7 / 12, 165.0), (1955, 62.0, 166.0), (1957, 62.0, 166.0), (1958, 62.0, 167.0)),
+    *((1960, 62.0, 167.0), (1961, 62.0, 168.0), (1963, 62.0, 168.0), (1964, 62.0, 169.0)),
+)
+GENERATIONS, LEGAL, QUARTERS = (np.array(x) for x in zip(*_LAW_OF_2015, strict=True))
+
+# Jobs as projected in 2015. Labour force: Insee Première n° 1345 (April 2011), workbook ip1345.xls. Sheet
+# "graphique 3": activity rates (%) by five-year age group from 15 to 59, in 2010 and projected for 2060. Sheet
+# "graphique 2": rate at 15-69 projected for 2015, 2020, 2023 and 2060, which gives the pace.
+ACTIVITY_WOMEN = np.array(
+    [
+        [12.3, 58.0, 82.2, 81.9, 84.7, 85.8, 86.2, 81.2, 61.2],
+        [12.7, 58.6, 82.0, 81.5, 84.1, 85.5, 91.9, 88.2, 76.9],
+    ]
+)
+ACTIVITY_MEN = np.array(
+    [
+        [19.6, 66.1, 93.2, 95.6, 95.3, 95.3, 94.3, 91.4, 68.9],
+        [19.4, 69.4, 93.1, 95.9, 95.8, 95.4, 93.2, 90.1, 80.3],
+    ]
+)
+ACTIVITY_15_69 = {2015: 66.3, 2020: 67.7, 2023: 68.4, 2060: 69.7}
+OLD_2060 = (13.0 + 18.1) / 2.0  # 65-69, both sexes
+# Reached in 2015 (Eurostat, lfsa_argan): women and men at 55-59, both at 65-69
+ACTIVITY_55_59_2015 = (70.9 + EUROSTAT_REVISION, 78.5 + EUROSTAT_REVISION)
+ACTIVITY_65_69_2015 = (4.9 + 7.5) / 2.0
+# COR, annual report of June 2015, section 1.2 and figure 1.10: 10.1 % at the end of 2014, 7 % reached in 2025 in
+# the middle scenario (C). The path between the two is only drawn: a straight line is assumed.
+UNEMPLOYMENT_YEARS, UNEMPLOYMENT = (2015, 2025), (10.1, 7.0)
 
 OLDEST = T.OLDEST
 AGE_STARTS = np.arange(0, 85, 5)  # five-year groups of the census, the last is 80 and over
@@ -66,10 +109,6 @@ AGE_STARTS = np.arange(0, 85, 5)  # five-year groups of the census, the last is 
 
 def _both(name: str, year: int) -> np.ndarray:
     return np.asarray(DATA[f"{name}_women"][str(year)], float) + DATA[f"{name}_men"][str(year)]
-
-
-def legal_age(year: int) -> float:
-    return float(np.interp(year, list(LEGAL_AGE), list(LEGAL_AGE.values())))
 
 
 def _pension_shares_2022() -> tuple[np.ndarray, np.ndarray]:
@@ -129,6 +168,42 @@ def _families_with_minor_2015() -> tuple[dict[str, float], dict[str, tuple[float
     return totals, sizes
 
 
+def _jobs_known_in_2015(unemployment: tuple[float, float] = UNEMPLOYMENT) -> dict[str, object]:
+    """``work_path`` with the projections of 2015 instead of those of 2026.
+
+    Under 55, one fiftieth a year of the change projected from 2010 to 2060. At 55-59 and 65-69, where
+    half of the way had been covered in five years, from the level of 2015 to that of 2060, at
+    the pace of the rate projected for all people of 15-69."""
+    years = (2015, 2020, 2023)
+    a = ACTIVITY_15_69
+    pace = np.array([(a[y] - a[2015]) / (a[2060] - a[2015]) for y in years])
+
+    def table(rates: np.ndarray, at_55_59: float) -> np.ndarray:
+        out = rates[0] + np.outer((np.array(years) - 2015) / 50.0, rates[1] - rates[0])
+        out[:, -1] = at_55_59 + pace * (rates[1, -1] - at_55_59)
+        return out
+
+    return {
+        "BASE_YEAR": START,
+        "_YEARS": years,
+        "WOMEN": table(ACTIVITY_WOMEN, ACTIVITY_55_59_2015[0]),
+        "MEN": table(ACTIVITY_MEN, ACTIVITY_55_59_2015[1]),
+        "OLD": ACTIVITY_65_69_2015 + pace * (OLD_2060 - ACTIVITY_65_69_2015),
+        "UNEMPLOYMENT_YEARS": UNEMPLOYMENT_YEARS,
+        "UNEMPLOYMENT": dict.fromkeys(("central", "low", "high"), unemployment),
+    }
+
+
+def _place_2015() -> dict[str, np.ndarray]:
+    """People by place in the household in the census of 2015, as ``T.people_by_place_2026``."""
+    out = {k: np.asarray(v, float) for k, v in T.INSEE["people_2015_by_place"].items()}
+    children = _children_2015()
+    out["child"][0] = children[3] - out["child"][1]
+    out["child"][2:5] *= children[4] / out["child"][2:5].sum()
+    out["child"][5:] *= children[5] / out["child"][5:].sum()
+    return out
+
+
 def _extended_deaths(name: str) -> dict[str, list[float]]:
     """Death rates for 2015 to 2022 from those of 2005 to 2014: log-linear trend by ten-year group
     of age, applied to the average age profile of the last three years."""
@@ -155,7 +230,7 @@ def _flows(variant: str) -> dict:
             "births": {y: DATA["births_per_10000_women_15_50"][y] for y in years},
             "arrivals": {y: _both("net_arrivals", int(y)).tolist() for y in years},
         }
-    if variant != "known_in_2015":
+    if variant not in ("known_in_2015", NO_FALL):
         raise ValueError(f"unknown variant {variant!r}")
     # 2013 is left out: Mayotte enters the population of France that year
     arrivals = np.mean([_both("net_arrivals", y) for y in (2010, 2011, 2012, 2014)], axis=0)
@@ -193,7 +268,7 @@ class _Adapter2015(PublishedTablesAdapter):
 @contextmanager
 def _swapped(*changes: tuple[object, dict[str, object]]) -> Iterator[None]:
     before = [(m, {k: getattr(m, k) for k in new}) for m, new in changes]
-    caches = (D.death_rates, D._death_ratios, H._wage_parameters)
+    caches = (D.death_rates, D._death_ratios, H._wage_parameters, R._factor_mean)
     try:
         for module, new in changes:
             for k, v in new.items():
@@ -211,8 +286,10 @@ def _swapped(*changes: tuple[object, dict[str, object]]) -> Iterator[None]:
 
 @contextmanager
 def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
-    """Give ``households.py`` and ``dynamics.py`` the inputs of 2015 instead of those of 2026. No
-    rule changes. Yields net arrivals by year, to be put in ``T.INSEE["net_migration"]``."""
+    """Give the model the inputs of 2015 instead of those of 2026. No rule changes. Yields net
+    arrivals by year, to be put in ``T.INSEE["net_migration"]``."""
+    # Calculated once, from the censuses of 2010 and 2015, before the tables are replaced
+    L.yearly_chances(), L.parents_less_often()
     flows = _flows(variant)
     census = {k: np.asarray(v[:-1], float) for k, v in DATA["households_2015_by_age"].items()}
     n_households = float(census["all"].sum())
@@ -247,6 +324,9 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
         "TABLES": tables,
         "households_2026": lambda: census,
         "children_at_home_2026": _children_2015,
+        "people_by_place_2026": _place_2015,
+        # Published for 2018, with its change a year
+        "COUPLES_FROM_85": 0.321 - 3 * 0.0023,
         "FAMILIES_WITH_MINOR": families,
         "SIZE_WITH_MINOR": sizes,
         "MINORS_2022": _children_2015()[:3].sum() / 1000.0,
@@ -269,12 +349,15 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
         / T.value("unemployed_pct")[1],
         "JOB_RATE_NOT_RETIRED_60_PLUS": job[2] / 100.0 / float(np.mean(1.0 - retired[:5])),
     }
-    in_dynamics = {
-        "START_YEAR": START,
-        "LEGAL_AGE_2026": legal_age(START),
-        "_legal_age_path": lambda year, age: (legal_age(year), 0.0),
-    }
-    with _swapped((T, in_tables), (H, in_households), (D, in_dynamics)):
+    law = {"_GENERATIONS": GENERATIONS, "_LEGAL": LEGAL, "_QUARTERS": QUARTERS}
+    law |= {"_LONG": np.minimum(LEGAL, 60.0), "START_YEAR": START}
+    with _swapped(
+        (T, in_tables),
+        (H, in_households),
+        (D, {"START_YEAR": START}),
+        (R, law),
+        (W, _jobs_known_in_2015((10.1, 10.1) if variant == NO_FALL else UNEMPLOYMENT)),
+    ):
         yield flows["arrivals"]
 
 
@@ -350,6 +433,7 @@ def _at_work(pop: H.Population) -> dict[str, float]:
     draw, kids = H._child_draw(pop), pop.children
     rate = H.employment_rate(kids, np.zeros_like(kids))
     rate = np.maximum(rate + np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0), 0.0)
+    rate = rate + (1.0 - W.jobseekers_ratio(pop.year)) * H.jobless_rate(kids)
     age = np.concatenate([pop.age_a, pop.age_b, kids.ravel()])
     works = np.concatenate(
         [pop.months_a / 12.0, pop.months_b / 12.0, ((kids >= 18) & (draw < rate)).ravel()]
@@ -419,7 +503,9 @@ def measure(pop: H.Population) -> dict[str, float]:
     out["households"] = float(pop.weight.sum())
     out["people_per_household"] = out["people"] / out["households"]
     out["sharers"] = pop.total(pop.unrelated)
-    out["pensioners"] = pop.total(pop.retired_a * 1.0 + pop.retired_b)
+    out["pensioners"] = pop.total(
+        pop.retired_a * (pop.age_a >= 60) + 1.0 * pop.retired_b * (pop.age_b >= 60)
+    )
     out["owners"] = 100.0 * float(np.average(pop.owner, weights=pop.weight))
     pay = np.concatenate([pop.wage_a, pop.wage_b, pop.wage_children.ravel()])
     w = np.concatenate([pop.weight, pop.weight, np.repeat(pop.weight, pop.wage_children.shape[1])])[
@@ -506,7 +592,7 @@ ITEMS: dict[str, Item] = {
     "at_parents_20_24": Item("Living with their parents, 20-24", True, "%"),
     "at_parents_25_34": Item("Living with their parents, 25-34", True, "%"),
     "in_work": Item("People in work", unit="million"),
-    "job_25_49": Item("Employment rate, 25-49", True, "%", fixed=True),
+    "job_25_49": Item("Employment rate, 25-49", True, "%"),
     "job_50_64": Item("Employment rate, 50-64", True, "%"),
     "job_60_64": Item("Employment rate, 60-64", True, "%"),
     "pensioners": Item("People aged 60 and over with a pension", unit="million"),
@@ -534,56 +620,32 @@ def start_population(seed: int, **size: int) -> H.Population:
 def run(pop: H.Population, variant: str, seed: int) -> tuple[H.Population, dict[str, float]]:
     """The population of 2023, and births and deaths added over the eight years."""
     with world_of_2015(variant) as arrivals:
-        base = D.Anchors.of(pop)
+        base, homes = D.Anchors.of(pop), D.start_care_homes(pop)
         flows = {"births": 0.0, "deaths": 0.0}
         while pop.year < END:
             T.INSEE["net_migration"] = arrivals[str(pop.year)]
-            pop, events = D.step_year(pop, base, np.random.default_rng([seed, pop.year]))
+            pop, events = D.step_year(
+                pop, base, np.random.default_rng([seed, pop.year]), homes=homes
+            )
             flows["births"] += events["naissances"]
-            flows["deaths"] += events["deces"]
+            flows["deaths"] += events["deces"] + events["deces_ehpa"]
         return pop, flows
 
 
-def _leaving(k: float) -> dict[str, object]:
-    ages, chance = D._LEAVE_HOME
-    return {"_LEAVE_HOME": (ages, chance * k)}
-
-
-def _pairing_from_40(k: float) -> dict[str, object]:
-    ages, chance = D._PAIR_UP
-    return {
-        "_PAIR_UP": (ages, chance * np.where((np.array(ages) >= 40) & (np.array(ages) < 65), k, 1))
-    }
-
-
-# Not forecasts: the observed flows again with other yearly chances, to find where the errors come
-# from. The multiples were chosen by looking at 2023, so their success proves nothing.
-WHAT_IF: dict[str, dict[str, object]] = {
-    "leaving_home_x0.75": _leaving(0.75),
-    "leaving_home_x0.75_new_couples_from_40_x0.6": _leaving(0.75) | _pairing_from_40(0.6),
-}
-
-
-def _measure(pop: H.Population) -> dict[str, float]:
-    with world_of_2015(VARIANTS[0]):
+def _measure(pop: H.Population, variant: str = VARIANTS[0]) -> dict[str, float]:
+    with world_of_2015(variant):
         return measure(pop)
 
 
-def simulate_draws(
-    draws: int, variants: Sequence[str] = VARIANTS, what_if: Sequence[str] = (), **size: int
-) -> dict:
+def simulate_draws(draws: int, variants: Sequence[str] = VARIANTS, **size: int) -> dict:
     """``start`` and each variant: {item: one value per draw}."""
-    out: dict = {"start": [], **{v: [] for v in (*variants, *what_if)}}
+    out: dict = {"start": [], **{v: [] for v in variants}}
     for seed in range(1, draws + 1):
         pop = start_population(seed, **size)
         out["start"].append(_measure(pop))
         for v in variants:
             end, flows = run(pop, v, seed)
-            out[v].append(_measure(end) | flows)
-        for name in what_if:
-            with _swapped((D, WHAT_IF[name])):
-                end, flows = run(pop, "observed_flows", seed)
-            out[name].append(_measure(end) | flows)
+            out[v].append(_measure(end, v) | flows)
     return {k: {i: np.array([r[i] for r in rows]) for i in rows[0]} for k, rows in out.items()}
 
 
@@ -642,7 +704,7 @@ def _rounded(x):
 
 
 def report(draws: int) -> dict:
-    results = simulate_draws(draws, what_if=tuple(WHAT_IF))
+    results = simulate_draws(draws, (*VARIANTS, NO_FALL))
     share, shift, young = retired_share_2015()
     seen = {k: sum(DATA[k].values()) for k in ("births", "deaths")}
     return _rounded(
@@ -651,13 +713,10 @@ def report(draws: int) -> dict:
             "to": END,
             "draws": draws,
             "items": compare(results),
-            "what_if_error": {
-                name: {
-                    i: float(forecast(i, results["start"][i], results[name][i]).mean())
-                    - published(END)[i]
-                    for i in WHAT_IF_ITEMS
-                }
-                for name in ("observed_flows", *WHAT_IF)
+            "error_if_unemployment_had_stayed": {
+                i: float(forecast(i, results["start"][i], results[NO_FALL][i]).mean())
+                - published(END)[i]
+                for i in JOB_ITEMS
             },
             "flows_2015_2022": {
                 k: {"observed_whole_population": n}
@@ -674,10 +733,7 @@ def report(draws: int) -> dict:
 # --- the tables of docs/BACKTEST.md -----------------------------------------------------------------
 
 DOCS = Path(__file__).resolve().parents[3] / "docs"
-WHAT_IF_ITEMS = (
-    *("households", "alone", "alone_under_40", "alone_40_64", "couples_no_child"),
-    *("couples_child", "single_parents", "at_parents_20_24", "at_parents_25_34", "owners"),
-)
+BEFORE: dict = json.loads((DOCS / "backtest-before.json").read_text("utf-8"))
 _WORDS = {"better": "yes", "worse": "**no**", "same": "same"}
 
 
@@ -700,32 +756,23 @@ def _table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
 
 
 def variant_table(data: dict, variant: str) -> str:
-    head = ("", "2015", "Model 2023", "Observed 2023", "Error (± one draw)", "Error: no change")
+    head = ("", "2015", "Before", "Now", "Observed 2023", "Error now (± one draw)")
+    head = (*head, "Error: no change", "Error: trend", "Better than no change / trend?")
     rows = []
     for r in data["items"]:
-        v, u = r[variant], r["unit"]
+        v, u, old = r[variant], r["unit"], BEFORE[variant][r["item"]]
         verdicts = [_WORDS[v[k]] if k in v else "-" for k in ("against_no_change", "against_trend")]
         rows.append(
             [
                 _label(r["item"]) + (" (set)" if r["fixed"] else ""),
-                *(_show(x, u) for x in (r["start"], v["model"], r["observed"])),
+                *(_show(x, u) for x in (r["start"], old["model"], v["model"], r["observed"])),
                 f"{_show(v['error'], u, True)} (± {_show(v['spread_of_one_draw'], u)})",
                 _show(r["error_no_change"], u, True),
                 _show(r["error_trend"], u, True),
                 " / ".join(verdicts),
             ]
         )
-    return _table((*head, "Error: trend", "Better than no change / trend?"), rows)
-
-
-def what_if_table(data: dict) -> str:
-    runs = data["what_if_error"]
-    rows = [
-        [_label(i), *(_show(x[i], ITEMS[i].unit, True) for x in runs.values())]
-        for i in WHAT_IF_ITEMS
-    ]
-    head = ("Error in 2023", "Rules as they are", "Leaving home x 0.75")
-    return _table((*head, "and new couples at 40-64 x 0.6"), rows)
+    return _table(head, rows)
 
 
 def start_table(data: dict) -> str:
@@ -748,22 +795,34 @@ def start_table(data: dict) -> str:
 
 
 def score(data: dict, variant: str) -> str:
-    """How many items beat each naive forecast."""
+    """How many items beat each naive forecast, before the corrections and now."""
     items = [r for r in data["items"] if not r["fixed"]]
     out = []
-    for k, name in (("against_no_change", "no change"), ("against_trend", "the trend")):
-        got = [r[variant][k] for r in items if k in r[variant]]
-        n = {w: got.count(w) for w in ("better", "same", "worse")}
-        out.append(
-            f"against {name}: better on {n['better']}, same on {n['same']}, worse on {n['worse']}"
-            f" of {len(got)}"
-        )
-    return "; ".join(out) + "."
+    for when, row in (
+        ("Before", lambda r: BEFORE[variant][r["item"]]),
+        ("Now", lambda r: r[variant]),
+    ):
+        parts = []
+        for k, name in (("against_no_change", "no change"), ("against_trend", "the trend")):
+            got = [row(r)[k] for r in items if k in row(r)]
+            n = {w: got.count(w) for w in ("better", "same", "worse")}
+            parts.append(
+                f"against {name}, better on {n['better']}, same on {n['same']}, worse on"
+                f" {n['worse']} of {len(got)}"
+            )
+        out.append(f"{when}: {'; '.join(parts)}.")
+    pairs = [(abs(BEFORE[variant][r["item"]]["error"]), r) for r in items]
+    noise = [2.0 * r[variant]["spread_of_one_draw"] / np.sqrt(data["draws"]) for _, r in pairs]
+    change = [old - abs(r[variant]["error"]) for old, r in pairs]
+    less = sum(c > e for c, e in zip(change, noise, strict=True))
+    more = sum(c < -e for c, e in zip(change, noise, strict=True))
+    out.append(f"The error fell on {less} items and rose on {more}.")
+    return "  \n".join(out)
 
 
 def tables(data: dict) -> dict[str, str]:
-    out = {v: f"{score(data, v).capitalize()}\n\n{variant_table(data, v)}" for v in VARIANTS}
-    return out | {"what_if": what_if_table(data), "start": start_table(data)}
+    out = {v: f"{score(data, v)}\n\n{variant_table(data, v)}" for v in VARIANTS}
+    return out | {"start": start_table(data)}
 
 
 def fill(text: str, data: dict) -> str:
