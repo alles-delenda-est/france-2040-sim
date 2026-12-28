@@ -234,3 +234,17 @@ def test_average_of_draws():
     row = run["households"]["2040"]["by_tenth"][0]
     assert row["change_pct"] == pytest.approx(1.5) and row["change_spread"] == 1.0
     assert out["meta"]["draws"] == 2
+
+
+@_needs_later_years
+def test_every_band_stays_close_to_the_published_accounts(households, full):
+    """Households change debt by a few points, whatever the band: 28 December 2026, a division by a
+    number of jobs that can be zero sent the debt of the prudent band to 0."""
+    from france_2040.dynamic.link import solve
+
+    for band in ("prudent", "ambitieux"):
+        r = solve(_request(band=band), households[0])
+        gap = r.accounts.apu_rows[14].debt_pct_gdp - r.without_households.apu_rows[14].debt_pct_gdp
+        assert abs(gap) < 10.0, band
+        for name, value in r.mixed[2040].receipts.items():
+            assert abs(value) < 40.0, (band, name)
