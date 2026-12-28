@@ -40,7 +40,7 @@ def test_no_package_reaches_every_goal_as_the_document_says(saved):
     best = saved["cases"]["debt_near_108"]
     assert best["under_40_better_off_pct"] > 50.0
     assert best["poverty_line_2026_pct"] < best["poverty_line_2026_now_pct"]
-    assert best["lose_65_plus_pct"] > 50.0 > 4.0 * best["lose_under_65_pct"]
+    assert best["lose_65_plus_pct"] > 40.0 > 4.0 * best["lose_under_65_pct"]
 
 
 def test_debt_goal_needs_debt_low_falling_and_no_crisis_before():

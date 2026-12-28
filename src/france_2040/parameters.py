@@ -997,7 +997,7 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
     ),
     ParameterEntry(
         id="youth_jobs_cost",
-        category="growth",
+        category="tier3",
         label="Coût public des mesures pour l'emploi des jeunes (intensité 1)",
         value=YOUTH_COST_MD,
         unit="Md€ 2026 par an",

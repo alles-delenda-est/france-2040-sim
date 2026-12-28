@@ -166,7 +166,6 @@ Effet sur le PIB en 2040, en %, bande centrale :
 | Énergie et permis industriels, hors IA (intensité 1) | % du PIB | 0 | 0,1 | 0,3 | hypothèse |
 | Concurrence dans les services (intensité 1) | % du PIB | 0,2 | 0,5 | 1,3 | hypothèse |
 | Effet sur le PIB en 2040 : emploi des moins de 25 ans (intensité 1) | % du PIB | 0 | 0,4 | 1 | hypothèse |
-| Coût public des mesures pour l'emploi des jeunes (intensité 1) | Md€ 2026 par an | 5 | 7 | 11 | hypothèse |
 | Immigration plus qualifiée (intensité 1) | % du PIB | 0 | 0,2 | 0,45 | hypothèse |
 <!-- /table:effets-croissance -->
 

@@ -50,10 +50,11 @@ _COMMON = {
     "is_impots_prod": 5.0,
     "energie_deregulation": 1.0,
     "immigration_selection": 1.0,
+    "services_concurrence": 1.0,
 }
 SEARCHED: dict[str, dict[str, float]] = {
     "debt_near_100": _COMMON | {"tva_normal": 3.0},
-    "debt_near_108": _COMMON | {"tva_normal": -1.0},
+    "debt_near_108": _COMMON | {"tva_normal": -3.0},
 }
 _BEST = SEARCHED["debt_near_108"]
 _NO_RETURN = {"pass_through": lambda _: 0.0, "PROFIT_TAX_RATE": 0.0}
@@ -89,9 +90,9 @@ CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
         "central",
         _NO_RETURN,
     ),
-    "new_levers": (
-        "- with competition in services and work of the under-25s",
-        _BEST | _NEW_LEVERS,
+    "under_25s": (
+        "- with the measures for the under-25s too",
+        _BEST | {"emploi_jeunes": 1.0},
         {},
         "central",
         {},
