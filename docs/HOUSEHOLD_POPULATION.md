@@ -13,6 +13,7 @@
 Insee's tables are imported by `population/import_insee.py` into `data/insee-demography.json`, with addresses and checksums:
 
 - households by type and age, families by number of children, children at home by age (2023 census), applied to the 2026 population;
+- people by place in the household and age (2010, 2015 and 2023 censuses);
 - population, deaths, births and migration by age and year to 2070 (projections 2026, central case);
 - deaths by twentieth of living standards (2020-2024).
 
@@ -94,6 +95,110 @@ check poverty.
 
 **Tests:** `tests/test_families_by_size.py`, on three random draws. Each correction was switched off in turn: at
 least one test failed every time.
+
+## Property and income: who owns what
+
+Corrected on 27 December 2026. Property was a fixed share of wealth, so the largest properties and the largest
+portfolios, whose income makes the highest incomes, were in the same hands. Any property tax reform looked far too good for the richest 0.1 % by income.
+
+**What changed** (`households.py`). (1) Among people of the same age, wealth follows income per person more closely than
+before: that link was too *weak* in the top tenth. (2) Among owners, the same amounts of property are then handed out again,
+with a looser link to wealth. (3) Rents follow property, no longer wealth. Financial wealth is adjusted so that total wealth keeps Insee's thresholds.
+
+Measured with policyengine-fr's law, 2025 (branch of its §4.19), mean of three draws; one draw varies by 1 to 3 points:
+
+| | Before | Now | Published | Use |
+|---|---|---|---|---|
+| Tax units in the top 0.1 % by income and by property, thousands | 19.3 | 6.1 | 6.9 (2022) [1] | **set** |
+| Property wealth tax paid by the top 0.1 % by income | 45 % | 22 % (19 to 23) | 15 % (2022) [1] | **set, not reached** |
+| Households in the top tenth by wealth and by standard of living | 2.6 % | 5.1 % | 5.3 % (2021) [2] | **set** |
+| Of these, in the top twentieth both ways | 46 % | 45 % | 45 % [2] | test |
+| Income below which are 20 / 40 / 60 / 80 % of payers, thousands of € | 80 / 101 / 179 / 340 | 70 / 93 / 123 / 212 | 62 / 98 / 146 / 257 (2022) [3] | test |
+| Mean income by bracket of property, thousands of € | 149 / 472 / 1,197 / 5,684 | 165 / 289 / 488 / 1,490 | 208 / 411 / 858 / 2,539 (2022) [3] | test, missed |
+
+[1] National Assembly, inquiry report n° 3056 (2026), pp. 21 and 143-144, from DGFiP: read. [2] Insee, *France, portrait social* 2025, "Les ménages à haut patrimoine et
+haut niveau de vie", figure 1: read; gross wealth there, net here, and our living standard is before tax.
+[3] Comité d'évaluation des réformes de la fiscalité du capital, October 2023, tables A17 and A23: taken from policyengine-fr's documentation, not read again.
+
+- **Why 22 % and not 15 %.** A looser link would lower it, but also the number of tax units rich both ways, already
+  below the published one, and the income of payers in the upper brackets, already too low. The value kept lies between.
+  Part of the gap is one of definition: the 0.1 % with the most property pay 49 % of the tax in the report, 61 % here by bracket.
+- **The report also prints** that 81, 9 and 7 % of the top 10, 1 and 0.1 % by property are in the same group by income. This contradicts
+  its own 6,900 out of 40,750 (17 %). Not used.
+- **Financial wealth: left as it is.** 48 % of the 0.1 % with the most of it are in the top 0.1 % by income. No published figure was found to judge.
+  The taxed income it brings is set on tax data.
+- **Property, wealth and income taken alone** do not move: Insee's wealth thresholds are met within 3 %, except the lowest.
+- **Over time** the top stays loose: 4,000 to 6,000 tax units rich both ways up to 2056. In the top tenth the link weakens, from 5.1 % of
+  households to about 3.6 % in 2040 and 2.7 % in 2056. The cause seems to be old people, whose income falls while they keep saving: between 40 and 59 the link holds. To correct with the savings of older people (branch `feat/care-homes-jobs-savings`).
+
+**Records.** Most payers are outside the top 1 % by income, where one record stands for up to 4,755 households. A tenth of the records of each income group is
+now kept for the 1 % of households with the most property, with smaller weights. Group sizes and totals do not change;
+the other records of the bottom 90 % weigh about 10 % more, so poverty is slightly noisier.
+
+## Who lives with whom
+
+Corrected on 27 December 2026. People under 30 living alone went from 1.86 to 2.87 million between 2026 and 2040. **Causes:** yearly chances of leaving home
+and of forming a couple were assumed, and too high; people sharing a home were never replaced; young people who leave
+France were not taken out; the starting population had too few people of 18 and 19 at their parents' and too many in a couple.
+
+**Where the chances come from now** (`living.py`):
+
+- **Leaving home, forming a couple, sharing a home:** calculated from Insee's censuses of 2010 and 2015. People of 20-24 in 2010 are those of 25-29 in 2015: the change
+  gives the yearly chances. Our calculation, on published tables. No later year is used.
+- **Separations by age:** Insee's panel, 2014-2020: 8.3 % a year under 30, 3.8, 2.8, 2.5 % at 30, 40 and 50, then 1.4 and 1.0 %. Published for Île-de-France only;
+  its total, 2.7 %, is close to that of France (2.6 %, 425,000 a year in 2011-2014). More often with a child under 18, so that half of separations are in families, as published.
+- **Single parents who form a couple again:** 40 % in four years (Insee, 2019), extended by us to twelve.
+- **Births by rank:** 43 % first, 35 % second, 15 % third, 7 % beyond (Insee, births of 2012), assumed constant.
+  Before, families with two children or more fell faster than children.
+- **Arrivals and departures** follow Insee's net balance by age: children and people of 25 to 40 arrive, people of 17 to 24 leave.
+- **The start** follows the 2023 census by place in the household and age (table MEN7), which replaces an assumed profile of people living elsewhere.
+
+| Yearly chance | 18-19 | 20-24 | 25-29 | 30-34 | 35-39 | 40-49 | 50-59 | 60 and over |
+|---|---|---|---|---|---|---|---|---|
+| Leaving home: before | 10 % | 20 % | 26 % | 12 % | 12 % | 12 % | 12 % | 12 % |
+| now | 16 % | 13 % | 22 % | 11 % | 5 % | 5, then 3 % | 3 % | 3 % |
+| Forming a couple, without partner: before | 14 % | 14 % | 29 % | 26 % | 26 % | 16 % | 8 % | 8, then 1 % |
+| now | 18 % | 18 % | 27 % | 15 % | 13 % | 6 % | 6 % | 4 % |
+
+**Test 1: 2015 to 2023.** The rules start from 2015 with the observed births, deaths and arrivals (tool of the branch `feat/backtest`; before: ten draws, now: three).
+
+| Error in 2023 | Before | Now |
+|---|---|---|
+| Households, millions | +0.36 | +0.28 |
+| People alone under 40 / 40-64 / 65-79 / 80 and over, millions | +0.29 / -0.65 / +0.14 / +0.40 | +0.02 / +0.19 / -0.03 / +0.18 |
+| Couples without a child / with one, millions | +0.72 / +0.12 | +0.12 / -0.22 |
+| Single parents, millions | -0.33 | -0.05 |
+| Homes shared by people who are not a family, millions | -0.32 | +0.08 |
+| Living with their parents at 20-24 / 25-34, points | -10.6 / -5.4 | -5.9 / -1.4 |
+
+**Test 2: Insee's projection** (Insee Focus n° 317 and SDES, 2024, central scenario; SDES covers metropolitan France in 2020, 2030 and 2050, straight lines between).
+Not used to set anything. Millions; mean of four runs for "now", one run for "before".
+
+| | 2026 before / now | 2040 before / now | Change 2026-2040 before / now | Projection | 2050 now | Projection, 2026-2050 |
+|---|---|---|---|---|---|---|
+| All households | 31.7 / 31.7 | 35.3 / 34.7 | +11 / +9 % | +7 % | 35.2 | +8 % |
+| Alone, 30 or less | 2.03 / 2.16 | 3.16 / 2.41 | +56 / +12 % | +6 % | 2.11 | +6 % |
+| Alone, 31 to 60 | 4.60 / 4.47 | 3.82 / 5.08 | -17 / +14 % | +10 % | 5.24 | +15 % |
+| Alone, over 60 | 5.82 / 5.82 | 8.17 / 7.58 | +40 / +30 % | +17 % | 8.25 | +27 % |
+| Single parents | 3.18 / 3.18 | 2.72 / 3.04 | -14 / -4 % | +9 % | 2.88 | +14 % |
+| Couples with a child at home | 7.43 / 7.43 | 6.55 / 5.87 | -12 / -21 % | -5 % | 5.61 | -8 % |
+| Families with two children under 18 or more | 4.3 / 4.3 | not measured / 3.6 | -28 (code review) / -16 % | none; children under 18: -18 % | 3.4 | |
+
+People under 30 alone: 1.96 million in 2026, 2.23 in 2040, 1.95 in 2050, 1.74 in 2056. Insee's projection stops in 2050.
+
+**Reading the gaps.** That projection rests on the population projected in 2021, with 1.8 children per woman; ours follows Insee's of 2026, with 1.45. Hence far fewer families here.
+It also extends the trend of 2008-2018 towards living alone; our chances are constant.
+
+**What remains wrong**
+
+- **Too many people alone over 60, and 0.8 million households too many in 2040**: nobody enters a care home yet (branch `feat/care-homes-jobs-savings`).
+- **Leaving home between 20 and 24 is still too early:** young people left later after 2015, and no rule follows that trend.
+- Still assumed: how long people share a home, the share of children who stay with their mother (75 %), births to women without a partner,
+  the shape of the time between children, and that people under 18 all live with a parent.
+- Rank of birth is read from the children at home, so a mother whose eldest has left counts as having fewer.
+- Couples hosted by relatives and people hosted by a family are not described.
+
+**Tests:** `tests/test_property_and_living.py`. Each correction was undone in turn (eight trials): at least one test failed every time.
 
 ## Use by policyengine-fr
 
@@ -254,7 +359,7 @@ IPP gives the first two numbers of the low line; how the last quarter is split, 
 
 ## Known gaps
 
-- **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age, who lives outside the households described, and the yearly chances of leaving home, separating and forming a couple. Insee's census does not give the first by age; DREES publishes the second.
+- **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age in the base year, and who lives in a care home after 80, by age.
 - Income tax: on this population's own weights, policyengine-fr's law gives about 9 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
 - Adult children who live with very old parents get an assumed pension in the exported file only.
 - Too many poor among people living alone (28 % for 20 %), and still too few among large families: about 30 % of single parents of two or more for 39 %, 18 % of couples with three or more for 26 % (policyengine-fr, §4.17).
