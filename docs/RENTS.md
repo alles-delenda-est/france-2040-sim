@@ -14,8 +14,8 @@ earn less. Tenants, who are younger and poorer, gain, and the measure does not s
 |---|---|---|---|
 | Rent, share of income before housing benefit, charges left out | 21.6 % | 19.2 % | Insee Première n° 2128, housing survey 2023-2024, figure 1: read |
 | 1 % more income means more rent by | 0.3 % | 0.4 % | Our calculation from housing costs by quarter of income (Insee, 2022) |
-| Result here, 2026 | 555 € a month | 427 € a month | |
-| The poorest quarter of tenants / the richest | 40 / 16 % | 27 / 15 % | Before housing benefit is taken off |
+| Result here, 2026, students living alone left out | 569 € a month | 430 € a month | |
+| The poorest quarter of tenants / the richest | 34 / 16 % | 27 / 15 % | Before housing benefit is taken off |
 
 - **After 2026** rents keep their share of income: they follow pay. For private tenants Insee's share fell from 24.2 %
   in 2014 to 21.6 % in 2024, so this may be too high.
@@ -42,6 +42,17 @@ all homes, and 2.65 million in 2056.
 declare, before tax. The law then lowers their taxes: they bear a little over half of the loss, and the public accounts the rest (about 1 Md€ a year in 2040).
 
 **Housing benefit hardly moves** (8 million € for rents 10 % lower), because most rents are above its ceiling. So tenants keep the gain.
+
+## What it shows
+
+Four draws, 2040, against no reform, central band:
+
+| Package | Median before rent | after rent | Tenants' median after rent | Under 40 better off by more than 1 %, after rent |
+|---|---|---|---|---|
+| Supply shock and State reform | −0.9 % | −0.6 % | +1.0 % | 41 % |
+| Full package | −5.5 % | −5.5 % | −2.7 % | 7 % |
+
+Lower rents soften the losses of tenants. They do not make the full package a gain for most of them.
 
 ## Social housing: a fault found on the way
 

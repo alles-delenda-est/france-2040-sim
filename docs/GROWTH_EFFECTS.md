@@ -35,6 +35,8 @@ unlikely: it is a stress test, not a cautious forecast.
 | **Housing: 100,000 more starts a year** | 0.05 / 0.08 / 0.60 | 0.65, then 0.40 | Assumption, see below |
 | **Energy and industrial permits, AI excluded** | 0 / 0.10 / 0.30 | 0.45 | Assumption, see below |
 | **Skilled immigration** | 0 / 0.20 / 0.45 | 0.30 | Assumption, see below |
+| **Competition in services** (28 December 2026) | 0.2 / 0.5 / 1.3 | none | OECD survey of France, 2026; [GROWTH_REFORMS_REVIEW](GROWTH_REFORMS_REVIEW.md) |
+| **Work of the under-25s**, reached in 2040 (28 December 2026) | 0 / 0.4 / 1.0 | none | A judgement, same review. Costs 7 Md€ a year, jobs or not |
 
 ### CSG: the full point a worker loses
 

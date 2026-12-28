@@ -3,7 +3,7 @@
 **Status (28 December 2026).** A test, not a result. The yearly rules of `population/` start from the France of 2015, run
 for eight years, and are compared with the France of 2023. Code: `population/backtest.py`. Results: `docs/backtest.json`;
 those of 27 December, before the corrections: `docs/backtest-before.json`. Three more rules were corrected on the evening of
-28 December: home owners, income from capital, work after 60. Rebuild (about three minutes):
+28 December: home owners, income from capital, work after 60; then work before 25 and social housing. Rebuild (about three minutes):
 `python -m france_2040.population.backtest`.
 
 **This is no longer a blind test.** The first run, on 27 December, was. It showed which rules were wrong, and they were then rewritten.
@@ -16,10 +16,11 @@ period that prompted them. It does not show that they will hold after 2026.
   20 items, against 16 before, and the plain trend on 11 of 20, against 8.
 - **Mended:** leaving home at 25-34 (mostly), single parents, couples, people alone from 40 to 64, homes shared, the number of people over 80 (mostly), work at 60-64.
 - **Almost mended:** home owners. The model loses 0.7 point when nothing moved, against 2.3 in the morning of 28 December.
-- **Worse:** jobs as a whole. The excess at 60-64 used to hide part of what is missing elsewhere, at 15-24 above all.
+- **Jobs as a whole:** 0.9 to 1.3 million too few in 2023. Work before 25 was wrong from the start (25 % instead of 34.5 in 2026) and was mended on 28 December. What is
+  left at 15-24, 4 points, is the rise that nobody forecast in 2015.
 - **Still not explained:** the rise in the share of income of the richest. It no longer falls in the model, but nothing makes it rise.
 - **Jobs owe much to one forecast** that turned out nearly right: the fall in unemployment expected in 2015. Had unemployment stayed at 10 %, the model
-  would miss 1.8 million jobs instead of 1.0, nearly as many as before.
+  would miss 2.0 million jobs instead of 1.3.
 
 ## Which rules knew the future
 
@@ -161,7 +162,7 @@ The error fell on 21 items and rose on 2.
 
 The order is ours: size of the error, and weight in the public accounts.
 
-1. **Jobs.** Still 0.8 to 1.4 million too few. Employment at 25-49 is right, but only if unemployment falls as forecast in 2015. The rise at 15-24 (from
+1. **Jobs.** Still 0.9 to 1.3 million too few. Employment at 25-49 is right, but only if unemployment falls as forecast in 2015. The rise at 15-24 (from
    28.3 to 34.9 %) was not expected: the labour force of these ages was projected flat. Read results after 2026 with the low and high cases side by side.
 2. **Concentration of income.** The share of the top 1 % rose from 8.7 to 10.2 %; here it stays near 8.6 %. It used to fall, because high incomes and large
    portfolios drifted apart in the simulation: the top 1 % now keep their share of income from capital. Part of the
@@ -171,7 +172,7 @@ The order is ours: size of the error, and weight in the public accounts.
    had a jump at 65 (59 % of owners at 60-64, 83 % at 65-69).
 4. **Work at 60-64.** Now right within the noise (38 for 38.9 %, one draw moves by three points). People who wait longer for their pension than at the start
    work less than the others: 66 % instead of 77 %, the figure already used for a later legal age.
-5. **Leaving home at 20-24.** Still 5 to 6 points too few at their parents'. Part of it is a start that has too many (table below). Young people
+5. **Leaving home at 20-24.** Still 5 points too few at their parents'. Part of it is a start that has too many (table below). Young people
    left later after 2015; the chances are constant.
 6. **People over 80.** Those living alone are now too few by 0.2 million, when they were too many by 0.4. Their total is slightly
    too high. So too many live as a couple or with others: the balance between the two needs a look.

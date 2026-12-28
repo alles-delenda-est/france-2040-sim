@@ -438,5 +438,12 @@
     "choix": "34,5 % des 15-24 ans travaillent, comme le publie l'Insee. Les locataires du parc social partent et sont remplacés par des ménages modestes.",
     "raison": "Il manquait environ 750 000 emplois de jeunes, et le parc social se vidait peu à peu de ses locataires.",
     "doc": "HOUSEHOLD_POPULATION.md"
+  },
+  {
+    "date": "2026-12-28",
+    "sujet": "Concurrence dans les services et emploi des moins de 25 ans",
+    "choix": "Deux leviers de plus : +0,5 % de PIB (0,2 à 1,3) pour la concurrence, +0,4 % en 2040 (0 à 1,0) pour l'emploi des jeunes, avec un coût de 7 Md€ par an. Aucun paquet publié ne les utilise.",
+    "raison": "L'OCDE chiffre ces réformes pour la France et le modèle ne les avait pas. Pour les jeunes, aucune mesure connue n'a comblé l'écart avec les voisins : la valeur est un jugement.",
+    "doc": "GROWTH_REFORMS_REVIEW.md"
   }
 ]
