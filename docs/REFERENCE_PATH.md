@@ -56,9 +56,13 @@ debt (4.7 %): 16.5 %. Average rate: 83.5 % × 2.242 % + 16.5 % × 4.0 % = 2.53 %
 | Points of GDP | What it adds to the deficit | Source |
 |---|---|---|
 | Pensions | COR June 2026, central scenario: balance from −0.2 % of GDP (2025) to −2.4 % (2070) | Read in `budget_fr_sim_test` |
-| Health and long-term care, less education | EC 2024 Ageing Report, France | Same |
+| Health and long-term care | EC 2024 Ageing Report, France: +0.030 point a year | Same |
 | Other public spending | +0.03 point a year | Our estimate from Eurostat data; range 0 to 0.09. The Commission has no such rise |
 | Fuel and gas taxes that fade | +0.10 in 2031, 0.22 in 2036, 0.31 in 2040, 0.50 in 2050 | `budget_fr_sim_test`, since 25 December 2026: 34.0 Md€ of excise duties in 2025 (1.14 % of GDP), on a tax base that shrinks with electric cars and heating. Range 32.3 to 34.0 |
+
+**Education is not in it.** Until 27 December 2026 this table said "less education". That was wrong: the path never counted it. The Commission expects France to
+spend 0.5 point of GDP less on education by 2036, as pupils become fewer (Debt Sustainability Monitor 2025, table for France). Counting it would delay the crisis without reform by about a year and
+help every package. The path was approved without it, so it is unchanged; the effect is shown as a variant in [UNCERTAINTY](UNCERTAINTY.md). To be decided by Patrick.
 
 **Fuel and gas taxes, by hand.** Volumes sold fall by 38 % between 2025 and 2050 under current policies, while real GDP grows by 29 %: the base goes from 0.92 of its
 2025 share of GDP in 2028 to 0.48 in 2050. 1.14 % × (0.92 − 0.48) = 0.50 point, or about 19 Md€ in euros of 2025. Four limits:

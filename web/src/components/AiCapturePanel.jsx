@@ -65,7 +65,8 @@ export default function AiCapturePanel({ sensitivity, labels, defaultOption, ban
         d&apos;étude reliant l&apos;indemnisation à l&apos;adoption de l&apos;IA. La part captée sans réforme
         (72 %) est le rapport entre les gains attendus en France et aux États-Unis, calculé à partir
         d&apos;un graphique de l&apos;OCDE (62 à 82 %) ; elle pèse surtout sur l&apos;écart avec le statu quo. « Dette
-        stabilisée » : déficit ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Voir{' '}
+        stabilisée » : déficit ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point, si toutes les économies prévues sont faites et
+        sans aucune récession. Voir{' '}
         <DocLink file="AI_CAPTURE.md" />.
       </small>
     </section>

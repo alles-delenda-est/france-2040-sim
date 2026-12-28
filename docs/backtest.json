@@ -1,0 +1,834 @@
+{
+ "from": 2015,
+ "to": 2023,
+ "draws": 10,
+ "items": [
+  {
+   "item": "people",
+   "label": "People in households",
+   "unit": "million",
+   "fixed": false,
+   "start": 64710000.0,
+   "start_in_model": 63559000.0,
+   "observed": 66682000.0,
+   "error_no_change": -1972200.0,
+   "trend": 67242000.0,
+   "error_trend": 560240.0,
+   "known_in_2015": {
+    "model": 67054000.0,
+    "error": 372010.0,
+    "spread_of_one_draw": 90426.0,
+    "against_no_change": "better",
+    "error_uncorrected": -820060.0,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 66944000.0,
+    "error": 262060.0,
+    "spread_of_one_draw": 70370.0,
+    "against_no_change": "better",
+    "error_uncorrected": -928050.0,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "households",
+   "label": "Households",
+   "unit": "million",
+   "fixed": false,
+   "start": 29011952,
+   "start_in_model": 29012000.0,
+   "observed": 31275000.0,
+   "error_no_change": -2262800.0,
+   "trend": 30974000.0,
+   "error_trend": -301150.0,
+   "known_in_2015": {
+    "model": 30963000.0,
+    "error": -311880.0,
+    "spread_of_one_draw": 82624.0,
+    "against_no_change": "better",
+    "error_uncorrected": -311880.0,
+    "against_trend": "same"
+   },
+   "observed_flows": {
+    "model": 31227000.0,
+    "error": -47904.0,
+    "spread_of_one_draw": 95335.0,
+    "against_no_change": "better",
+    "error_uncorrected": -47904.0,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "people_per_household",
+   "label": "People per household",
+   "unit": "",
+   "fixed": false,
+   "start": 2.2304,
+   "start_in_model": 2.1908,
+   "observed": 2.1321,
+   "error_no_change": 0.098316,
+   "trend": 2.1641,
+   "error_trend": 0.031992,
+   "known_in_2015": {
+    "model": 2.1668,
+    "error": 0.034655,
+    "spread_of_one_draw": 0.0055296,
+    "against_no_change": "better",
+    "error_uncorrected": -0.0049974,
+    "against_trend": "same"
+   },
+   "observed_flows": {
+    "model": 2.1453,
+    "error": 0.013218,
+    "spread_of_one_draw": 0.0054712,
+    "against_no_change": "better",
+    "error_uncorrected": -0.026435,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "under_20",
+   "label": "Aged under 20",
+   "unit": "%",
+   "fixed": false,
+   "start": 24.672,
+   "start_in_model": 24.411,
+   "observed": 23.366,
+   "error_no_change": 1.3063,
+   "trend": 24.502,
+   "error_trend": 1.1355,
+   "known_in_2015": {
+    "model": 24.813,
+    "error": 1.4469,
+    "spread_of_one_draw": 0.12975,
+    "against_no_change": "worse",
+    "error_uncorrected": 1.1855,
+    "against_trend": "worse"
+   },
+   "observed_flows": {
+    "model": 24.268,
+    "error": 0.90171,
+    "spread_of_one_draw": 0.22442,
+    "against_no_change": "better",
+    "error_uncorrected": 0.64025,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "aged_65",
+   "label": "Aged 65 and over",
+   "unit": "%",
+   "fixed": false,
+   "start": 17.964,
+   "start_in_model": 17.884,
+   "observed": 20.732,
+   "error_no_change": -2.7683,
+   "trend": 20.131,
+   "error_trend": -0.60129,
+   "known_in_2015": {
+    "model": 20.931,
+    "error": 0.19909,
+    "spread_of_one_draw": 0.24644,
+    "against_no_change": "better",
+    "error_uncorrected": 0.11989,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 20.728,
+    "error": -0.0039671,
+    "spread_of_one_draw": 0.27151,
+    "against_no_change": "better",
+    "error_uncorrected": -0.083165,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "aged_75",
+   "label": "Aged 75 and over",
+   "unit": "%",
+   "fixed": false,
+   "start": 8.5329,
+   "start_in_model": 8.4843,
+   "observed": 9.4998,
+   "error_no_change": -0.96683,
+   "trend": 8.1712,
+   "error_trend": -1.3285,
+   "known_in_2015": {
+    "model": 9.8246,
+    "error": 0.32488,
+    "spread_of_one_draw": 0.24026,
+    "against_no_change": "better",
+    "error_uncorrected": 0.27627,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 9.6411,
+    "error": 0.14131,
+    "spread_of_one_draw": 0.22336,
+    "against_no_change": "better",
+    "error_uncorrected": 0.092708,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "aged_80",
+   "label": "Aged 80 and over",
+   "unit": "%",
+   "fixed": false,
+   "start": 5.2188,
+   "start_in_model": 5.1818,
+   "observed": 5.4373,
+   "error_no_change": -0.21847,
+   "trend": 5.2306,
+   "error_trend": -0.2067,
+   "known_in_2015": {
+    "model": 5.7015,
+    "error": 0.26421,
+    "spread_of_one_draw": 0.044568,
+    "against_no_change": "worse",
+    "error_uncorrected": 0.2272,
+    "against_trend": "worse"
+   },
+   "observed_flows": {
+    "model": 5.5879,
+    "error": 0.15057,
+    "spread_of_one_draw": 0.11421,
+    "against_no_change": "same",
+    "error_uncorrected": 0.11356,
+    "against_trend": "same"
+   }
+  },
+  {
+   "item": "alone",
+   "label": "People living alone",
+   "unit": "million",
+   "fixed": false,
+   "start": 10246000.0,
+   "start_in_model": 10246000.0,
+   "observed": 12225000.0,
+   "error_no_change": -1978700.0,
+   "trend": 11601000.0,
+   "error_trend": -624010.0,
+   "known_in_2015": {
+    "model": 11980000.0,
+    "error": -244610.0,
+    "spread_of_one_draw": 139740.0,
+    "against_no_change": "better",
+    "error_uncorrected": -244330.0,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 12192000.0,
+    "error": -32989.0,
+    "spread_of_one_draw": 162280.0,
+    "against_no_change": "better",
+    "error_uncorrected": -32692.0,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "alone_under_40",
+   "label": "- under 40",
+   "unit": "million",
+   "fixed": false,
+   "start": 2738500.0,
+   "start_in_model": 2738500.0,
+   "observed": 3343000.0,
+   "error_no_change": -604590.0,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 3191100.0,
+    "error": -151940.0,
+    "spread_of_one_draw": 91988.0,
+    "against_no_change": "better",
+    "error_uncorrected": -151890.0
+   },
+   "observed_flows": {
+    "model": 3354100.0,
+    "error": 11082.0,
+    "spread_of_one_draw": 93390.0,
+    "against_no_change": "better",
+    "error_uncorrected": 11101.0
+   }
+  },
+  {
+   "item": "alone_40_64",
+   "label": "- 40 to 64",
+   "unit": "million",
+   "fixed": false,
+   "start": 3624500.0,
+   "start_in_model": 3627400.0,
+   "observed": 4118400.0,
+   "error_no_change": -493820.0,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 4275500.0,
+    "error": 157160.0,
+    "spread_of_one_draw": 135170.0,
+    "against_no_change": "better",
+    "error_uncorrected": 160210.0
+   },
+   "observed_flows": {
+    "model": 4345700.0,
+    "error": 227340.0,
+    "spread_of_one_draw": 175920.0,
+    "against_no_change": "better",
+    "error_uncorrected": 230460.0
+   }
+  },
+  {
+   "item": "alone_65_79",
+   "label": "- 65 to 79",
+   "unit": "million",
+   "fixed": false,
+   "start": 2235800.0,
+   "start_in_model": 2233200.0,
+   "observed": 3015900.0,
+   "error_no_change": -780140.0,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 2938300.0,
+    "error": -77607.0,
+    "spread_of_one_draw": 76310.0,
+    "against_no_change": "better",
+    "error_uncorrected": -81351.0
+   },
+   "observed_flows": {
+    "model": 2925100.0,
+    "error": -90812.0,
+    "spread_of_one_draw": 82673.0,
+    "against_no_change": "better",
+    "error_uncorrected": -94732.0
+   }
+  },
+  {
+   "item": "alone_80",
+   "label": "- 80 and over",
+   "unit": "million",
+   "fixed": false,
+   "start": 1647400.0,
+   "start_in_model": 1647400.0,
+   "observed": 1747600.0,
+   "error_no_change": -100180.0,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 1576300.0,
+    "error": -171250.0,
+    "spread_of_one_draw": 79851.0,
+    "against_no_change": "worse",
+    "error_uncorrected": -171300.0
+   },
+   "observed_flows": {
+    "model": 1568000.0,
+    "error": -179530.0,
+    "spread_of_one_draw": 76839.0,
+    "against_no_change": "worse",
+    "error_uncorrected": -179520.0
+   }
+  },
+  {
+   "item": "couples_no_child",
+   "label": "Couples without a child at home",
+   "unit": "million",
+   "fixed": false,
+   "start": 7685100.0,
+   "start_in_model": 7648600.0,
+   "observed": 8045300.0,
+   "error_no_change": -360220.0,
+   "trend": 8048000.0,
+   "error_trend": 2705.4,
+   "known_in_2015": {
+    "model": 8001800.0,
+    "error": -43467.0,
+    "spread_of_one_draw": 115570.0,
+    "against_no_change": "better",
+    "error_uncorrected": -81592.0,
+    "against_trend": "same"
+   },
+   "observed_flows": {
+    "model": 8193200.0,
+    "error": 147850.0,
+    "spread_of_one_draw": 137730.0,
+    "against_no_change": "better",
+    "error_uncorrected": 108860.0,
+    "against_trend": "worse"
+   }
+  },
+  {
+   "item": "couples_child",
+   "label": "Couples with a child at home",
+   "unit": "million",
+   "fixed": false,
+   "start": 7646500.0,
+   "start_in_model": 7614000.0,
+   "observed": 7368400.0,
+   "error_no_change": 278080.0,
+   "trend": 7571100.0,
+   "error_trend": 202680.0,
+   "known_in_2015": {
+    "model": 7339700.0,
+    "error": -28674.0,
+    "spread_of_one_draw": 138290.0,
+    "against_no_change": "better",
+    "error_uncorrected": -59842.0,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 7143200.0,
+    "error": -225130.0,
+    "spread_of_one_draw": 110240.0,
+    "against_no_change": "same",
+    "error_uncorrected": -255470.0,
+    "against_trend": "same"
+   }
+  },
+  {
+   "item": "single_parents",
+   "label": "Single parents",
+   "unit": "million",
+   "fixed": false,
+   "start": 2830900.0,
+   "start_in_model": 2755000.0,
+   "observed": 3266600.0,
+   "error_no_change": -435690.0,
+   "trend": 3366500.0,
+   "error_trend": 99891.0,
+   "known_in_2015": {
+    "model": 3202400.0,
+    "error": -64139.0,
+    "spread_of_one_draw": 114690.0,
+    "against_no_change": "better",
+    "error_uncorrected": -150030.0,
+    "against_trend": "same"
+   },
+   "observed_flows": {
+    "model": 3246500.0,
+    "error": -20072.0,
+    "spread_of_one_draw": 112190.0,
+    "against_no_change": "better",
+    "error_uncorrected": -107210.0,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "sharers",
+   "label": "Households of people who are not a family",
+   "unit": "million",
+   "fixed": false,
+   "start": 744151,
+   "start_in_model": 747940.0,
+   "observed": 535030.0,
+   "error_no_change": 209120.0,
+   "trend": 753250.0,
+   "error_trend": 218220.0,
+   "known_in_2015": {
+    "model": 593310.0,
+    "error": 58280.0,
+    "spread_of_one_draw": 58016.0,
+    "against_no_change": "better",
+    "error_uncorrected": 58461.0,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 608410.0,
+    "error": 73379.0,
+    "spread_of_one_draw": 61453.0,
+    "against_no_change": "better",
+    "error_uncorrected": 73161.0,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "at_parents_20_24",
+   "label": "Living with their parents, 20-24",
+   "unit": "%",
+   "fixed": false,
+   "start": 47.003,
+   "start_in_model": 50.413,
+   "observed": 49.576,
+   "error_no_change": -2.5724,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 43.65,
+    "error": -5.9263,
+    "spread_of_one_draw": 2.295,
+    "against_no_change": "worse",
+    "error_uncorrected": -2.5164
+   },
+   "observed_flows": {
+    "model": 44.035,
+    "error": -5.5406,
+    "spread_of_one_draw": 1.1017,
+    "against_no_change": "worse",
+    "error_uncorrected": -2.1307
+   }
+  },
+  {
+   "item": "at_parents_25_34",
+   "label": "Living with their parents, 25-34",
+   "unit": "%",
+   "fixed": false,
+   "start": 11.644,
+   "start_in_model": 11.062,
+   "observed": 13.601,
+   "error_no_change": -1.9569,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 12.182,
+    "error": -1.4192,
+    "spread_of_one_draw": 1.126,
+    "against_no_change": "same",
+    "error_uncorrected": -2.0017
+   },
+   "observed_flows": {
+    "model": 11.65,
+    "error": -1.951,
+    "spread_of_one_draw": 0.39723,
+    "against_no_change": "same",
+    "error_uncorrected": -2.5335
+   }
+  },
+  {
+   "item": "in_work",
+   "label": "People in work",
+   "unit": "million",
+   "fixed": false,
+   "start": 26689000.0,
+   "start_in_model": 25584000.0,
+   "observed": 28872000.0,
+   "error_no_change": -2183000.0,
+   "trend": 26958000.0,
+   "error_trend": -1914200.0,
+   "known_in_2015": {
+    "model": 27834000.0,
+    "error": -1038400.0,
+    "spread_of_one_draw": 251910.0,
+    "against_no_change": "better",
+    "error_uncorrected": -2191800.0,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 28249000.0,
+    "error": -622650.0,
+    "spread_of_one_draw": 250040.0,
+    "against_no_change": "better",
+    "error_uncorrected": -1793300.0,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "job_25_49",
+   "label": "Employment rate, 25-49",
+   "unit": "%",
+   "fixed": false,
+   "start": 79.9,
+   "start_in_model": 78.862,
+   "observed": 82.4,
+   "error_no_change": -2.5,
+   "trend": 76.54,
+   "error_trend": -5.86,
+   "known_in_2015": {
+    "model": 82.24,
+    "error": -0.16035,
+    "spread_of_one_draw": 0.55914,
+    "against_no_change": "better",
+    "error_uncorrected": -1.1985,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 82.344,
+    "error": -0.056428,
+    "spread_of_one_draw": 0.79071,
+    "against_no_change": "better",
+    "error_uncorrected": -1.0945,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "job_50_64",
+   "label": "Employment rate, 50-64",
+   "unit": "%",
+   "fixed": false,
+   "start": 60.6,
+   "start_in_model": 60.05,
+   "observed": 66.8,
+   "error_no_change": -6.2,
+   "trend": 69.56,
+   "error_trend": 2.76,
+   "known_in_2015": {
+    "model": 66.643,
+    "error": -0.15689,
+    "spread_of_one_draw": 0.99022,
+    "against_no_change": "better",
+    "error_uncorrected": -0.70657,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 66.918,
+    "error": 0.11774,
+    "spread_of_one_draw": 1.3059,
+    "against_no_change": "better",
+    "error_uncorrected": -0.43193,
+    "against_trend": "better"
+   }
+  },
+  {
+   "item": "job_60_64",
+   "label": "Employment rate, 60-64",
+   "unit": "%",
+   "fixed": false,
+   "start": 28.8,
+   "start_in_model": 28.766,
+   "observed": 38.9,
+   "error_no_change": -10.1,
+   "trend": 44.8,
+   "error_trend": 5.9,
+   "known_in_2015": {
+    "model": 44.017,
+    "error": 5.1172,
+    "spread_of_one_draw": 1.1717,
+    "against_no_change": "better",
+    "error_uncorrected": 5.0828,
+    "against_trend": "better"
+   },
+   "observed_flows": {
+    "model": 44.005,
+    "error": 5.1054,
+    "spread_of_one_draw": 2.3523,
+    "against_no_change": "better",
+    "error_uncorrected": 5.071,
+    "against_trend": "same"
+   }
+  },
+  {
+   "item": "pensioners",
+   "label": "People aged 60 and over with a pension",
+   "unit": "million",
+   "fixed": false,
+   "start": 14384000.0,
+   "start_in_model": 13518000.0,
+   "observed": 15835000.0,
+   "error_no_change": -1451300.0,
+   "trend": 15967000.0,
+   "error_trend": 132220.0,
+   "known_in_2015": {
+    "model": 16150000.0,
+    "error": 314580.0,
+    "spread_of_one_draw": 86231.0,
+    "against_no_change": "better",
+    "error_uncorrected": -657510.0,
+    "against_trend": "worse"
+   },
+   "observed_flows": {
+    "model": 16029000.0,
+    "error": 193540.0,
+    "spread_of_one_draw": 155200.0,
+    "against_no_change": "better",
+    "error_uncorrected": -771370.0,
+    "against_trend": "same"
+   }
+  },
+  {
+   "item": "owners",
+   "label": "Home owners",
+   "unit": "%",
+   "fixed": false,
+   "start": 57.6,
+   "start_in_model": 58.191,
+   "observed": 57.5,
+   "error_no_change": 0.1,
+   "trend": 57.44,
+   "error_trend": -0.06,
+   "known_in_2015": {
+    "model": 55.242,
+    "error": -2.2583,
+    "spread_of_one_draw": 0.52684,
+    "against_no_change": "worse",
+    "error_uncorrected": -1.6673,
+    "against_trend": "worse"
+   },
+   "observed_flows": {
+    "model": 54.802,
+    "error": -2.6977,
+    "spread_of_one_draw": 0.25883,
+    "against_no_change": "worse",
+    "error_uncorrected": -2.1068,
+    "against_trend": "worse"
+   }
+  },
+  {
+   "item": "median_pay",
+   "label": "Median yearly pay, 2023 euros",
+   "unit": "EUR",
+   "fixed": false,
+   "start": 21608.0,
+   "start_in_model": 28815.0,
+   "observed": 22270.0,
+   "error_no_change": -661.55,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 22790.0,
+    "error": 519.71,
+    "spread_of_one_draw": 76.117,
+    "against_no_change": "better",
+    "error_uncorrected": 8120.3
+   },
+   "observed_flows": {
+    "model": 22808.0,
+    "error": 538.2,
+    "spread_of_one_draw": 74.542,
+    "against_no_change": "better",
+    "error_uncorrected": 8145.1
+   }
+  },
+  {
+   "item": "pay_d9_d5",
+   "label": "Pay: ninth decile / median",
+   "unit": "",
+   "fixed": true,
+   "start": 2.0229,
+   "start_in_model": 2.1468,
+   "observed": 2.0022,
+   "error_no_change": 0.020618,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 2.0308,
+    "error": 0.028547,
+    "spread_of_one_draw": 0.01519,
+    "against_no_change": "same",
+    "error_uncorrected": 0.15247
+   },
+   "observed_flows": {
+    "model": 2.0194,
+    "error": 0.017157,
+    "spread_of_one_draw": 0.011032,
+    "against_no_change": "same",
+    "error_uncorrected": 0.14108
+   }
+  },
+  {
+   "item": "pay_d5_d1",
+   "label": "Pay: median / first decile",
+   "unit": "",
+   "fixed": true,
+   "start": 7.4372,
+   "start_in_model": 7.3284,
+   "observed": 6.4179,
+   "error_no_change": 1.0194,
+   "trend": null,
+   "error_trend": null,
+   "known_in_2015": {
+    "model": 7.2652,
+    "error": 0.84736,
+    "spread_of_one_draw": 0.29738,
+    "against_no_change": "same",
+    "error_uncorrected": 0.73849
+   },
+   "observed_flows": {
+    "model": 7.3449,
+    "error": 0.92699,
+    "spread_of_one_draw": 0.38083,
+    "against_no_change": "same",
+    "error_uncorrected": 0.81812
+   }
+  },
+  {
+   "item": "top_10",
+   "label": "Share of taxable income, top 10 %",
+   "unit": "%",
+   "fixed": false,
+   "start": 30.126,
+   "start_in_model": 30.974,
+   "observed": 31.539,
+   "error_no_change": -1.4134,
+   "trend": 30.428,
+   "error_trend": -1.1112,
+   "known_in_2015": {
+    "model": 29.298,
+    "error": -2.241,
+    "spread_of_one_draw": 0.19598,
+    "against_no_change": "worse",
+    "error_uncorrected": -1.3925,
+    "against_trend": "worse"
+   },
+   "observed_flows": {
+    "model": 29.203,
+    "error": -2.3356,
+    "spread_of_one_draw": 0.11996,
+    "against_no_change": "worse",
+    "error_uncorrected": -1.4871,
+    "against_trend": "worse"
+   }
+  },
+  {
+   "item": "top_1",
+   "label": "Share of taxable income, top 1 %",
+   "unit": "%",
+   "fixed": false,
+   "start": 8.7419,
+   "start_in_model": 9.631,
+   "observed": 10.213,
+   "error_no_change": -1.4709,
+   "trend": 8.9139,
+   "error_trend": -1.2989,
+   "known_in_2015": {
+    "model": 8.2628,
+    "error": -1.95,
+    "spread_of_one_draw": 0.090122,
+    "against_no_change": "worse",
+    "error_uncorrected": -1.0609,
+    "against_trend": "worse"
+   },
+   "observed_flows": {
+    "model": 8.2267,
+    "error": -1.9861,
+    "spread_of_one_draw": 0.10433,
+    "against_no_change": "worse",
+    "error_uncorrected": -1.097,
+    "against_trend": "worse"
+   }
+  }
+ ],
+ "error_if_unemployment_had_stayed": {
+  "in_work": -1761100.0,
+  "job_25_49": -2.0842,
+  "job_50_64": -1.0966,
+  "job_60_64": 3.9953
+ },
+ "flows_2015_2022": {
+  "births": {
+   "observed_whole_population": 6067359,
+   "known_in_2015": 6324800.0,
+   "observed_flows": 5945600.0
+  },
+  "deaths": {
+   "observed_whole_population": 5022339,
+   "known_in_2015": 4594200.0,
+   "observed_flows": 4797500.0
+  }
+ },
+ "retired_share_2015_from_60": [
+  0.31657,
+  0.62383,
+  0.73907,
+  0.78284,
+  0.83554,
+  0.8867,
+  0.95564,
+  0.96777,
+  0.9703,
+  0.9703,
+  0.9703
+ ],
+ "retired_shift_years_2014_2022": 1.2145,
+ "pensioners_under_60_thousands": 334.6
+}

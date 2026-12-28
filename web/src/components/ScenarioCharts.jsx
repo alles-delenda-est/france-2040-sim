@@ -124,10 +124,10 @@ function SvgTrajectoryChart({ title, unit, seriesList: all, refLineY = null }) {
 }
 
 const SOLVENCY_NOTE =
-  "Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point. Ce n'est pas un test de soutenabilité à long terme."
+  "Critère : déficit public ≤ 3 % du PIB en 2056 et dette 2056 ≤ dette 2051 + 0,5 point, sans aucune récession. Ce n'est pas un test de soutenabilité à long terme."
 
 /** Balance and debt of one run in 2040 and 2056, and when lenders would stop. `children`: a third figure. */
-function KpiCard({ kind, tag, tagClass = '', result, children }) {
+function KpiCard({ kind, tag, tagClass = '', result, condition, children }) {
   const at = (year) => result.apu_rows.find((r) => r.year === year)
   const [y40, y56] = [at(2040), at(2056)]
   const crisis = crisisText(result)
@@ -160,6 +160,7 @@ function KpiCard({ kind, tag, tagClass = '', result, children }) {
         </div>
         {children}
       </div>
+      <small className="muted-note">{condition}, et sans aucune récession d&apos;ici 2056.</small>
       {crisis && <small>{crisis[0].toUpperCase() + crisis.slice(1)}.</small>}
     </div>
   )
@@ -280,7 +281,9 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
       <small className="muted-note">
         « Dette stabilisée » : déficit public ≤ 3 % du PIB en 2056 et dette de 2056 pas plus élevée
         que celle de 2051 (+0,5 point). C&apos;est un critère de stabilisation en fin d&apos;horizon, pas
-        une preuve de soutenabilité à long terme. <strong>Scénario très pessimiste</strong> : aucun
+        une preuve de soutenabilité à long terme. <strong>Condition :</strong> aucune récession d&apos;ici 2056 et, hors
+        scénarios très pessimistes, toutes les économies prévues faites (<a href="#et-si">et si ce n&apos;est pas le
+        cas ?</a>). <strong>Scénario très pessimiste</strong> : aucun
         gain de l&apos;IA, aucun gain de croissance grâce aux réformes, mais le coût des hausses
         de TVA, de CSG et d&apos;impôt sur le revenu compté au plus haut, aucun bénéfice ni dividende de plus après une baisse de l&apos;impôt sur les sociétés ou du PFU, et la
         moitié seulement des économies de dépenses supposées.
@@ -292,6 +295,7 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
           kind="kpi-headline"
           tag={`Bande ${BAND_LABELS[band] ?? band}${ai ? aiNote : ", sans gains de l'IA"}`}
           result={headline}
+          condition="Avec toutes les économies prévues"
         >
           <div>
             <small>Écart PIB 2040{ai ? ', gains de l’IA compris' : ''}</small>
@@ -303,7 +307,7 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
           </div>
         </KpiCard>
 
-        <KpiCard kind="kpi-floor" tag="Scénario très pessimiste" tagClass="pill-amber" result={floor}>
+        <KpiCard kind="kpi-floor" tag="Scénario très pessimiste" tagClass="pill-amber" result={floor} condition="Avec la moitié des économies prévues">
           <div>
             <small>3 blocs APU 2040 (Md€)</small>
             <strong>
@@ -319,6 +323,7 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
             tag="Très pessimiste, sans aucune économie"
             tagClass="pill-purple"
             result={stress}
+            condition="Sans aucune des économies prévues"
           >
             <div>
               <small>T3 comptées (Md€ 2026)</small>
@@ -438,8 +443,15 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
         </div>
       </div>
 
-      <div className="panel-card">
-        <h3>Incidence ménages par décile de niveau de vie (bande centrale)</h3>
+      <div className="panel-card" id="ancien-tableau">
+        <h3>Ancien tableau par décile de niveau de vie (bande centrale)</h3>
+        <p className="muted-note">
+          Ses chiffres diffèrent de ceux de la partie <a href="#menages-2056">Les ménages jusqu&apos;en 2056</a>, qui le
+          remplace : il applique tout le paquet d&apos;un coup à d&apos;autres ménages simulés
+          {microsim?.year ? `, avec la loi et les revenus de ${microsim.year}` : ''}, et ne compte pas les emplois créés.
+        </p>
+        <details>
+          <summary className="param-summary">Voir l&apos;ancien tableau</summary>
         {microsim && microsim.available ? (
           <>
             <p className="muted-note">
@@ -566,6 +578,7 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
             Aucune incidence micro-statutaire disponible pour ce scénario.
           </p>
         )}
+        </details>
       </div>
     </div>
   )

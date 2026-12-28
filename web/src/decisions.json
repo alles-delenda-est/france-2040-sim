@@ -375,5 +375,47 @@
     "raison": "Les déclarations donnent 61 Md€ en 2023 et 81 en 2024, année où des dividendes ont été versés en avance ; l'impôt payé en 2025 correspond à environ 66. Nous visons une année ordinaire. La valeur précédente, 80, était le niveau de 2024. Le panel portait 266 Md€ avant la revue de décembre. Les 0,1 % ont payé 55 % de cet impôt en 2024 et 44 % en 2025. Seul le tableau des ménages change : avec le paquet complet, les 0,1 % les plus aisés perdent 0,5 % de leur revenu, au lieu de 0,7 %. Dans la vue « long terme », ils gagnent 0,1 %.",
     "doc": "METHODOLOGIE.md",
     "parametres": { "revenus_capital_total": 68.0, "revenus_capital_part_top_0_1": 0.5 }
+  },
+  {
+    "date": "2026-12-27",
+    "sujet": "Ménages reliés aux comptes publics",
+    "choix": "Une nouvelle section montre ce que les réformes changent pour des ménages simulés jusqu'en 2056. Leurs impôts reviennent dans les comptes. Ces résultats s'ajoutent aux chiffres publiés, sans les remplacer.",
+    "raison": "L'ancien tableau était la photographie d'une année et n'alimentait pas les comptes. La taille des effets sur la croissance ne change pas : les ménages décident seulement de qui gagne, de qui perd et de ce que cela rapporte.",
+    "doc": "DYNAMIC.md"
+  },
+  {
+    "date": "2026-12-27",
+    "sujet": "Baisse des cotisations : impôts qui reviennent",
+    "choix": "Dans le nouveau calcul seulement, la part de la baisse qui va aux salaires paie des impôts, et le reste paie l'impôt sur les sociétés. Choix provisoire.",
+    "raison": "Des relecteurs ont montré que ce retour manquait. Il avantage les paquets. Les chiffres publiés jusqu'ici ne le comptent pas.",
+    "doc": "DYNAMIC.md"
+  },
+  {
+    "date": "2026-12-27",
+    "sujet": "Seuils des impôts et aides après 2026",
+    "choix": "Dans le nouveau calcul, ils suivent les salaires, avec et sans réforme. Choix provisoire.",
+    "raison": "La loi les fait plutôt suivre les prix, mais la trajectoire sans réforme garde des impôts stables en part du PIB. L'autre choix est chiffré dans la note.",
+    "doc": "DYNAMIC.md"
+  },
+  {
+    "date": "2026-12-27",
+    "sujet": "Chances de succès",
+    "choix": "L'Atlas montre dans quelle part de 5 000 tirages chaque objectif est atteint. Le calcul est fait à l'avance et reste le même à chaque visite.",
+    "raison": "Le chiffre central suppose toutes les économies réalisées et aucune récession. Il fallait montrer ce qui se passe sinon. Ce ne sont pas des probabilités réelles.",
+    "doc": "UNCERTAINTY.md"
+  },
+  {
+    "date": "2026-12-27",
+    "sujet": "Coût d'une crise de la dette",
+    "choix": "L'Atlas le montre dans un volet fermé, avec trois cas ensemble, et à côté de l'effort ordonné qui évite la crise. Il n'entre dans aucun résultat.",
+    "raison": "Montrer un seul cas, ou la crise sans l'alternative, ferait paraître les réformes plus utiles qu'elles ne le sont.",
+    "doc": "CRISIS_COST.md"
+  },
+  {
+    "date": "2026-12-27",
+    "sujet": "Départ à la retraite",
+    "choix": "Chaque personne simulée a une carrière, qui décide de l'âge auquel elle part. Avec un âge légal plus élevé, les départs anticipés pour carrière longue reculent aussi, comme en 2023.",
+    "raison": "L'ancienne règle donnait à tous la même chance de partir à chaque âge.",
+    "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]

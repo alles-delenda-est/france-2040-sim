@@ -10,6 +10,9 @@ import MethodSummary from './components/MethodSummary.jsx'
 import ParameterCatalogue from './components/ParameterCatalogue.jsx'
 import HorizonPanel from './components/HorizonPanel.jsx'
 import OtherSimulators from './components/OtherSimulators.jsx'
+import HouseholdsSection from './components/households/HouseholdsSection.jsx'
+import WhatIfSection from './components/households/WhatIfSection.jsx'
+import WithoutReformSection from './components/households/WithoutReformSection.jsx'
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -19,6 +22,11 @@ export default function App() {
   const [transitionFin, setTransitionFin] = useState('deficit')
   // Productivity gains from AI: too uncertain to be counted unless the reader asks for them
   const [ai, setAi] = useState(false)
+
+  const choosePreset = (id) => {
+    setPresetId(id)
+    setTransitionFin('deficit')
+  }
 
   useEffect(() => {
     fetch('./data/atlas-export.json')
@@ -82,7 +90,7 @@ export default function App() {
       />
       <header className="hero-header">
         <div>
-          <span className="eyebrow">Atlas de campagne France 2040 · Simulateur micro-macro unifié</span>
+          <span className="eyebrow">Atlas France 2040 · Simulateur micro-macro unifié</span>
           <h1>France 2040 — Architecture budgétaire, foncière, retraites &amp; IA × Travail</h1>
           <p className="muted-note">
             Panel stratifié de <strong>{data.panel_meta.n_sample.toLocaleString('fr-FR')}</strong>{' '}
@@ -93,6 +101,9 @@ export default function App() {
             Boucle APU 3 blocs E1–E12 + queue retraites CapiModel 2057–2075.
           </p>
           <p>
+            <a href="#menages-2056">Les ménages jusqu&apos;en 2056</a> ·{' '}
+            <a href="#sans-reforme">Et sans réforme ?</a> ·{' '}
+            <a href="#et-si">Et si tout ne se passe pas comme prévu ?</a> ·{' '}
             <a href="#methode">Méthode et principaux choix</a>
           </p>
         </div>
@@ -103,10 +114,7 @@ export default function App() {
             <select
               id="preset-select"
               value={activeScenario.id}
-              onChange={(e) => {
-                setPresetId(e.target.value)
-                setTransitionFin('deficit')
-              }}
+              onChange={(e) => choosePreset(e.target.value)}
             >
               {scenarioList.map((sc) => (
                 <option key={sc.id} value={sc.id}>
@@ -212,6 +220,20 @@ export default function App() {
         band={band}
         isReference={activeScenario.id === 'statu_quo'}
       />
+
+      <HouseholdsSection
+        atlas={baseScenario}
+        presetId={activeScenario.id}
+        onPreset={choosePreset}
+        band={band}
+        onBand={setBand}
+        ai={ai}
+        transitionFin={transitionFin}
+      />
+
+      <WithoutReformSection scenarios={scenarioList} presetId={activeScenario.id} />
+
+      <WhatIfSection scenarios={scenarioList} presetId={activeScenario.id} onPreset={choosePreset} />
 
       <ScenarioCharts
         scenario={activeScenario}

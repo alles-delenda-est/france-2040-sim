@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 import numpy as np
@@ -45,6 +45,7 @@ from france_2040.macro.growth_effects import (
     jobs_effects_pct,
     validate_corporate_effect,
 )
+from france_2040.macro.household_feedback import NO_FEEDBACK, HouseholdFeedback
 from france_2040.macro.lvt_housing import (
     LvtIncrementalState,
     compute_incremental_lvt_state,
@@ -156,6 +157,8 @@ class SimulationResult:
     restructuring_if_panic: Restructuring | None = None
     # Tax-financed transition only: points of rate, gross tax and burden by decile
     transition_tax: dict[str, object] | None = None
+    # Lasting effect on GDP by channel, % for each year (AI and passing demand effects aside)
+    supply_by_year_pct: dict[str, list[float]] = field(default_factory=dict)
 
 
 def reference_request_for(request: SimulationRequest) -> SimulationRequest:
@@ -392,8 +395,14 @@ def run_simulation(
     *,
     panel: SyntheticPanel | None = None,
     reference_result: SimulationResult | None = None,
+    households: HouseholdFeedback = NO_FEEDBACK,
+    age_panel: bool = True,
 ) -> SimulationResult:
-    """Execute the unified 2026–2056 micro-macro simulation + 2057–2075 pension tail."""
+    """Execute the unified 2026–2056 micro-macro simulation + 2057–2075 pension tail.
+
+    ``households``: yields, growth dividend and demand found by the household simulation
+    (``dynamic/``); by default, the fixed values of the published accounts. ``age_panel=False``
+    skips the older household panel, which the accounts do not use."""
     if request.pension_transition_financement not in ("deficit", *TAX_KINDS):
         raise ValueError(
             f"pension_transition_financement must be deficit or one of {TAX_KINDS}, "
@@ -410,7 +419,11 @@ def run_simulation(
                 "reference_result does not match this request's reference path and macro "
                 f"assumptions (got {got}, need {want}); build it with reference_request_for()"
             )
-    base_panel = panel if panel is not None else build_synthetic_panel()
+    if request.run_policyengine_microsim and not age_panel:
+        raise ValueError("the household table needs the panel: age_panel must stay True")
+    base_panel = None
+    if age_panel:
+        base_panel = panel if panel is not None else build_synthetic_panel()
     years = list(range(START_YEAR, END_YEAR + 1))
     n_years = len(years)
 
@@ -445,7 +458,21 @@ def run_simulation(
     total_t1_full = sum(static_by_lever.values())
     total_t3_full = sum(tier3_by_lever.values())
     total_behav_full = tier2_fiscal["behavioural_erosion"]
-    total_fin_full = fin_flows["tva"] + fin_flows["csg"] + fin_flows["lvt_incremental"]
+
+    def taxes_at(idx: int) -> float:
+        """Full-effect yield of taxes and benefits with the population of that year."""
+        if not households.yield_ratio:
+            return total_t1_full
+        return sum(v * households.ratio(lever, idx) for lever, v in static_by_lever.items())
+
+    def financing_at(idx: int) -> float:
+        return (
+            fin_flows["tva"] * households.ratio("tva_normal", idx)
+            + fin_flows["csg"] * households.ratio("csg_activite_delta", idx)
+            + fin_flows["lvt_incremental"]
+        )
+
+    total_fin_full = financing_at(0)
 
     # Private-tenant rent absorption (coupled inversely to #17 PLU/ZAN deregulation)
     plu_int = request.levers.get("logement_offre_plu", 0.0)
@@ -502,7 +529,7 @@ def run_simulation(
 
         # Pension cuts net of the tax they lose: that is also what retirees lose (demand)
         pension_net_y = pension_rows[idx].reform_effect_md - pension_rows[idx].tax_return_md
-        ex_ante_y = (total_t1_full * ramp + total_t3_full * ramp_t3) * gdp_scale + pension_net_y
+        ex_ante_y = (taxes_at(idx) * ramp + total_t3_full * ramp_t3) * gdp_scale + pension_net_y
         pension_reform_series.append(pension_net_y)
 
         # Funded-pension transition: diverted contributions leave general government. Debt-
@@ -537,7 +564,7 @@ def run_simulation(
         pension_tax_series.append(fin_y_pension)
         tauk_series.append(sweep_y)
         debt_only_series.append(pension_rows[idx].hlm_financing_md)
-        fin_y = total_fin_full * ramp * gdp_scale + fin_y_pension
+        fin_y = financing_at(idx) * ramp * gdp_scale + fin_y_pension
         # Jobs created or lost by taxes on labour also change unemployment benefits
         jobs_pct = supply_channels[JOBS_CHANNEL] * build_up_share(JOBS_CHANNEL, idx)
         if tax_years is not None:
@@ -548,6 +575,7 @@ def run_simulation(
             + benefits_series[idx]
             - AGE_EROSION_SHARE * (pension_rows[idx].age_effect_md)
             - tax_erosion_y
+            + households.receipts(idx)
         )
 
         # Small rent-absorption land-value recapture feedback when incremental LVT is active
@@ -614,7 +642,7 @@ def run_simulation(
         + 0.25 * max(0.0, -request.levers.get("travail_assurance_chomage", 0.0)) / 20.0,
     )
     capi_share = 0.0 if pension_mode in (0, 1) else (0.14 if pension_mode == 2 else 0.75)
-    for idx in range(1, n_years):
+    for idx in range(1, n_years if age_panel else 1):
         cur_panel = step_panel_year(
             cur_panel,
             years[idx],
@@ -730,17 +758,7 @@ def run_simulation(
         "tier3_haircut": round(min(1.0, max(0.0, request.tier3_haircut)), 2),
     }
 
-    w_end = cur_panel.weights
-    final_panel_summary = {
-        "year": float(cur_panel.year),
-        "mean_wage_eur": round(float(np.sum(w_end * cur_panel.salaire_brut) / np.sum(w_end)), 1),
-        "mean_capi_pot_eur": round(
-            float(np.sum(w_end * cur_panel.pot_capi_eur) / np.sum(w_end)), 1
-        ),
-        "retiree_share": round(
-            float(np.sum(w_end * (cur_panel.employment_status == 4)) / np.sum(w_end)), 4
-        ),
-    }
+    final_panel_summary = _panel_summary(cur_panel) if age_panel else {}
 
     # Solvency definition: Maastricht deficit <= 3.0% GDP by 2056 & debt-ratio trajectory bounded/declining
     restructuring = find_restructuring(apu_rows)
@@ -769,7 +787,26 @@ def run_simulation(
         transition_tax=_transition_tax_summary(
             tax_kind, tax_years, years, repaid_series, cost_size
         ),
+        supply_by_year_pct={
+            **{
+                k: [v * build_up_share(k, i) for i in range(n_years)]
+                for k, v in supply_channels.items()
+            },
+            "transition_tax": [t.supply_gdp_pct for t in tax_years]
+            if tax_years
+            else [0.0] * n_years,
+        },
     )
+
+
+def _panel_summary(panel: SyntheticPanel) -> dict[str, float]:
+    w = panel.weights
+    return {
+        "year": float(panel.year),
+        "mean_wage_eur": round(float(np.sum(w * panel.salaire_brut) / np.sum(w)), 1),
+        "mean_capi_pot_eur": round(float(np.sum(w * panel.pot_capi_eur) / np.sum(w)), 1),
+        "retiree_share": round(float(np.sum(w * (panel.employment_status == 4)) / np.sum(w)), 4),
+    }
 
 
 def _transition_tax_summary(kind, tax_years, years, repaid, cost_size) -> dict[str, object] | None:

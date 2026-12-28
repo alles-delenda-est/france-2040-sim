@@ -46,16 +46,27 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 *Très pessimiste sans économies : le scénario très pessimiste, avec zéro économie de dépenses supposée.*
 
 Ce qu'il faut en retenir :
-- **Sans réforme, la dette devrait être restructurée vers 2049, ou 2043 si les marchés paniquent.**
-- **Le paquet complet stabilise la dette en bandes centrale et ambitieuse, mais pas en bande prudente** : le déficit de 2056 y est de 4,6 % du PIB, pour une limite de 3 %. Il évite la crise dans les trois bandes. Il a besoin des économies de dépenses supposées : environ 82 % en bande centrale et 28 % en bande ambitieuse. En comptant les gains de l'IA, 45 % suffisent en bande centrale ; en bande prudente, même la totalité ne suffit pas.
+- **Dans ce modèle, avec des seuils que nous avons choisis, la dette sans réforme serait restructurée vers 2049, ou 2043 si les marchés paniquent.**
+- **Si toutes les économies supposées se réalisent et sans récession, le paquet complet stabilise la dette en bandes centrale et ambitieuse, mais pas en bande prudente** : le déficit de 2056 y est de 4,6 % du PIB, pour une limite de 3 %. Il évite la crise dans les trois bandes. Il a besoin des économies de dépenses supposées : environ 83 % en bande centrale et 28 % en bande ambitieuse. Avec 60 %, valeur centrale de notre étude d'incertitude, le déficit de 2056 serait de 4,2 % en bande centrale. En comptant les gains de l'IA, 45 % suffisent en bande centrale ; en bande prudente, même la totalité ne suffit pas.
 - **Dans le scénario très pessimiste, il ne la stabilise pas**, même si toutes les économies supposées se réalisent (déficit de 7,5 % du PIB en 2056).
 - **La consolidation classique et le choc d'offre ne la stabilisent dans aucune bande**, avec ou sans IA. Sans les gains de l'IA et sans panique des marchés, la consolidation classique retarde la crise de quelques années et le choc d'offre la repousse à 2055 en bande centrale, et après 2056 en bande ambitieuse, mais la dette y monte toujours.
-- **La bascule chilienne**, ajoutée à Équinoxe 2025 et financée par l'emprunt, stabilise aussi la dette en bandes centrale et ambitieuse, mais à un niveau plus élevé : en bande centrale, 34 points de PIB de plus en 2040, 33 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2031 à 2051, l'État reprend chaque année l'équivalent de 80 à 92 % des cotisations versées sur les comptes individuels.
+- **La bascule chilienne**, ajoutée à Équinoxe 2025 et financée par l'emprunt, stabilise aussi la dette, aux mêmes conditions, en bandes centrale et ambitieuse, mais à un niveau plus élevé : en bande centrale, 34 points de PIB de plus en 2040, 33 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2031 à 2051, l'État reprend chaque année l'équivalent de 80 à 92 % des cotisations versées sur les comptes individuels.
 - **Ce résultat de la bascule est fragile.** En bande prudente, la dette n'est pas stabilisée : le déficit de 2056 est de 7,9 % du PIB, pour une limite de 3 %. Il serait de 8,7 % sans une hypothèse que nous avons choisie : une réforme crédible paie une prime de risque trois fois plus faible. Même en bande centrale, la dette n'est plus stabilisée si l'emploi reste à son niveau actuel, au lieu de monter à 75,9 % comme dans CapiModel.
 
 *(Seuils calculés le 25 décembre 2026, après correction des économies de santé : 1 % de la dépense vaut 2,75 Md€, et non 6. Cette correction change la conclusion en bande prudente, pour le paquet complet comme pour la bascule. Ils tiennent aussi compte, depuis le même jour, de la baisse des recettes des taxes sur les carburants et le gaz (voir 3.1) et de l'effet plus fort de la CSG sur le travail (voir 3.4).)*
 
-### Effet sur les ménages (paquet complet, bande centrale)
+- **Ces conditions comptent.** Quand on fait varier ensemble la croissance, les taux, les récessions et la part des économies réalisées, la dette du paquet complet n'est stabilisée en 2056 que dans un cas sur cinq environ. Elle l'est dans la moitié des cas en 2040 : la hausse des dépenses de santé et des autres dépenses défait ensuite une partie de l'effort. Sans réforme, elle ne l'est presque jamais. Ces chances ne sont pas des probabilités réelles : voir [UNCERTAINTY](UNCERTAINTY.md).
+
+### Les ménages reliés aux comptes (nouveau calcul, 27 décembre 2026)
+
+L'Atlas a une nouvelle section, « Les ménages jusqu'en 2056 ». Des ménages simulés vieillissent d'année en année. Les emplois et les salaires que donnent les comptes leur sont distribués, la loi leur est appliquée, et les impôts trouvés reviennent dans les comptes. Ses résultats sont placés **à côté** de ceux de ce document, sans les remplacer. Méthode, résultats et corrections après relecture : [DYNAMIC](DYNAMIC.md).
+
+Trois points à garder en tête :
+- La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
+- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 4 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 5 % en 2040 (10 % sans réforme). Les 0,1 % les plus aisés gagnent environ 2 %.
+- La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
+
+### Effet sur les ménages : l'ancien calcul (paquet complet, bande centrale)
 
 Variation du revenu disponible, par décile de niveau de vie, réformes pleinement en place.
 
@@ -64,11 +75,11 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 <!-- table:menages -->
 | Groupe | Effet direct | Dont pensions en moins | Long terme, salaires compris |
 |---|---|---|---|
-| D1 | −6,0 % | −0,2 % | −5,9 % |
+| D1 | −6,1 % | −0,2 % | −6,0 % |
 | D2 | −6,4 % | −0,3 % | −5,9 % |
-| D3 | −6,2 % | −0,4 % | −5,5 % |
-| D4 | −6,0 % | −0,5 % | −5,3 % |
-| D5 | −5,9 % | −0,4 % | −5,2 % |
+| D3 | −6,0 % | −0,3 % | −5,3 % |
+| D4 | −6,2 % | −0,5 % | −5,5 % |
+| D5 | −6,1 % | −0,4 % | −5,4 % |
 | D6 | −6,6 % | −0,4 % | −5,9 % |
 | D7 | −6,5 % | −0,9 % | −5,8 % |
 | D8 | −6,9 % | −1,1 % | −6,1 % |
@@ -77,6 +88,8 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 | 1 % les plus aisés | −2,2 % | −0,8 % | −1,4 % |
 | 0,1 % les plus aisés | −0,5 % | −0,1 % | +0,1 % |
 <!-- /table:menages -->
+
+Pour les 0,1 % les plus aisés, le nouveau calcul donne un gain d'environ 2 % en 2040 : il compte les salaires et les emplois, avec une autre population ([DYNAMIC](DYNAMIC.md)).
 
 L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Les pensions en moins sont comptées après la baisse d'impôt qui les accompagne. Détail : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md). Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
 
@@ -177,6 +190,8 @@ Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un
 
 **Ce tableau montre qui paie. Il n'alimente pas les comptes publics**, qui viennent des rendements unitaires (3.2). C'est une photographie d'une année, sans changement de comportement.
 
+**Le nouveau calcul relie les deux** ([DYNAMIC](DYNAMIC.md)). Il part d'une autre population : 10 500 ménages tirés du recensement et d'enquêtes de l'Insee, qui naissent, travaillent, se séparent, prennent leur retraite et meurent jusqu'en 2056 ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). Lancées en 2015, les mêmes règles ont été comparées à la France de 2023 : ce qu'elles auraient bien ou mal prévu est dans [BACKTEST](BACKTEST.md).
+
 ### 3.9 Hypothèses communes avec l'autre simulateur
 
 Le simulateur budgétaire `budget_fr_sim_test` porte sur les mêmes impôts. Il est la source des hypothèses communes : trajectoire sans réforme, rendement de chaque impôt, effets sur la croissance et l'emploi, passage du PIB au budget, durée de la dette, prime de risque et règle de crise. Ce dépôt lit son fichier `economic-assumptions.json` à une version fixée, et ne recopie plus ces valeurs à la main. Les rendements y sont en euros de 2025 ; ils sont relevés de 2,9 %, comme le PIB, pour être appliqués à 2026.
@@ -266,6 +281,12 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-25 | **Panel de ménages : plus hauts salaires** | Les 0,1 % de ménages aux plus hauts salaires reçoivent 1,9 % des salaires, au lieu de 3,3 %. La masse salariale ne change pas. | C'est la part mesurée par l'Insee entre salariés. Les 0,1 % de ménages aux plus hauts revenus gagnaient 1,2 M€ de salaires par an dans le panel, environ le double des données fiscales. Avec le paquet complet, les 1 % les plus aisés perdent maintenant 3,5 % de leur revenu, au lieu de 2,7 %, et les 0,1 % en perdent 0,4 %, au lieu de 0,9 %. (2,2 % pour les 1 % depuis le 26 décembre : voir « salaires bruts ».) Le premier chiffre est sans doute surestimé : le panel compte trop de pensions élevées. | ce document |
 | 2026-12-26 | **Panel de ménages : salaires bruts** | Le panel verse 1 270 Md€ de salaires bruts, au lieu de 1 045. Ce dernier chiffre est le total déclaré aux impôts, après cotisations et CSG déductible. | Les ménages étaient donc trop peu payés, d'environ 18 %. Deux totaux officiels de 2025 confirment la correction : 1 017 Md€ de revenus d'activité déclarés et 110,7 Md€ de CSG sur ces revenus (91 dans le panel avant, 111 maintenant). Un point de CSG y rapporte enfin autant qu'au budget. La croissance, le déficit et la dette ne changent pas : seul le tableau des ménages bouge. Avec le paquet complet, les 1 % les plus aisés perdent 2,2 % de leur revenu, au lieu de 3,5 %, le neuvième dixième 7,7 % au lieu de 8,6, et le premier dixième 6,1 % au lieu de 5,6. | ce document |
 | 2026-12-27 | **Panel de ménages : revenus du capital** | 68 Md€ de revenus du capital soumis au prélèvement forfaitaire (fourchette 61 à 81), dont la moitié pour les 0,1 % de ménages aux plus hauts revenus. | Les déclarations donnent 61 Md€ en 2023 et 81 en 2024, année où des dividendes ont été versés en avance ; l'impôt payé en 2025 correspond à environ 66. Nous visons une année ordinaire. La valeur précédente, 80, était le niveau de 2024. Le panel portait 266 Md€ avant la revue de décembre. Les 0,1 % ont payé 55 % de cet impôt en 2024 et 44 % en 2025. Seul le tableau des ménages change : avec le paquet complet, les 0,1 % les plus aisés perdent 0,5 % de leur revenu, au lieu de 0,7 %. Dans la vue « long terme », ils gagnent 0,1 %. | ce document |
+| 2026-12-27 | **Ménages reliés aux comptes publics** | Une nouvelle section montre ce que les réformes changent pour des ménages simulés jusqu'en 2056. Leurs impôts reviennent dans les comptes. Ces résultats s'ajoutent aux chiffres publiés, sans les remplacer. | L'ancien tableau était la photographie d'une année et n'alimentait pas les comptes. La taille des effets sur la croissance ne change pas : les ménages décident seulement de qui gagne, de qui perd et de ce que cela rapporte. | [DYNAMIC](DYNAMIC.md) |
+| 2026-12-27 | **Baisse des cotisations : impôts qui reviennent** | Dans le nouveau calcul seulement, la part de la baisse qui va aux salaires paie des impôts, et le reste paie l'impôt sur les sociétés. Choix provisoire. | Des relecteurs ont montré que ce retour manquait. Il avantage les paquets. Les chiffres publiés jusqu'ici ne le comptent pas. | [DYNAMIC](DYNAMIC.md) |
+| 2026-12-27 | **Seuils des impôts et aides après 2026** | Dans le nouveau calcul, ils suivent les salaires, avec et sans réforme. Choix provisoire. | La loi les fait plutôt suivre les prix, mais la trajectoire sans réforme garde des impôts stables en part du PIB. L'autre choix est chiffré dans la note. | [DYNAMIC](DYNAMIC.md) |
+| 2026-12-27 | **Chances de succès** | L'Atlas montre dans quelle part de 5 000 tirages chaque objectif est atteint. Le calcul est fait à l'avance et reste le même à chaque visite. | Le chiffre central suppose toutes les économies réalisées et aucune récession. Il fallait montrer ce qui se passe sinon. Ce ne sont pas des probabilités réelles. | [UNCERTAINTY](UNCERTAINTY.md) |
+| 2026-12-27 | **Coût d'une crise de la dette** | L'Atlas le montre dans un volet fermé, avec trois cas ensemble, et à côté de l'effort ordonné qui évite la crise. Il n'entre dans aucun résultat. | Montrer un seul cas, ou la crise sans l'alternative, ferait paraître les réformes plus utiles qu'elles ne le sont. | [CRISIS_COST](CRISIS_COST.md) |
+| 2026-12-27 | **Départ à la retraite** | Chaque personne simulée a une carrière, qui décide de l'âge auquel elle part. Avec un âge légal plus élevé, les départs anticipés pour carrière longue reculent aussi, comme en 2023. | L'ancienne règle donnait à tous la même chance de partir à chaque âge. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -349,7 +370,10 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 - Pour les impôts sur le travail, comparer avec les réactions de l'offre de travail de `policyengine-fr`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
-- Corriger le nombre de retraités du panel, puis la répartition des pensions.
+- Remplacer l'ancien panel par la nouvelle population partout, une fois celle-ci validée.
+- Croissance sans réforme : 1,05 % par an ici, contre 0,8 puis 0,3 % après 2045 dans les travaux de juin 2026 du Conseil d'orientation des retraites.
+- Dépenses d'éducation : la Commission européenne prévoit une baisse, que notre trajectoire sans réforme ne compte pas.
+- Seuils des impôts et aides : suivent-ils les salaires (choix actuel du nouveau calcul) ou les prix ?
 - Ajouter les tests de résistance de la Commission sur les taux d'intérêt.
 - Vérifications de sources restantes : [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md).
 
@@ -359,6 +383,11 @@ En anglais, avec sources et exemples chiffrés :
 
 | Note | Contenu |
 |---|---|
+| [DYNAMIC](DYNAMIC.md) | Ménages et comptes publics reliés : méthode, résultats, relecture |
+| [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) | Les ménages simulés, de 2026 à 2056 |
+| [BACKTEST](BACKTEST.md) | Les mêmes règles lancées en 2015, comparées à 2023 |
+| [UNCERTAINTY](UNCERTAINTY.md) | Et si la croissance, les taux ou les économies déçoivent : 5 000 tirages |
+| [CRISIS_COST](CRISIS_COST.md) | Ce qu'une crise de la dette a coûté ailleurs, et l'effort ordonné qui l'évite |
 | [REFERENCE_PATH](REFERENCE_PATH.md) | Trajectoire sans réforme, optimisme des prévisions officielles |
 | [DECISION_NO_REFORM_PATH](DECISION_NO_REFORM_PATH.md) | Une seule trajectoire sans réforme pour les deux simulateurs : les six choix et leurs raisons |
 | [RISK_PREMIUM](RISK_PREMIUM.md) | Taux d'intérêt, prime de risque et règle de crise |

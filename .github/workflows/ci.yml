@@ -58,4 +58,4 @@ jobs:
       - run: pip install -e ".[microsim]" pytest
       # Fail loudly if the install did not take: otherwise the bridge tests would just be skipped
       - run: python -c "import policyengine_fr, policyengine_core; print('policyengine-fr OK')"
-      - run: pytest -q -rs tests/test_policyengine_bridge.py tests/test_household_population.py
+      - run: pytest -q -rs tests/test_policyengine_bridge.py tests/test_household_population.py tests/test_dynamic.py
