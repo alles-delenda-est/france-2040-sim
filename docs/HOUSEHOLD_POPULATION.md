@@ -262,6 +262,16 @@ Employment rates by age never moved. Code: `population/work_path.py`; setting `w
 
 The households agree with the COR; the accounts do not. They grow about 0.35 to 0.4 point a year faster than either: about 10 % more GDP in 2056. Even the high path does not close the gap.
 
+### Work before 25, and social housing (28 December 2026, evening)
+
+- **Work before 25.** Insee's rate for 15-24 (34.5 %) was given to people of 18 to 24, and nobody under 18 worked: only 25 % of 15-24 were in work, 0.75 million jobs too
+  few. Now 7 % work at 15-17, 27 % at 18-19 and 56 % at 20-24. Published: 15 % at 15-19 (Haut-commissariat à la stratégie et au plan, December 2026) and 34.5 % at 15-24; the
+  rest follows from them, except the split of 15-19, assumed. People of 15 to 17 earn a fifth of average pay (assumption: apprentices above all).
+- **Check.** 29.0 million people in work on an average day in 2026, for 29.4 published. The table above and the figures of "The merged model" were
+  made before. Employment at 15-64 goes from 69.0 % in 2026 to 72.6 % in 2045 (four draws); the COR has 69.3 and a little under 72.
+- **Social housing.** Its tenants leave and are replaced, so it keeps its share of households: [RENTS](RENTS.md).
+- **Buyers** are those with high incomes, not only with savings.
+
 ### Savings, gifts and inheritance
 
 Households of 65 and over went from 37 to 88 % of capital income by 2056. Code: `population/savings.py`. What was wrong:

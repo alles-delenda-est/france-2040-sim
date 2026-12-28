@@ -24,14 +24,14 @@
 <!-- table: goals -->
 | Package | Median against 2026, % | Under 40 better off, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| No reform | 11.2 | 0.0 | 10.6 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
-| Full package, as published | 4.7 | 3.1 | 12.5 | 91.1 | -2.3 | 31 | 68 | 91.0 | 95.9 | 2.1 |
-| Searched, debt near 100 % | 12.7 | 73.7 | 10.6 | 100.6 | -1.2 | 19 | 46 | 11.2 | 65.4 | 5.6 |
-| Searched, debt near 108 % | 14.5 | 90.0 | 10.1 | 107.4 | -0.6 | 13 | 36 | 8.1 | 55.6 | 6.1 |
-| - the same, prudent band | 13.2 | 88.0 | 10.5 | 124.5 | 0.8 |  |  | 9.5 | 59.1 | 2.5 |
-| - half of the public savings | 14.5 | 90.0 | 10.1 | 123.7 | 1.0 | 5 | 22 | 8.1 | 55.6 | 6.1 |
-| - no tax comes back from the cut in contributions | 13.5 | 89.0 | 10.1 | 117.3 | 0.4 |  |  | 8.8 | 55.9 | 6.1 |
-| - corporate and flat taxes unchanged | 14.6 | 90.5 | 10.1 | 111.4 | -0.3 | 10 | 31 | 7.8 | 53.7 | 6.5 |
+| No reform | 10.0 | 0.0 | 10.2 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
+| Full package, as published | 4.1 | 2.8 | 12.1 | 91.6 | -2.3 | 30 | 67 | 91.3 | 95.4 | 2.1 |
+| Searched, debt near 100 % | 11.9 | 74.6 | 10.2 | 101.4 | -1.1 | 18 | 44 | 10.6 | 65.8 | 5.6 |
+| Searched, debt near 108 % | 13.7 | 90.6 | 9.8 | 108.2 | -0.5 | 12 | 35 | 7.5 | 56.5 | 6.1 |
+| - the same, prudent band | 12.4 | 88.8 | 10.2 | 125.1 | 0.9 |  |  | 8.9 | 59.7 | 2.5 |
+| - half of the public savings | 13.7 | 90.6 | 9.8 | 124.5 | 1.1 | 4 | 20 | 7.5 | 56.5 | 6.1 |
+| - no tax comes back from the cut in contributions | 12.6 | 89.8 | 9.8 | 118.0 | 0.4 |  |  | 8.3 | 56.8 | 6.1 |
+| - corporate and flat taxes unchanged | 13.8 | 91.0 | 9.7 | 112.2 | -0.2 | 9 | 30 | 7.3 | 54.2 | 6.5 |
 <!-- end -->
 
 "Lose": more than 1 % of income, against no reform. The rows with a dash change one thing in the mix of the row above them. Chances
