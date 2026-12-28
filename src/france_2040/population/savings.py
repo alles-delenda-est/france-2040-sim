@@ -203,7 +203,7 @@ class Returns:
         return cls(float(-start / slope), float(power), _top_share(pop, pop.capital_income))
 
     def apply(self, pop: Population, growth: float, capital: float, rents: float) -> None:
-        """Income of the year, in place; national totals are given, the floor follows pay."""
+        """Income of the year, in place; national totals are given, the floor keeps the top 1 %'s share."""
         let = np.where(pop.owner, np.maximum(pop.property_value, 0.0), 0.0) ** self.rent_power
         pop.rent_yield = let * (rents / pop.total(let)) / pop.wealth
         fin, base = pop.wealth * (1.0 - pop.property_share), _taxable_wealth(pop)
@@ -212,7 +212,10 @@ class Returns:
             above = np.maximum(base - floor, 0.0)
             return above * (capital / pop.total(above))
 
-        low, high = 0.0, 20.0 * self.floor * growth  # a higher floor leaves more to the top
+        # A higher floor leaves more to the top; under the largest fortune, or nobody would be paid.
+        low, high = 0.0, min(20.0 * self.floor * growth, 0.999 * float(base.max()))
+        if not _top_share(pop, spread(high)) >= self.top_share:
+            raise ValueError("no floor leaves the top 1 % its share of income from capital")
         for _ in range(30):
             floor = 0.5 * (low + high)
             if _top_share(pop, spread(floor)) < self.top_share:
