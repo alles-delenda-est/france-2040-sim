@@ -18,7 +18,8 @@
   about 15 %. No mix reaches all four goals.
 - **The debt goal is the furthest away.** The best chance is about one in three, with the full package as published and the two new levers. The draws do not assume
   that all the planned savings are made: the central figure hides that.
-- **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it, because more homes lower rents.
+- **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it:
+  more homes lower rents, and the same gain weighs more once rent is paid.
 - **People of 65 and over pay for it:** about half of them lose or more, against less than one in ten under 65.
 - **Measures for the under-25s** raise the median and lower poverty, and add about 1.5 points of debt by 2040. The search leaves them out for that reason.
 
