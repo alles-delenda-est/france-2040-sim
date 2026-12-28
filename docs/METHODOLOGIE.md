@@ -75,11 +75,11 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 <!-- table:menages -->
 | Groupe | Effet direct | Dont pensions en moins | Long terme, salaires compris |
 |---|---|---|---|
-| D1 | −6,0 % | −0,2 % | −5,9 % |
+| D1 | −6,1 % | −0,2 % | −6,0 % |
 | D2 | −6,4 % | −0,3 % | −5,9 % |
-| D3 | −6,2 % | −0,4 % | −5,5 % |
-| D4 | −6,0 % | −0,5 % | −5,3 % |
-| D5 | −5,9 % | −0,4 % | −5,2 % |
+| D3 | −6,0 % | −0,3 % | −5,3 % |
+| D4 | −6,2 % | −0,5 % | −5,5 % |
+| D5 | −6,1 % | −0,4 % | −5,4 % |
 | D6 | −6,6 % | −0,4 % | −5,9 % |
 | D7 | −6,5 % | −0,9 % | −5,8 % |
 | D8 | −6,9 % | −1,1 % | −6,1 % |
@@ -279,6 +279,12 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-25 | **Panel de ménages : plus hauts salaires** | Les 0,1 % de ménages aux plus hauts salaires reçoivent 1,9 % des salaires, au lieu de 3,3 %. La masse salariale ne change pas. | C'est la part mesurée par l'Insee entre salariés. Les 0,1 % de ménages aux plus hauts revenus gagnaient 1,2 M€ de salaires par an dans le panel, environ le double des données fiscales. Avec le paquet complet, les 1 % les plus aisés perdent maintenant 3,5 % de leur revenu, au lieu de 2,7 %, et les 0,1 % en perdent 0,4 %, au lieu de 0,9 %. (2,2 % pour les 1 % depuis le 26 décembre : voir « salaires bruts ».) Le premier chiffre est sans doute surestimé : le panel compte trop de pensions élevées. | ce document |
 | 2026-12-26 | **Panel de ménages : salaires bruts** | Le panel verse 1 270 Md€ de salaires bruts, au lieu de 1 045. Ce dernier chiffre est le total déclaré aux impôts, après cotisations et CSG déductible. | Les ménages étaient donc trop peu payés, d'environ 18 %. Deux totaux officiels de 2025 confirment la correction : 1 017 Md€ de revenus d'activité déclarés et 110,7 Md€ de CSG sur ces revenus (91 dans le panel avant, 111 maintenant). Un point de CSG y rapporte enfin autant qu'au budget. La croissance, le déficit et la dette ne changent pas : seul le tableau des ménages bouge. Avec le paquet complet, les 1 % les plus aisés perdent 2,2 % de leur revenu, au lieu de 3,5 %, le neuvième dixième 7,7 % au lieu de 8,6, et le premier dixième 6,1 % au lieu de 5,6. | ce document |
 | 2026-12-27 | **Panel de ménages : revenus du capital** | 68 Md€ de revenus du capital soumis au prélèvement forfaitaire (fourchette 61 à 81), dont la moitié pour les 0,1 % de ménages aux plus hauts revenus. | Les déclarations donnent 61 Md€ en 2023 et 81 en 2024, année où des dividendes ont été versés en avance ; l'impôt payé en 2025 correspond à environ 66. Nous visons une année ordinaire. La valeur précédente, 80, était le niveau de 2024. Le panel portait 266 Md€ avant la revue de décembre. Les 0,1 % ont payé 55 % de cet impôt en 2024 et 44 % en 2025. Seul le tableau des ménages change : avec le paquet complet, les 0,1 % les plus aisés perdent 0,5 % de leur revenu, au lieu de 0,7 %. Dans la vue « long terme », ils gagnent 0,1 %. | ce document |
+| 2026-12-27 | **Ménages reliés aux comptes publics** | Une nouvelle section montre ce que les réformes changent pour des ménages simulés jusqu'en 2056. Leurs impôts reviennent dans les comptes. Ces résultats s'ajoutent aux chiffres publiés, sans les remplacer. | L'ancien tableau était la photographie d'une année et n'alimentait pas les comptes. La taille des effets sur la croissance ne change pas : les ménages décident seulement de qui gagne, de qui perd et de ce que cela rapporte. | [DYNAMIC](DYNAMIC.md) |
+| 2026-12-27 | **Baisse des cotisations : impôts qui reviennent** | Dans le nouveau calcul seulement, la part de la baisse qui va aux salaires paie des impôts, et le reste paie l'impôt sur les sociétés. À confirmer par Patrick. | Des relecteurs ont montré que ce retour manquait. Il avantage les paquets. Les chiffres publiés jusqu'ici ne le comptent pas. | [DYNAMIC](DYNAMIC.md) |
+| 2026-12-27 | **Seuils des impôts et aides après 2026** | Dans le nouveau calcul, ils suivent les salaires, avec et sans réforme. À confirmer par Patrick. | La loi les fait plutôt suivre les prix, mais la trajectoire sans réforme garde des impôts stables en part du PIB. L'autre choix est chiffré dans la note. | [DYNAMIC](DYNAMIC.md) |
+| 2026-12-27 | **Chances de succès** | L'Atlas montre dans quelle part de 5 000 tirages chaque objectif est atteint. Le calcul est fait à l'avance et reste le même à chaque visite. | Le chiffre central suppose toutes les économies réalisées et aucune récession. Il fallait montrer ce qui se passe sinon. Ce ne sont pas des probabilités réelles. | [UNCERTAINTY](UNCERTAINTY.md) |
+| 2026-12-27 | **Coût d'une crise de la dette** | L'Atlas le montre dans un volet fermé, avec trois cas ensemble, et à côté de l'effort ordonné qui évite la crise. Il n'entre dans aucun résultat. | Montrer un seul cas, ou la crise sans l'alternative, ferait paraître les réformes plus utiles qu'elles ne le sont. | [CRISIS_COST](CRISIS_COST.md) |
+| 2026-12-27 | **Départ à la retraite** | Chaque personne simulée a une carrière, qui décide de l'âge auquel elle part. Avec un âge légal plus élevé, les départs anticipés pour carrière longue reculent aussi, comme en 2023. | L'ancienne règle donnait à tous la même chance de partir à chaque âge. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
