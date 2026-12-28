@@ -2,6 +2,8 @@
 
 [read] = the passage or table was read; [assumption] = no source found."""
 
+from france_2040.shared_assumptions import shared_value
+
 # --- From GDP to pay ----------------------------------------------------------------------------
 # Real pay per job for +1 % of GDP through productivity or investment, by years since the gain.
 # Calculated from Insee's Mésange model (Klein and Simon, G2010/03, pp. 75-97) [read].
@@ -11,7 +13,9 @@ CAPITAL_PER_GDP = 1.0
 CAPITAL_TAX_RATE = 0.30  # flat tax and social levies, on the extra capital income
 # Until pay catches up, what it does not get stays in profits, taxed at the corporate rate
 PROFIT_TAX_RATE = 0.25
-PAY_SHARE_OF_GDP = "emploi.remuneration_salaries.2025"  # employees' compensation, shared value
+PAY_OF_EMPLOYEES_MD = shared_value(
+    "emploi.remuneration_salaries.2025"
+)  # employees' compensation, shared value
 
 # --- Employers' contributions ----------------------------------------------------------------
 # Share of a cut that reaches gross pay. First years: 6 to 21 %, not different from zero (Bozio,
@@ -37,7 +41,9 @@ NEW_JOB_PAY_SMIC = (
     1.2  # full-year pay of someone without a recent job, multiple of the minimum wage
 )
 BENEFIT_OF_FORMER_PAY = 0.57  # unemployment benefit, share of former gross pay (rule)
-OUTPUT_OF_NEW_JOBS = "emploi.productivite_retour"  # shared assumption: 0.85 of the average
+OUTPUT_OF_NEW_JOBS = shared_value(
+    "emploi.productivite_retour"
+)  # shared assumption: 0.85 of the average
 
 # --- Later retirement ---------------------------------------------------------------------------
 # People kept from retiring by a later legal age: who works, who does not (population/retirement.py)

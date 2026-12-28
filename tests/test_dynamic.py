@@ -248,3 +248,13 @@ def test_every_band_stays_close_to_the_published_accounts(households, full):
         assert abs(gap) < 10.0, band
         for name, value in r.mixed[2040].receipts.items():
             assert abs(value) < 40.0, (band, name)
+
+
+@_needs_later_years
+def test_nothing_happens_before_the_reform(full, households):
+    """The first year is the same with and without reform, jobs and pay included."""
+    from france_2040.dynamic.cli import package_result
+
+    first = package_result(full, households[0].people)["path"][0]
+    assert first["jobs_vs_ref_k"] == first["real_wage_vs_ref_pct"] == 0.0
+    assert first["gdp_vs_ref_pct"] == 0.0 and first["household_taxes_vs_ref_md"] == 0.0

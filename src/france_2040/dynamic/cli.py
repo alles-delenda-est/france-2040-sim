@@ -34,8 +34,9 @@ LIMITS = (
         "aides décrocheraient peu à peu des salaires."
     ),
     (
-        "La taille des effets sur la croissance vient d'études publiées, pas de ce calcul. Les ménages "
-        "décident seulement de qui gagne, de qui perd et de ce que cela change pour les comptes."
+        "La taille des effets sur la croissance ne vient pas de ce calcul. Elle vient d'études publiées "
+        "pour les impôts, l'âge légal et l'assurance chômage. Pour le logement, l'énergie, l'immigration "
+        "et les allègements près du SMIC, c'est surtout une hypothèse."
     ),
     (
         "La France sans réforme sert de comparaison, mais sa dette monte sans arrêt : elle ne peut pas "
@@ -49,7 +50,8 @@ LIMITS = (
     ),
     (
         "Le vieillissement de la population suit des règles testées sur 2015-2023. Elles y font des erreurs : "
-        "trop peu de propriétaires et d'emplois, par exemple."
+        "trop peu de propriétaires et d'emplois, et une part des plus hauts revenus qui baisse un peu alors "
+        "qu'elle a monté."
     ),
     "Les naissances, les couples et les départs de France ne changent pas avec les réformes.",
     (
@@ -115,7 +117,9 @@ def _jobs_and_pay(r: LinkResult, people) -> tuple[list[float], list[float]]:
     for i, y in enumerate(YEARS):
         g = r.scenario.growth(r.accounts, y, workers[i])
         kept = 0.0
-        if age != REFERENCE_LEGAL_AGE and y in people:
+        # The new age applies once the accounts book its first savings (2028)
+        started = r.accounts.pension_summary.rows[i].age_effect_md != 0.0
+        if started and y in people:
             found = legal_age_change(people[y], age, case=HELD_BACK_CASE).summary(people[y])
             kept = share[i] * found["work"] / 1e3
         jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive) + kept)

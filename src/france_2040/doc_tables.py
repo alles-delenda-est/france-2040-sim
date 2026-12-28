@@ -371,7 +371,7 @@ def _dynamic(data: dict[str, Any]) -> dict[str, str]:
 def _dynamic_sensitivity(root: Path) -> str:
     rows = json.loads((root / "docs/dynamic-sensitivity.json").read_text("utf-8"))
     return _table(
-        ["Case", "Debt 2040", "Debt 2056", "D1", "D5", "D10", "Poverty, points"],
+        ["Case", "Debt 2040", "Debt 2056", "D1", "D5", "D10", "Official poverty rate, points"],
         [
             [
                 r["case"],

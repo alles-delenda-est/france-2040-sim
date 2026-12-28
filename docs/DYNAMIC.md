@@ -40,7 +40,7 @@ until now. Changes of income in 2040 in %, against the France without reform, af
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
 same line before and after, property taxes taken off. The official measure (a line that follows the median, before
-property taxes) moves less, because the median falls too; both are in the file.
+property taxes) moves the other way: with the full package it falls, only because the median falls. Both are in the file.
 
 **How to read the losses.** They are losses against a France whose debt grows without end and is restructured in
 2049 in this model. That France is not on offer: some effort will come anyway (`CRISIS_COST.md`). And they leave out what
@@ -62,6 +62,9 @@ used by the accounts and what the law gives on these households. The largest gap
 pension allowance: the accounts count 3.7 billion, from the official costing of income tax; the law applied here also
 moves some pensioners to a higher CSG rate and lowers some benefits. The losses of households are therefore, if
 anything, overstated for pensioners.
+
+**Against today**, not against the no-reform France: with the full package the median living standard, prices taken out, falls by about 4 % by 2030,
+is back at its 2026 level around 2035, and is about 5 % higher in 2040 (10 % without reform).
 
 ## What households decide, and what they do not
 
@@ -152,7 +155,7 @@ Full package, one draw of the population, three years calculated: the central li
 
 ## Typical households
 
-Nine households, the same every year: they keep their job, home and family, claim all they are entitled to, and are left out
+Eleven households, the same every year: they keep their job, home and family, claim all they are entitled to, and are left out
 of the random draws. Pay follows average pay; pensions follow the mean pension. Amounts are disposable income after property
 taxes and a yearly share of transfer duties, in 2026 euros. Pensioners' losses from the Équinoxe brackets use the published
 rate of their bracket. Christmas bonus and local help are left out.
