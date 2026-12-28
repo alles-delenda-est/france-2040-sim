@@ -290,7 +290,7 @@ def _children_leave(pop: Population, rng: np.random.Generator) -> Population:
     new.wealth = np.maximum(2_000.0, 0.03 * new.wealth)
     new.property_share, new.rent_yield = np.zeros(k), np.zeros(k)
     new.owner = np.zeros(k, bool)
-    new.social_tenant = rng.random(k) < 0.17
+    new.social_tenant = np.zeros(k, bool)  # those who enter social housing do so later in the year
     new.widowed = np.zeros(k, bool)
     _blank_side_b(new)
     return concat([pop, new])
@@ -607,6 +607,7 @@ class Anchors:
     returns: S.Returns
     shape: S.Shape
     owners: O.OwnerRates
+    social: O.SocialRates
     not_retired: np.ndarray  # share of people of 60-64, then 65-69, not yet retired
 
     @classmethod
@@ -627,6 +628,7 @@ class Anchors:
             returns=S.Returns.of(pop),
             shape=S.Shape.of(pop),
             owners=O.OwnerRates.of(pop),
+            social=O.SocialRates.of(pop),
             not_retired=_not_retired(pop),
         )
 
@@ -650,7 +652,7 @@ def _wealth(pop: Population, growth: float, base: Anchors, rng: np.random.Genera
     pop.wealth = np.maximum(pop.wealth, 300.0)
     buys = base.owners.buyers(pop, rng)
     pop.owner[buys] = True
-    pop.social_tenant[buys] = False
+    base.social.move(pop, rng)
     pop.property_share[buys] = _HOME_SHARE_OF_BUYERS
     scale = growth * pop.total(1.0 + pop.has_partner) / base.adults
     base.shape.apply(pop, base.wealth * scale)

@@ -1,9 +1,12 @@
-"""Who becomes a home owner in the year.
+"""Who becomes a home owner in the year, and who enters or leaves social housing.
 
 Owners by age and type of household keep their shares of the first year. Among all households, owners were 57.7 % in
 2010, 57.6 % in 2015 and 57.5 % in 2023 (Insee), while the population aged and lived alone more often. Each year,
 households buy until each age has its share again; nobody has to sell. Before 28 December 2026, tenants aged 25 to
 59 bought at one assumed yearly rate: owners under 30 fell by almost half in eight years (docs/BACKTEST.md).
+
+Social housing works the same way since 28 December 2026. Before, nobody ever entered it after leaving the parents'
+home: 5.3 million households in 2026 became 2.2 million in 2056, with rising incomes.
 """
 
 from __future__ import annotations
@@ -18,6 +21,13 @@ from .households import HOME_AGES, Population, home_type, rank
 _MIDDLE = (22.0, 27.5, 35.0, 45.0, 55.0, 62.5, 67.5, 75.0, 85.0)  # of ``HOME_AGES``
 _TYPES = 8  # those of ``tables.HOME_TYPES``, and unrelated adults
 SMALL_GROUP = 50_000.0  # households; below, the share of the whole age group is used
+
+
+# Social homes that change tenants in a year: 7.1 % in 2024 (Insee and SDES, register of social housing)
+LEAVE_SOCIAL = 0.071
+POORER = (
+    0.7  # new social tenants come from the poorer 70 % of private tenants, as in the first year
+)
 
 
 def _sums(group: np.ndarray, kind: np.ndarray, x: np.ndarray, n: int) -> np.ndarray:
@@ -72,3 +82,44 @@ class OwnerRates:
                 at_one = np.sum(w[tenants] * place)
                 chance[tenants] = np.minimum(place * lacking[a, k] * kept[a] / at_one, 1.0)
         return happens(chance, w, rng)
+
+
+def _age_group(pop: Population) -> np.ndarray:
+    return np.clip(np.searchsorted(HOME_AGES, pop.age_a, side="right") - 1, 0, None)
+
+
+@dataclass(frozen=True)
+class SocialRates:
+    """Share of tenants in social housing in the first year, by age group and type of household."""
+
+    share: np.ndarray
+
+    @classmethod
+    def of(cls, pop: Population) -> SocialRates:
+        n, age, kind = len(HOME_AGES), _age_group(pop), home_type(pop) % _TYPES
+        tenants = _sums(age, kind, pop.weight * ~pop.owner.astype(bool), n)
+        social = _sums(age, kind, pop.weight * pop.social_tenant, n)
+        of_age = social.sum(axis=1) / np.maximum(tenants.sum(axis=1), 1.0)
+        share = social / np.maximum(tenants, 1.0)
+        return cls(np.where(tenants >= SMALL_GROUP, share, of_age[:, None]))
+
+    def move(self, pop: Population, rng: np.random.Generator) -> None:
+        """One year of moves, in place: some social tenants leave, the better off more often, then private
+        tenants with low incomes enter until each group has its share again. Nobody else has to leave."""
+        n, age, kind, w = len(HOME_AGES), _age_group(pop), home_type(pop) % _TYPES, pop.weight
+        tenant, income = ~pop.owner.astype(bool), pop.income / pop.uc
+        pop.social_tenant[~tenant] = False
+        inside = np.flatnonzero(pop.social_tenant)
+        if inside.size:
+            chance = np.zeros(pop.n)
+            chance[inside] = 2.0 * LEAVE_SOCIAL * rank(income[inside], w[inside])
+            pop.social_tenant[happens(chance, w, rng)] = False
+        wanted = self.share * _sums(age, kind, w * tenant, n)
+        lacking = np.maximum(wanted - _sums(age, kind, w * pop.social_tenant, n), 0.0)
+        chance = np.zeros(pop.n)
+        for a, k in np.argwhere(lacking > 0.0):
+            group = np.flatnonzero((age == a) & (kind == k) & tenant & ~pop.social_tenant)
+            if group.size:
+                poorer = group[rank(income[group], w[group]) < POORER]
+                chance[poorer] = min(lacking[a, k] / max(w[poorer].sum(), 1.0), 1.0)
+        pop.social_tenant[happens(chance, w, rng)] = True
