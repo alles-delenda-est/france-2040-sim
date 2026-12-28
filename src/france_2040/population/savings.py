@@ -31,7 +31,7 @@ SAVING_BY_FIFTH = np.array([0.027, 0.050, 0.097, 0.112, 0.284])
 # receive when the first parent dies. Set so that wealth follows generations as in Insee's surveys
 # (``COHORTS``), and on nothing else. Rebuild: tools/fit_wealth_by_age.py
 DRIFT_AGES = np.array([28.0, 36.0, 41.0, 51.0, 61.0, 71.0, 78.0])
-DRIFT = np.array([0.113, 0.028, 0.003, -0.021, -0.053, -0.030, -0.042])
+DRIFT = np.array([0.150, 0.024, 0.012, -0.023, -0.068, -0.038, -0.057])
 # Mean wealth of the generations aged 25-34, 30-39, 40-49, 50-59, 60-69 and 70-79 relative to everyone's, change
 # in logarithm a year: means of 1998-2010 and 2010-2021. Our calculation from Insee, wealth surveys, mean gross
 # wealth by single year of age (Les revenus et le patrimoine des ménages 2024, overview, figure 6). First figure:

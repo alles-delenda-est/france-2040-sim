@@ -129,7 +129,7 @@ haut niveau de vie", figure 1: read; gross wealth there, net here, and our livin
   The taxed income it brings is set on tax data.
 - **Property, wealth and income taken alone** do not move: Insee's wealth thresholds are met within 3 %, except the lowest.
 - **Over time** the top stays loose: 4,000 to 6,000 tax units rich both ways up to 2056. In the top tenth the link weakens, from 5.1 % of
-  households to about 3.6 % in 2040 and 2.7 % in 2056. The cause seems to be old people, whose income falls while they keep saving: between 40 and 59 the link holds. To correct with the savings of older people (branch `feat/care-homes-jobs-savings`).
+  households to about 3.6 % in 2040 and 2.7 % in 2056. The cause seems to be old people, whose income falls while they keep saving: between 40 and 59 the link holds. Since the correction of savings: 4.1 % in 2040 and 3.7 % in 2056.
 
 **Records.** Most payers are outside the top 1 % by income, where one record stands for up to 4,755 households. A tenth of the records of each income group is
 now kept for the 1 % of households with the most property, with smaller weights. Group sizes and totals do not change;
@@ -199,6 +199,93 @@ It also extends the trend of 2008-2018 towards living alone; our chances are con
 - Couples hosted by relatives and people hosted by a family are not described.
 
 **Tests:** `tests/test_property_and_living.py`. Each correction was undone in turn (eight trials): at least one test failed every time.
+
+## Care homes, work after 2026, savings
+
+Corrected on 27 and 28 December 2026: three faults of the yearly simulation, found by the 2015-2023 backtest and by a review.
+Tests: `tests/test_care_work_savings.py`.
+
+### The merged model
+
+Mean of three draws, central settings, with property by income, living arrangements and careers. One draw moves the number of people in work by about 0.2 million.
+
+| | 2026 | 2040 | 2056 |
+|---|---|---|---|
+| Households, millions | 31.7 | 34.1 | 34.3 |
+| People alone under 30 / 60 and over, millions | 1.96 / 6.0 | 2.2 / 7.0 | 1.8 / 7.9 |
+| People of 80 and over in ordinary households, millions | 3.6 | 5.7 | 7.0 |
+| Residents of care homes, thousands | 626 | 785 | 892 |
+| In work on an average day, millions: low / **central** / high | 28.2 | 28.4 / **29.5** / 30.1 | 27.3 / **28.1** / 28.9 |
+| Living standard of retirees / everyone, after tax and benefits | 0.97 | 0.98 | 0.94 |
+| - the COR's figure (June 2026) | 1.03 | not read | 0.90 in 2070 |
+| Share of taxed capital income and rents received by households of 65 and over | 32 % | 53 % | 54 % |
+| - their share of households | 30 % | 35 % | 38 % |
+| Households in the top 0.1 % by income and by property, thousands | 4.9 | 5.4 | 5.1 |
+| Households in the top tenth by wealth and by living standard | 4.9 % | 4.1 % | 3.7 % |
+
+- **Retirees against the COR: not solved.** Theirs falls from 1.03 in 2025-26 to 0.90 in 2070 (read), by way of about 0.96 in 2045 (quoted by the review from a chart, not checked). Ours starts 6 points lower and is
+  still 0.97 in 2045: it falls later, and less. Not used to set anything. The living standard is computed with policyengine-fr's law, thresholds following pay.
+- In work: 28.2 million here for 29.4 published in 2025 (COR), partly because about 4 % of people are not described.
+
+### Care homes
+
+Nobody ever entered one. Code: `population/care_homes.py`.
+
+- **Entry.** The share of each age and sex living in a home (DREES, EHPA 2023 survey, tables 1 and 2, less service flats, « résidences autonomie ») gives the yearly
+  chance of entering, from 65. People without a partner enter more often. Residents leave the households described and are only counted.
+- **Deaths.** 182,500 residents died in 2023 (table 31), 30 % of them. Insee's deaths by age are now split between homes and households.
+- **Later years.** Shares by age fall as in DREES's LIVIA projections, middle case (our calculation: less 16 to 21 % by 2056). Setting `care_homes`: "low" (its favourable case) or
+  "constant" (today's shares, more residents).
+- **Check.** DREES has 1.32 times as many residents of 60 and over in 2040 as in 2026, and 1.49 in 2056. Here: 1.25 and 1.42. Too few: the simulation has about 5 % too few people over 80.
+- **In the yearly summary:** `residents_ehpa` (all ages; 602,900 at the end of 2023), `residents_ehpa_85_plus`, `pensions_residents_eur`, `entrees_ehpa`, `deces_ehpa`.
+- **Assumed:** residents' pensions and savings at the start are those of people of 80 and over living alone; a partner left behind gets a survivor's pension at once.
+
+### Work after 2026
+
+Employment rates by age never moved. Code: `population/work_path.py`; setting `work`: "low", "central" or "high". **The choice is Patrick's.**
+
+- **People in the labour force, by age and sex:** Insee's projections (2022; 2023 update at 55-59 and 65-69), the source of the COR's June 2026 report. Hardly any change between 25 and 54.
+  Between 60 and 64, the age of retirement decides.
+- **Unemployment:** 7.7 % in 2025, 8.4 % in 2027, 8.0 % in 2029 (as in the no-reform accounts), then from 2040 the COR's reference (7 %) or its two variants (10 % for "low", 5 % for "high").
+- **Check:** about 71.5 % of people aged 15-64 at work after 2045; the COR has a little under 72 %.
+- **The past was better than any of these.** Employment at 25-49 rose by 2.5 points from 2015 to 2023. No published path extends this.
+- At 65-69, 15 % worked in the base year instead of 10.8 % (Insee): people not yet retired were added to retired people who work. Corrected, so **the base-year file changes**.
+
+**What it means for growth without reform.** Growth in jobs here, plus 0.7 % a year of real pay (a calculation, % a year):
+
+| | 2034-44 | 2045-55 | 2028-56 |
+|---|---|---|---|
+| Jobs, central (low / high) | 0.0 (-0.1 / 0.2) | -0.3 (-0.3 / -0.2) | 0.0 |
+| **Jobs + 0.7** | **0.7** | **0.4** | **0.7** |
+| COR, real GDP, reference scenario (table 1.2) | 0.8 | 0.3 | |
+| No-reform accounts | 1.05 | 1.05 | 1.05 |
+
+The households agree with the COR; the accounts do not. They grow about 0.35 to 0.4 point a year faster than either: about 10 % more GDP in 2056. Even the high path does not close the gap.
+
+### Savings, gifts and inheritance
+
+Households of 65 and over went from 37 to 88 % of capital income by 2056. Code: `population/savings.py`. What was wrong:
+
+1. **A yield for life.** Capital income and rents stayed with the households that were rich in 2026 and grew old with them; those who saved later received none. They now follow what each household owns, by the rules of the base year.
+2. **Estates were spread** evenly over 5 % of households aged 45 to 69, which dissolved fortunes. Each estate now goes to its own two heirs, at the ages seen in property transfers (Insee Analyses n° 125: 54 on average).
+3. **No gifts.** Added: 183 homes given for 519 inherited (same source); receivers are 48 on average.
+4. **Wealth of each generation drifted.** See below.
+
+**The old do not spend their savings.** The review expected it; the evidence says otherwise. At 70 and over, households save 25 % of their income, the highest rate of all ages (Insee Première n° 1815, 2017),
+and the COR finds that wealth hardly falls before 75. These rates are used, by age and by fifth of living standard.
+
+**One correction is fitted, on wealth and not on income.** With published flows alone, people in their thirties gain too little and those over 60 too much. A drift by age (`DRIFT`) makes the mean wealth of
+each generation follow Insee's surveys of 1998, 2010 and 2021 (overview of *Les revenus et le patrimoine des ménages* 2024, figure 6; gross wealth). It is large, from +15 % a year under 30, on small amounts, to -7 % around 60. It stands for homes bought on credit,
+firms, and what children receive when the first parent dies; and it probably shows that saving by the old is overstated. Rebuild: `tools/fit_wealth_by_age.py`.
+
+| Wealth relative to everyone's | 2026 | 2056 before | 2056 now, before the merge |
+|---|---|---|---|
+| Reference person 30-39 | 0.61 | 0.16 | 0.74 |
+| 40-49 | 1.0 | 0.37 | 1.1 |
+| 70-79 | 1.15 | 1.77 | 1.19 |
+
+- **Distribution of wealth: an assumption.** Its shape is kept, as for pay: only places change. The top 1 % keeps 20 %. Insee's surveys show 15 to 16 % from 2015 to 2024 (gross wealth), without a trend.
+- Capital income per adult of 65 and over, relative to pay: +37 % by 2056, against +100 % before.
 
 ## Use by policyengine-fr
 
@@ -277,6 +364,8 @@ Income as a whole is also spread as in the tax data, which were not used: tax un
 Taxable or economic income? The definition does not explain the gap, since pay is the same in both. It matters for *who* is at the top: counting undistributed profits and unrealised gains, as in Haig-Simons income, brings in more business owners and lowers the share of pay further. This population uses taxable income.
 
 ## The path to 2056
+
+Written before people entered care homes and before the living arrangements were corrected: not run again.
 
 | | This population (average of 5 runs) | Insee's projection |
 |---|---|---|
@@ -376,12 +465,14 @@ no published figure for 66 or 67 to test this, so the accounts keep their value 
 
 ## Known gaps
 
-- **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age in the base year, and who lives in a care home after 80, by age.
+- **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age in the base year, and who lives outside the households described after 80, by age.
 - Income tax: on this population's own weights, policyengine-fr's law gives about 9 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
 - Adult children who live with very old parents get an assumed pension in the exported file only.
 - Too many poor among people living alone (28 % for 20 %), and still too few among large families: about 30 % of single parents of two or more for 39 %, 18 % of couples with three or more for 26 % (policyengine-fr, §4.17).
-- Wealth: the national total follows output and only each household's place changes. Inheritance tax is not taken off.
-- About 4 % of people (care homes, student residences, relatives living with a family) are left out of the base year. Later years do not send anyone to a care home.
+- Wealth: the national total follows output, its distribution keeps its shape and only each household's place changes. Inheritance tax is not taken off. A large part of what moves wealth between generations is fitted, not explained.
+- **Earnings of the 0.1 % with the highest income: 0.59 M€ for 0.47 in tax data**, since property left their hands. Its test is marked as an expected failure.
+- Pensions received in the base year are 1 to 3 % below the published total, and people over 80 about 5 % too few.
+- About 4 % of people (care homes, student residences, relatives living with a family) are left out of the base year. Later years follow care homes only.
 - Retired people under 65 do not work. Migration is a net flow of ordinary households.
 - The very top is a model, not data: no published table describes the top 0.01 % household by household.
 

@@ -190,7 +190,7 @@ PENSIONERS_IN_FRANCE = 16_400_000.0
 # pension). Less about 11 for people outside these households (estimate), raised 3 % to 2026.
 PENSIONS_DESCRIBED_MD = 402.0
 PENSIONERS_DESCRIBED = (
-    15_650_000.0  # less those outside the households described; checked by a test
+    15_400_000.0  # less those outside the households described; checked by a test
 )
 SURVIVORS_DESCRIBED = 2_800_000.0  # widowed people among them; checked by a test
 PENSION_WOMEN_TO_MEN = 1_306.0 / 2_089.0
