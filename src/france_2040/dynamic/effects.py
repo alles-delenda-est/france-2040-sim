@@ -8,7 +8,7 @@ come from the no-reform population: births, couples and savings do not respond t
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -111,16 +111,19 @@ def compute_effects(year: Year, package: Package) -> Effects:
     reform = tax_reform(levers, package.csg_financing_points)
     adult = np.isin(pop.role_men, ("personne_de_reference", "conjoint"))
 
-    # Pay: part of a cut in employers' contributions, nothing at the minimum wage
+    # Pay: part of a cut in employers' contributions, nothing at the minimum wage. ``pay_rise_md`` is
+    # shared over all pay on purpose: what near-minimum pay does not receive stays in profits
     wage = pop.salaire_brut.astype(float)
     months = pop.mois_travailles.astype(float)
     full_year_pay = wage * 12.0 / np.maximum(months, 1.0)
-    above = np.clip(
-        (full_year_pay / SMIC_GROSS_YEAR_2025 - 1.0) / (PASS_THROUGH_FULL_FROM_SMIC - 1.0), 0.0, 1.0
-    )
     total_pay = max(year.total(year.by_household(wage)), 1e-9)
-    rise = 1.0 + package.pay_rise_md / total_pay * above
-    raised = wage * rise
+
+    def with_rise(pay: np.ndarray, months: np.ndarray) -> np.ndarray:
+        times_minimum = pay * 12.0 / np.maximum(months, 1.0) / SMIC_GROSS_YEAR_2025
+        above = np.clip((times_minimum - 1.0) / (PASS_THROUGH_FULL_FROM_SMIC - 1.0), 0.0, 1.0)
+        return pay * (1.0 + package.pay_rise_md / total_pay * above)
+
+    raised = with_rise(wage, months)
 
     # Pensions: lower indexation, then the Équinoxe 2025 brackets. Unemployment benefit
     pension = pop.pension_retraite.astype(float)
@@ -184,7 +187,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
     former_pay = benefit * 12.0 / np.maximum(pop.mois_chomage, 1.0) / BENEFIT_OF_FORMER_PAY
     first_pay = np.where(
         wage > 0.0,
-        full_year_pay * rise,
+        with_rise(full_year_pay, np.full(wage.size, 12.0)),
         np.where(benefit > 0.0, former_pay, NEW_JOB_PAY_SMIC * SMIC_GROSS_YEAR_2025),
     )
     first_pay = np.maximum(first_pay, 0.5 * SMIC_GROSS_YEAR_2025)
@@ -201,7 +204,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
 
     later = after
     if package.legal_age != REFERENCE_LEGAL_AGE:
-        later = run(**_with_legal_age(year, package, new_pension, raised, new_benefit))
+        later = run(**_with_legal_age(year, package, new_pension, raised, new_benefit, with_rise))
 
     benefits = taxed.benefits - base.benefits + taxed.unemployment - base.unemployment
     parts = {
@@ -265,10 +268,16 @@ def _who_loses(year: Year, adult: np.ndarray) -> np.ndarray:
 
 
 def _with_legal_age(
-    year: Year, package: Package, pension: np.ndarray, pay: np.ndarray, benefit: np.ndarray
+    year: Year,
+    package: Package,
+    pension: np.ndarray,
+    pay: np.ndarray,
+    benefit: np.ndarray,
+    with_rise: Callable[[np.ndarray, np.ndarray], np.ndarray],
 ) -> dict[str, np.ndarray]:
     """The persons' inputs under the package's legal age (population/retirement.py): some retire later
-    and work, or live on a benefit until then; pensions follow the length of careers."""
+    and work, or live on a benefit until then; pensions follow the length of careers. ``with_rise``:
+    pay for these months with the pay rise of the package, which they receive like others."""
     pop, people = year.law.pop, year.people
     change = legal_age_change(people, package.legal_age, case=package.held_back_case)
     before = pop.pension_retraite.astype(float)
@@ -303,9 +312,8 @@ def _with_legal_age(
         old, new = here("pension")
         out["pension_retraite"][i] += (new - old) * scale(before, "pension") * kept_of_pension[i]
         at_work = status == WORK
-        out["salaire_brut"][i[at_work]] = here("wage")[1][at_work] * scale(
-            pop.salaire_brut.astype(float), "wage"
-        )
+        worked = here("wage")[1][at_work] * scale(pop.salaire_brut.astype(float), "wage")
+        out["salaire_brut"][i[at_work]] = with_rise(worked, np.full(worked.size, 12.0))
         out["mois_travailles"][i[moved]] = 12.0
         paid = here("jobless")[1] + getattr(change, f"other_benefit_{side}")[h]
         out["allocation_chomage_brute"][i[moved]] = paid[moved] * scale(

@@ -112,6 +112,24 @@ def test_later_retirement_reaches_the_law(households, full):
 
 
 @_needs_later_years
+def test_people_held_back_receive_the_pay_rise_too(households, full):
+    """Those who work longer are paid like others: their pay carries the package's pay rise."""
+    from france_2040.dynamic.effects import _with_legal_age
+    from france_2040.dynamic.link import Scenario
+
+    year = households[0].years[2040]
+    package, pop = Scenario(full.request).package(year), year.law.pop
+    pay = pop.salaire_brut.astype(float)
+    inputs = (pop.pension_retraite.astype(float), pay, pop.allocation_chomage_brute.astype(float))
+    without = _with_legal_age(year, package, *inputs, lambda x, months: x)["salaire_brut"]
+    paid = _with_legal_age(year, package, *inputs, lambda x, months: 1.1 * x)["salaire_brut"]
+    held_back = without != pay
+    assert held_back.sum() > 30
+    np.testing.assert_allclose(paid[held_back], 1.1 * without[held_back])
+    np.testing.assert_array_equal(paid[~held_back], pay[~held_back])
+
+
+@_needs_later_years
 def test_cut_in_contributions_reaches_pay_slowly_and_in_part(households):
     from france_2040.dynamic.link import Scenario
 

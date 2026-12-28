@@ -1,36 +1,36 @@
 [
  {
   "case": "Central",
-  "debt_2040": 92.94,
-  "debt_2056": 68.37,
+  "debt_2040": 92.9,
+  "debt_2056": 68.22,
   "D1": -2.76,
-  "D5": -4.86,
+  "D5": -4.85,
   "D10": -2.82,
   "poverty": -0.3
  },
  {
   "case": "Thresholds and benefits follow prices, not pay",
-  "debt_2040": 93.01,
-  "debt_2056": 68.63,
+  "debt_2040": 92.97,
+  "debt_2056": 68.47,
   "D1": -2.9,
-  "D5": -5.25,
+  "D5": -5.24,
   "D10": -2.66,
   "poverty": -0.19
  },
  {
   "case": "Productivity reaches pay fast and in full",
-  "debt_2040": 92.75,
-  "debt_2056": 67.87,
-  "D1": -2.75,
-  "D5": -4.82,
-  "D10": -2.78,
+  "debt_2040": 92.71,
+  "debt_2056": 67.72,
+  "D1": -2.74,
+  "D5": -4.81,
+  "D10": -2.77,
   "poverty": -0.3
  },
  {
   "case": "Productivity reaches pay slowly, half of it",
-  "debt_2040": 93.14,
-  "debt_2056": 69.16,
-  "D1": -2.78,
+  "debt_2040": 93.11,
+  "debt_2056": 69.02,
+  "D1": -2.77,
   "D5": -4.9,
   "D10": -2.87,
   "poverty": -0.31
@@ -55,37 +55,37 @@
  },
  {
   "case": "Employers' contributions reach pay in full",
-  "debt_2040": 90.89,
-  "debt_2056": 62.06,
+  "debt_2040": 90.8,
+  "debt_2056": 61.75,
   "D1": -2.73,
-  "D5": -4.4,
-  "D10": -2.22,
-  "poverty": -0.23
+  "D5": -4.39,
+  "D10": -2.21,
+  "poverty": -0.22
  },
  {
   "case": "Fewer of those kept from retiring work",
-  "debt_2040": 93.72,
-  "debt_2056": 71.22,
+  "debt_2040": 93.7,
+  "debt_2056": 71.11,
   "D1": -2.95,
-  "D5": -5.03,
+  "D5": -5.02,
   "D10": -2.86,
-  "poverty": -0.39
+  "poverty": -0.37
  },
  {
   "case": "More of those kept from retiring work",
-  "debt_2040": 92.75,
-  "debt_2056": 67.68,
+  "debt_2040": 92.71,
+  "debt_2056": 67.53,
   "D1": -2.72,
   "D5": -4.73,
-  "D10": -2.77,
+  "D10": -2.76,
   "poverty": -0.37
  },
  {
   "case": "No more capital income with growth",
-  "debt_2040": 93.28,
-  "debt_2056": 69.47,
+  "debt_2040": 93.24,
+  "debt_2056": 69.33,
   "D1": -2.83,
-  "D5": -4.93,
+  "D5": -4.92,
   "D10": -3.26,
   "poverty": -0.32
  }
