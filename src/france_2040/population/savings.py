@@ -183,10 +183,15 @@ class Returns:
     """How income follows wealth, read from the base year. Taxed capital income is proportional to
     financial wealth above a floor (small savings are in tax-free accounts), rents to a power of
     property. Kept as rules, not as a yield fixed for life: a yield would stay with the people who
-    were rich in 2026 and grow old with them, and those who save later would never receive any."""
+    were rich in 2026 and grow old with them, and those who save later would never receive any.
 
-    floor: float  # EUR
+    The floor moves so that the 1 % of households with the highest income keep their share of capital
+    income. Left alone, high incomes and large portfolios drift apart in the simulation: over 2015-2023 the
+    share of the top 1 % in all income fell when it rose (docs/BACKTEST.md). Nothing makes it rise."""
+
+    floor: float  # EUR, in the first year
     rent_power: float
+    top_share: float  # of capital income, received by the 1 % of households with the highest income
 
     @classmethod
     def of(cls, pop: Population) -> Returns:
@@ -195,15 +200,35 @@ class Returns:
         slope, start = np.polyfit(base[paid], pop.capital_income[paid], 1)
         lets = (pop.rents > 0.0) & (pop.property_value > 1.0)
         power = np.polyfit(np.log(pop.property_value[lets]), np.log(pop.rents[lets]), 1)[0]
-        return cls(float(-start / slope), float(power))
+        return cls(float(-start / slope), float(power), _top_share(pop, pop.capital_income))
 
     def apply(self, pop: Population, growth: float, capital: float, rents: float) -> None:
-        """Income of the year, in place; national totals are given, the floor follows pay."""
-        fin = pop.wealth * (1.0 - pop.property_share)
-        income = np.maximum(_taxable_wealth(pop) - self.floor * growth, 0.0)
-        pop.capital_yield = income * (capital / pop.total(income)) / np.maximum(fin, 1.0)
+        """Income of the year, in place; national totals are given, the floor keeps the top 1 %'s share."""
         let = np.where(pop.owner, np.maximum(pop.property_value, 0.0), 0.0) ** self.rent_power
         pop.rent_yield = let * (rents / pop.total(let)) / pop.wealth
+        fin, base = pop.wealth * (1.0 - pop.property_share), _taxable_wealth(pop)
+
+        def spread(floor: float) -> np.ndarray:
+            above = np.maximum(base - floor, 0.0)
+            return above * (capital / pop.total(above))
+
+        # A higher floor leaves more to the top; under the largest fortune, or nobody would be paid.
+        low, high = 0.0, min(20.0 * self.floor * growth, 0.999 * float(base.max()))
+        if not _top_share(pop, spread(high)) >= self.top_share:
+            raise ValueError("no floor leaves the top 1 % its share of income from capital")
+        for _ in range(30):
+            floor = 0.5 * (low + high)
+            if _top_share(pop, spread(floor)) < self.top_share:
+                low = floor
+            else:
+                high = floor
+        pop.capital_yield = spread(floor) / np.maximum(fin, 1.0)
+
+
+def _top_share(pop: Population, capital: np.ndarray) -> float:
+    """Share of ``capital`` income received by the 1 % of households with the highest income, it included."""
+    income = pop.income - pop.capital_income + capital
+    return pop.total(capital * (rank(income, pop.weight) >= 0.99)) / pop.total(capital)
 
 
 def _taxable_wealth(pop: Population) -> np.ndarray:

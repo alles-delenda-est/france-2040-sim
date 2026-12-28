@@ -32,10 +32,10 @@ until now. Changes of income in 2040 in %, against the France without reform, af
 <!-- table:dynamic-results -->
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Consolidation classique | 157.9 (158.1) | restructured | −0.7 | −1.4 | −1.3 | −1.4 | −1.3 | −1.4 | −1.5 | 15.8 → 16.2 | 85 / 0 |
-| Choc d'offre + Réforme de l'État | 145.9 (148.5) | restructured | −0.7 | −0.7 | 0.0 | +2.6 | −1.1 | −0.6 | −0.8 | 15.8 → 16.2 | 36 / 17 |
-| Paquet complet France 2040 | 92.2 (94.8) | 66.8 (77.0) | −3.2 | −4.7 | −2.8 | +2.4 | −7.2 | −3.7 | −5.2 | 15.8 → 17.8 | 93 / 3 |
-| Paquet complet — variante bascule chilienne | 125.9 (128.8) | 99.7 (110.5) | −3.2 | −4.7 | −2.8 | +2.4 | −7.2 | −3.7 | −5.2 | 15.8 → 17.8 | 93 / 3 |
+| Consolidation classique | 157.9 (158.1) | restructured | −0.8 | −1.4 | −1.3 | −1.4 | −1.3 | −1.4 | −1.5 | 15.1 → 15.6 | 86 / 0 |
+| Choc d'offre + Réforme de l'État | 145.4 (148.5) | restructured | −0.5 | −0.8 | 0.0 | +2.7 | −1.2 | −0.6 | −1.0 | 15.1 → 15.8 | 37 / 17 |
+| Paquet complet France 2040 | 91.6 (94.8) | 64.9 (77.0) | −2.9 | −4.9 | −2.9 | +2.5 | −7.3 | −3.7 | −5.6 | 15.1 → 17.3 | 93 / 3 |
+| Paquet complet — variante bascule chilienne | 125.3 (128.8) | 97.7 (110.5) | −2.9 | −4.9 | −2.9 | +2.5 | −7.3 | −3.7 | −5.6 | 15.1 → 17.3 | 93 / 3 |
 <!-- /table:dynamic-results -->
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
@@ -50,10 +50,10 @@ are in place in 2040, before growth and pay react (billions of euros at the GDP 
 <!-- table:dynamic-effort -->
 | Package | Effort | Households | Public services | Companies | Other | Change of income per household, € |
 |---|---|---|---|---|---|---|
-| Consolidation classique | 44.6 | 16.9 | 20.9 | 0.0 | 6.8 | −690 |
-| Choc d'offre + Réforme de l'État | 31.0 | 24.3 | 33.5 | −28.8 | 1.9 | −315 |
-| Paquet complet France 2040 | 168.8 | 96.6 | 84.5 | −34.1 | 21.8 | −2,340 |
-| Paquet complet — variante bascule chilienne | 168.8 | 96.6 | 84.5 | −34.1 | 21.8 | −2,340 |
+| Consolidation classique | 44.9 | 17.2 | 20.9 | 0.0 | 6.7 | −694 |
+| Choc d'offre + Réforme de l'État | 31.8 | 24.9 | 33.5 | −28.8 | 2.1 | −334 |
+| Paquet complet France 2040 | 170.3 | 98.2 | 84.5 | −34.1 | 21.7 | −2,388 |
+| Paquet complet — variante bascule chilienne | 170.3 | 98.2 | 84.5 | −34.1 | 21.7 | −2,388 |
 <!-- /table:dynamic-effort -->
 
 "Companies" is negative because they receive the cuts in contributions and corporate tax. "Other" is VAT paid by
@@ -64,7 +64,7 @@ moves some pensioners to a higher CSG rate and lowers some benefits. The losses 
 anything, overstated for pensioners.
 
 **Against today**, not against the no-reform France: with the full package the median living standard, prices taken out, falls by about 4 % by 2030,
-is back at its 2026 level around 2035, and is about 5 % higher in 2040 (10 % without reform).
+is back at its 2026 level around 2035, and is about 5 % higher in 2040 (11 % without reform).
 
 ## What households decide, and what they do not
 
@@ -87,10 +87,10 @@ Billions of euros at the GDP of 2025, in 2040:
 <!-- table:dynamic-receipts -->
 | Package | Growth | Later retirement | Cut in contributions | Unemployment benefit | Already in the accounts | Sent to the accounts |
 |---|---|---|---|---|---|---|
-| Consolidation classique | −5.2 | 0.0 | 0.0 | 0.0 | +5.4 | +0.2 |
-| Choc d'offre + Réforme de l'État | +13.4 | 0.0 | +10.6 | +1.4 | −18.9 | +6.6 |
-| Paquet complet France 2040 | +4.3 | +12.8 | +12.4 | +2.0 | −24.1 | +7.4 |
-| Paquet complet — variante bascule chilienne | +4.3 | +12.8 | +12.4 | +2.0 | −24.1 | +7.4 |
+| Consolidation classique | −5.2 | 0.0 | 0.0 | 0.0 | +5.3 | +0.2 |
+| Choc d'offre + Réforme de l'État | +13.3 | 0.0 | +10.6 | +1.5 | −18.8 | +6.7 |
+| Paquet complet France 2040 | +4.2 | +12.5 | +12.4 | +2.1 | −23.9 | +7.3 |
+| Paquet complet — variante bascule chilienne | +4.2 | +12.5 | +12.4 | +2.1 | −23.9 | +7.3 |
 <!-- /table:dynamic-receipts -->
 
 | Risk | Rule |
@@ -141,16 +141,16 @@ Full package, one draw of the population, three years calculated: the central li
 <!-- table:dynamic-sensitivity -->
 | Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
-| Central | 92.9 | 68.2 | −2.8 | −4.8 | −2.8 | −0.3 |
-| Thresholds and benefits follow prices, not pay | 93.0 | 68.5 | −2.9 | −5.2 | −2.7 | −0.2 |
-| Productivity reaches pay fast and in full | 92.7 | 67.7 | −2.7 | −4.8 | −2.8 | −0.3 |
-| Productivity reaches pay slowly, half of it | 93.1 | 69.0 | −2.8 | −4.9 | −2.9 | −0.3 |
-| Employers' contributions never reach pay | 94.7 | 74.1 | −2.8 | −5.2 | −3.3 | −0.6 |
-| No tax comes back from the cut in contributions | 96.8 | 80.5 | −2.8 | −5.2 | −3.3 | −0.6 |
-| Employers' contributions reach pay in full | 90.8 | 61.8 | −2.7 | −4.4 | −2.2 | −0.2 |
-| Fewer of those kept from retiring work | 93.7 | 71.1 | −3.0 | −5.0 | −2.9 | −0.4 |
-| More of those kept from retiring work | 92.7 | 67.5 | −2.7 | −4.7 | −2.8 | −0.4 |
-| No more capital income with growth | 93.2 | 69.3 | −2.8 | −4.9 | −3.3 | −0.3 |
+| Central | 92.3 | 65.5 | −3.2 | −5.2 | −2.9 | −0.6 |
+| Thresholds and benefits follow prices, not pay | 92.3 | 65.3 | −3.5 | −5.5 | −2.7 | −0.5 |
+| Productivity reaches pay fast and in full | 92.1 | 65.0 | −3.2 | −5.2 | −2.9 | −0.5 |
+| Productivity reaches pay slowly, half of it | 92.5 | 66.2 | −3.2 | −5.3 | −3.0 | −0.5 |
+| Employers' contributions never reach pay | 94.1 | 71.3 | −3.2 | −5.6 | −3.4 | −0.6 |
+| No tax comes back from the cut in contributions | 96.2 | 77.8 | −3.2 | −5.6 | −3.4 | −0.6 |
+| Employers' contributions reach pay in full | 90.2 | 59.0 | −3.1 | −4.8 | −2.3 | −0.3 |
+| Fewer of those kept from retiring work | 92.8 | 67.9 | −3.4 | −5.4 | −2.9 | −0.5 |
+| More of those kept from retiring work | 92.1 | 64.7 | −3.1 | −5.2 | −2.9 | −0.4 |
+| No more capital income with growth | 92.6 | 66.6 | −3.3 | −5.3 | −3.3 | −0.5 |
 <!-- /table:dynamic-sensitivity -->
 
 ## Typical households

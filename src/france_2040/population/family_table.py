@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .households import Population, _family_cell, _home_type, _pay_group, build_population
+from .households import Population, _family_cell, _pay_group, build_population, home_type
 from .tables import FAMILY_CELLS, HOME_TYPES
 
 DRAWS = (20261226, 1, 2)  # the first is the population that policyengine-fr uses
@@ -88,7 +88,7 @@ def sizes_with_minor(pop: Population) -> dict[str, list[float]]:
 
 def homes_by_type(pop: Population) -> dict[str, tuple[float, float]]:
     """Shares of owners and social tenants by type of household."""
-    home = _home_type(pop)
+    home = home_type(pop)
     return {
         name: (
             _mean(pop.owner[home == k].astype(float), pop.weight[home == k]),

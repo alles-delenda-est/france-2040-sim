@@ -1,0 +1,74 @@
+"""Who becomes a home owner in the year.
+
+Owners by age and type of household keep their shares of the first year. Among all households, owners were 57.7 % in
+2010, 57.6 % in 2015 and 57.5 % in 2023 (Insee), while the population aged and lived alone more often. Each year,
+households buy until each age has its share again; nobody has to sell. Before 28 December 2026, tenants aged 25 to
+59 bought at one assumed yearly rate: owners under 30 fell by almost half in eight years (docs/BACKTEST.md).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from .draws import happens
+from .households import HOME_AGES, Population, home_type, rank
+
+_MIDDLE = (22.0, 27.5, 35.0, 45.0, 55.0, 62.5, 67.5, 75.0, 85.0)  # of ``HOME_AGES``
+_TYPES = 8  # those of ``tables.HOME_TYPES``, and unrelated adults
+SMALL_GROUP = 50_000.0  # households; below, the share of the whole age group is used
+
+
+def _sums(group: np.ndarray, kind: np.ndarray, x: np.ndarray, n: int) -> np.ndarray:
+    return np.bincount(group * _TYPES + kind, weights=x, minlength=n * _TYPES).reshape(n, _TYPES)
+
+
+@dataclass(frozen=True)
+class OwnerRates:
+    """Share of owners at the middle of each age group, by type of household."""
+
+    share: np.ndarray
+
+    @classmethod
+    def of(cls, pop: Population) -> OwnerRates:
+        n = len(HOME_AGES)
+        age = np.clip(np.searchsorted(HOME_AGES, pop.age_a, side="right") - 1, 0, None)
+        kind = home_type(pop) % _TYPES
+        everyone = _sums(age, kind, pop.weight, n)
+        owners = _sums(age, kind, pop.weight * pop.owner, n)
+        of_age = owners.sum(axis=1) / np.maximum(everyone.sum(axis=1), 1.0)
+        share = owners / np.maximum(everyone, 1.0)
+        rates = cls(np.where(everyone >= SMALL_GROUP, share, of_age[:, None]))
+        # Points of the curve moved so that each age group has its share on average
+        for _ in range(100):
+            found = np.bincount(age, weights=pop.weight * rates.expected(pop), minlength=n)
+            miss = of_age - found / np.maximum(everyone.sum(axis=1), 1.0)
+            rates = cls(np.clip(rates.share + 0.5 * miss[:, None], 0.0, 1.0))
+        return rates
+
+    def expected(self, pop: Population) -> np.ndarray:
+        """Share of owners among households of this age and type, without steps between age groups."""
+        by_type = np.stack([np.interp(pop.age_a, _MIDDLE, s) for s in self.share.T])
+        return by_type[home_type(pop) % _TYPES, np.arange(pop.n)]
+
+    def buyers(self, pop: Population, rng: np.random.Generator) -> np.ndarray:
+        """Which households buy: the owners missing at each age (five-year groups), among the types of
+        household that lack some, more often the wealthier. Widows and widowers keep their home, so one
+        type can have too many owners: the others then buy less."""
+        age, kind, w = (
+            np.clip(pop.age_a, 18, 89).astype(int) // 5 - 3,
+            home_type(pop) % _TYPES,
+            pop.weight,
+        )
+        gap = _sums(age, kind, w * (self.expected(pop) - pop.owner), 15)
+        lacking = np.maximum(gap, 0.0)
+        kept = np.maximum(gap.sum(axis=1), 0.0) / np.maximum(lacking.sum(axis=1), 1.0)
+        chance = np.zeros(pop.n)
+        for a, k in np.argwhere(lacking * kept[:, None] > 0.0):
+            tenants = np.flatnonzero((age == a) & (kind == k) & ~pop.owner)
+            if tenants.size:
+                place = rank(pop.wealth[tenants], w[tenants])
+                at_one = np.sum(w[tenants] * place)
+                chance[tenants] = np.minimum(place * lacking[a, k] * kept[a] / at_one, 1.0)
+        return happens(chance, w, rng)

@@ -8,7 +8,14 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from france_2040.population import build_population, care_homes, savings, simulate, work_path
+from france_2040.population import (
+    build_population,
+    care_homes,
+    dynamics,
+    savings,
+    simulate,
+    work_path,
+)
 from france_2040.population import tables as T
 from france_2040.population.dynamics import (
     Anchors,
@@ -199,3 +206,49 @@ def test_capital_income_does_not_grow_old_with_the_rich_of_2026(pop, run):
     # About 32 % in 2026; it reached 77 % in 2045 while their share of households went from 31 to 38 %
     assert now == pytest.approx(0.32, abs=0.05)
     assert then < 0.62
+
+
+# --- homes, income from capital and work after 60, kept as in the first year -------------------------
+
+
+def test_owners_missing_at_an_age_buy_and_nobody_sells(pop):
+    base = Anchors.of(pop)
+    young = (pop.age_a >= 25) & (pop.age_a < 35)
+    later = replace(pop, owner=pop.owner & ~young)
+    buys = base.owners.buyers(later, np.random.default_rng(0))
+    assert not (buys & later.owner).any()
+    w = pop.weight[young]
+    assert np.average(buys[young], weights=w) == pytest.approx(
+        np.average(pop.owner[young], weights=w), abs=0.03
+    )
+    # Nobody missing: hardly anyone buys
+    again = base.owners.buyers(pop, np.random.default_rng(0))
+    assert pop.total(again * 1.0) / pop.weight.sum() < 0.02
+
+
+def test_owners_do_not_jump_at_65(pop):
+    def share(low: int) -> float:
+        m = (pop.age_a >= low) & (pop.age_a < low + 5)
+        return float(np.average(pop.owner[m], weights=pop.weight[m]))
+
+    assert abs(share(65) - share(60)) < 0.12  # 0.24 when the sixties were one group
+
+
+def test_top_keeps_its_share_of_capital_income_when_fortunes_move(pop):
+    base, later = Anchors.of(pop), replace(pop)
+    rng = np.random.default_rng(0)
+    later.wealth = pop.wealth * np.exp(rng.normal(0.0, 0.6, pop.n))
+    base.returns.apply(later, 1.0, base.capital, base.rents)
+    now = savings._top_share(later, later.capital_income)
+    assert now == pytest.approx(base.returns.top_share, abs=0.03)
+    assert later.total(later.capital_income) == pytest.approx(base.capital)
+
+
+def test_those_who_wait_longer_for_a_pension_work_less(pop):
+    base = Anchors.of(pop)
+    same = dynamics._work_from_60(pop, base)
+    assert same[0].tolist() == pytest.approx([0.77, 0.045])
+    fewer_before = replace(base, not_retired=base.not_retired / 2.0)
+    more_wait = dynamics._work_from_60(pop, fewer_before)
+    assert more_wait[0, 0] == pytest.approx((0.77 + 0.66) / 2.0)
+    assert more_wait[0, 1] > same[0, 1]

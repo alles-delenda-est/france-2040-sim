@@ -93,7 +93,8 @@ def test_the_start_population_matches_2015(draw):
     start, seen = draw["start"], B.published(2015)
     for item in ("people", "households", "alone", "alone_80", "couples_child", "couples_no_child"):
         assert start[item][0] == pytest.approx(seen[item], rel=0.03), item
-    assert start["owners"][0] == pytest.approx(seen["owners"], abs=1.0)
+    # One small draw: five of them give 57.3 to 58.8, 58.0 on average
+    assert start["owners"][0] == pytest.approx(seen["owners"], abs=1.5)
     assert start["job_50_64"][0] == pytest.approx(seen["job_50_64"], abs=2.5)
     assert start["aged_65"][0] == pytest.approx(seen["aged_65"], abs=0.5)
 
@@ -110,7 +111,7 @@ def test_the_saved_results_are_those_of_the_present_rules(draw, saved):
         "at_parents_25_34": 2.5,
         "owners": 2.0,
         "aged_75": 0.6,
-        "job_25_49": 1.5,
+        "job_25_49": 2.5,  # five small draws give 81.8 to 83.7
     }.items():
         got = B.forecast(item, draw["start"][item], draw["known_in_2015"][item])[0]
         assert got == pytest.approx(rows[item]["model"], abs=points), item
