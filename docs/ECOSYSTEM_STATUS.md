@@ -49,7 +49,7 @@ are not repeated here.
 Next:
 - Rebuild `policyengine-fr`'s household file from the corrected population (it still holds the one of `5a0bb75`), then set again the shares of entitled families paid each benefit.
 - No-reform growth after 2034: 1.05 % a year in the accounts, 0.7 then 0.4 % from the simulated population, 0.8 then 0.3 % at the COR (June 2026). Same path in `budget_fr_sim_test`.
-- Goals for 2040: no mix of today's levers reaches all four ([`GOALS.md`](GOALS.md)). Evidence to review on missing reforms.
+- Goals for 2040: no mix of today's levers reaches all four ([`GOALS.md`](GOALS.md)). Evidence on missing reforms: [`GROWTH_REFORMS_REVIEW.md`](GROWTH_REFORMS_REVIEW.md), values not yet approved.
 - Backtest: too few jobs, a top 1 % share that does not rise ([`BACKTEST.md`](BACKTEST.md)); a blind test on 2006-2015.
 - One household population: move this repository's panel to `policyengine-fr`'s population, built here, which has the right number of pensioners (15.0 M in the panel, 17.2 M in DREES).
 - One budget engine: the budget simulator now covers most levers of the France 2040 packages (`#93`, `#95`–`#97`). Still missing there: housing, dismissal rules, education
