@@ -387,6 +387,7 @@ En anglais, avec sources et exemples chiffrés :
 | [DYNAMIC](DYNAMIC.md) | Ménages et comptes publics reliés : méthode, résultats, relecture |
 | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) | Les ménages simulés, de 2026 à 2056 |
 | [BACKTEST](BACKTEST.md) | Les mêmes règles lancées en 2015, comparées à 2023 |
+| [GOALS](GOALS.md) | Objectifs pour 2040 : ce que les leviers actuels permettent, et à quel prix |
 | [UNCERTAINTY](UNCERTAINTY.md) | Et si la croissance, les taux ou les économies déçoivent : 5 000 tirages |
 | [CRISIS_COST](CRISIS_COST.md) | Ce qu'une crise de la dette a coûté ailleurs, et l'effort ordonné qui l'évite |
 | [REFERENCE_PATH](REFERENCE_PATH.md) | Trajectoire sans réforme, optimisme des prévisions officielles |

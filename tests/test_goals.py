@@ -1,0 +1,54 @@
+"""Goals for 2040: the saved figures are those of the packages in the code, and say what the document says."""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+
+from france_2040.dynamic import goals as G
+from france_2040.levers import LEVER_BY_ID
+from france_2040.uncertainty import NEVER, Outcome
+
+
+@pytest.fixture(scope="module")
+def saved():
+    return json.loads((G.DOCS / "goals.json").read_text("utf-8"))
+
+
+def test_the_document_holds_the_saved_table(saved):
+    text = (G.DOCS / "GOALS.md").read_text("utf-8")
+    assert G.fill(text, saved) == text
+    assert {k: v["label"] for k, v in saved["cases"].items()} == {
+        k: v[0] for k, v in G.CASES.items()
+    }
+
+
+def test_searched_packages_stay_within_the_range_of_the_levers():
+    for levers in G.SEARCHED.values():
+        for name, value in levers.items():
+            assert LEVER_BY_ID[name].min_val <= value <= LEVER_BY_ID[name].max_val, name
+
+
+def test_no_package_reaches_every_goal_as_the_document_says(saved):
+    """If this fails, good news: rewrite the answer of docs/GOALS.md."""
+    for row in saved["cases"].values():
+        median = row["median_vs_2026_pct"] >= G.MEDIAN_GOAL_PCT
+        debt = row.get("debt_goal_chance_pct", 0.0) >= 100.0 * G.DEBT_GOAL_CHANCE
+        assert not (median and debt)
+    best = saved["cases"]["debt_near_108"]
+    assert best["under_40_better_off_pct"] > 50.0
+    assert best["poverty_line_2026_pct"] < best["poverty_line_2026_now_pct"]
+    assert best["lose_65_plus_pct"] > 50.0 > 4.0 * best["lose_under_65_pct"]
+
+
+def test_debt_goal_needs_debt_low_falling_and_no_crisis_before():
+    i = G.YEAR - G.START_YEAR
+    debt = np.full((4, 31), 95.0)
+    debt[0, i - 1], debt[1, i - 1], debt[3, i - 1] = 96.0, 94.0, 96.0  # falls, rises, -, falls
+    debt[2, i - 1 : i + 1] = 121.0, 120.0  # falls, too high
+    crisis = np.array([NEVER, NEVER, NEVER, 2035])
+    rest = np.zeros((4, 31))
+    out = Outcome(debt, rest, rest, crisis > 2056, crisis, crisis, rest, np.zeros(4))
+    assert G.debt_goal(out) == {"debt_falling_chance_pct": 50.0, "debt_goal_chance_pct": 25.0}

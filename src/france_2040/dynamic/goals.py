@@ -1,0 +1,234 @@
+"""How close packages come to the goals of France 2040 (docs/GOALS.md).
+
+The goals were chosen on 28 December 2026. ``SEARCHED`` holds the packages that ``tools/search_packages.py`` found
+for two debt targets: the best mix of every reform within the range of the levers. They show what the
+model allows. They are not proposals.
+
+``python -m france_2040.dynamic.goals`` measures them and writes docs/goals.json (about fifteen minutes)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+import numpy as np
+
+from france_2040.config import START_YEAR
+from france_2040.macro.household_feedback import HouseholdFeedback
+from france_2040.presets import PRESET_BY_ID
+from france_2040.simulator import SimulationRequest
+from france_2040.uncertainty import Outcome, make_draws, run_draws
+
+from .law import build_years
+from .link import Households, LinkResult, interpolate, solve
+from .results import income_table, situations
+from .sensitivity import _replaced
+
+YEAR = 2040
+YEARS = (START_YEAR, 2030, YEAR)
+MEDIAN_GOAL_PCT = 15.0  # median living standard against 2026, prices taken out
+DEBT_GOAL_PCT = 100.0  # of GDP, and falling
+DEBT_GOAL_CHANCE = 2.0 / 3.0  # share of the draws of ``uncertainty``
+N_DRAWS = 1500
+_POVERTY_LINE = 0.6
+
+_COMMON = {
+    "lvt_scenario": 1.0,
+    "ir_bareme_delta": -30.0,
+    "pfu_delta": 10.0,
+    "cotis_patronales_delta": -8.0,
+    "travail_assurance_chomage": -20.0,
+    "pension_mode": 1.0,
+    "age_legal": 67.0,
+    "indexation_pensions": -3.0,
+    "logement_offre_plu": 1.0,
+    "dep_admin_millesfeuille": 15.0,
+    "ondam": -4.0,
+    "dep_regalien_education": -5.0,
+    "is_impots_prod": 5.0,
+    "energie_deregulation": 1.0,
+    "immigration_selection": 1.0,
+}
+SEARCHED: dict[str, dict[str, float]] = {
+    "debt_near_100": _COMMON | {"tva_normal": 3.0},
+    "debt_near_108": _COMMON | {"tva_normal": -1.0},
+}
+_BEST = SEARCHED["debt_near_108"]
+_NO_RETURN = {"pass_through": lambda _: 0.0, "PROFIT_TAX_RATE": 0.0}
+_HALF_SAVINGS = {"dep_admin_millesfeuille": 7.5, "ondam": -2.0, "dep_regalien_education": -2.5}
+_CURRENT = PRESET_BY_ID["paquet_complet_2040"]
+
+# id: (label, levers, financing, band, values replaced)
+CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
+    "no_reform": ("No reform", {}, {}, "central", {}),
+    "current": ("Full package, as published", _CURRENT.levers, _CURRENT.financement, "central", {}),
+    "debt_near_100": (
+        "Searched, debt near 100 %",
+        SEARCHED["debt_near_100"],
+        {},
+        "central",
+        {},
+    ),
+    "debt_near_108": ("Searched, debt near 108 %", _BEST, {}, "central", {}),
+    "prudent": ("- the same, prudent band", _BEST, {}, "prudent", {}),
+    "half_savings": ("- half of the public savings", _BEST | _HALF_SAVINGS, {}, "central", {}),
+    "no_return": (
+        "- no tax comes back from the cut in contributions",
+        _BEST,
+        {},
+        "central",
+        _NO_RETURN,
+    ),
+    "capital_taxes_unchanged": (
+        "- corporate and flat taxes unchanged",
+        {k: v for k, v in _BEST.items() if k not in ("is_impots_prod", "pfu_delta")},
+        {},
+        "central",
+        {},
+    ),
+}
+
+
+def measure(r: LinkResult) -> dict[str, float]:
+    """The four goals in ``YEAR``, and who loses."""
+    e, m, first = r.effects[YEAR], r.mixed[YEAR], r.effects[START_YEAR]
+    y, start, pop = e.year, first.year, e.year.law.pop
+    table, today = income_table(e, m), income_table(first, r.mixed[START_YEAR])
+    known, home = y.weights >= 1.0, pop.ind_to_hh
+    before = np.maximum(e.base.income, 1.0)
+
+    def share(who: np.ndarray, reached) -> float:
+        """Share of the people of ``who`` for whom the change of income passes the test, in %."""
+        here = who & known[home]
+        w = np.bincount(home[here], weights=y.weights[home][here], minlength=y.n)
+        found = sum(np.sum(w * p * reached(100.0 * d / before)) for p, d in situations(e, m))
+        return 100.0 * float(found / w.sum())
+
+    def under(line: float, year, outcomes) -> float:
+        """People under a line in 2026 euros, students living alone left out, in %."""
+        w = year.weights * year.persons * ((year.weights >= 1.0) & ~year.student)
+        poor = sum(np.sum(w * p * (income / year.uc * year.euros < line)) for p, income in outcomes)
+        return 100.0 * float(poor / w.sum())
+
+    line = _POVERTY_LINE * today["median_ref"]
+    adults = pop.age >= 18
+    debt = [a.debt_pct_gdp for a in r.accounts.apu_rows]
+    i = YEAR - START_YEAR
+    return {
+        "median_vs_2026_pct": 100.0 * (table["median"] / today["median_ref"] - 1.0),
+        "under_40_better_off_pct": share(adults & (pop.age < 40), lambda x: x > 0.0),
+        "lose_pct": table["lose_pct"],
+        "lose_under_65_pct": share(pop.age < 65, lambda x: x < -1.0),
+        "lose_65_plus_pct": share(pop.age >= 65, lambda x: x < -1.0),
+        "poverty_line_2026_now_pct": under(line, start, [(1.0, first.base.income)]),
+        "poverty_line_2026_pct": under(
+            line, y, [(p, e.base.income + d) for p, d in situations(e, m)]
+        ),
+        "poverty_fixed_pct": table["poverty_fixed_pct"],
+        "debt_pct": debt[i],
+        "debt_change_pts": debt[i] - debt[i - 1],
+        "gdp_vs_ref_pct": 100.0
+        * (r.accounts.apu_rows[i].gdp_md / r.reference.apu_rows[i].gdp_md - 1),
+    }
+
+
+def debt_goal(out: Outcome) -> dict[str, float]:
+    """Share of the draws, in %."""
+    i = YEAR - START_YEAR
+    sound = out.crisis_year > YEAR
+    falling = sound & (out.debt_pct[:, i] < out.debt_pct[:, i - 1])
+    low = out.debt_pct[:, i] < DEBT_GOAL_PCT
+    return {
+        "debt_falling_chance_pct": 100.0 * float(np.mean(falling)),
+        "debt_goal_chance_pct": 100.0 * float(np.mean(falling & low)),
+    }
+
+
+def run_case(households: Households, case: str) -> tuple[dict[str, float], HouseholdFeedback]:
+    _, levers, financing, band, values = CASES[case]
+    request = SimulationRequest(
+        levers=dict(levers), financement=dict(financing), band=band, ai_enabled=False
+    )
+    with _replaced(dict(values)):
+        r = solve(request, households)
+    households.forget()
+    return measure(r), HouseholdFeedback(r.yield_ratios, interpolate(r.receipts_md))
+
+
+def _mean_feedback(found: Sequence[HouseholdFeedback]) -> HouseholdFeedback:
+    ratios = {
+        k: np.mean([f.yield_ratio[k] for f in found], axis=0).tolist() for k in found[0].yield_ratio
+    }
+    return HouseholdFeedback(
+        ratios, np.mean([f.growth_receipts_md for f in found], axis=0).tolist()
+    )
+
+
+def build(seeds: Sequence[int] = (1, 2, 3, 4), n_draws: int = N_DRAWS) -> dict[str, object]:
+    found: dict[str, list] = {case: [] for case in CASES}
+    for seed in seeds:
+        households = Households(build_years(YEARS, seed=seed, with_cases=False))
+        for case in CASES:
+            found[case].append(run_case(households, case))
+        print(f"seed {seed} done", flush=True)
+    draws, out = make_draws(n_draws), {}
+    for case, (label, levers, financing, band, values) in CASES.items():
+        rows = [x for x, _ in found[case]]
+        out[case] = {"label": label} | {
+            k: round(float(np.mean([x[k] for x in rows])), 1) for k in rows[0]
+        }
+        if band == "central" and not values:  # the draws hold the bands and the return already
+            feedback = _mean_feedback([f for _, f in found[case]])
+            chances = debt_goal(run_draws(levers, financing, draws, households=feedback))
+            out[case] |= {k: round(v) for k, v in chances.items()}
+    return {"year": YEAR, "population_draws": len(seeds), "draws": n_draws, "cases": out}
+
+
+COLUMNS = {
+    "median_vs_2026_pct": "Median against 2026, %",
+    "under_40_better_off_pct": "Under 40 better off, %",
+    "poverty_line_2026_pct": "Under the poverty line of 2026, %",
+    "debt_pct": "Debt, % of GDP",
+    "debt_change_pts": "Change in the year, points",
+    "debt_goal_chance_pct": "Debt under 100 % and falling, % of draws",
+    "debt_falling_chance_pct": "Debt falling, % of draws",
+    "lose_under_65_pct": "Lose, under 65, %",
+    "lose_65_plus_pct": "Lose, 65 and over, %",
+    "gdp_vs_ref_pct": "GDP against no reform, %",
+}
+
+
+def table(data: Mapping) -> str:
+    lines = [["Package", *COLUMNS.values()], ["---"] * (len(COLUMNS) + 1)]
+    for row in data["cases"].values():
+        lines.append([row["label"], *(str(row.get(k, "")) for k in COLUMNS)])
+    return "\n".join("| " + " | ".join(x) + " |" for x in lines)
+
+
+DOCS = Path(__file__).resolve().parents[3] / "docs"
+_START, _END = "<!-- table: goals -->", "<!-- end -->"
+
+
+def fill(text: str, data: Mapping) -> str:
+    before, rest = text.split(_START)
+    return f"{before}{_START}\n{table(data)}\n{_END}{rest.split(_END, 1)[1]}"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--tables-only", action="store_true")
+    args = parser.parse_args()
+    path = DOCS / "goals.json"
+    if not args.tables_only:
+        path.write_text(json.dumps(build(), indent=1) + "\n", "utf-8")
+    data = json.loads(path.read_text("utf-8"))
+    doc = DOCS / "GOALS.md"
+    if doc.exists():
+        doc.write_text(fill(doc.read_text("utf-8"), data), "utf-8")
+    print(table(data))
+
+
+if __name__ == "__main__":
+    main()
