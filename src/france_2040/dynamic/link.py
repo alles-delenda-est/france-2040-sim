@@ -53,11 +53,11 @@ from .effects import (
     tax_reform,
     vat_per_point,
 )
-from .law import Outcome, Year
+from .law import Future, Outcome, Year
 from .parameters import (
     CAPITAL_PER_GDP,
     CAPITAL_TAX_RATE,
-    HELD_BACK_AT_WORK,
+    HELD_BACK_CASE,
     NEW_JOBS_FROM_UNEMPLOYMENT,
     OUTPUT_OF_NEW_JOBS,
     PASS_THROUGH_FIRST_YEARS,
@@ -118,6 +118,7 @@ class Mixed:
     d_age_pensions: np.ndarray
     p_job: np.ndarray
     p_lose: np.ndarray
+    p_later: float  # share of later retirements kept, to hold the pensions saved in the accounts
     # What growth and the measures bring beyond the yields the accounts start from, by cause;
     # billions of the year's units
     receipts: dict[str, float]
@@ -267,6 +268,7 @@ class Scenario:
             land_tax_md=self.financing["lvt_incremental"] * ramp * units(year),
             equinoxe_md=EQUINOXE_SAVINGS_MD * min(i / 10.0, 1.0) * units(year) if equinoxe else 0.0,
             equinoxe_progress=min(i / 10.0, 1.0),
+            held_back_case=HELD_BACK_CASE,
             legal_age=levers.get("age_legal", REFERENCE_LEGAL_AGE),
             contributions_cut_md=-self.static["cotis_patronales_delta"] * ramp * units(year),
             pay_rise_md=-self.static["cotis_patronales_delta"]
@@ -284,7 +286,18 @@ def _spread(jobs_m: float, per_household: np.ndarray, weights: np.ndarray) -> np
     return np.where(per_household > 0.0, min(jobs_m / available, 1.0), 0.0)
 
 
-def mix(e: Effects, g: Growth) -> Mixed:
+def later_retirement_share(e: Effects, accounts: SimulationResult) -> float:
+    """The accounts set how much a later legal age saves; households say who retires later. Where the
+    households save more than the accounts, each later retirement counts for less than one."""
+    y = e.year
+    found = y.total(e.reform.pensions - e.later.pensions) / y.law.growth.wages
+    booked = accounts.pension_summary.rows[y.year - START_YEAR].age_effect_md
+    return (
+        float(np.clip(booked / current_euros(accounts, y.year) / found, 0.0, 1.0)) if found else 0.0
+    )
+
+
+def mix(e: Effects, g: Growth, p_later: float = 1.0) -> Mixed:
     year, w = e.year, e.year.weights
     ref = e.reform
     chance = _spread(g.jobs_unemployed, e.jobs_unemployed, w) + _spread(
@@ -299,11 +312,7 @@ def mix(e: Effects, g: Growth) -> Mixed:
     step = g.pay / 100.0 / WAGE_STEP
     more_capital = g.capital / 100.0 * e.capital
     d_age = {
-        name: e.held_back
-        * (
-            HELD_BACK_AT_WORK * change(e.later_at_work, name)
-            + (1.0 - HELD_BACK_AT_WORK) * change(e.later_on_benefit, name)
-        )
+        name: p_later * (getattr(e.later, name) - getattr(ref, name))
         for name in ("income", "taxes", "employer", "vat", "pensions")
     }
     growth = (
@@ -341,6 +350,7 @@ def mix(e: Effects, g: Growth) -> Mixed:
         d_age_pensions=d_age["pensions"],
         p_job=chance,
         p_lose=risk,
+        p_later=p_later,
         receipts=receipts,
         shared_evenly=year.total(evenly) / 100.0,
         growth_taxes=year.total(paid + d_age["taxes"] + d_age["vat"]),
@@ -350,8 +360,8 @@ def mix(e: Effects, g: Growth) -> Mixed:
 class Households:
     """The population under the law, and what each package does to it (kept between bands)."""
 
-    def __init__(self, years: Mapping[int, Year]) -> None:
-        self.years = dict(years)
+    def __init__(self, future: Future) -> None:
+        self.years, self.people = dict(future.years), future.people
         scale = household_vat_scale(self.years[START_YEAR])
         for year in self.years.values():
             year.vat_scale = scale
@@ -420,7 +430,9 @@ def solve(request: SimulationRequest, households: Households) -> LinkResult:
     growth = {
         y: scenario.growth(first_pass, y, year.workers_m) for y, year in households.years.items()
     }
-    mixed = {y: mix(effects[y], growth[y]) for y in effects}
+    mixed = {
+        y: mix(e, growth[y], later_retirement_share(e, first_pass)) for y, e in effects.items()
+    }
     # Taxes, less benefits, from one more % of GDP shared evenly, in the first year: what the accounts
     # already hold. The growth brought by newcomers stays there
     per_pct = mixed[START_YEAR].shared_evenly

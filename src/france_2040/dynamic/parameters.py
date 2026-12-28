@@ -40,8 +40,5 @@ BENEFIT_OF_FORMER_PAY = 0.57  # unemployment benefit, share of former gross pay 
 OUTPUT_OF_NEW_JOBS = "emploi.productivite_retour"  # shared assumption: 0.85 of the average
 
 # --- Later retirement ---------------------------------------------------------------------------
-PAY_BEFORE_RETIREMENT = 0.60  # first pension as a share of the last gross pay [assumption]
-# Of 100 people the 2010 reform kept from retiring: 64 at work, 28 unemployed, 8 without either
-# (calculated from published studies, second-hand)
-HELD_BACK_AT_WORK = 0.64
-HELD_BACK_ON_BENEFIT = 0.78  # among the others, share with unemployment benefit
+# People kept from retiring by a later legal age: who works, who does not (population/retirement.py)
+HELD_BACK_CASE = "central"

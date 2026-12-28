@@ -31,8 +31,8 @@ CASES = (
     ("Productivity reaches pay slowly, half of it", {"PAY_AFTER_PRODUCTIVITY": _PAY_SLOW}, "pay"),
     ("Employers' contributions never reach pay", {"pass_through": lambda _: 0.0}, "pay"),
     ("Employers' contributions reach pay in full", {"pass_through": lambda _: 1.0}, "pay"),
-    ("45 % of those kept from retiring work", {"HELD_BACK_AT_WORK": 0.45}, "pay"),
-    ("80 % of those kept from retiring work", {"HELD_BACK_AT_WORK": 0.80}, "pay"),
+    ("Fewer of those kept from retiring work", {"HELD_BACK_CASE": "low"}, "pay"),
+    ("More of those kept from retiring work", {"HELD_BACK_CASE": "high"}, "pay"),
     ("No more capital income with growth", {"CAPITAL_PER_GDP": 0.0}, "pay"),
 )
 
@@ -54,7 +54,7 @@ def table(preset: str = "paquet_complet_2040", seed: int = 1) -> list[dict[str, 
         if indexation not in populations:
             populations.clear()  # one population in memory at a time
             populations[indexation] = Households(
-                build_years(YEARS, seed=seed, indexation=indexation, with_cases=False)[0]
+                build_years(YEARS, seed=seed, indexation=indexation, with_cases=False)
             )
         with _replaced(values):
             r = solve(request, populations[indexation])

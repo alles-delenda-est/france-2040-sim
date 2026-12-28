@@ -1,7 +1,6 @@
 """What a package of reforms changes for each household, in a given year.
 
-Jobs gained or lost and a later retirement fall on a few people, at random. Drawing them would make
-results by tenth jump. Here the law is applied to each household twice, with and without the event,
+Jobs gained or lost fall on a few people, at random. Drawing them would make results by tenth jump. Here the law is applied to each household twice, with and without the event,
 and the two are weighted by its chance: the expected value, without a draw.
 
 Everything is computed on the SAME households with and without reform. The records of later years
@@ -20,7 +19,7 @@ from france_2040.parameters import (
     VAT_HOUSEHOLD_SHARE,
     VAT_PUBLIC_BODIES_SHARE,
 )
-from france_2040.population.dynamics import held_back, retired_share
+from france_2040.population.retirement import UNCHANGED, WORK, legal_age_change
 from france_2040.tax_benefit.household_vat import indexation_rate
 from france_2040.tax_benefit.pension_cuts import pension_losses
 from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
@@ -29,10 +28,8 @@ from .cases import published_equinoxe_cut
 from .law import NO_REFORM_LAW, Outcome, Year
 from .parameters import (
     BENEFIT_OF_FORMER_PAY,
-    HELD_BACK_ON_BENEFIT,
     NEW_JOB_PAY_SMIC,
     PASS_THROUGH_FULL_FROM_SMIC,
-    PAY_BEFORE_RETIREMENT,
     SMIC_GROSS_YEAR_2025,
 )
 
@@ -54,6 +51,7 @@ class Package:
     equinoxe_md: float = 0.0  # pensions saved by the Équinoxe 2025 brackets
     equinoxe_progress: float = 0.0  # 0 to 1
     legal_age: float = REFERENCE_LEGAL_AGE
+    held_back_case: str = "central"  # how many people kept from retiring work
     contributions_cut_md: float = 0.0  # employers' contributions
     pay_rise_md: float = 0.0  # the part of that cut that reaches gross pay
 
@@ -70,9 +68,7 @@ class Effects:
     jobs_inactive: np.ndarray  # the same for people out of work without benefit
     one_job_less: Outcome
     jobs_at_risk: np.ndarray
-    later_at_work: Outcome
-    later_on_benefit: Outcome
-    held_back: np.ndarray  # chance that someone there is kept from retiring
+    later: Outcome  # with the new legal age
     pay_up: Outcome  # all pay raised by ``WAGE_STEP``
     capital: np.ndarray  # capital income and rents
     parts: dict[str, np.ndarray]  # change of income by cause; adds up to ``reform``
@@ -203,21 +199,9 @@ def compute_effects(year: Year, package: Package) -> Effects:
         mois_chomage=np.where(lose, 12.0, pop.mois_chomage),
     )
 
-    # A later legal age: the pension stops, the person works or lives on another benefit
-    kept, chance = _kept_from_retiring(year, adult, package.legal_age)
-    at_work = on_benefit = after
-    if kept.any():
-        gone = np.where(kept, 0.0, new_pension)
-        pay = np.maximum(pension / PAY_BEFORE_RETIREMENT, raised)
-        at_work = run(
-            pension_retraite=gone,
-            salaire_brut=np.where(kept, pay, raised),
-            mois_travailles=np.where(kept, 12.0, months),
-        )
-        other = HELD_BACK_ON_BENEFIT * BENEFIT_OF_FORMER_PAY * pay
-        on_benefit = run(
-            pension_retraite=gone, allocation_chomage_brute=np.where(kept, other, new_benefit)
-        )
+    later = after
+    if package.legal_age != REFERENCE_LEGAL_AGE:
+        later = run(**_with_legal_age(year, package, new_pension, raised, new_benefit))
 
     benefits = taxed.benefits - base.benefits + taxed.unemployment - base.unemployment
     parts = {
@@ -241,9 +225,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
         jobs_inactive=year.by_household(gain * ~unemployed * missing),
         one_job_less=less,
         jobs_at_risk=year.by_household(lose.astype(float)),
-        later_at_work=at_work,
-        later_on_benefit=on_benefit,
-        held_back=chance,
+        later=later,
         pay_up=run(salaire_brut=raised * (1.0 + WAGE_STEP)),
         capital=year.by_household(savings) + rents,
         parts=parts,
@@ -282,31 +264,53 @@ def _who_loses(year: Year, adult: np.ndarray) -> np.ndarray:
     return _one_per_household(year, works, pop.salaire_brut.astype(float))
 
 
-def _kept_from_retiring(
-    year: Year, adult: np.ndarray, legal_age: float
-) -> tuple[np.ndarray, np.ndarray]:
-    """People retired today whom a later legal age may keep from it, and the chance by household."""
-    pop = year.law.pop
-    share = np.zeros(adult.size)
-    if legal_age > REFERENCE_LEGAL_AGE:
-        share = held_back(pop.age, year.year, legal_age) / np.maximum(
-            retired_share(pop.age, year.year, REFERENCE_LEGAL_AGE), 1e-9
+def _with_legal_age(
+    year: Year, package: Package, pension: np.ndarray, pay: np.ndarray, benefit: np.ndarray
+) -> dict[str, np.ndarray]:
+    """The persons' inputs under the package's legal age (population/retirement.py): some retire later
+    and work, or live on a benefit until then; pensions follow the length of careers."""
+    pop, people = year.law.pop, year.people
+    change = legal_age_change(people, package.legal_age, case=package.held_back_case)
+    before = pop.pension_retraite.astype(float)
+    kept_of_pension = np.divide(pension, before, out=np.ones(before.size), where=before > 0.0)
+    out = {
+        "pension_retraite": pension.copy(),
+        "salaire_brut": pay.copy(),
+        "allocation_chomage_brute": benefit.copy(),
+        "mois_travailles": pop.mois_travailles.astype(float),
+        "is_retired": pop.is_retired.copy(),
+    }
+    known = pop.ind_to_hh < people.n  # typical households are left out
+    for side, role in (("a", "personne_de_reference"), ("b", "conjoint")):
+        i = np.flatnonzero(known & (pop.role_men == role))
+        h = pop.ind_to_hh[i]
+
+        def here(name: str, side=side, h=h) -> tuple[np.ndarray, np.ndarray]:
+            """Without and with the new age, in the file's amounts."""
+            return (
+                getattr(people, f"{name}_{side}")[h].astype(float),
+                getattr(change, f"{name}_{side}")[h].astype(float),
+            )
+
+        def scale(law: np.ndarray, name: str) -> float:
+            """From the file's amounts to those of the law."""
+            total = sum(float(getattr(people, f"{name}_{s}").sum()) for s in "ab")
+            adults = known & np.isin(pop.role_men, ("personne_de_reference", "conjoint"))
+            return float(law[adults].sum()) / total
+
+        status = getattr(change, f"status_{side}")[h]
+        moved = status != UNCHANGED
+        old, new = here("pension")
+        out["pension_retraite"][i] += (new - old) * scale(before, "pension") * kept_of_pension[i]
+        at_work = status == WORK
+        out["salaire_brut"][i[at_work]] = here("wage")[1][at_work] * scale(
+            pop.salaire_brut.astype(float), "wage"
         )
-    share = np.where(adult & pop.is_retired, np.clip(share, 0.0, 1.0), 0.0)
-    chosen = _one_per_household(year, share > 0.0, -share)
-    chance = year.by_household(chosen * share)
-    total = float(np.sum(year.weights * chance)) / 1e6
-    if total > 0.0:  # both partners may be concerned: the total stays that of the persons
-        chance = np.minimum(chance * kept_from_retiring_m(year, year.year, legal_age) / total, 1.0)
-    return chosen, chance
-
-
-def kept_from_retiring_m(people: Year, at: int, legal_age: float) -> float:
-    """Millions of people not yet retired in year ``at`` because of a later legal age, with the
-    population of another year close to it."""
-    pop = people.law.pop
-    if legal_age <= REFERENCE_LEGAL_AGE:
-        return 0.0
-    adult = np.isin(pop.role_men, ("personne_de_reference", "conjoint"))
-    share = adult * np.maximum(held_back(pop.age, at, legal_age), 0.0)
-    return float(np.sum(people.weights[pop.ind_to_hh] * share)) / 1e6
+        out["mois_travailles"][i[moved]] = 12.0
+        paid = here("jobless")[1] + getattr(change, f"other_benefit_{side}")[h]
+        out["allocation_chomage_brute"][i[moved]] = paid[moved] * scale(
+            pop.allocation_chomage_brute.astype(float), "jobless"
+        )
+        out["is_retired"][i] = getattr(change, f"retired_{side}")[h]
+    out["pension_retraite"] = np.maximum(out["pension_retraite"], 0.0)
+    return out

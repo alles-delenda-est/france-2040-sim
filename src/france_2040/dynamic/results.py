@@ -1,7 +1,6 @@
 """Tables of results: income by tenth, age and type of household, inequality, winners and losers.
 
-A household where a job may be gained or lost, or a retirement postponed, counts for several
-situations, each with its chance."""
+A household where a job may be gained or lost counts for several each with its chance."""
 
 from __future__ import annotations
 
@@ -40,15 +39,9 @@ def _gini(x: np.ndarray, w: np.ndarray) -> float:
 
 def situations(e: Effects, m: Mixed) -> list[tuple[np.ndarray, np.ndarray]]:
     """(chance, change of income against no reform) of each situation, by household."""
-    from .parameters import HELD_BACK_AT_WORK
-
     always = e.reform.income - e.base.income + m.d_pay + m.d_capital
-    events = [
-        (m.p_job, e.one_more_job),
-        (m.p_lose, e.one_job_less),
-        (e.held_back * HELD_BACK_AT_WORK, e.later_at_work),
-        (e.held_back * (1.0 - HELD_BACK_AT_WORK), e.later_on_benefit),
-    ]
+    moved = e.later.income != e.reform.income
+    events = [(m.p_job, e.one_more_job), (m.p_lose, e.one_job_less), (m.p_later * moved, e.later)]
     none = np.clip(1.0 - np.sum([p for p, _ in events], axis=0), 0.0, 1.0)
     return [(none, always)] + [(p, always + o.income - e.reform.income) for p, o in events]
 

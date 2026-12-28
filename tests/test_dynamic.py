@@ -33,8 +33,8 @@ def households():
     from france_2040.dynamic.law import build_years
     from france_2040.dynamic.link import Households
 
-    years, summary = build_years((2026, 2040))
-    return Households(years), summary
+    future = build_years((2026, 2040))
+    return Households(future), future.summary
 
 
 @pytest.fixture(scope="module")
@@ -84,16 +84,31 @@ def test_yield_follows_the_number_of_people_concerned(households, full):
 @_needs_later_years
 def test_events_have_the_announced_size(households, full):
     """Jobs handed out are the jobs of the accounts; people kept at work are those of the law."""
-    from france_2040.dynamic.effects import kept_from_retiring_m
 
     e, m, g = full.effects[2040], full.mixed[2040], full.growth[2040]
     w = e.year.weights
     given = float(np.sum(w * m.p_job * (e.jobs_unemployed + e.jobs_inactive))) / 1e6
     lost = float(np.sum(w * m.p_lose * e.jobs_at_risk)) / 1e6
     assert given - lost == pytest.approx(g.jobs_unemployed + g.jobs_inactive, rel=0.02)
-    kept = kept_from_retiring_m(e.year, 2040, full.request.levers["age_legal"])
-    assert 0.3 < kept < 1.0
-    assert float(np.sum(w * e.held_back)) / 1e6 == pytest.approx(kept, rel=0.03)
+
+
+@_needs_later_years
+def test_later_retirement_reaches_the_law(households, full):
+    """Pensions lost and work done under the law are those of population/retirement.py."""
+    from france_2040.population.retirement import legal_age_change
+
+    people = households[0].people[2040]
+    found = legal_age_change(people, full.request.levers["age_legal"]).summary(people)
+    e = full.effects[2040]
+    pensions = e.year.total(e.later.pensions - e.reform.pensions) / e.year.total(e.base.pensions)
+    assert pensions == pytest.approx(
+        found["pension_eur"] / (people.total(people.pension_a) + people.total(people.pension_b)),
+        rel=0.25,  # weights and the other pension measures differ
+    )
+    assert pensions < -0.01
+    assert e.year.total(e.later.taxes + e.later.employer) > e.year.total(
+        e.reform.taxes + e.reform.employer
+    )
 
 
 @_needs_later_years
