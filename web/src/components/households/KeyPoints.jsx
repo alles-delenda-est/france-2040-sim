@@ -21,6 +21,7 @@ export default function KeyPoints({ presetId, result, year, refStop, run }) {
   const top = result.by_tenth.find((r) => r.id === 'top_0_1')
   const debt = run.path.find((r) => r.year === year)?.debt_pct_gdp
   const { effort } = result
+  const today = run.households?.['2026']?.median_ref
   return (
     <div className="panel-card hh-part hh-key-points">
       <h3>À retenir, en {year}</h3>
@@ -41,6 +42,12 @@ export default function KeyPoints({ presetId, result, year, refStop, run }) {
             !hidden(top) &&
             ` Le ${groupLabel(top.id)} ${top.change_pct < 0 ? 'perd' : 'gagne'} ${fmt(Math.abs(top.change_pct))}\u00a0%.`}
         </li>
+        {isNumber(today) && year > 2026 && (
+          <li>
+            <strong>Par rapport à 2026,</strong> ce niveau de vie médian change de {pct(100 * (result.median / today - 1))} avec
+            ce paquet, et de {pct(100 * (result.median_ref / today - 1))} sans réforme, inflation déduite.
+          </li>
+        )}
         <li>
           <strong>Pauvreté, taux officiel :</strong> {fmt(result.poverty_ref_pct)}&nbsp;% sans réforme,{' '}
           {fmt(result.poverty_pct)}&nbsp;% avec ; le seuil bouge avec le niveau de vie médian.
