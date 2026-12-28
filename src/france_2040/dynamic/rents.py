@@ -46,7 +46,7 @@ def private_rent_change(intensity: float, year: int, band: str, very_pessimistic
         return 0.0
     homes = HOMES_2025_M + HOMES_MORE_PER_YEAR_M * (year - 2025)
     fall = RENT_FALL_PER_PCT_OF_HOMES[size_index(GAIN_SIZE[band])]
-    return -fall * extra_homes_m(intensity, year) / homes
+    return max(-fall * extra_homes_m(intensity, year) / homes, -1.0)
 
 
 def rents_paid(income: np.ndarray, private: np.ndarray, social: np.ndarray, scales) -> np.ndarray:

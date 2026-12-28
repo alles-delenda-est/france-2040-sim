@@ -159,7 +159,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
         rent = rent - saved
         received = pop.revenus_fonciers_bruts.astype(float)
         total = float(np.sum(received * year.weights[pop.ff_to_hh])) / 1e9
-        kept = max(1.0 - RENTS_TO_PEOPLE * year.total(saved) / total, 0.0)
+        kept = max(1.0 - RENTS_TO_PEOPLE * year.total(saved) / max(total, 1e-9), 0.0)
         landlords = {"revenus_fonciers_bruts": received * kept}
         after_rents = year.run(reform, allocation_chomage_brute=new_benefit, **landlords)
     cut_pensions = year.run(
