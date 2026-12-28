@@ -1,0 +1,394 @@
+{
+ "known_in_2015": {
+  "people": {
+   "model": 67431000.0,
+   "error": 748830.0,
+   "spread_of_one_draw": 78329.0,
+   "against_no_change": "better",
+   "against_trend": "worse"
+  },
+  "households": {
+   "model": 31507000.0,
+   "error": 232010.0,
+   "spread_of_one_draw": 107510.0,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "people_per_household": {
+   "model": 2.1418,
+   "error": 0.0096996,
+   "spread_of_one_draw": 0.006939,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "under_20": {
+   "model": 24.211,
+   "error": 0.84527,
+   "spread_of_one_draw": 0.25026,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "aged_65": {
+   "model": 21.402,
+   "error": 0.67002,
+   "spread_of_one_draw": 0.095886,
+   "against_no_change": "better",
+   "against_trend": "worse"
+  },
+  "aged_75": {
+   "model": 10.179,
+   "error": 0.67908,
+   "spread_of_one_draw": 0.11975,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "aged_80": {
+   "model": 6.1035,
+   "error": 0.6662,
+   "spread_of_one_draw": 0.1064,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "alone": {
+   "model": 12331000.0,
+   "error": 106120.0,
+   "spread_of_one_draw": 159620.0,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "alone_under_40": {
+   "model": 3468800.0,
+   "error": 125770.0,
+   "spread_of_one_draw": 102600.0,
+   "against_no_change": "better"
+  },
+  "alone_40_64": {
+   "model": 3479400.0,
+   "error": -638920.0,
+   "spread_of_one_draw": 125950.0,
+   "against_no_change": "worse"
+  },
+  "alone_65_79": {
+   "model": 3187500.0,
+   "error": 171580.0,
+   "spread_of_one_draw": 148050.0,
+   "against_no_change": "better"
+  },
+  "alone_80": {
+   "model": 2201700.0,
+   "error": 454090.0,
+   "spread_of_one_draw": 101290.0,
+   "against_no_change": "worse"
+  },
+  "couples_no_child": {
+   "model": 8623000.0,
+   "error": 577710.0,
+   "spread_of_one_draw": 105800.0,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "couples_child": {
+   "model": 7532100.0,
+   "error": 163780.0,
+   "spread_of_one_draw": 76639.0,
+   "against_no_change": "better",
+   "against_trend": "same"
+  },
+  "single_parents": {
+   "model": 2961200.0,
+   "error": -305370.0,
+   "spread_of_one_draw": 92964.0,
+   "against_no_change": "better",
+   "against_trend": "worse"
+  },
+  "sharers": {
+   "model": 216990.0,
+   "error": -318040.0,
+   "spread_of_one_draw": 18463.0,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "at_parents_20_24": {
+   "model": 38.542,
+   "error": -11.034,
+   "spread_of_one_draw": 1.3483,
+   "against_no_change": "worse"
+  },
+  "at_parents_25_34": {
+   "model": 8.7112,
+   "error": -4.8902,
+   "spread_of_one_draw": 0.53332,
+   "against_no_change": "worse"
+  },
+  "in_work": {
+   "model": 26942000.0,
+   "error": -1930000.0,
+   "spread_of_one_draw": 217100.0,
+   "against_no_change": "better",
+   "against_trend": "same"
+  },
+  "job_25_49": {
+   "model": 80.284,
+   "error": -2.1159,
+   "spread_of_one_draw": 0.36074,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "job_50_64": {
+   "model": 64.705,
+   "error": -2.0951,
+   "spread_of_one_draw": 0.89119,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "job_60_64": {
+   "model": 41.365,
+   "error": 2.4647,
+   "spread_of_one_draw": 1.8369,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "pensioners": {
+   "model": 16589000.0,
+   "error": 753790.0,
+   "spread_of_one_draw": 85384.0,
+   "against_no_change": "better",
+   "against_trend": "worse"
+  },
+  "owners": {
+   "model": 56.35,
+   "error": -1.1497,
+   "spread_of_one_draw": 0.43915,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "median_pay": {
+   "model": 22964.0,
+   "error": 693.8,
+   "spread_of_one_draw": 139.62,
+   "against_no_change": "same"
+  },
+  "pay_d9_d5": {
+   "model": 2.0244,
+   "error": 0.022124,
+   "spread_of_one_draw": 0.015884,
+   "against_no_change": "same"
+  },
+  "pay_d5_d1": {
+   "model": 7.6632,
+   "error": 1.2453,
+   "spread_of_one_draw": 0.26927,
+   "against_no_change": "worse"
+  },
+  "top_10": {
+   "model": 29.495,
+   "error": -2.0445,
+   "spread_of_one_draw": 0.18495,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "top_1": {
+   "model": 8.674,
+   "error": -1.5388,
+   "spread_of_one_draw": 0.11445,
+   "against_no_change": "same",
+   "against_trend": "worse"
+  }
+ },
+ "observed_flows": {
+  "people": {
+   "model": 67461000.0,
+   "error": 779040.0,
+   "spread_of_one_draw": 50446.0,
+   "against_no_change": "better",
+   "against_trend": "worse"
+  },
+  "households": {
+   "model": 31636000.0,
+   "error": 361380.0,
+   "spread_of_one_draw": 97800.0,
+   "against_no_change": "better",
+   "against_trend": "same"
+  },
+  "people_per_household": {
+   "model": 2.1342,
+   "error": 0.0020374,
+   "spread_of_one_draw": 0.005483,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "under_20": {
+   "model": 23.911,
+   "error": 0.54514,
+   "spread_of_one_draw": 0.24594,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "aged_65": {
+   "model": 21.166,
+   "error": 0.43377,
+   "spread_of_one_draw": 0.24238,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "aged_75": {
+   "model": 10.062,
+   "error": 0.56223,
+   "spread_of_one_draw": 0.12896,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "aged_80": {
+   "model": 6.0518,
+   "error": 0.61447,
+   "spread_of_one_draw": 0.11886,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "alone": {
+   "model": 12390000.0,
+   "error": 165120.0,
+   "spread_of_one_draw": 143800.0,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "alone_under_40": {
+   "model": 3628500.0,
+   "error": 285460.0,
+   "spread_of_one_draw": 101330.0,
+   "against_no_change": "better"
+  },
+  "alone_40_64": {
+   "model": 3465000.0,
+   "error": -653380.0,
+   "spread_of_one_draw": 132980.0,
+   "against_no_change": "worse"
+  },
+  "alone_65_79": {
+   "model": 3159200.0,
+   "error": 143250.0,
+   "spread_of_one_draw": 80439.0,
+   "against_no_change": "better"
+  },
+  "alone_80": {
+   "model": 2143500.0,
+   "error": 395880.0,
+   "spread_of_one_draw": 70147.0,
+   "against_no_change": "worse"
+  },
+  "couples_no_child": {
+   "model": 8764500.0,
+   "error": 719230.0,
+   "spread_of_one_draw": 137260.0,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "couples_child": {
+   "model": 7484400.0,
+   "error": 116040.0,
+   "spread_of_one_draw": 75896.0,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "single_parents": {
+   "model": 2937400.0,
+   "error": -329190.0,
+   "spread_of_one_draw": 76866.0,
+   "against_no_change": "better",
+   "against_trend": "worse"
+  },
+  "sharers": {
+   "model": 217470.0,
+   "error": -317560.0,
+   "spread_of_one_draw": 25619.0,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "at_parents_20_24": {
+   "model": 39.002,
+   "error": -10.574,
+   "spread_of_one_draw": 1.3881,
+   "against_no_change": "worse"
+  },
+  "at_parents_25_34": {
+   "model": 8.2475,
+   "error": -5.3538,
+   "spread_of_one_draw": 0.72239,
+   "against_no_change": "worse"
+  },
+  "in_work": {
+   "model": 27242000.0,
+   "error": -1629600.0,
+   "spread_of_one_draw": 222210.0,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "job_25_49": {
+   "model": 80.096,
+   "error": -2.3043,
+   "spread_of_one_draw": 0.34838,
+   "against_no_change": "same",
+   "against_trend": "better"
+  },
+  "job_50_64": {
+   "model": 64.906,
+   "error": -1.894,
+   "spread_of_one_draw": 0.85182,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "job_60_64": {
+   "model": 41.448,
+   "error": 2.5479,
+   "spread_of_one_draw": 2.5311,
+   "against_no_change": "better",
+   "against_trend": "better"
+  },
+  "pensioners": {
+   "model": 16398000.0,
+   "error": 563160.0,
+   "spread_of_one_draw": 126980.0,
+   "against_no_change": "better",
+   "against_trend": "worse"
+  },
+  "owners": {
+   "model": 56.112,
+   "error": -1.3882,
+   "spread_of_one_draw": 0.46847,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "median_pay": {
+   "model": 22962.0,
+   "error": 691.82,
+   "spread_of_one_draw": 96.376,
+   "against_no_change": "same"
+  },
+  "pay_d9_d5": {
+   "model": 2.0158,
+   "error": 0.013529,
+   "spread_of_one_draw": 0.011728,
+   "against_no_change": "same"
+  },
+  "pay_d5_d1": {
+   "model": 7.705,
+   "error": 1.2871,
+   "spread_of_one_draw": 0.33423,
+   "against_no_change": "worse"
+  },
+  "top_10": {
+   "model": 29.477,
+   "error": -2.0618,
+   "spread_of_one_draw": 0.19095,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  },
+  "top_1": {
+   "model": 8.6623,
+   "error": -1.5505,
+   "spread_of_one_draw": 0.11412,
+   "against_no_change": "worse",
+   "against_trend": "worse"
+  }
+ }
+}
