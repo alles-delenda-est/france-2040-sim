@@ -183,8 +183,10 @@ def test_estates_reach_their_heirs_whole(pop):
 def test_wealth_follows_generations_as_in_insee_surveys(pop, run):
     """1998-2021: those in their thirties gain on the others, those over 50 lose ground slowly."""
     growth = savings.cohort_growth(pop, run[1][LATER])
-    # One draw: each figure is known to about 0.01 a year
-    assert growth == pytest.approx(savings.COHORT_GROWTH, abs=0.02)
+    # Six draws: the first figure (the under 35) moves by 0.007 from one to the next, the others by 0.003.
+    # The draw of this test is not the same on every machine
+    gap = np.abs(growth - savings.COHORT_GROWTH)
+    assert gap[0] < 0.03 and gap[1:].max() < 0.02, gap
 
 
 def test_capital_income_does_not_grow_old_with_the_rich_of_2026(pop, run):
