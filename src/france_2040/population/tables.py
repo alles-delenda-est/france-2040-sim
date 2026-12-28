@@ -69,6 +69,30 @@ def children_at_home_2026() -> np.ndarray:
     return n * [now[a : b + 1].sum() / then[a : b + 1].sum() for a, b in CHILD_AGES]
 
 
+# First age of the groups of ``people_by_place_2026``; Insee's first group starts at 15
+PLACE_AGES = np.array([18, *range(20, 85, 5)])
+
+
+def people_by_place_2026() -> dict[str, np.ndarray]:
+    """People of 15 and over in ordinary households, by place (child, in a couple, single parent, living
+    with others, alone) and age: 2023 census (Insee, MEN7), brought to the 2026 population."""
+    then, now = insee_population(2023), insee_population(2026)
+    first = [15, *PLACE_AGES[1:]]
+    growth = np.add.reduceat(now, first) / np.add.reduceat(then, first)
+    out = {k: np.asarray(v) * growth for k, v in INSEE["people_2023_by_place"].items()}
+    # Children at home of 18 and 19: those of 18 to 24 less those of 20 to 24
+    children = children_at_home_2026()
+    out["child"][0] = children[3] - out["child"][1]
+    out["child"][2:5] *= children[4] / out["child"][2:5].sum()
+    out["child"][5:] *= children[5] / out["child"][5:].sum()
+    return out
+
+
+# In a couple, share of adults of 85 and over in ordinary households, 2018, and change a year in Insee's
+# central projection (Insee Focus n° 317, January 2024, figure 5): 32.1 %, then 0.23 point a year
+COUPLES_FROM_85 = 0.321 + 8 * 0.0023
+
+
 TABLES: dict[str, Table] = {
     "couples_with_children_by_age": _t(
         [0.20, 0.25, 0.69, 0.84, 0.40, 0.08, 0.05],
@@ -76,13 +100,9 @@ TABLES: dict[str, Table] = {
         "part des couples ayant un enfant au foyer selon l'âge ; le total (Insee, FAM1 2023) et "
         "l'âge des enfants (Insee, 2381504) sont respectés",
     ),
-    # Who does not live in a household we describe (care homes, student residences, relatives
-    # living with a family), relative weight by age: 18, 25, 40, 65, 80, 85, 90 and over
-    "outside_by_age": _t(
-        [2.0, 1.0, 0.7, 0.8, 2.0, 4.0, 9.0],
-        "provisional",
-        "profil estimé ; son niveau est déduit des totaux de l'Insee (environ 4 % des personnes)",
-    ),
+    # People of 80, 85, 90 and over living elsewhere (care homes above all), relative weight; the level is Insee's
+    # population less the people at home in the census
+    "elsewhere_from_80": _t([2.0, 4.0, 9.0], "provisional", "profil estimé ; niveau : Insee"),
     # Home ownership (%) by age: under 25, 25-29, 30-39, 40-49, 50-59, 60-69, 70-79, 80+
     "owners_pct": _t(
         [7.1, 23.1, 45.2, 57.1, 64.2, 69.0, 74.9, 74.9], "sourced", "Insee, 2020 (8242367)"
