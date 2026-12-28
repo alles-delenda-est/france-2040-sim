@@ -152,6 +152,7 @@ Four reviewers who had not written the code tried to break it. What changed:
 
 - The law is that of 2025, with the cap above. Behaviour such as claiming benefits stays as it is.
 - Migration, births, couples and housing do not react to reforms. New housing lowers rents in the accounts only.
+- The Chile variant gives households the same results as the full package: what is saved on individual accounts is not counted as income.
 - New jobs go to people who could take one, with the same chance for all inside a group. Skills, region and health are not used.
 - People kept at work by a later legal age gain income. The free time they lose is not counted.
 - The top 0.1 % are rebuilt from published totals of income and wealth (`HOUSEHOLD_POPULATION.md`).
