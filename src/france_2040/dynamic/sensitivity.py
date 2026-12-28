@@ -30,6 +30,11 @@ CASES = (
     ("Productivity reaches pay fast and in full", {"PAY_AFTER_PRODUCTIVITY": _PAY_FAST}, "pay"),
     ("Productivity reaches pay slowly, half of it", {"PAY_AFTER_PRODUCTIVITY": _PAY_SLOW}, "pay"),
     ("Employers' contributions never reach pay", {"pass_through": lambda _: 0.0}, "pay"),
+    (
+        "No tax comes back from the cut in contributions",
+        {"pass_through": lambda _: 0.0, "PROFIT_TAX_RATE": 0.0},
+        "pay",
+    ),
     ("Employers' contributions reach pay in full", {"pass_through": lambda _: 1.0}, "pay"),
     ("Fewer of those kept from retiring work", {"HELD_BACK_CASE": "low"}, "pay"),
     ("More of those kept from retiring work", {"HELD_BACK_CASE": "high"}, "pay"),
