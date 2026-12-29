@@ -1,7 +1,7 @@
 # Home loans and purchase prices
 
-**Status (29 December 2026).** First version: who repays, how much, and what cheaper homes change for those who buy later. Code:
-`src/france_2040/population/loans.py`, `dynamic/rents.py`, `dynamic/law.py`. Tests: `tests/test_home_loans.py`. Asked for by Patrick.
+**Status (29 December 2026).** Who repays, how much, and what more homes, land taxes and interest rates change for those who buy later. Code:
+`src/france_2040/population/loans.py`, `dynamic/home_prices.py`, `dynamic/law.py`. Tests: `tests/test_home_loans.py`. Asked for by Patrick.
 
 ## Why
 
@@ -48,27 +48,66 @@ fall, because buyers put in the same amount of their own money: a price 1 % lowe
 | Median living standard after housing: those who bought since 2027 | +1.0 % | +1.3 % |
 | the same, tenants | +0.7 % | +1.5 % |
 
-In the published packages (four draws, central band, against no reform, after rent or loan payment):
-
-| | Median | Those who bought since 2027 | Under 40 better off by more than 1 % |
-|---|---|---|---|
-| Supply shock and State reform, 2040 | −0.8 % | 0.0 % | 50 % (42 % when loans were left out) |
-| the same, 2050 | +0.1 % | +0.4 % | 59 % |
-| Full package, 2040 | −5.6 % | −4.7 % | 7 % |
-| the same, 2050 | −4.4 % | −4.0 % | 9 % |
-
-Part of the rise among the under-40s is arithmetic: the same gain is a larger share of what is left once the loan is paid.
-
 **The value of homes falls by far more than buyers save in a year.** It is a loss only for those who sell without buying again, and for heirs. It is shown apart, not in living standards.
 In the very pessimistic case, prices do not fall.
 
+## What a land tax changes
+
+Asked for by Patrick on 29 December. A tax on land lasts for ever, so a buyer takes it off the price. Before this, later buyers paid the tax here without the
+cheaper home, and the reform looked too costly for the young.
+
+| | Central | Range | Source |
+|---|---|---|---|
+| Part of a lasting tax that shows in the price | 80 % | 60 to 100 % | Budget simulator, decision D12: Palmon and Smith (1998) find 62 %, a Danish study all of it |
+| Real discount rate | 3.5 % | 3 to 4 % | The same |
+| Part of land in the value of homes | 45 % | 43 to 60 % | Insee, wealth of households at the end of 2025 |
+
+Two taxes count, in full from 2027 because buyers know of them:
+
+- **The swap at equal yield.** Owners stop paying property tax and transfer duties, and pay the land tax instead. For someone whose only property is their home, the household file gives how much more or less a year.
+- **The extra land tax** that finances cuts in contributions, on land alone.
+
+| Fall in the price of homes because of land taxes | |
+|---|---|
+| Supply shock and State reform | −6.9 % |
+| Full package | −9.2 % |
+
+- **This is not a gain for society.** The buyer pays less now and the tax later; today's owners bear the fall. Because a loan is repaid in about 20 years and the
+  tax goes on, results after housing flatter the first years.
+- The accounts use another share: all of the tax shows in the price of land (100 %), which lowers the base of the tax. That is the cautious choice for receipts, as 80 % is here for buyers. One value for both would be better.
+- Rents do not move with the land tax here.
+
+## Option: loans that follow the rate of the State
+
+Off by default, asked for by Patrick. New loans cost 3.32 % in 2026 (Banque de France, September). In the option this rate moves as much as the one at which the State borrows, with and without reform.
+
+| Yearly payment for the same loan, against 2026 | 2030 | 2035 | 2040 | 2045 |
+|---|---|---|---|---|
+| Without reform | +2 % | +7 % | +15 % | +27 % |
+| Supply shock and State reform | +1 % | +3 % | +7 % | +13 % |
+| Full package | 0 % | 0 % | 0 % | 0 % |
+
+**An upper bound.** Prices do not react here, though dearer loans would lower them: we found no solid figure for France. Fewer people could borrow, since payments
+may not go over 35 % of income: not counted either. The option stops the year before the debt is restructured without reform (2049), when the rate loses its meaning.
+
+## Results
+
+Four draws, central band, against no reform, after rent or loan payment. In brackets: with loans that follow the rate of the State.
+
+| | Price of homes | Median | Those who bought since 2027 | Under 40 better off by more than 1 % |
+|---|---|---|---|---|
+| Supply shock and State reform, 2040 | −9.5 % | −0.1 % (+0.3) | +1.8 % (+3.0) | 58 % (60) |
+| the same, 2045 | −10.6 % | +0.5 % (+1.1) | +1.6 % (+4.3) | 64 % (67) |
+| Full package, 2040 | −12.5 % | −4.9 % (−4.4) | −2.3 % (−0.5) | 11 % (18) |
+| the same, 2045 | −14.0 % | −3.8 % (−2.8) | −2.4 % (+1.7) | 15 % (27) |
+
+- With building alone counted, 50 and 7 % of people under 40 were better off in 2040; with rents alone, 42 and 7 %. Part of the rise from rents to loans is
+  arithmetic: the same gain is a larger share of what is left once the loan is paid.
+- **The other side:** homes owned by households lose 632 Md€ of value in 2040 with the first package, 838 with the second. Later buyers save 7 and 9 Md€ a year.
+
 ## Not counted
 
-- **Interest rates.** Without reform, the State borrows at a rising rate (4 % in 2026, about 7 % in 2045 here). Home loans usually follow. A loan at 6.3 % instead of 3.3 % costs 33 % more a year over
-  22 years and 8 months, for the same price; but prices would then fall, by an amount we have not established. This could matter more than building.
-- **The land value tax.** It lowers the price of land, so later buyers pay less for the home and more tax. Here they pay the tax without the lower price: the
-  reform looks too costly for the young.
-- Transfer duties, which some packages abolish: about 6 % of the price (not checked), paid in cash by buyers.
+- Transfer duties, which some packages abolish, are spread over all owners and all years, instead of falling on buyers in cash on the day.
 - Owners who move and borrow again; loans on second homes and homes let; insurance that repays the loan at death.
 - That cheaper homes let more people buy: the number of buyers does not change.
 - Where homes are built: one fall for the whole country.

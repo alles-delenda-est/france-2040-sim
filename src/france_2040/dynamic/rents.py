@@ -49,11 +49,6 @@ def private_rent_change(intensity: float, year: int, band: str, very_pessimistic
     return max(-fall * extra_homes_m(intensity, year) / homes, -1.0)
 
 
-def home_price_change(intensity: float, year: int, band: str, very_pessimistic: bool) -> float:
-    """Change of the price of homes: the same as private rents. The French evidence (Friggit) is on prices."""
-    return private_rent_change(intensity, year, band, very_pessimistic)
-
-
 def rents_paid(income: np.ndarray, private: np.ndarray, social: np.ndarray, scales) -> np.ndarray:
     """Yearly rent of each household, 0 for owners. ``scales``: from ``rent_scales``. In later years the
     same rule applies to amounts net of the growth of pay, so rents keep their share of income."""

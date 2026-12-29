@@ -186,7 +186,7 @@ def package_result(r: LinkResult, people) -> dict[str, object]:
         "path_without_households": _accounts_path(r.without_households, r.reference),
         "restructuring_year": stop.year if stop else None,
         "households": {
-            str(y): income_table(r.effects[y], r.mixed[y]) | {"effort": _effort(r, y)}
+            str(y): income_table(r.effects[y], r.mixed[y], r.loan_rates) | {"effort": _effort(r, y)}
             for y in r.effects
         },
         "receipts_from_households": {
@@ -249,6 +249,7 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
 
 _WHOLE = ("n", "income", "income_ref", "median", "median_ref", "year")
 _WHOLE += ("mean_change_household_eur", "median_tenants", "median_tenants_ref")
+_WHOLE += ("median_buyers", "median_buyers_ref", "property_value_change_md")
 
 
 def _average(parts: list, name: str = ""):

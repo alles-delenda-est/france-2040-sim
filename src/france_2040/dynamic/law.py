@@ -176,10 +176,14 @@ class Year:
     def repayment_at_prices(self, changes: Mapping[int, float]) -> np.ndarray:
         """The same if homes had cost less or more in some years: ``changes``, as shares, by year of
         purchase. The payment is fixed on the day of purchase, so owners who bought before pay the same."""
-        at_purchase = np.zeros(self.n)
-        bought = self.people.bought
-        at_purchase[: self.people.n] = [changes.get(int(y), 0.0) for y in bought]
-        return self.repayment * np.maximum(1.0 + at_purchase / BORROWED_PART, 0.0)
+        change = self.by_purchase(changes, 0.0)
+        return self.repayment * np.maximum(1.0 + change / BORROWED_PART, 0.0)
+
+    def by_purchase(self, values: Mapping[int, float], otherwise: float) -> np.ndarray:
+        """The value of the year in which each household bought its home."""
+        out = np.full(self.n, otherwise)
+        out[: self.people.n] = [values.get(int(y), otherwise) for y in self.people.bought]
+        return out
 
     @cached_property
     def rank(self) -> np.ndarray:

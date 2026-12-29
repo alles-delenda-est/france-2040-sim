@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from france_2040.dynamic import rents as R
+from france_2040.dynamic import home_prices as P
 from france_2040.population import build_population, simulate
 from france_2040.population import loans as K
 from france_2040.population.households import NONE
@@ -110,7 +110,7 @@ def test_cheaper_homes_help_only_those_who_buy_later(building):
     earlier = repays & (people.bought < 2029)
     np.testing.assert_array_equal(now[earlier], paid[earlier])
     last = repays & (people.bought == 2040)
-    fall = R.home_price_change(1.0, 2040, "central", False)
+    fall = P.building_change(1.0, 2040, "central", False)
     assert now[last] / paid[last] == pytest.approx(1.0 + fall / K.BORROWED_PART)
     from france_2040.dynamic.results import after_rent
 
@@ -118,3 +118,59 @@ def test_cheaper_homes_help_only_those_who_buy_later(building):
     assert after["saved_by_buyers_md"] > 0.0
     assert after["home_price_change_pct"] == pytest.approx(100 * fall, abs=0.05)
     assert after["property_value_change_md"] < 0
+
+
+def test_a_land_tax_lowers_prices():
+    # Nothing changes without a tax, and a home that pays less is worth more
+    assert P.land_tax_change(0.0, 0.0) == 0.0
+    assert P.land_tax_change(-0.001, 0.0) > 0.0
+    # 0.1 % of the value a year for ever, discounted at 3.5 %, of which 80 % shows in the price
+    assert P.land_tax_change(0.001, 0.0) == pytest.approx(-0.8 * 0.001 / 0.035)
+    # A tax on land alone moves the price by the part of land in it
+    extra = P.land_tax_change(0.0, 26.6)
+    assert -0.08 < extra < -0.05
+    assert P.land_tax_change(0.0, 50.0) < extra
+
+
+def test_the_land_tax_of_the_full_package_reaches_later_buyers():
+    pytest.importorskip("policyengine_fr.population")
+    from france_2040.dynamic.law import build_years
+    from france_2040.dynamic.link import Households, solve
+    from france_2040.dynamic.results import after_rent
+    from france_2040.presets import PRESETS
+
+    package = next(p for p in PRESETS if p.id == "paquet_complet_2040")
+    households = Households(build_years((2026, 2040)))
+    r = solve(SimulationRequest(package.levers, package.financement, ai_enabled=False), households)
+    swap = households.land_tax_swap(package.levers["lvt_scenario"])
+    assert 0.0005 < swap < 0.002  # S3 with the wealth tax: homes pay a little more than today
+    e, m = r.effects[2040], r.mixed[2040]
+    land = P.land_tax_change(swap, r.scenario.financing["lvt_incremental"])
+    homes = P.building_change(package.levers["logement_offre_plu"], 2040, "central", False)
+    assert e.land_tax_in_prices == land < 0.0
+    assert e.home_price_change == pytest.approx((1 + land) * (1 + homes) - 1)
+    people = e.year.people
+    paid, now = e.year.repayment[: people.n], e.repayment[: people.n]
+    before = (paid > 0) & (people.bought < 2027)
+    np.testing.assert_array_equal(now[before], paid[before])
+    assert np.all(
+        now[(paid > 0) & (people.bought >= 2027)] < paid[(paid > 0) & (people.bought >= 2027)]
+    )
+    # Nothing in the first year
+    assert r.effects[2026].home_price_change == r.effects[2026].land_tax_in_prices == 0.0
+
+    # Option: loans follow the rate of the State. It rises without reform, hardly with this package
+    without, with_package = r.loan_rates
+    assert without[2026] == with_package[2026] == 1.0
+    assert 1.05 < without[2040] < 1.3 and with_package[2040] < without[2040]
+    usual, follow = after_rent(e, m), after_rent(e, m, r.loan_rates)
+    assert follow["saved_by_buyers_md"] > usual["saved_by_buyers_md"]
+    assert follow["median_buyers_ref"] < usual["median_buyers_ref"]
+    assert follow["median_tenants"] == usual["median_tenants"]
+
+
+def test_payments_at_other_rates():
+    # 191,000 euros at 3.32 % over 22 years and 8 months: about 1,010 euros a month
+    assert 191_000 * P.yearly_payment(P.LOAN_RATE) / 12 == pytest.approx(1_010, abs=15)
+    assert P.yearly_payment(0.0) == pytest.approx(1 / P.LOAN_YEARS)
+    assert P.yearly_payment(0.063) / P.yearly_payment(0.033) == pytest.approx(1.33, abs=0.01)

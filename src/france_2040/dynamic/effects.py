@@ -60,6 +60,7 @@ class Package:
     young_jobs: bool = False  # measures for the work of the under-25s
     private_rent_change: float = 0.0  # share, negative when more homes are built
     home_prices: Mapping[int, float] = field(default_factory=dict)  # the same for prices, each year
+    land_tax_in_prices: float = 0.0  # the part of it due to land taxes
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,7 @@ class Effects:
     rent: np.ndarray  # rent paid with the reform
     repayment: np.ndarray  # payments on home loans with the reform
     home_price_change: float  # share, in the year itself
+    land_tax_in_prices: float  # part of it due to land taxes
     landlords_receipts: float  # tax on rents that landlords no longer receive (negative), billions
 
     @property
@@ -281,6 +283,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
         rent=rent,
         repayment=year.repayment_at_prices(package.home_prices),
         home_price_change=package.home_prices.get(year.year, 0.0),
+        land_tax_in_prices=package.land_tax_in_prices,
         landlords_receipts=year.total(after_rents.receipts - taxed.receipts),
     )
 

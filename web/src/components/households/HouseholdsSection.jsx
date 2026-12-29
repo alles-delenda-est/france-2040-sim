@@ -117,7 +117,14 @@ function Results({ data, atlas, presetId, onPreset, band, onBand, ai, fixedAge, 
         ) : (
           noResult
         )}
-        {result && <AfterRent result={result} today={run.households?.['2026']} year={year} />}
+        {result && (
+          <AfterRent
+            result={result}
+            today={run.households?.['2026']}
+            year={year}
+            lastSoundYear={refStop ? refStop - 1 : null}
+          />
+        )}
       </Part>
 
       <Part id="hh-cases" title="2. Et quelqu'un comme moi ?">

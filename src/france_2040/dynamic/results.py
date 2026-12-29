@@ -51,14 +51,23 @@ def situations(e: Effects, m: Mixed) -> list[tuple[np.ndarray, np.ndarray]]:
     return [(none, always)] + [(p, always + o.income - e.reform.income) for p, o in events]
 
 
-def after_rent(e: Effects, m: Mixed) -> dict:
+LoanRates = tuple[dict[int, float], dict[int, float]]
+
+
+def after_rent(e: Effects, m: Mixed, rates: LoanRates | None = None) -> dict:
     """Living standard once rent, or the payment on the home loan, is paid, in 2026 euros, by person. Students
     living alone are left out, as in the median before rent. Part of a loan payment is saving: owners are
-    richer in the end, which this does not show."""
+    richer in the end, which this does not show. ``rates``: option in which the rates of home loans follow
+    those of the State (``home_prices.payment_factors``); without it, they stay those of 2026."""
     y, pop, home = e.year, e.year.law.pop, e.year.law.pop.ind_to_hh
     counted = (y.weights >= 1.0) & ~y.student
-    before = (e.base.income - y.rent - y.repayment) / y.uc
-    saved = y.rent - e.rent + y.repayment - e.repayment
+    paid_before, paid_now = y.repayment, e.repayment
+    if rates is not None:
+        paid_before, paid_now = (
+            x * y.by_purchase(f, 1.0) for x, f in zip((paid_before, paid_now), rates, strict=True)
+        )
+    before = (e.base.income - y.rent - paid_before) / y.uc
+    saved = y.rent - e.rent + paid_before - paid_now
     cases = [(p, before + (d + saved) / y.uc) for p, d in situations(e, m)]
 
     def median(rows: list[tuple[np.ndarray, np.ndarray]], who: np.ndarray) -> float:
@@ -93,14 +102,15 @@ def after_rent(e: Effects, m: Mixed) -> dict:
         "median_buyers_ref": median(one, counted & buyers) if buyers.any() else None,
         "median_buyers": median(cases, counted & buyers) if buyers.any() else None,
         "home_price_change_pct": round(100.0 * e.home_price_change, 1),
-        "saved_by_buyers_md": round(y.total(y.repayment - e.repayment) * y.euros, 2),
+        "home_price_land_tax_pct": round(100.0 * e.land_tax_in_prices, 1),
+        "saved_by_buyers_md": round(y.total(paid_before - paid_now) * y.euros, 2),
         "property_value_change_md": round(e.home_price_change * property_owned),
         "private_rent_change_pct": round(100.0 * float(e.rent[private].sum() / paid - 1.0), 1),
         "saved_by_tenants_md": round(y.total(y.rent - e.rent) * y.euros, 1),
     }
 
 
-def income_table(e: Effects, m: Mixed) -> dict:
+def income_table(e: Effects, m: Mixed, rates: LoanRates | None = None) -> dict:
     """One year of one package, in 2026 euros."""
     y = e.year
     pop = y.law.pop
@@ -175,6 +185,7 @@ def income_table(e: Effects, m: Mixed) -> dict:
 
     return {
         "after_rent": after_rent(e, m),
+        **({"after_rent_if_rates_follow": after_rent(e, m, rates)} if rates else {}),
         "by_tenth": by_tenth,
         "by_age": by_age,
         "by_type": by_type,

@@ -54,6 +54,13 @@ from .effects import (
     tax_reform,
     vat_per_point,
 )
+from .home_prices import (
+    LAND_IN_HOMES,
+    TAX_IN_PRICES_FROM,
+    building_change,
+    land_tax_change,
+    payment_factors,
+)
 from .law import Future, Outcome, Year
 from .parameters import (
     CAPITAL_PER_GDP,
@@ -67,7 +74,7 @@ from .parameters import (
     PAY_OF_EMPLOYEES_MD,
     PROFIT_TAX_RATE,
 )
-from .rents import home_price_change, private_rent_change
+from .rents import private_rent_change
 
 YEARS = tuple(range(START_YEAR, END_YEAR + 1))
 # Years for which the law is applied; the others are interpolated
@@ -147,6 +154,9 @@ class LinkResult:
     already_counted: dict[int, float]  # tax on growth held by the accounts, bn at the GDP of 2025
     yield_ratios: dict[str, list[float]]
     receipts_md: dict[int, float]  # sent to the accounts, billions of current euros
+    # Option: payments on loans by year of purchase if rates followed those of the State, without
+    # and with the reform (``home_prices.payment_factors``)
+    loan_rates: tuple[dict[int, float], dict[int, float]]
 
 
 def interpolate(by_year: Mapping[int, float]) -> list[float]:
@@ -254,7 +264,8 @@ class Scenario:
             jobs_young=workers / 100.0 * float(self.lasting["emploi_jeunes"][i]) / YOUTH_JOB_OUTPUT,
         )
 
-    def package(self, year: Year) -> Package:
+    def package(self, year: Year, yearly_tax_per_euro: float = 0.0) -> Package:
+        """``yearly_tax_per_euro``: see ``home_prices.land_tax_change``."""
         i = year.year - START_YEAR
         ramp, ramp_before = min(1.0, i / 4.0), min(1.0, max(i - 1, 0) / 4.0)
         levers = self.request.levers
@@ -277,6 +288,7 @@ class Scenario:
             self.request.band,
             self.request.sigma_zero_floor,
         )
+        land_tax = land_tax_change(yearly_tax_per_euro, self.financing["lvt_incremental"])
         equinoxe = round(levers.get("pension_mode", 0.0)) in (1, 3)
         return Package(
             levers=applied,
@@ -297,10 +309,10 @@ class Scenario:
             * units(year),
             private_rent_change=private_rent_change(homes[0], year.year, *homes[1:]),
             home_prices={
-                y: change
-                for y in range(START_YEAR, year.year + 1)
-                if (change := home_price_change(homes[0], y, *homes[1:]))
+                y: (1.0 + building_change(homes[0], y, *homes[1:])) * (1.0 + land_tax) - 1.0
+                for y in range(TAX_IN_PRICES_FROM, year.year + 1)
             },
+            land_tax_in_prices=land_tax if i else 0.0,
         )
 
 
@@ -416,6 +428,29 @@ class Households:
     def forget(self) -> None:
         self._effects.clear()
 
+    def land_tax_swap(self, scenario: float) -> float:
+        """What a home pays more each year, per euro of its value, once the land tax replaces the
+        present property taxes and transfer duties (spread over the years). First year, owners whose only
+        property is their home. The file counts less property than Insee for the same land: the part
+        of land is brought to Insee's."""
+        if not scenario:
+            return 0.0
+        key = ("land_tax_swap", scenario, START_YEAR)
+        if key not in self._yields:
+            y = self.years[START_YEAR]
+            pop = y.law.pop
+
+            def home(x: np.ndarray) -> np.ndarray:
+                return np.bincount(pop.ff_to_hh, weights=x.astype(float), minlength=y.n)
+
+            main = home(pop.patrimoine_immobilier_rp)
+            only = pop.is_owner & (home(pop.patrimoine_immobilier_autre) <= 0.05 * main)
+            value, land = main * only, pop.valeur_terrain_imposable.astype(float) * only
+            taxes = y.run(tax_reform({"lvt_scenario": scenario})).property_taxes
+            more = y.total((taxes - y.base.property_taxes) * only)
+            self._yields[key] = more / y.total(land) * LAND_IN_HOMES if value.any() else 0.0
+        return self._yields[key]
+
     def _yield(self, lever: str, setting: float, year: int) -> float:
         """What a lever alone brings from these households, as a share of all pay."""
         key = (lever, setting, year)
@@ -461,10 +496,12 @@ def solve(request: SimulationRequest, households: Households) -> LinkResult:
             request, reference_result=reference, households=feedback, age_panel=False
         )
 
+    swap = households.land_tax_swap(request.levers.get("lvt_scenario", 0.0))
     ratios = households.yield_ratios(request.levers) if any(request.levers.values()) else {}
     first_pass = accounts(HouseholdFeedback(yield_ratio=ratios))
     effects = {
-        y: households.effects(y, scenario.package(year)) for y, year in households.years.items()
+        y: households.effects(y, scenario.package(year, swap))
+        for y, year in households.years.items()
     }
     growth = {
         y: scenario.growth(first_pass, y, year.workers_m) for y, year in households.years.items()
@@ -494,4 +531,5 @@ def solve(request: SimulationRequest, households: Households) -> LinkResult:
         already_counted=already,
         yield_ratios=ratios,
         receipts_md=receipts,
+        loan_rates=(payment_factors(reference, reference), payment_factors(result, reference)),
     )
