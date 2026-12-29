@@ -43,7 +43,7 @@ DEFAULT_STRATA: tuple[IncomeStratum, ...] = (
 # Part of each group's records kept for households with a lot of property (the ``apart`` of ``restratify``).
 # Most of those who pay the property wealth tax are outside the top 1 % by income, where one record
 # stands for thousands of households: a few records would carry the whole tax. By amount of property: the 1 %
-# with the most, the 0.1 %, the 0.01 % (2,300 tax units pay a third of the tax)
+# with the most, the 0.1 %, the 0.01 % (2,300 tax units pay a fifth of the tax)
 RECORDS_APART = (0.04, 0.03, 0.10)
 
 

@@ -42,6 +42,8 @@ weekend-review (standalone audit log & process rules)
 | `#26`, `#56`, `#59` | 27 Dec | Household panel: capital income 68 Md€, wealth tax by bracket, top wages, gross pay; parameters confirmed by Patrick |
 | `#58`, `#60`–`#62` | 27 Dec | New household population, from Insee's tables; used by `policyengine-fr`, not yet by the Atlas |
 | `#65`–`#67` | 28 Dec | Families: work, pay, diploma and housing by number of children (`policyengine-fr` names commit `5a0bb75`: never rewrite it); population corrections (retirement by career, property, living arrangements, care homes, jobs, savings); households linked with the accounts, Atlas section, backtest, uncertainty study, cost of a crisis |
+| `#68`–`#72` | 28–29 Dec | Backtest corrections, goals for 2040, growth reforms, rents, legal age that follows life expectancy |
+| branch `fix/low-income-tenants` | 29 Dec | Homes by income, records for large properties. `policyengine-fr` will name commit `b0aca6d`: merge with a merge commit, never rewrite it |
 
 Current results are in [`METHODOLOGIE.md`](METHODOLOGIE.md), section 2. They are generated from the export and
 are not repeated here.

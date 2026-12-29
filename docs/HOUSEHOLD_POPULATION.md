@@ -102,7 +102,7 @@ Corrected on 27 December 2026. Property was a fixed share of wealth, so the larg
 portfolios, whose income makes the highest incomes, were in the same hands. Any property tax reform looked far too good for the richest 0.1 % by income.
 
 **What changed** (`households.py`). (1) Among people of the same age, wealth follows income per person more closely than
-before: that link was too *weak* in the top tenth. (2) Among owners, the same amounts of property are then handed out again,
+before at the top: that link was too *weak* in the top tenth. From 27 to 29 December it was made close for everybody, which was wrong: see "Homes by income" below. (2) Among owners, the same amounts of property are then handed out again,
 with a looser link to wealth. (3) Rents follow property, no longer wealth. Financial wealth is adjusted so that total wealth keeps Insee's thresholds.
 
 Measured with policyengine-fr's law, 2025 (branch of its §4.19), mean of three draws; one draw varies by 1 to 3 points:
@@ -134,6 +134,40 @@ haut niveau de vie", figure 1: read; gross wealth there, net here, and our livin
 **Records.** Most payers are outside the top 1 % by income, where one record stands for up to 4,755 households. A tenth of the records of each income group is
 now kept for the 1 % of households with the most property, with smaller weights. Group sizes and totals do not change;
 the other records of the bottom 90 % weigh about 10 % more, so poverty is slightly noisier.
+
+## Homes by income
+
+Corrected on 29 December 2026. **The fault:** on 27 December one close link between income and wealth (0.80) replaced a loose one. It was set on the top tenth
+only. Below, it left almost no low-income household owning its home: 1.1 million poor tenants too many, and housing benefit of 19.6 Md€ for 16.4 paid. It was in the
+Atlas's household section on 28 and 29 December.
+
+**Now** the link is loose for most people (0.30) and closer for the richest quarter (slope 1.8 from 0.7 standard deviation above the mean). Three
+settings, on the figures marked **set**. Mean incomes here are before tax and benefits, those published after.
+
+| Share of households who own their home, by quarter of standard of living | Poorest | 2nd | 3rd | Richest | Use |
+|---|---|---|---|---|---|
+| Insee, survey of 2015 ([5371267](https://www.insee.fr/fr/statistiques/5371267?sommaire=5371304)) | 36 % | 53 % | 69 % | 82 % | **set** |
+| With the close link | 15 % | 57 % | 73 % | 90 % | |
+| Now, 2026 | 33 % | 58 % | 64 % | 82 % | |
+| Now, 2040 / 2056 | 31 / 34 % | 56 / 57 % | 67 / 68 % | 83 / 85 % | test |
+
+| Share of people, students living alone left out | Poor | Up to the 4th tenth | Above | Use |
+|---|---|---|---|---|
+| Social tenants: DREES, survey of 2019 ([sheet 1](https://drees.solidarites-sante.gouv.fr/sites/default/files/2023-09/MS2023-Fiche%2001%20-%20Les%20caract%C3%A9ristiques%20des%20personnes%20pauvres%20et%20des%20personnes%20modestes.pdf)) | 37 % | 25 % | 6 % | test |
+| with the close link / now | 54 / 35 % | 25 / 23 % | 5 / 10 % | |
+| Private tenants and people housed for free: DREES | 36 % | 29 % | 19 % | test |
+| with the close link / now | 36 / 32 % | 30 / 22 % | 13 / 15 % | |
+
+- **Housing benefit**, set nowhere: 16.1 Md€ (15.6 to 16.4 in four other draws), 16.4 paid in 2025.
+- **The top is as good or better:** 5.2 % of households in the top tenth both ways (5.3 published); about 4,700 tax units in the top 0.1 % both by income and by property (6,900); 15 % of the
+  property wealth tax paid by the top 0.1 % by income (15). Payers' incomes: 72, 100, 137 and 236 thousand € (62, 98, 146 and 257), closer than before and not used to set anything.
+- **Couples** lead in the order of wealth by 0.60 standard deviation instead of 0.35. The closer link at the top had cut their share of the top 0.1 % of incomes from 80 to 75 % (Insee: 82 %); it is 79 % again.
+- **Large properties:** the 1, 0.1 and 0.01 % of households with the most property get at least 4, 3 and 10 % of the records of their income group, with smaller weights. The 2,300 tax units above 10 M€, who pay a fifth of the
+  property wealth tax, had 80 records; they have about 200.
+- **Over time** private tenants no longer drift away: their median income goes from 76 to 84 % of everybody's by 2040 and stays there. It gained 18 % before, 10 % now.
+- **Left:** social tenants a little too numerous above the 4th tenth, private ones too few.
+- **A second fault, in our tools:** `on_policyengine_fr` was meant to apply the law to the population of the day, but read the file kept by policyengine-fr. The
+  test that would have caught the first fault therefore passed. Published results do not use that function.
 
 ## Who lives with whom
 
@@ -350,7 +384,7 @@ The current split is as precise at the top and clearly more precise on poverty a
 | Ratio D9 / D1 of living standards | 3.5 | 3.4 | 3.5 (2023) |
 | Poverty rate | about 13 % | 14 % | 15.4 % |
 
-Facts about the top 0.1 % that were *not* used to build this population: 79 % live as couples (Insee: 82.3 %), mean age 57 (55.5), mean income 2.4 times the entry threshold (2.2). Insee counts tax units in 2022, this population counts households in 2026.
+Facts about the top 0.1 %: 79 % live as couples (Insee: 82.3 %; since 29 December this has set couples' lead in wealth). *Not* used to build this population: mean age 55 (55.5), mean income 2.3 times the entry threshold (2.2). Insee counts tax units in 2022, this population counts households in 2026.
 
 **Reported to policyengine-fr** ([PR 68](https://github.com/alles-delenda-est/policyengine-fr/pull/68)): its population applies the flat tax to all capital income subject to social levies, including income the flat tax does not reach, so one point brings about 1.6 Md€ instead of about 0.8. Its 45 % bracket holds about a third of the real number of tax units.
 

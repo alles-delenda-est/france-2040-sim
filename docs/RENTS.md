@@ -49,8 +49,8 @@ Four draws, 2040, against no reform, central band:
 
 | Package | Median before rent | after rent | Tenants' median after rent | Under 40 better off by more than 1 %, after rent |
 |---|---|---|---|---|
-| Supply shock and State reform | −0.9 % | −0.6 % | +1.0 % | 41 % |
-| Full package | −5.5 % | −5.5 % | −2.7 % | 7 % |
+| Supply shock and State reform | −0.7 % | −0.7 % | +0.9 % | 42 % |
+| Full package | −5.5 % | −5.5 % | −3.1 % | 7 % |
 
 Lower rents soften the losses of tenants. They do not make the full package a gain for most of them.
 
@@ -64,10 +64,10 @@ until each age and type of household has its share again.
 |---|---|---|---|
 | Social tenants, before | 5.3 | 3.6 | 2.2 |
 | Social tenants, now | 5.3 | 5.7 | 5.7 |
-| Median income of private tenants, against all pay, before / now | | +37 % / +18 % | |
+| Median income of private tenants, against all pay, first / second correction | | +18 % / +10 % | |
 
-The second drift is only halved. Buyers were chosen by their savings, whatever their income; now those with high incomes buy. Private tenants still
-become somewhat too well off over time.
+Buyers were chosen by their savings, whatever their income; now those with high incomes buy. That halved the second drift. It fell again on 29 December, once the
+first year had as many low-income owners as it should ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md), "Homes by income").
 
 ## Not counted
 
