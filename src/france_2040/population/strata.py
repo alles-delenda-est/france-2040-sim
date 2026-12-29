@@ -42,8 +42,9 @@ DEFAULT_STRATA: tuple[IncomeStratum, ...] = (
 
 # Part of each group's records kept for households with a lot of property (the ``apart`` of ``restratify``).
 # Most of those who pay the property wealth tax are outside the top 1 % by income, where one record
-# stands for thousands of households: a few records would carry the whole tax
-RECORDS_APART = 0.10
+# stands for thousands of households: a few records would carry the whole tax. By amount of property: the 1 %
+# with the most, the 0.1 %, the 0.01 % (2,300 tax units pay a third of the tax)
+RECORDS_APART = (0.04, 0.03, 0.10)
 
 
 def check_strata(strata: Sequence[IncomeStratum]) -> None:
@@ -100,10 +101,12 @@ def restratify(
     apart: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Rows to keep (repeated when split) and their weights. A group is left alone while it has
-    80 to 125 % of its records and its weights are even enough. Households marked ``apart`` get at least
-    ``RECORDS_APART`` of the records of their group, with smaller weights: totals do not change."""
+    80 to 125 % of its records and its weights are even enough. Households marked ``apart`` (1, 2 or
+    3) get at least ``RECORDS_APART`` of the records of their group, with smaller weights, but none smaller than in
+    the group with the smallest: totals do not change."""
     check_strata(strata)
     group = stratum_of(income, weights, strata)
+    smallest = float(np.sum(weights)) * min((s.p_hi - s.p_lo) / s.n_records for s in strata)
     rows, new_w = [], []
     for g, s in enumerate(strata):
         idx = np.flatnonzero(group == g)
@@ -116,11 +119,20 @@ def restratify(
             new_w.append(w)
             continue
         parts = [(idx, s.n_records)]
-        if apart is not None and 0 < apart[idx].sum() < idx.size:
-            inside, others = idx[apart[idx]], idx[~apart[idx]]
-            share = max(float(weights[inside].sum() / w.sum()), RECORDS_APART)
-            n = min(max(round(share * s.n_records), 1), s.n_records - 1)
-            parts = [(others, s.n_records - n), (inside, n)]
+        if apart is not None and np.any(apart[idx] == 0):
+            levels, left = [], s.n_records
+            for level, at_least in enumerate(RECORDS_APART, start=1):
+                inside = idx[apart[idx] == level]
+                if inside.size:
+                    total = float(weights[inside].sum())
+                    n = max(
+                        total / w.sum() * s.n_records,
+                        min(at_least * s.n_records, total / smallest),
+                    )
+                    levels.append((inside, max(round(n), 1)))
+                    left -= levels[-1][1]
+            if left > 0:
+                parts = [(idx[apart[idx] == 0], left), *levels]
         for part, n in parts:
             picked, step = draw(weights[part], sort_key[part], n, rng)
             rows.append(part[picked])

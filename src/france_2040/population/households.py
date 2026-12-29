@@ -48,6 +48,9 @@ MORE_AT_THE_TOP = (
     1.5  # added slope above the place below, in standard deviations (the richest quarter)
 )
 TOP_FROM = 0.7
+# Couples' lead in the order of wealth, in standard deviations. Raised from 0.35 with the closer link at the top,
+# which reduced couples in the top 0.1 % of incomes from 80 to 75 % (Insee, 2022: 82 %)
+COUPLE_IN_WEALTH = 0.60
 WEALTH_IN_PROPERTY = 0.60
 SKILL_IN_JOB = 0.35
 SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
@@ -223,8 +226,11 @@ def sort_key(pop: Population) -> np.ndarray:
 
 
 def much_property(pop: Population) -> np.ndarray:
-    """The 1 % of households with the most property: they get records of their own (``restratify``)."""
-    return rank(pop.property_value, pop.weight) >= 0.99
+    """1, 2 or 3 for the 1, 0.1 and 0.01 % of households with the most property, 0 for the others: they
+    get records of their own (``restratify``)."""
+    return np.searchsorted(
+        (0.99, 0.999, 0.9999), rank(pop.property_value, pop.weight), side="right"
+    )
 
 
 # --- wages, pensions, wealth ---------------------------------------------------------------------
@@ -1022,7 +1028,7 @@ def _wealth_score(pop: Population, luck: np.ndarray) -> np.ndarray:
     return (
         _income_and_luck(place, luck)
         + by_age(pop.age_a, _WEALTH_AGES, _WEALTH_AGE_SHIFT)
-        + 0.35 * pop.has_partner
+        + COUPLE_IN_WEALTH * pop.has_partner
     )
 
 

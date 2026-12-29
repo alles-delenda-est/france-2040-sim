@@ -126,13 +126,17 @@ def test_property_changes_hands_but_not_its_distribution():
 def test_households_with_much_property_get_records_of_their_own():
     rng = np.random.default_rng(0)
     n = 60_000
-    income, w, apart = rng.random(n), np.ones(n), rng.random(n) < 0.01
+    income, w, place = rng.random(n), np.ones(n), rng.random(n)
+    apart = np.searchsorted((0.99, 0.999), place, side="right")
     rows, weight = restratify(income, w, rng.random(n), rng, force=True, apart=apart)
     assert rows.size == 10_500
     assert weight.sum() == pytest.approx(n)
-    assert weight[apart[rows]].sum() == pytest.approx(apart.sum(), rel=0.02)
     low = income[rows] < 0.9
-    assert np.sum(apart[rows] & low) == pytest.approx(600, abs=5)  # 60 without this rule
+    for level, share in ((1, 0.04), (2, 0.03)):
+        kept = apart[rows] == level
+        assert weight[kept].sum() == pytest.approx(np.sum(apart == level), rel=0.02)
+        # Without this rule: 60 and 6 or so among the poorer 90 %
+        assert np.sum(kept & low) >= share * 2_490, level
 
 
 # --- living arrangements -------------------------------------------------------------------------------
