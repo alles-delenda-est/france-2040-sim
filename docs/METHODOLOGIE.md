@@ -65,7 +65,7 @@ L'Atlas a une nouvelle section, « Les ménages jusqu'en 2056 ». Des ménages s
 
 Trois points à garder en tête :
 - La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
-- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 3 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 5 % en 2040 (11 % sans réforme). Les 0,1 % les plus aisés gagnent 2 à 3 %.
+- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 3 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 5 % en 2040 (11 % sans réforme). Les 0,1 % les plus aisés gagnent 3 à 4 %, avec un écart d'un point selon le calage de la population.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
 ### Effet sur les ménages (paquet complet, bande centrale, 2040)
@@ -75,18 +75,18 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 <!-- table:menages -->
 | Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
 |---|---|---|---|---|---|
-| 1er dixième (le plus modeste) | −3,0 % | −3,2 % | +0,1 % | −0,8 % | +0,9 % |
+| 1er dixième (le plus modeste) | −3,0 % | −3,3 % | +0,1 % | −0,8 % | +0,9 % |
 | 2e dixième | −3,6 % | −3,3 % | −0,2 % | −0,6 % | +0,4 % |
-| 3e dixième | −4,5 % | −4,3 % | −0,2 % | −0,4 % | +0,4 % |
+| 3e dixième | −4,6 % | −4,3 % | −0,2 % | −0,4 % | +0,3 % |
 | 4e dixième | −4,5 % | −4,1 % | −0,4 % | −0,4 % | +0,4 % |
 | 5e dixième | −4,9 % | −4,4 % | −0,5 % | −0,5 % | +0,4 % |
 | 6e dixième | −5,4 % | −4,6 % | −0,8 % | −0,4 % | +0,4 % |
 | 7e dixième | −5,6 % | −4,6 % | −1,1 % | −0,3 % | +0,4 % |
-| 8e dixième | −5,5 % | −4,5 % | −1,3 % | −0,2 % | +0,5 % |
-| 9e dixième | −5,3 % | −4,3 % | −1,5 % | −0,1 % | +0,5 % |
-| 10e dixième (le plus aisé) | −3,1 % | −2,9 % | −0,8 % | −0,1 % | +0,8 % |
-| 1 % les plus aisés | +0,1 % | −0,5 % | −0,5 % | 0,0 % | +1,1 % |
-| 0,1 % les plus aisés | +2,6 % | +1,4 % | −0,3 % | 0,0 % | +1,5 % |
+| 8e dixième | −5,5 % | −4,5 % | −1,2 % | −0,2 % | +0,5 % |
+| 9e dixième | −5,4 % | −4,3 % | −1,5 % | −0,1 % | +0,5 % |
+| 10e dixième (le plus aisé) | −3,0 % | −2,8 % | −0,8 % | −0,1 % | +0,8 % |
+| 1 % les plus aisés | +0,3 % | −0,3 % | −0,5 % | 0,0 % | +1,1 % |
+| 0,1 % les plus aisés | +3,6 % | +2,4 % | −0,3 % | 0,0 % | +1,5 % |
 <!-- /table:menages -->
 
 Moyenne de quatre tirages. La TVA est comptée pour les consommateurs, avec la hausse des pensions et des prestations qui suit les prix. Les salaires gagnés en travaillant plus longtemps sont comptés. Les 0,1 % les plus aisés représentent environ 65 000 personnes : leur résultat est le moins sûr.

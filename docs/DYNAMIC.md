@@ -32,10 +32,10 @@ until now. Changes of income in 2040 in %, against the France without reform, af
 <!-- table:dynamic-results -->
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Consolidation classique | 157.4 (157.3) | restructured | −0.7 | −1.4 | −1.3 | −1.2 | −1.2 | −1.3 | −1.5 | 15.2 → 15.8 | 84 / 0 |
-| Choc d'offre + Réforme de l'État | 145.2 (147.8) | restructured | −0.6 | −0.7 | −0.1 | +2.7 | −1.2 | −0.6 | −0.7 | 15.2 → 15.7 | 37 / 14 |
-| Paquet complet France 2040 | 91.8 (94.5) | 62.6 (72.1) | −3.0 | −4.9 | −3.1 | +2.6 | −7.5 | −3.7 | −5.5 | 15.2 → 17.6 | 93 / 3 |
-| Paquet complet — variante bascule chilienne | 125.6 (128.4) | 95.3 (105.3) | −3.0 | −4.9 | −3.1 | +2.6 | −7.5 | −3.7 | −5.5 | 15.2 → 17.6 | 93 / 3 |
+| Consolidation classique | 157.4 (157.3) | restructured | −0.7 | −1.4 | −1.3 | −1.2 | −1.2 | −1.4 | −1.5 | 15.3 → 15.9 | 85 / 0 |
+| Choc d'offre + Réforme de l'État | 145.2 (147.8) | restructured | −0.5 | −0.7 | −0.1 | +3.0 | −1.2 | −0.6 | −0.7 | 15.3 → 15.8 | 37 / 14 |
+| Paquet complet France 2040 | 91.8 (94.5) | 62.6 (72.1) | −3.0 | −4.9 | −3.0 | +3.6 | −7.5 | −3.7 | −5.5 | 15.3 → 17.6 | 93 / 3 |
+| Paquet complet — variante bascule chilienne | 125.6 (128.4) | 95.3 (105.3) | −3.0 | −4.9 | −3.0 | +3.6 | −7.5 | −3.7 | −5.5 | 15.3 → 17.6 | 93 / 3 |
 <!-- /table:dynamic-results -->
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
@@ -51,9 +51,9 @@ are in place in 2040, before growth and pay react (billions of euros at the GDP 
 | Package | Effort | Households | Public services | Companies | Other | Change of income per household, € |
 |---|---|---|---|---|---|---|
 | Consolidation classique | 46.4 | 18.6 | 20.9 | 0.0 | 6.9 | −678 |
-| Choc d'offre + Réforme de l'État | 33.4 | 26.9 | 33.5 | −28.8 | 1.7 | −340 |
-| Paquet complet France 2040 | 170.4 | 99.3 | 84.5 | −34.1 | 20.8 | −2,433 |
-| Paquet complet — variante bascule chilienne | 170.4 | 99.3 | 84.5 | −34.1 | 20.8 | −2,433 |
+| Choc d'offre + Réforme de l'État | 33.4 | 26.8 | 33.5 | −28.8 | 1.8 | −336 |
+| Paquet complet France 2040 | 170.4 | 99.0 | 84.5 | −34.1 | 21.1 | −2,424 |
+| Paquet complet — variante bascule chilienne | 170.4 | 99.0 | 84.5 | −34.1 | 21.1 | −2,424 |
 <!-- /table:dynamic-effort -->
 
 "Companies" is negative because they receive the cuts in contributions and corporate tax. "Other" is VAT paid by
@@ -143,16 +143,16 @@ Full package, one draw of the population, three years calculated: the central li
 <!-- table:dynamic-sensitivity -->
 | Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
-| Central | 92.5 | 63.0 | −2.8 | −4.7 | −3.1 | −0.8 |
-| Thresholds and benefits follow prices, not pay | 92.5 | 63.1 | −3.0 | −5.1 | −2.9 | −0.2 |
-| Productivity reaches pay fast and in full | 92.3 | 62.5 | −2.8 | −4.7 | −3.1 | −0.8 |
-| Productivity reaches pay slowly, half of it | 92.7 | 63.8 | −2.9 | −4.8 | −3.2 | −0.9 |
-| Employers' contributions never reach pay | 94.3 | 68.8 | −2.9 | −5.1 | −3.7 | −1.0 |
-| No tax comes back from the cut in contributions | 96.4 | 75.2 | −2.9 | −5.1 | −3.7 | −1.0 |
-| Employers' contributions reach pay in full | 90.5 | 56.6 | −2.8 | −4.3 | −2.5 | −0.7 |
-| Fewer of those kept from retiring work | 93.1 | 65.8 | −2.8 | −4.8 | −3.2 | −0.8 |
-| More of those kept from retiring work | 92.3 | 62.0 | −2.8 | −4.7 | −3.1 | −0.8 |
-| No more capital income with growth | 92.9 | 64.2 | −2.9 | −4.8 | −3.6 | −0.9 |
+| Central | 92.5 | 62.9 | −2.8 | −4.7 | −3.1 | −0.8 |
+| Thresholds and benefits follow prices, not pay | 92.5 | 63.1 | −3.0 | −5.1 | −2.8 | −0.3 |
+| Productivity reaches pay fast and in full | 92.3 | 62.5 | −2.8 | −4.7 | −3.0 | −0.8 |
+| Productivity reaches pay slowly, half of it | 92.7 | 63.7 | −2.8 | −4.8 | −3.1 | −0.8 |
+| Employers' contributions never reach pay | 94.3 | 68.8 | −2.8 | −5.1 | −3.6 | −0.9 |
+| No tax comes back from the cut in contributions | 96.4 | 75.2 | −2.8 | −5.1 | −3.6 | −0.9 |
+| Employers' contributions reach pay in full | 90.5 | 56.6 | −2.8 | −4.3 | −2.5 | −0.6 |
+| Fewer of those kept from retiring work | 93.1 | 65.7 | −2.8 | −4.8 | −3.1 | −0.8 |
+| More of those kept from retiring work | 92.2 | 61.9 | −2.7 | −4.7 | −3.1 | −0.7 |
+| No more capital income with growth | 92.9 | 64.2 | −2.9 | −4.8 | −3.5 | −0.8 |
 <!-- /table:dynamic-sensitivity -->
 
 ## Typical households

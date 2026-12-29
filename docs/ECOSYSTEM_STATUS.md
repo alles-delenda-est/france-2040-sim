@@ -43,17 +43,16 @@ weekend-review (standalone audit log & process rules)
 | `#58`, `#60`–`#62` | 27 Dec | New household population, from Insee's tables; used by `policyengine-fr`, not yet by the Atlas |
 | `#65`–`#67` | 28 Dec | Families: work, pay, diploma and housing by number of children (`policyengine-fr` names commit `5a0bb75`: never rewrite it); population corrections (retirement by career, property, living arrangements, care homes, jobs, savings); households linked with the accounts, Atlas section, backtest, uncertainty study, cost of a crisis |
 | `#68`–`#72` | 28–29 Dec | Backtest corrections, goals for 2040, growth reforms, rents, legal age that follows life expectancy |
-| branch `fix/low-income-tenants` | 29 Dec | Homes by income, records for large properties. `policyengine-fr` will name commit `b0aca6d`: merge with a merge commit, never rewrite it |
+| `#73` | 29 Dec | Homes by income, records for large properties. `policyengine-fr` names commit `b0aca6d`: never rewrite it |
+| `#74` | 29 Dec | One calculation for households: the old table on 40,000 households is no longer published; law of `policyengine-fr` `#79` |
 
 Current results are in [`METHODOLOGIE.md`](METHODOLOGIE.md), section 2. They are generated from the export and
 are not repeated here.
 
 Next:
-- Rebuild `policyengine-fr`'s household file from the corrected population (it still holds the one of `5a0bb75`), then set again the shares of entitled families paid each benefit.
 - No-reform growth after 2034: 1.05 % a year in the accounts, 0.7 then 0.4 % from the simulated population, 0.8 then 0.3 % at the COR (June 2026). Same path in `budget_fr_sim_test`.
 - Goals for 2040: no mix of today's levers reaches all four ([`GOALS.md`](GOALS.md)). Competition in services and work of the under-25s are levers ([`GROWTH_REFORMS_REVIEW.md`](GROWTH_REFORMS_REVIEW.md)); rents are in the household results ([`RENTS.md`](RENTS.md)).
 - Backtest: too few jobs, a top 1 % share that does not rise ([`BACKTEST.md`](BACKTEST.md)); a blind test on 2006-2015.
-- One household population: move this repository's panel to `policyengine-fr`'s population, built here, which has the right number of pensioners (15.0 M in the panel, 17.2 M in DREES).
 - One budget engine: the budget simulator now covers most levers of the France 2040 packages (`#93`, `#95`–`#97`). Still missing there: housing, dismissal rules, education
   reallocation, immigration, social-housing sales, the Swedish variant and the land-tax tiers. Once these are in, the packages can link to it.
 - Open calibration questions: [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md).
