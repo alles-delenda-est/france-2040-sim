@@ -20,7 +20,7 @@ export const savingsOn = (levers) =>
 function words({ levers, bands, legal_age: legalAge }) {
   const central = bands.central
   // Total rise, with the part that pays for the new relief on low wages
-  const vat = Math.round(10 * (central.microsim?.vat_points ?? levers.tva_normal ?? 0)) / 10
+  const vat = Math.round(10 * (central.vat_points ?? levers.tva_normal ?? 0)) / 10
   const landExtra = central.lvt_incremental?.net_yield_md ?? 0
   const savings = savingsOn(levers)
   const asks = [

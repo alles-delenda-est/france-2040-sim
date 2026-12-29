@@ -152,24 +152,27 @@ def _effets_croissance(export: dict[str, Any]) -> str:
     return _table(["Réforme", "Unité", "Bas", "Central", "Haut", "Statut"], rows)
 
 
-def _menages(export: dict[str, Any]) -> str:
-    m = export["scenarios"][FLAGSHIP]["bands"]["central"]["microsim"]
+def _menages(data: dict[str, Any]) -> str:
+    groups = data["scenarios"][FLAGSHIP]["bands"]["central"]["households"]["2040"]["by_tenth"]
+    names = {"D1": "1er dixième (le plus modeste)", "D10": "10e dixième (le plus aisé)"}
+    names |= {"top_1": "1 % les plus aisés", "top_0_1": "0,1 % les plus aisés"}
+    shown = (
+        ("impots_directs", "tva"),
+        ("pensions", "age_legal"),
+        ("prestations",),
+        ("salaires_emplois", "loyers_recus"),
+    )
 
-    def pensions_pct(c: dict[str, Any]) -> float:
-        lost = c["eur_yr_equinoxe"] + c["eur_yr_age_legal"]
-        return c["pct_ndv"] * lost / c["eur_yr"] if c["eur_yr"] else 0.0
+    def pct(v: float) -> str:
+        return _num(v, sign=True, fr=True) + " %"
 
     rows = [
-        [re.sub(r"Top ([\d.]+)%", r"\1 % les plus aisés", c["id"]).replace(".", ",")]
-        + [
-            _num(v, sign=True, fr=True) + " %"
-            for v in (c["pct_ndv"], pensions_pct(c), c["pct_ndv_long_terme"])
-        ]
-        for c in m["deciles"] + m["pareto_tail"]
+        [names.get(g["id"], g["id"].removeprefix("D") + "e dixième"), pct(g["change_pct"])]
+        + [pct(sum(g["parts_pct"][k] for k in ks)) for ks in shown]
+        for g in groups
     ]
-    return _table(
-        ["Groupe", "Effet direct", "Dont pensions en moins", "Long terme, salaires compris"], rows
-    )
+    head = ["Groupe", "Niveau de vie", "Impôts et TVA", "Pensions et âge légal"]
+    return _table([*head, "Autres prestations", "Salaires, emplois, revenus du patrimoine"], rows)
 
 
 def _hypotheses(export: dict[str, Any]) -> str:
@@ -405,12 +408,13 @@ def _dynamic_sensitivity(root: Path) -> str:
 def render_tables(root: Path = ROOT) -> dict[str, str]:
     export = json.loads((root / "web/public/data/atlas-export.json").read_text("utf-8"))
     decisions = json.loads((root / "web/src/decisions.json").read_text("utf-8"))
+    households = json.loads((root / "web/public/data/dynamic.json").read_text("utf-8"))
     return {
         "resultats": _resultats(export),
         "restructuration": _restructuration(export),
         "croissance": _croissance(export),
         "effets-croissance": _effets_croissance(export),
-        "menages": _menages(export),
+        "menages": _menages(households),
         "hypotheses": _hypotheses(export),
         "comparaison-moteurs": _comparaison_moteurs(),
         "comparaison-trajectoires": _comparaison_trajectoires(),
@@ -419,7 +423,7 @@ def render_tables(root: Path = ROOT) -> dict[str, str]:
         "transition": _transition(export),
         "pension-headline": _pension_headline(export),
         "indexation": _indexation(export),
-        **_dynamic(json.loads((root / "web/public/data/dynamic.json").read_text("utf-8"))),
+        **_dynamic(households),
         "dynamic-sensitivity": _dynamic_sensitivity(root),
     }
 

@@ -1,5 +1,7 @@
 # Pension cuts in the household table
 
+**Since 29 December 2026 this table is no longer published** (it was the picture of 2025 on the old panel). The split of the Équinoxe 2025 cut described here is still used in the household results ([DYNAMIC](DYNAMIC.md)).
+
 *Added 2026-12-23. Until then the table left out the Équinoxe 2025 cuts and the later legal age, so it understated the losses
 of people with high pensions. Équinoxe 2025 amount and split revised on 2026-12-24 with DREES data. Code: `tax_benefit/pension_cuts.py` (who loses how much), `tax_benefit/policyengine_bridge.py`.*
 

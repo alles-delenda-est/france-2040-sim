@@ -523,5 +523,5 @@ no published figure for 66 or 67 to test this, so the accounts keep their value 
 ## Next
 
 1. Get the share retired by age from DREES and follow career lengths, so that the legal age passes the Destinie test.
-2. Move the Atlas's household table to this population, through policyengine-fr once its version is merged and pinned here. Add disability benefits.
+2. ~~Move the Atlas's household table to this population.~~ Done on 29 December 2026.
 3. Let jobs and pay follow the macro model year by year, and the household totals feed the accounts.

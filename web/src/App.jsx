@@ -70,19 +70,7 @@ export default function App() {
   // Funded-pension transition: borrowing (default) or tax financing, when the package has one
   const finOptions = baseScenario.transition_financing?.options
   const altResults = finOptions && transitionFin !== 'deficit' ? finOptions[transitionFin] : null
-  // Household microsimulation is run for the borrowing case only; keep it on display
-  // (and without AI gains, which it does not use)
-  const chosen = withAi({ ...baseScenario, ...altResults })
-  const activeScenario = {
-    ...chosen,
-    bands: {
-      ...chosen.bands,
-      central: {
-        ...chosen.bands.central,
-        microsim: listed.bands.central?.microsim ?? null,
-      },
-    },
-  }
+  const activeScenario = withAi({ ...baseScenario, ...altResults })
 
   // The transition tax (rate, burden by decile) for the selected band, when a tax is chosen
   const transitionTax = (altResults && activeScenario.bands[band]?.transition_tax) ?? null
@@ -100,11 +88,7 @@ export default function App() {
           <span className="eyebrow">Atlas France 2040 · Simulateur micro-macro unifié</span>
           <h1>France 2040 — Architecture budgétaire, foncière, retraites &amp; IA × Travail</h1>
           <p className="muted-note">
-            Panel stratifié de <strong>{data.panel_meta.n_sample.toLocaleString('fr-FR')}</strong>{' '}
-            ménages (DEFF Kish {data.panel_meta.kish_deff} · n_eff ≈{' '}
-            {data.panel_meta.n_eff.toLocaleString('fr-FR')}) · Moteur statutaire{' '}
-            <code>policyengine-fr</code>{' '}
-            <strong>{data.panel_meta.policyengine_fr_active ? 'actif' : 'inactif'}</strong> ·
+            10 500 ménages simulés, suivis jusqu&apos;en 2056 · Impôts et prestations : <code>policyengine-fr</code> ·
             Boucle APU 3 blocs E1–E12 + queue retraites CapiModel 2057–2075.
           </p>
           <p>

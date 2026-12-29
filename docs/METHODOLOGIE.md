@@ -68,32 +68,30 @@ Trois points à garder en tête :
 - Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 3 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 5 % en 2040 (11 % sans réforme). Les 0,1 % les plus aisés gagnent 2 à 3 %.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
-### Effet sur les ménages : l'ancien calcul (paquet complet, bande centrale)
+### Effet sur les ménages (paquet complet, bande centrale, 2040)
 
-Variation du revenu disponible, par décile de niveau de vie, réformes pleinement en place.
-
-> **La perte due à l'âge légal est un maximum.** Le tableau compte les pensions non versées entre 64 ans et le nouvel âge, mais pas les salaires gagnés en travaillant plus longtemps.
+Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dixième de la population, en % du niveau de vie sans réforme. Les colonnes suivantes s'additionnent pour donner le total.
 
 <!-- table:menages -->
-| Groupe | Effet direct | Dont pensions en moins | Long terme, salaires compris |
-|---|---|---|---|
-| D1 | −6,1 % | −0,2 % | −6,0 % |
-| D2 | −6,4 % | −0,3 % | −5,9 % |
-| D3 | −6,0 % | −0,4 % | −5,3 % |
-| D4 | −6,2 % | −0,6 % | −5,5 % |
-| D5 | −6,1 % | −0,5 % | −5,4 % |
-| D6 | −6,7 % | −0,5 % | −6,0 % |
-| D7 | −6,5 % | −0,9 % | −5,8 % |
-| D8 | −6,9 % | −1,1 % | −6,2 % |
-| D9 | −7,7 % | −2,1 % | −7,0 % |
-| D10 | −5,9 % | −2,4 % | −5,1 % |
-| 1 % les plus aisés | −2,2 % | −0,8 % | −1,5 % |
-| 0,1 % les plus aisés | −0,5 % | −0,1 % | +0,1 % |
+| Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
+|---|---|---|---|---|---|
+| 1er dixième (le plus modeste) | −3,0 % | −3,2 % | +0,1 % | −0,8 % | +0,9 % |
+| 2e dixième | −3,6 % | −3,3 % | −0,2 % | −0,6 % | +0,4 % |
+| 3e dixième | −4,5 % | −4,3 % | −0,2 % | −0,4 % | +0,4 % |
+| 4e dixième | −4,5 % | −4,1 % | −0,4 % | −0,4 % | +0,4 % |
+| 5e dixième | −4,9 % | −4,4 % | −0,5 % | −0,5 % | +0,4 % |
+| 6e dixième | −5,4 % | −4,6 % | −0,8 % | −0,4 % | +0,4 % |
+| 7e dixième | −5,6 % | −4,6 % | −1,1 % | −0,3 % | +0,4 % |
+| 8e dixième | −5,5 % | −4,5 % | −1,3 % | −0,2 % | +0,5 % |
+| 9e dixième | −5,3 % | −4,3 % | −1,5 % | −0,1 % | +0,5 % |
+| 10e dixième (le plus aisé) | −3,1 % | −2,9 % | −0,8 % | −0,1 % | +0,8 % |
+| 1 % les plus aisés | +0,1 % | −0,5 % | −0,5 % | 0,0 % | +1,1 % |
+| 0,1 % les plus aisés | +2,6 % | +1,4 % | −0,3 % | 0,0 % | +1,5 % |
 <!-- /table:menages -->
 
-Pour les 0,1 % les plus aisés, le nouveau calcul donne un gain d'environ 2 % en 2040 : il compte les salaires et les emplois, avec une autre population ([DYNAMIC](DYNAMIC.md)).
+Moyenne de quatre tirages. La TVA est comptée pour les consommateurs, avec la hausse des pensions et des prestations qui suit les prix. Les salaires gagnés en travaillant plus longtemps sont comptés. Les 0,1 % les plus aisés représentent environ 65 000 personnes : leur résultat est le moins sûr.
 
-L'effet direct attribue chaque impôt à celui qui le doit, et la TVA aux consommateurs. Les pensions en moins sont comptées après la baisse d'impôt qui les accompagne. Détail : [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md). Le long terme ajoute 50 % des baisses de cotisations employeurs, supposées passer dans les salaires (25 % ou 75 % au choix dans l'Atlas). Les économies sur les services publics ne sont pas réparties entre les ménages.
+Jusqu'au 29 décembre 2026, ce tableau venait d'un autre calcul, sur un panel de 40 000 ménages figé en 2025 : il ne comptait ni les emplois créés ni les aides au logement. Ce calcul n'est plus publié.
 
 ## 3. Comment le calcul fonctionne
 
@@ -192,11 +190,11 @@ L'allègement devient linéaire et s'arrête à 2,5 SMIC au lieu de 3, avec un t
 
 ### 3.8 Les ménages
 
-Un panel de 40 000 ménages fictifs est calé sur les statistiques publiées. Un ménage sur quatre passe dans `policyengine-fr`, qui calcule ses impôts et prestations avec la législation 2025. La TVA, la taxe supplémentaire sur le sol et l'effet sur les salaires sont ajoutés à part, et leurs totaux calés sur le budget.
+Les ménages de l'Atlas forment une population simulée de 10 500 ménages, tirés du recensement et d'enquêtes de l'Insee ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). Ils naissent, travaillent, se séparent, prennent leur retraite et meurent jusqu'en 2056. `policyengine-fr` calcule leurs impôts et prestations avec la législation 2025.
 
-**Ce tableau montre qui paie. Il n'alimente pas les comptes publics**, qui viennent des rendements unitaires (3.2). C'est une photographie d'une année, sans changement de comportement.
+**Les ménages et les comptes publics sont reliés** ([DYNAMIC](DYNAMIC.md)). Les emplois et les salaires que donnent les comptes sont distribués aux ménages, et les impôts trouvés reviennent dans les comptes. Les graphiques de dette et de déficit viennent encore des rendements unitaires (3.2), sans ce retour.
 
-**Le nouveau calcul relie les deux** ([DYNAMIC](DYNAMIC.md)). Il part d'une autre population : 10 500 ménages tirés du recensement et d'enquêtes de l'Insee, qui naissent, travaillent, se séparent, prennent leur retraite et meurent jusqu'en 2056 ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). Lancées en 2015, les mêmes règles ont été comparées à la France de 2023 : ce qu'elles auraient bien ou mal prévu est dans [BACKTEST](BACKTEST.md).
+Lancées en 2015, les mêmes règles ont été comparées à la France de 2023 : ce qu'elles auraient bien ou mal prévu est dans [BACKTEST](BACKTEST.md).
 
 ### 3.9 Hypothèses communes avec l'autre simulateur
 
@@ -299,6 +297,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-28 | **Concurrence dans les services et emploi des moins de 25 ans** | Deux leviers de plus : +0,5 % de PIB (0,2 à 1,3) pour la concurrence, +0,4 % en 2040 (0 à 1,0) pour l'emploi des jeunes, avec un coût de 7 Md€ par an. Aucun paquet publié ne les utilise. | L'OCDE chiffre ces réformes pour la France et le modèle ne les avait pas. Pour les jeunes, aucune mesure connue n'a comblé l'écart avec les voisins : la valeur est un jugement. | [GROWTH_REFORMS_REVIEW](GROWTH_REFORMS_REVIEW.md) |
 | 2026-12-29 | **Âge de la retraite et espérance de vie** | Dans toutes les réformes, l'âge légal suit l'espérance de vie après la génération 1969 : quand elle gagne un an à 60 ans, il recule de huit mois. Il ne baisse jamais. Un bouton permet de l'arrêter. Sans réforme, l'âge reste à 64 ans. | Avec un âge fixe, la retraite dure de plus en plus longtemps quand l'espérance de vie augmente. Quatre pays européens ajoutent deux tiers du gain, cinq en ajoutent la totalité. | [AGE_INDEXATION](AGE_INDEXATION.md) |
 | 2026-12-29 | **Propriétaires et locataires selon le revenu** | Dans la population simulée, 33 % des ménages du quart le plus modeste sont propriétaires, et 82 % du quart le plus aisé, comme dans l'enquête de l'Insee (36 et 82 %). | Depuis le 27 décembre, le lien entre revenu et patrimoine était trop fort : il y avait un million de locataires modestes de trop, et 3 Md€ d'aides au logement de trop. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
+| 2026-12-29 | **Ancien tableau des ménages retiré** | Un seul calcul montre ce que les réformes changent pour les ménages : la population simulée jusqu'en 2056. L'ancien tableau, sur 40 000 ménages figés en 2025, n'est plus publié. | Les deux tableaux donnaient des chiffres différents pour la même réforme. L'ancien ne comptait ni les emplois créés, ni les aides au logement, ni les salaires gagnés en travaillant plus longtemps. | ce document |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -371,9 +370,9 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **3. Les dates de crise sont des ordres de grandeur.** Elles dépendent de seuils choisis. Avec un taux de 3,75 ou 4,4 % au lieu de 4,0 %, la restructuration sans réforme passe de 2049 à 2050 ou 2047. Le modèle ne simule pas ce que la crise ferait à l'économie, ni une crise politique sans lien avec la dette.
 
-**4. Le tableau des ménages omet la baisse des services publics et les salaires gagnés en travaillant plus longtemps.** Pour la TVA, il compte ce que les ménages paient (75,8 % du rendement budgétaire), puis la hausse des pensions et prestations qui suit celle des prix (20 % du rendement). Cette hausse arrive avec un an de retard : la première année, la perte est plus forte que dans le tableau. Elle est comptée avant impôt, et la hausse du SMIC, qui suit aussi les prix, est omise. Le panel n'a ni aides au logement ni allocation aux adultes handicapés : les plus modestes récupèrent donc un peu plus que dans le tableau. Il compte aussi trop de pensions élevées, donc le dernier dixième y récupère trop. Pour Équinoxe 2025, la baisse est répartie entre tranches de pension selon les données de la DREES. En proportion du revenu, le neuvième dixième perd plus que le dernier (−8,6 % contre −6,9 %) ; en euros, le dernier perd bien plus (environ 2 490 € contre 710 € pour Équinoxe 2025). L'écart dépend de la part des pensions supérieures à 4 000 € par mois ([HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md)).
+**4. Le tableau des ménages omet la baisse des services publics.** L'Atlas en donne le montant à côté. Il omet aussi la hausse du SMIC qui suit les prix.
 
-**5. Le panel de ménages est synthétique.** Les revenus du capital (base PFU, ~68 Md€), les loyers nets (30 Md€ au régime réel), l'IFI (186 094 redevables, 2,2 Md€, calé par tranche), le partage immobilier/financier du patrimoine, la masse des salaires bruts et la part des plus hauts salaires sont calés sur la DGFiP et l'Insee. Limites restantes : le panel compte trop peu de retraités (15 millions, contre 17,2 selon la DREES), donc des pensions trop élevées en moyenne : la perte des 1 % les plus aisés (2,2 %) est sans doute surestimée ; les revenus financiers hors PFU (assurance-vie, PEA, livrets) ne sont pas dans la base de CSG du tableau. Un point de CSG y rapporte 17,5 Md€ avant baisse de l'impôt sur le revenu, contre 17,5 au budget, mais une part trop grande vient des pensions. La taxe sur le sol remplace les anciens impôts à recettes égales pour l'ensemble des propriétaires, entreprises comprises : les ménages seuls paient moins (environ 4,2 Md€ dans le panel), et ce que paient les entreprises n'est pas réparti dans le tableau. Avec « Choc d'offre », les 0,1 % les plus aisés gagnent 0,1 % de revenu : la suppression de l'IFI rapporte plus aux gros propriétaires que la taxe sur le sol ne leur coûte. Avec le paquet complet, ils perdent 0,5 %, mais gagnent 0,1 % dans la vue « long terme », où la moitié des baisses de cotisations employeurs passe dans les salaires.
+**5. Les ménages sont synthétiques.** Ce qui est calé sur des statistiques publiées, ce qui sert de test et les écarts qui restent sont dans [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md). La pauvreté y est plus basse que celle de l'Insee (environ 14 % contre 15,4 %). La taxe sur le sol remplace les anciens impôts à recettes égales pour l'ensemble des propriétaires, entreprises comprises : les ménages seuls paient moins, et ce que paient les entreprises n'est pas réparti entre eux.
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 
@@ -387,7 +386,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 - Pour les impôts sur le travail, comparer avec les réactions de l'offre de travail de `policyengine-fr`.
 - Laisser le lecteur faire varier la part des gains de l'IA captée sans réforme (reporté).
-- Remplacer l'ancien panel par la nouvelle population partout, une fois celle-ci validée.
+- Utiliser aussi le calcul relié aux ménages pour les graphiques de dette et de déficit.
 - Croissance sans réforme : 1,05 % par an ici, contre 0,8 puis 0,3 % après 2045 dans les travaux de juin 2026 du Conseil d'orientation des retraites.
 - Dépenses d'éducation : la Commission européenne prévoit une baisse, que notre trajectoire sans réforme ne compte pas.
 - Seuils des impôts et aides : suivent-ils les salaires (choix actuel du nouveau calcul) ou les prix ?

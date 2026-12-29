@@ -127,7 +127,7 @@ def test_reference_must_use_the_same_option(panel):
 
 
 def test_export_shows_every_band_and_option():
-    payload = build_atlas_payload(include_policyengine_microsim=False)
+    payload = build_atlas_payload()
     assert payload["ai_capture_default"] == "centrale"
     sc = payload["scenarios"]["choc_offre_etat"]
     sens = sc["ai_capture_sensitivity"]

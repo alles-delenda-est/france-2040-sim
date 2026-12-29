@@ -24,23 +24,25 @@ Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web appli
 ## Key Design Principles
 
 1. **Three Epistemic Lever Tiers (displayed on every UI slider):**
-   - **Tier 1 (`T1 · Chiffrage statutaire`)**: A published budget yield per unit (e.g. 7.5 Md€ per VAT point) times the size of the reform. A sample of the 40,000-household panel, run through [`policyengine-fr`](https://github.com/alles-delenda-est/policyengine-fr), shows *who pays*; it does not feed the public accounts.
+   - **Tier 1 (`T1 · Chiffrage statutaire`)**: A published budget yield per unit (e.g. 7.5 Md€ per VAT point) times the size of the reform. A simulated population, run through [`policyengine-fr`](https://github.com/alles-delenda-est/policyengine-fr), shows *who pays*, year by year ([DYNAMIC](docs/DYNAMIC.md)).
    - **Tier 2 (`T2 · Canal macro`)**: An estimated effect on growth or employment, with `Prudent / Central / Ambitieux` bands. Each effect has a low, central and high value with its source; housing, energy and immigration are mostly assumptions ([values](docs/GROWTH_EFFECTS.md)). Rises of VAT, CSG, income tax, employer contributions and corporate tax cost growth as cuts bring it; the land tax is assumed not to.
    - **Tier 3 (`T3 · Trajectoire d'économies supposée`)**: Assumed multi-year public-spending savings path with an explicit benchmark & sensitivity band.
 2. **No Free Lunches (`financement` rule):** Every tax-cut lever explicitly pairs with a funding rule (`deficit`, `tva`, `csg`, `lvt_incremental`, or `depenses`), including post-capitalisation land-value tax shrinkage and private-tenant rent absorption (`absorption_loyers`).
 3. **Side-by-Side Epistemic Credibility:** Every headline scenario runs alongside a **very pessimistic case** (no growth gain from reforms, growth cost of VAT, CSG and income-tax rises at its high value, no profits or dividends brought back by a corporate-tax or flat-tax cut, half of the assumed savings); whether the flagship package (`paquet_complet_2040`) stabilises debt there is a *reported result*, not an assumption.
-4. **Open 40,000-Household Panel + Pluggable Adapters:** Default `PublishedTablesAdapter` calibrates 40,000 households (`I1–I6` income ladder + `W1–W3` tiered wealth booster, Kish `deff ≈ 1.42`, `n_eff ≈ 28,000`) from open DGFiP / Insee / WID / `LVTShift` tables via quantile placement, *gpinter*-style Pareto tails, and Deville–Särndal bounded-logit raking.
+4. **Open simulated population:** 10,500 households built from published census, tax and survey tables (Insee, DGFiP, DREES), with more records at the top, simulated year by year to 2056 ([HOUSEHOLD_POPULATION](docs/HOUSEHOLD_POPULATION.md), checked on 2015-2023 in [BACKTEST](docs/BACKTEST.md)). An older panel of 40,000 households, a picture of 2025, stays in the code as a cross-check; its results are no longer published.
 
 ## Quickstart
 
 ```bash
 # Install (the `microsim` extra is the policyengine-fr household engine, pinned in pyproject.toml;
-# without it the export refuses to run, because the Atlas decile table would be missing)
+# the household results of the Atlas need it)
 pip install -e ".[microsim,dev]"
 
-# Run tests and regenerate the Campaign Atlas JSON export (must print "policyengine-fr: actif")
+# Run tests and regenerate the two files of the Atlas: accounts, then households (four draws, 3 GB of memory each)
 python -m pytest tests/ -q
 python -m france_2040.cli --out web/public/data/atlas-export.json
+python -m france_2040.dynamic.cli --seed 1 --out draw-1.json   # and 2, 3, 4
+python -m france_2040.dynamic.cli --merge draw-1.json draw-2.json draw-3.json draw-4.json --out web/public/data/dynamic.json
 python -m france_2040.doc_tables   # refresh the result tables in docs/
 
 # Build and preview the Campaign Atlas UI

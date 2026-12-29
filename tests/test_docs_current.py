@@ -14,7 +14,6 @@ from france_2040.doc_tables import DOCS, ROOT, render_tables, update_text
 from france_2040.levers import LEVERS
 from france_2040.parameters import PARAMETER_CATALOGUE, export_parameter_catalogue
 from france_2040.presets import PRESETS
-from france_2040.tax_benefit.policyengine_bridge import COVERAGE_NOTE
 
 DECISIONS = json.loads((ROOT / "web/src/decisions.json").read_text("utf-8"))
 MARKDOWN = sorted([*(ROOT / "docs").glob("*.md"), ROOT / "README.md", ROOT / "THEORY.MD"])
@@ -50,8 +49,8 @@ def test_published_cards_and_parameters_match_the_code():
     assert {k: (s["label"], s["tagline"]) for k, s in export["scenarios"].items()} == {
         p.id: (p.label, p.tagline) for p in PRESETS
     }
-    microsim = export["scenarios"]["paquet_complet_2040"]["bands"]["central"]["microsim"]
-    assert microsim["coverage_note"] == COVERAGE_NOTE
+    # The old household table is no longer published (docs/METHODOLOGIE.md)
+    assert "microsim" not in export["scenarios"]["paquet_complet_2040"]["bands"]["central"]
 
 
 @pytest.mark.parametrize("decision", DECISIONS, ids=lambda d: d["sujet"])
