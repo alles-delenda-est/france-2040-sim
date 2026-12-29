@@ -4,7 +4,7 @@
 - `src/france_2040/config.py`: Canonical constants (`N_HOUSEHOLDS = 31_700_000`, `N_SAMPLE = 40_000`, `2026–2056` + `2057–2075` tail).
 - `src/france_2040/levers.py`: 28-lever catalogue with explicit `tier` (`1`, `2`, `3`), `financement` rule, and primary citations.
 - `src/france_2040/adapters/`: `CalibrationSourceAdapter` protocol and open `PublishedTablesAdapter` (with clean interface for future CASD/Quetelet microdata).
-- `src/france_2040/panel/`: Stratified 40k allocator (Bankier/Bethel), quantile-placed copula generator, Deville–Särndal raker, and 2026–2056 longitudinal transitions.
+- `src/france_2040/panel/`: Stratified 40k allocator (Bankier/Bethel), quantile-placed copula generator, Deville–Särndal raker, and 2026–2056 longitudinal transitions. Old 40,000-household panel: cross-check only, not published.
 - `src/france_2040/tax_benefit/`: Canonical bridge importing `policyengine-fr` directly (no duplicated French tax-benefit statutes).
 - `src/france_2040/macro/`:
   - `ai_productivity.py`: Transitory saturating AI TFP ramp (`Prudent / Central / Ambitieux / AI=0`) × capture rate `Φ` (0.72 status quo, read from `budget_fr_sim_test`, capped at 0.85; ~0.83 is the most the levers can reach).
@@ -21,9 +21,7 @@
 ## Setup and checks
 - Install: `pip install -e ".[microsim,dev]"` (policyengine-fr is pinned in `pyproject.toml`).
 - Checks: `ruff format --check src tests`, `ruff check src tests`, `pytest -q`, `cd web && npm run build`.
-- Export: `python -m france_2040.cli --out web/public/data/atlas-export.json`. It must print
-  `policyengine-fr: actif`; it refuses to run without policyengine-fr unless `--skip-microsim`
-  is passed on purpose (the Atlas would then lose its household decile table).
+- Export: `python -m france_2040.cli --out web/public/data/atlas-export.json`.
 
 ## Documentation (keep it current in the same PR)
 - When a modelling decision is made or changed: update `web/src/decisions.json` (public French text), then the
