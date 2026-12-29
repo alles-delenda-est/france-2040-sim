@@ -54,7 +54,7 @@ def test_parameter_catalogue_reconciled_and_tagged():
 
 def test_ir_behavioural_erosion_is_symmetric(panel, reference):
     up = run_simulation(
-        SimulationRequest(levers={"ir_bareme_delta": 10.0}, financement={}),
+        SimulationRequest(levers={"ir_bareme_delta": 10.0}, financement={}, age_indexation=0.0),
         panel=panel,
         reference_result=reference,
     )
@@ -62,6 +62,7 @@ def test_ir_behavioural_erosion_is_symmetric(panel, reference):
         SimulationRequest(
             levers={"ir_bareme_delta": -10.0},
             financement={"ir_bareme_delta": "deficit"},
+            age_indexation=0.0,
         ),
         panel=panel,
         reference_result=reference,

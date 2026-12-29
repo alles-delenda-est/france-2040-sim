@@ -16,6 +16,7 @@ from france_2040.config import (
     START_YEAR,
     TAIL_END_YEAR,
 )
+from france_2040.macro.age_indexation import years_added_in
 from france_2040.macro.reference_path import gdp_index, interp_table, pension_ageing_cost_pct
 from france_2040.parameters import (
     BENEFIT_TAX_RETURN_SHARE,
@@ -133,12 +134,20 @@ class PensionTailSummary:
     solvency_ratio_2056: float
 
 
+def legal_age_savings_md(age_legal: float, progress: float = 1.0) -> float:
+    """Pensions saved a year by this legal age instead of 64, 2026 euros; two years lower at most."""
+    shift = max(age_legal - 64.0, -2.0)
+    rate = AGE_LEGAL_SAVINGS_MD_PER_YEAR if shift >= 0 else AGE_LEGAL_COST_MD_PER_YEAR_DOWN
+    return shift * rate * SHARED_YIELD_TO_2026 * progress  # yields are read in 2025 euros
+
+
 def project_pension_module(
     *,
     pension_mode: int,
     age_legal: float,
     indexation_pensions_pp: float,
     hlm_cdc_annual_md: float,
+    age_index_share: float = 0.0,
     real_return: float = 0.045,
     inflation: float = REF_INFLATION,
     rate_d: float = RATE_STAR,
@@ -184,12 +193,12 @@ def project_pension_module(
         demo_drift_md = -pension_ageing_cost_pct(y) / 100.0 * GDP_2026_MD
 
         # Loi 2025-1403: 2026–2027 suspension, full age_legal ramp from 2028
-        age_shift = max(age_legal - 64.0, -2.0)
-        age_rate = (
-            AGE_LEGAL_SAVINGS_MD_PER_YEAR if age_shift >= 0 else AGE_LEGAL_COST_MD_PER_YEAR_DOWN
-        )
-        age_rate *= SHARED_YIELD_TO_2026  # read in 2025 euros
-        age_savings_md = (age_shift * age_rate * min(max(t - 1, 0) / 6.0, 1.0)) if t >= 2 else 0.0
+        age_savings_md = legal_age_savings_md(age_legal, min(max(t - 1, 0) / 6.0, 1.0))
+        if age_index_share:
+            # Later years follow life expectancy (macro/age_indexation.py): what the age reached adds
+            base = max(age_legal, 62.0)  # two years below current law at most, as for the savings
+            reached = base + float(years_added_in(y, base, age_index_share))
+            age_savings_md += legal_age_savings_md(reached) - legal_age_savings_md(base)
         index_savings_md = (
             -indexation_pensions_pp * PENSION_INDEXATION_MD_PER_PP * min(t / 4.0, 1.0)
         )

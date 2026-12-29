@@ -16,6 +16,7 @@ from functools import lru_cache
 import numpy as np
 
 from france_2040.config import START_YEAR
+from france_2040.macro.age_indexation import years_added_for_generation
 from france_2040.panel.generator import _norm_ppf
 
 from .households import (
@@ -66,6 +67,15 @@ def legal_age(generation: np.ndarray) -> np.ndarray:
 
 def _phase(generation: np.ndarray, ramp: int) -> np.ndarray:
     return np.clip((np.asarray(generation) - FIRST_GENERATION + 1.0) / ramp, 0.0, 1.0)
+
+
+def _moved(generation: np.ndarray, target: float, ramp: int, index_share: float) -> np.ndarray:
+    """Years that a reform adds to the legal age of each generation: ``target`` instead of 64, reached
+    in ``ramp`` generations, then a share of the gains in life expectancy (macro/age_indexation.py)."""
+    gap = (target - REFERENCE_LEGAL_AGE) * _phase(generation, ramp)
+    if index_share:
+        gap = gap + years_added_for_generation(generation, target, index_share)
+    return gap
 
 
 # --- routes to retirement --------------------------------------------------------------------------
@@ -142,12 +152,14 @@ def retirement(
     *,
     long_careers_move: bool = True,
     ramp: int = RAMP_GENERATIONS,
+    index_share: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Age of retirement and route of each person. ``new_legal_age`` replaces 64."""
+    """Age of retirement and route of each person. ``new_legal_age`` replaces 64; ``index_share`` of
+    the gains in life expectancy then adds to it."""
     u, woman = np.asarray(u, dtype=float), np.asarray(woman).astype(bool)
     g = np.asarray(generation, dtype=float)
     now = legal_age(g)
-    gap = (new_legal_age - REFERENCE_LEGAL_AGE) * _phase(g, ramp)
+    gap = _moved(g, new_legal_age, ramp, index_share)
     new = now + gap
     early = np.interp(g, _GENERATIONS, _LONG)
     if long_careers_move:
@@ -311,14 +323,16 @@ def situation(
     target: float = REFERENCE_LEGAL_AGE,
     long_careers_move: bool = True,
     ramp: int = RAMP_GENERATIONS,
+    index_share: float = 0.0,
 ) -> Situation:
     u, woman = getattr(pop, f"career_{side}"), getattr(pop, f"woman_{side}").astype(bool)
     now = getattr(pop, f"age_{side}")
     g = pop.year - 1 - now
-    age, _ = retirement(u, woman, g, target, long_careers_move=long_careers_move, ramp=ramp)
+    rule = {"long_careers_move": long_careers_move, "ramp": ramp, "index_share": index_share}
+    age, _ = retirement(u, woman, g, target, **rule)
     # The route under current law: another law changes when people leave, not what they were paid
     _, route = retirement(u, woman, g)
-    law = legal_age(g) + (target - REFERENCE_LEGAL_AGE) * _phase(g, ramp)
+    law = legal_age(g) + _moved(g, target, ramp, index_share)
     factor = pension_factor(age, route, complete_career_age(u, woman, g), g, law)
     gone = (now >= 0) & (age <= now + birthday(u))
     return Situation(age, gone, factor, _LEVEL[route], np.isin(route, (EARLY, LONG_CAREER)))
@@ -491,12 +505,14 @@ def legal_age_change(
     ramp: int = RAMP_GENERATIONS,
     real_wage_growth: float = 0.007,
     new_pension_follows_wages: float = 0.5,
+    index_share: float = 0.0,
 ) -> LegalAgeChange:
     """What a legal age of ``legal_age_target`` instead of 64 changes in ``pop``, a population that
-    lived under current law. It applies from people born in 1965 and is reached in ``ramp`` generations.
+    lived under current law. It applies from people born in 1965 and is reached in ``ramp`` generations;
+    ``index_share`` of the later gains in life expectancy then adds to it.
 
     ``case``: "low", "central" or "high" number of people held back who work. ``rng_seed`` only
-    changes who, among people held back, does what. With 64, nothing changes."""
+    changes who, among people held back, does what. With 64 and no index, nothing changes."""
     if case not in ("low", "central", "high"):
         raise ValueError(f"unknown case {case!r}")
     if not 60.0 <= legal_age_target <= 68.0:
@@ -508,7 +524,7 @@ def legal_age_change(
     for s in ("a", "b"):
         was, here = getattr(pop, f"retired_{s}").astype(bool), getattr(pop, f"age_{s}") >= 0
         law = situation(pop, s)
-        new = situation(pop, s, legal_age_target, long_careers_move, ramp)
+        new = situation(pop, s, legal_age_target, long_careers_move, ramp, index_share)
         moved = new.age != law.age
         held, freed = was & law.gone & ~new.gone, here & ~was & new.gone & ~law.gone
         pension = getattr(pop, f"pension_{s}")

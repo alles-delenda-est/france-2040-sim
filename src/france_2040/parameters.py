@@ -125,6 +125,9 @@ PROFIT_RETURN_ASYMMETRY: float = shared_value("comp.is.asym_baisse")
 CORPORATE_START_DELAY_YEARS: float = shared_value("offre.t0.is")
 CORPORATE_BUILD_UP_YEARS: float = shared_value("offre.lag.is")
 REFERENCE_LEGAL_AGE: float = 64.0  # the legal age the lever starts from
+# Share of the gains in life expectancy at 60 added to the legal age in every reform, unless
+# switched off (macro/age_indexation.py). A policy choice, not an estimate.
+AGE_INDEX_STANDARD_SHARE: float = 2.0 / 3.0
 AGE_EROSION_SHARE: float = shared_value("comp.offset.age_legal")
 # A cut in a taxable benefit also lowers income tax and CSG and raises means-tested benefits.
 # Share of the gross saving lost that way (decision 2026-12-24, IPP Note 129, figure 1):
@@ -442,6 +445,24 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         bounds=(3.2, 4.6),
         source="COR 2026 ; budget_fr_sim_test rend.age_legal.baisse",
         notes="Asymétrie documentée en cas d'abaissement sous 64 ans.",
+    ),
+    ParameterEntry(
+        id="age_index_share",
+        category="pensions",
+        label="Part des gains d'espérance de vie ajoutée à l'âge légal",
+        value=AGE_INDEX_STANDARD_SHARE,
+        unit="part du gain à 60 ans",
+        epistemic_status="assumption",
+        bounds=(0.0, 1.0),
+        source=(
+            "OCDE, Panorama des pensions 2025 : deux tiers en Finlande, aux Pays-Bas, au Portugal et en "
+            "Suède ; la totalité au Danemark, en Estonie, en Grèce, en Italie et en Slovaquie. "
+            "Espérance de vie : Insee, projections 2026, scénario central"
+        ),
+        notes=(
+            "Choix de politique (décision du 29 décembre 2026), dans toutes les réformes, désactivable. "
+            "S'applique après la génération 1969 ; l'âge ne baisse jamais. Voir docs/AGE_INDEXATION.md."
+        ),
     ),
     ParameterEntry(
         id="pension_indexation_yield",

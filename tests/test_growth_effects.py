@@ -39,6 +39,9 @@ def panel():
 
 
 def _run(panel, levers, financement=None, **kw):
+    """One reform at a time: without the link between legal age and life expectancy that comes with every
+    reform (tests/test_age_indexation.py)."""
+    kw = {"age_indexation": 0.0} | kw
     return run_simulation(
         SimulationRequest(levers=levers, financement=financement or {}, **kw), panel=panel
     )
@@ -104,7 +107,7 @@ def test_jobs_also_save_unemployment_benefits(panel):
     ref = _run(panel, {}, ai_enabled=False)
     res = run_simulation(
         SimulationRequest(
-            levers={"cotis_patronales_delta": -1.0}, financement={}, ai_enabled=False
+            levers={"cotis_patronales_delta": -1.0}, financement={}, age_indexation=0.0
         ),
         panel=panel,
         reference_result=ref,

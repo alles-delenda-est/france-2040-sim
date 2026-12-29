@@ -20,6 +20,7 @@ from france_2040.config import (
     FinancementMode,
 )
 from france_2040.levers import LEVER_BY_ID
+from france_2040.macro.age_indexation import share_for, years_added_in
 from france_2040.macro.ai_productivity import (
     DEFAULT_AI_CAPTURE,
     AiCapturePreset,
@@ -43,6 +44,7 @@ from france_2040.macro.growth_effects import (
     effect_size,
     growth_effects_pct,
     jobs_effects_pct,
+    legal_age_effect_per_year_pct,
     validate_corporate_effect,
 )
 from france_2040.macro.household_feedback import NO_FEEDBACK, HouseholdFeedback
@@ -135,6 +137,23 @@ class SimulationRequest:
     ai_capture: AiCapturePreset = DEFAULT_AI_CAPTURE
     # Size of the corporate-tax effect on GDP; None = the band's own (macro/growth_effects.py)
     corporate_effect: EffectSize | None = None
+    # Share of the gains in life expectancy added to the legal age (macro/age_indexation.py).
+    # None = standard rule: two thirds in every reform, nothing without reform; 0 = switched off
+    age_indexation: float | None = None
+
+    @property
+    def legal_age(self) -> float:
+        """The package's own legal age, before any link to life expectancy."""
+        return self.levers.get("age_legal", REFERENCE_LEGAL_AGE)
+
+    @property
+    def age_index_share(self) -> float:
+        return share_for(self.levers, self.age_indexation)
+
+    def years_added_in(self, year: int) -> float:
+        """Years added to the legal age, by ``year``, by its link to life expectancy."""
+        lowest = REFERENCE_LEGAL_AGE - 2.0  # same floor as macro/pensions.py
+        return float(years_added_in(year, max(self.legal_age, lowest), self.age_index_share))
 
 
 @dataclass(frozen=True)
@@ -446,6 +465,17 @@ def run_simulation(
         corporate_effect=request.corporate_effect,
     )
 
+    supply_by_year = {
+        k: [v * build_up_share(k, i) for i in range(n_years)] for k, v in supply_channels.items()
+    }
+    per_year_of_age = legal_age_effect_per_year_pct(
+        request.band, very_pessimistic=request.sigma_zero_floor
+    )
+    supply_by_year["age_legal_participation"] = [
+        v + per_year_of_age * request.years_added_in(y)
+        for v, y in zip(supply_by_year["age_legal_participation"], years, strict=True)
+    ]
+
     ai_path = _ai_path(request, request.levers, years)
 
     ex_ante_series: list[float] = []
@@ -485,7 +515,8 @@ def run_simulation(
     pension_mode = round(request.levers.get("pension_mode", 0.0))
     pension_summary = project_pension_module(
         pension_mode=pension_mode,
-        age_legal=request.levers.get("age_legal", 64.0),
+        age_legal=request.legal_age,
+        age_index_share=request.age_index_share,
         indexation_pensions_pp=request.levers.get("indexation_pensions", 0.0),
         hlm_cdc_annual_md=request.levers.get("hlm_cdc_transition", 0.0),
         real_return={"prudent": 0.035, "central": 0.045, "ambitieux": 0.055}[request.band],
@@ -568,7 +599,7 @@ def run_simulation(
         debt_only_series.append(pension_rows[idx].hlm_financing_md)
         fin_y = financing_at(idx) * ramp * gdp_scale + fin_y_pension
         # Jobs created or lost by taxes on labour also change unemployment benefits
-        jobs_pct = supply_channels[JOBS_CHANNEL] * build_up_share(JOBS_CHANNEL, idx)
+        jobs_pct = supply_by_year[JOBS_CHANNEL][idx]
         if tax_years is not None:
             jobs_pct += tax_years[idx].jobs_gdp_pct
         benefits_series.append(UNEMPLOYMENT_BENEFITS_PER_GDP_PCT * jobs_pct / 100.0 * yb_idx)
@@ -588,9 +619,7 @@ def run_simulation(
         ex_ante_series.append(ex_ante_y)
         fin_series.append(fin_y)
         behav_series.append(behav_y)
-        ys_struct_series.append(
-            sum(v * build_up_share(k, idx) for k, v in supply_channels.items()) + tax_supply_y
-        )
+        ys_struct_series.append(sum(v[idx] for v in supply_by_year.values()) + tax_supply_y)
         ai_level_series.append(ai_path[idx].cumulative_level_pct)
         # Contractionary impulse: multiplier x the year-on-year CHANGE in discretionary
         # consolidation measured as a SHARE OF GDP, re-expressed in current euros (positive =
@@ -652,7 +681,7 @@ def run_simulation(
             ai_tfp_pp=ai_path[idx].realized_tfp_pp,
             labour_reallocation_score=reallocation,
             immigration_selection=request.levers.get("immigration_selection", 0.0),
-            target_age_legal=request.levers.get("age_legal", 64.0),
+            target_age_legal=request.legal_age + request.years_added_in(years[idx]),
             pension_capi_share=capi_share,
             capi_nominal_return=0.065,
         )
@@ -662,9 +691,10 @@ def run_simulation(
         # Household table: the levers, plus the taxes that finance tax cuts (VAT, CSG and
         # incremental land-value tax), which households pay too.
         microsim_levers = dict(request.levers)
-        # Same floor of two years below current law as macro/pensions.py
-        age_shift = max(
-            request.levers.get("age_legal", REFERENCE_LEGAL_AGE) - REFERENCE_LEGAL_AGE, -2.0
+        # Same floor of two years below current law as macro/pensions.py. The table shows the
+        # measures in place in 2040: the age reached by then
+        age_shift = max(request.legal_age - REFERENCE_LEGAL_AGE, -2.0) + request.years_added_in(
+            HEADLINE_YEAR
         )
         # Financing is in 2026 euros, yields in 2025 euros
         csg_fin_pts = fin_flows["csg"] / (
@@ -717,7 +747,7 @@ def run_simulation(
     row_2040 = apu_rows[idx_2040]
     row_2056 = apu_rows[-1]
     gdp_2040_channels = {
-        **{k: round(v * build_up_share(k, idx_2040), 3) for k, v in supply_channels.items()},
+        **{k: round(v[idx_2040], 3) for k, v in supply_by_year.items()},
         # Growth cost of the tax that finances the Chile transition, booked year by year
         "transition_tax": round(tax_years[idx_2040].supply_gdp_pct, 3) if tax_years else 0.0,
         "ai_tfp_level": round(ai_path[idx_2040].cumulative_level_pct, 3),
@@ -790,10 +820,7 @@ def run_simulation(
             tax_kind, tax_years, years, repaid_series, cost_size
         ),
         supply_by_year_pct={
-            **{
-                k: [v * build_up_share(k, i) for i in range(n_years)]
-                for k, v in supply_channels.items()
-            },
+            **supply_by_year,
             "transition_tax": [t.supply_gdp_pct for t in tax_years]
             if tax_years
             else [0.0] * n_years,

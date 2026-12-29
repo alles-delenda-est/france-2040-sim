@@ -9,7 +9,7 @@ import EvolutionPanel from './EvolutionPanel.jsx'
 import DataSection, { Message, PackageSelect, Part } from './Frame.jsx'
 import IncomePanel from './IncomePanel.jsx'
 import KeyPoints from './KeyPoints.jsx'
-import PackageWords from './PackageWords.jsx'
+import PackageWords, { list } from './PackageWords.jsx'
 import PopulationPanel from './PopulationPanel.jsx'
 import WinnersPanel from './WinnersPanel.jsx'
 import { DYNAMIC, lastValidYear, useDataFile } from './data.js'
@@ -27,7 +27,7 @@ const drawsText = (draws) =>
     ? `Chiffres : moyenne de ${draws} calculs, chacun avec sa population simulée.`
     : 'Un seul calcul pour le moment : les chiffres peuvent encore bouger un peu.'
 
-function Results({ data, atlas, presetId, onPreset, band, onBand, ai, transitionFin }) {
+function Results({ data, atlas, presetId, onPreset, band, onBand, ai, fixedAge, transitionFin }) {
   const { meta } = data
   const scenarios = Object.entries(data.scenarios).map(([id, s]) => ({ ...s, id }))
   const statuQuo = data.scenarios.statu_quo
@@ -41,6 +41,11 @@ function Results({ data, atlas, presetId, onPreset, band, onBand, ai, transition
     return <Message>Ce paquet n&apos;a pas encore été calculé avec les ménages, pour cette fourchette.</Message>
 
   const isReference = scenario.id === 'statu_quo'
+  const ignored = [
+    ai && 'elle ne compte pas les gains de l’IA',
+    fixedAge && 'l’âge de la retraite y suit l’espérance de vie',
+    transitionFin !== 'deficit' && 'elle suppose que la transition des retraites est financée par l’emprunt',
+  ].filter(Boolean)
   const reference = statuQuo?.bands?.[band]
   const last = lastValidYear(run)
   const result = year <= last ? run.households?.[year] : null
@@ -90,13 +95,8 @@ function Results({ data, atlas, presetId, onPreset, band, onBand, ai, transition
 
       <PackageWords atlas={atlas} />
 
-      {(ai || transitionFin !== 'deficit') && !isReference && (
-        <p className="hh-note">
-          Cette partie ne suit pas tous vos réglages :
-          {ai && ' elle ne compte pas les gains de l’IA'}
-          {ai && transitionFin !== 'deficit' && ' et'}
-          {transitionFin !== 'deficit' && ' elle suppose que la transition des retraites est financée par l’emprunt'}.
-        </p>
+      {ignored.length > 0 && !isReference && (
+        <p className="hh-note">Cette partie ne suit pas tous vos réglages : {list(ignored)}.</p>
       )}
       {result && !isReference && (
         <KeyPoints presetId={presetId} band={band} result={result} year={year} refStop={refStop} run={run} />

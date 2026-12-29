@@ -18,10 +18,10 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Paquet | Central, 2040 | Central, 2056 | Central avec gains de l'IA, 2056 | Très pessimiste, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
 | Statu quo | −11,0 % / 173,4 % | restructurée en 2049 | restructurée en 2052 | restructurée en 2049 | non / non |
-| Consolidation classique | −8,8 % / 158,1 % | restructurée en 2052 | −18,4 % / 251,9 % | restructurée en 2050 | non / non |
-| Choc d'offre + Réforme de l'État | −7,6 % / 148,5 % | restructurée en 2055 | −13,3 % / 208,1 % | restructurée en 2050 | non / non |
-| Paquet complet France 2040 | −0,8 % / 94,8 % | −1,9 % / 77,0 % | +0,2 % / 48,1 % | −14,8 % / 222,0 % | oui / non |
-| Paquet complet — variante bascule chilienne | −2,8 % / 128,8 % | −1,9 % / 110,5 % | +0,2 % / 79,3 % | restructurée en 2050 | oui / non |
+| Consolidation classique | −8,7 % / 157,3 % | restructurée en 2053 | −16,9 % / 241,4 % | restructurée en 2051 | non / non |
+| Choc d'offre + Réforme de l'État | −7,4 % / 147,8 % | −18,6 % / 255,6 % | −12,1 % / 199,0 % | restructurée en 2050 | non / non |
+| Paquet complet France 2040 | −0,7 % / 94,5 % | −1,3 % / 72,1 % | +0,7 % / 43,4 % | −14,5 % / 219,8 % | oui / non |
+| Paquet complet — variante bascule chilienne | −2,7 % / 128,4 % | −1,4 % / 105,3 % | +0,7 % / 74,5 % | restructurée en 2050 | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -37,8 +37,8 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 | Paquet | Prudent | Central | Ambitieux | Très pessimiste | Très pessimiste sans économies |
 |---|---|---|---|---|---|
 | Statu quo | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 |
-| Consolidation classique | 2051 / 2045 | 2052 / 2046 | 2053 / 2046 | 2050 / 2044 | 2049 / 2044 |
-| Choc d'offre + Réforme de l'État | 2053 / 2047 | 2055 / 2049 | non / 2053 | 2050 / 2044 | 2049 / 2043 |
+| Consolidation classique | 2052 / 2045 | 2053 / 2046 | 2054 / 2047 | 2051 / 2044 | 2050 / 2044 |
+| Choc d'offre + Réforme de l'État | 2054 / 2047 | 2056 / 2049 | non / 2054 | 2050 / 2044 | 2049 / 2043 |
 | Paquet complet France 2040 | non | non | non | non / 2052 | 2053 / 2046 |
 | Paquet complet — variante bascule chilienne | non | non | non | 2050 / 2040 | 2046 / 2038 |
 <!-- /table:restructuration -->
@@ -47,15 +47,17 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 
 Ce qu'il faut en retenir :
 - **Dans ce modèle, avec des seuils que nous avons choisis, la dette sans réforme serait restructurée vers 2049, ou 2043 si les marchés paniquent.**
-- **Si toutes les économies supposées se réalisent et sans récession, le paquet complet stabilise la dette en bandes centrale et ambitieuse, mais pas en bande prudente** : le déficit de 2056 y est de 4,6 % du PIB, pour une limite de 3 %. Il évite la crise dans les trois bandes. Il a besoin des économies de dépenses supposées : environ 83 % en bande centrale et 28 % en bande ambitieuse. Avec 60 %, valeur centrale de notre étude d'incertitude, le déficit de 2056 serait de 4,2 % en bande centrale. En comptant les gains de l'IA, 45 % suffisent en bande centrale ; en bande prudente, même la totalité ne suffit pas.
-- **Dans le scénario très pessimiste, il ne la stabilise pas**, même si toutes les économies supposées se réalisent (déficit de 7,5 % du PIB en 2056).
-- **La consolidation classique et le choc d'offre ne la stabilisent dans aucune bande**, avec ou sans IA. Sans les gains de l'IA et sans panique des marchés, la consolidation classique retarde la crise de quelques années et le choc d'offre la repousse à 2055 en bande centrale, et après 2056 en bande ambitieuse, mais la dette y monte toujours.
+- **Si toutes les économies supposées se réalisent et sans récession, le paquet complet stabilise la dette en bandes centrale et ambitieuse, mais pas en bande prudente** : le déficit de 2056 y est de 4,2 % du PIB, pour une limite de 3 %. Il évite la crise dans les trois bandes. Il a besoin des économies de dépenses supposées : environ 70 % en bande centrale et 12 % en bande ambitieuse. Avec 60 %, valeur centrale de notre étude d'incertitude, le déficit de 2056 serait de 3,6 % en bande centrale. En comptant les gains de l'IA, un tiers suffit en bande centrale ; en bande prudente, même la totalité ne suffit pas.
+- **Dans le scénario très pessimiste, il ne la stabilise pas**, même si toutes les économies supposées se réalisent (déficit de 7,2 % du PIB en 2056).
+- **La consolidation classique et le choc d'offre ne la stabilisent dans aucune bande**, avec ou sans IA. Sans les gains de l'IA et sans panique des marchés, la consolidation classique retarde la crise de quelques années et le choc d'offre la repousse à 2056 en bande centrale, et après 2056 en bande ambitieuse, mais la dette y monte toujours.
 - **La bascule chilienne**, ajoutée à Équinoxe 2025 et financée par l'emprunt, stabilise aussi la dette, aux mêmes conditions, en bandes centrale et ambitieuse, mais à un niveau plus élevé : en bande centrale, 34 points de PIB de plus en 2040, 33 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2031 à 2051, l'État reprend chaque année l'équivalent de 80 à 92 % des cotisations versées sur les comptes individuels.
-- **Ce résultat de la bascule est fragile.** En bande prudente, la dette n'est pas stabilisée : le déficit de 2056 est de 7,9 % du PIB, pour une limite de 3 %. Il serait de 8,7 % sans une hypothèse que nous avons choisie : une réforme crédible paie une prime de risque trois fois plus faible. Même en bande centrale, la dette n'est plus stabilisée si l'emploi reste à son niveau actuel, au lieu de monter à 75,9 % comme dans CapiModel.
+- **Ce résultat de la bascule est fragile.** En bande prudente, la dette n'est pas stabilisée : le déficit de 2056 est de 7,1 % du PIB, pour une limite de 3 %. Il serait de 8,0 % sans une hypothèse que nous avons choisie : une réforme crédible paie une prime de risque trois fois plus faible. Même en bande centrale, la dette n'est plus stabilisée si l'emploi reste à son niveau actuel, au lieu de monter à 75,9 % comme dans CapiModel.
 
-*(Seuils calculés le 25 décembre 2026, après correction des économies de santé : 1 % de la dépense vaut 2,75 Md€, et non 6. Cette correction change la conclusion en bande prudente, pour le paquet complet comme pour la bascule. Ils tiennent aussi compte, depuis le même jour, de la baisse des recettes des taxes sur les carburants et le gaz (voir 3.1) et de l'effet plus fort de la CSG sur le travail (voir 3.4).)*
+- **L'âge de la retraite compte dans ces résultats.** Dans toutes les réformes, il suit maintenant l'espérance de vie après la génération 1969 (voir 3.5). Avec un âge fixe, la dette du paquet complet serait de 77 % du PIB en 2056 au lieu de 72 %, et il faudrait réaliser 82 % des économies au lieu de 70 %.
 
-- **Ces conditions comptent.** Quand on fait varier ensemble la croissance, les taux, les récessions et la part des économies réalisées, la dette du paquet complet n'est stabilisée en 2056 que dans un cas sur cinq environ. Elle l'est dans la moitié des cas en 2040 : la hausse des dépenses de santé et des autres dépenses défait ensuite une partie de l'effort. Sans réforme, elle ne l'est presque jamais. Ces chances ne sont pas des probabilités réelles : voir [UNCERTAINTY](UNCERTAINTY.md).
+*(Seuils recalculés le 29 décembre 2026 avec cette règle. Ils datent du 25 décembre, après correction des économies de santé : 1 % de la dépense vaut 2,75 Md€, et non 6. Cette correction change la conclusion en bande prudente, pour le paquet complet comme pour la bascule. Ils tiennent aussi compte, depuis le même jour, de la baisse des recettes des taxes sur les carburants et le gaz (voir 3.1) et de l'effet plus fort de la CSG sur le travail (voir 3.4).)*
+
+- **Ces conditions comptent.** Quand on fait varier ensemble la croissance, les taux, les récessions et la part des économies réalisées, la dette du paquet complet n'est stabilisée en 2056 que dans un cas sur quatre environ. Elle l'est dans la moitié des cas en 2040 : la hausse des dépenses de santé et des autres dépenses défait ensuite une partie de l'effort. Sans réforme, elle ne l'est presque jamais. Ces chances ne sont pas des probabilités réelles : voir [UNCERTAINTY](UNCERTAINTY.md).
 
 ### Les ménages reliés aux comptes (nouveau calcul, 27 décembre 2026)
 
@@ -77,15 +79,15 @@ Variation du revenu disponible, par décile de niveau de vie, réformes pleineme
 |---|---|---|---|
 | D1 | −6,1 % | −0,2 % | −6,0 % |
 | D2 | −6,4 % | −0,3 % | −5,9 % |
-| D3 | −6,0 % | −0,3 % | −5,3 % |
-| D4 | −6,2 % | −0,5 % | −5,5 % |
-| D5 | −6,1 % | −0,4 % | −5,4 % |
-| D6 | −6,6 % | −0,4 % | −5,9 % |
+| D3 | −6,0 % | −0,4 % | −5,3 % |
+| D4 | −6,2 % | −0,6 % | −5,5 % |
+| D5 | −6,1 % | −0,5 % | −5,4 % |
+| D6 | −6,7 % | −0,5 % | −6,0 % |
 | D7 | −6,5 % | −0,9 % | −5,8 % |
-| D8 | −6,9 % | −1,1 % | −6,1 % |
-| D9 | −7,7 % | −2,1 % | −6,9 % |
+| D8 | −6,9 % | −1,1 % | −6,2 % |
+| D9 | −7,7 % | −2,1 % | −7,0 % |
 | D10 | −5,9 % | −2,4 % | −5,1 % |
-| 1 % les plus aisés | −2,2 % | −0,8 % | −1,4 % |
+| 1 % les plus aisés | −2,2 % | −0,8 % | −1,5 % |
 | 0,1 % les plus aisés | −0,5 % | −0,1 % | +0,1 % |
 <!-- /table:menages -->
 
@@ -138,10 +140,10 @@ Effet sur le PIB en 2040, en %, bande centrale :
 | Paquet | Réformes | TVA, CSG et impôt sur le revenu | Emplois liés aux impôts sur le travail | En option : gains de l'IA |
 |---|---|---|---|---|
 | Statu quo | 0,00 | 0,00 | 0,00 | +2,09 |
-| Consolidation classique | 0,00 | −0,35 | −0,08 | +2,09 |
-| Choc d'offre + Réforme de l'État | +1,23 | −0,01 | +0,36 | +2,29 |
-| Paquet complet France 2040 | +2,95 | −0,91 | +0,18 | +2,37 |
-| Paquet complet — variante bascule chilienne | +2,95 | −0,91 | +0,18 | +2,37 |
+| Consolidation classique | +0,18 | −0,35 | −0,08 | +2,09 |
+| Choc d'offre + Réforme de l'État | +1,41 | −0,01 | +0,36 | +2,29 |
+| Paquet complet France 2040 | +3,07 | −0,91 | +0,18 | +2,37 |
+| Paquet complet — variante bascule chilienne | +3,07 | −0,91 | +0,18 | +2,37 |
 <!-- /table:croissance -->
 
 - **Réformes.** Chaque levier a un effet bas, central et haut, atteint en 8 ans (16 ans pour l'impôt sur les sociétés, car l'investissement réagit lentement). Une hausse de TVA, de CSG, d'impôt sur le revenu, de cotisations ou d'impôt sur les sociétés coûte autant de croissance qu'une baisse en rapporte, y compris quand la TVA ou la CSG finance une autre mesure. La taxe sur le sol fait exception (section 7). Les impôts sur le travail (cotisations, CSG, impôt sur le revenu) ont un second effet, sur le nombre d'emplois : un point de coin fiscal en plus élève durablement le chômage de 0,28 point (OCDE, 2006). Chaque emploi créé fait aussi économiser des allocations chômage. La bande prudente retient les gains bas et les coûts hauts ; la bande ambitieuse, l'inverse. Détail et calculs : [GROWTH_EFFECTS](GROWTH_EFFECTS.md).
@@ -175,6 +177,8 @@ Effet sur le PIB en 2040, en %, bande centrale :
 
 - **Équinoxe 2025** (paquet complet et variante) : économies sur les pensions les plus élevées, 17,7 Md€ bruts par an à terme (taux de CapiModel, appliqués à la distribution des pensions de la DREES), soit 12,0 Md€ après les impôts perdus, et suppression de l'abattement fiscal de 10 %. Cette suppression rapporte 5,0 Md€, dont 3,7 comptés ici : le reste est déjà dans la trajectoire sans réforme, car le projet de budget 2027 plafonnait l'abattement.
 - **Bascule chilienne** (variante, en plus d'Équinoxe 2025) : toutes les cotisations vont sur des comptes individuels dès 2027, tandis que l'État continue de payer les pensions déjà acquises. Le calcul reproduit les flux de CapiModel. Détail : [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) et [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md).
+
+- **L'âge légal suit l'espérance de vie, dans toutes les réformes.** L'âge du paquet (64 ans s'il n'en fixe pas) vaut pour les personnes nées en 1969. Ensuite, quand l'espérance de vie à 60 ans gagne un an, il recule de huit mois. Avec le paquet complet : 66,5 ans, puis 66,7 en 2040 et 67,7 en 2056. Sans réforme, la loi actuelle s'arrête à 64 ans. L'Atlas permet de fixer l'âge. Le recul pèse davantage sur les plus modestes, dont la retraite est plus courte d'environ cinq ans. Détail : [AGE_INDEXATION](AGE_INDEXATION.md).
 
 ### 3.6 La taxe sur le sol
 
@@ -293,6 +297,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-28 | **Loyers** | Le niveau de vie est aussi montré une fois le loyer payé. Quand on construit plus, les loyers du privé baissent : 1,5 % pour 1 % de logements en plus (1 à 2 %). Les propriétaires qui louent reçoivent moins. | Le niveau de vie de l'Insee n'enlève pas le loyer. Sans cette mesure, construire ne montrait que ce que perdent les bailleurs, pas ce que gagnent les locataires, souvent plus jeunes. | [RENTS](RENTS.md) |
 | 2026-12-28 | **Emploi des jeunes et logement social dans la population simulée** | 34,5 % des 15-24 ans travaillent, comme le publie l'Insee. Les locataires du parc social partent et sont remplacés par des ménages modestes. | Il manquait environ 750 000 emplois de jeunes, et le parc social se vidait peu à peu de ses locataires. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2026-12-28 | **Concurrence dans les services et emploi des moins de 25 ans** | Deux leviers de plus : +0,5 % de PIB (0,2 à 1,3) pour la concurrence, +0,4 % en 2040 (0 à 1,0) pour l'emploi des jeunes, avec un coût de 7 Md€ par an. Aucun paquet publié ne les utilise. | L'OCDE chiffre ces réformes pour la France et le modèle ne les avait pas. Pour les jeunes, aucune mesure connue n'a comblé l'écart avec les voisins : la valeur est un jugement. | [GROWTH_REFORMS_REVIEW](GROWTH_REFORMS_REVIEW.md) |
+| 2026-12-29 | **Âge de la retraite et espérance de vie** | Dans toutes les réformes, l'âge légal suit l'espérance de vie après la génération 1969 : quand elle gagne un an à 60 ans, il recule de huit mois. Il ne baisse jamais. Un bouton permet de l'arrêter. Sans réforme, l'âge reste à 64 ans. | Avec un âge fixe, la retraite dure de plus en plus longtemps quand l'espérance de vie augmente. Quatre pays européens ajoutent deux tiers du gain, cinq en ajoutent la totalité. | [AGE_INDEXATION](AGE_INDEXATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -301,6 +306,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 |---|---|---|
 | Paquet de réformes | Les cinq paquets de la section 2 | Paquet complet |
 | Bande d'incertitude | Prudent, central, ambitieux | Central |
+| Âge légal après la génération 1969 | Suit l'espérance de vie, fixe | Suit l'espérance de vie |
 | Gains de l'IA | Non comptés, comptés | Non comptés |
 | Financement de la transition des retraites (variante chilienne) | Emprunt, TVA, fin des taux réduits, CSG | Emprunt |
 | Baisses de cotisations transmises aux salaires (paquets qui les baissent) | 25 %, 50 %, 75 % | 50 % |
@@ -315,6 +321,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 | Hypothèse | Valeur | Bornes plausibles |
 |---|---|---|
 | Coût statique refonte pente RGDU | 2,14 Md€ | 1 à 3,2 |
+| Part des gains d'espérance de vie ajoutée à l'âge légal | 0,667 part du gain à 60 ans | 0 à 1 |
 | Économies progressives Équinoxe 2025 | 17,7 Md€ | 16,6 à 20,5 |
 | Facteur de coût de transition Suède NDC+PPM | 0,45 part cotis. détournées | 0,25 à 0,7 |
 | Bénéfices ramenés en France par une baisse de l'IS | 0,5 part de ce qu'une hausse ferait partir | 0 à 1 |
@@ -352,10 +359,10 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 7. Limites à connaître avant de citer un chiffre
 
-**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 108 % du PIB au lieu de 95 %. Elle ne serait plus stabilisée : le déficit de 2056 serait de 4,0 % du PIB, pour une limite de 3 %, même si toutes les économies supposées se réalisent.
-- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 97 %.
+**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 108 % du PIB au lieu de 94,5 %. Elle ne serait plus stabilisée : le déficit de 2056 serait de 3,8 % du PIB, pour une limite de 3 %, même si toutes les économies supposées se réalisent.
+- **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 96 %.
 - **Logement** : la pleine intensité représente 100 000 logements commencés de plus par an, contre environ 320 000 aujourd'hui. Les loyers des nouveaux logements ne sont pas comptés : ils augmenteraient le PIB, mais presque pas les recettes.
-- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 94,2 à 95,2 %.
+- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 93,9 à 94,9 %.
 - **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 30 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
@@ -405,6 +412,7 @@ En anglais, avec sources et exemples chiffrés :
 | [RISK_PREMIUM](RISK_PREMIUM.md) | Taux d'intérêt, prime de risque et règle de crise |
 | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) | Bascule chilienne, calage sur CapiModel |
 | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) | Financer la transition par la TVA ou la CSG |
+| [AGE_INDEXATION](AGE_INDEXATION.md) | L'âge légal qui suit l'espérance de vie : règle, pays, effet, qui le supporte |
 | [GROWTH_EFFECTS](GROWTH_EFFECTS.md) | Effets des réformes sur la croissance : valeurs, sources, exemple chiffré |
 | [HOUSEHOLD_PENSION_CUTS](HOUSEHOLD_PENSION_CUTS.md) | Baisses de pensions dans le tableau des ménages : méthode, exemple chiffré |
 | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) | Effet de l'impôt sur les sociétés et des impôts de production sur le PIB : revue des études |

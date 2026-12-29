@@ -44,3 +44,9 @@ export const fmtDebt = (y, r, digits = 1) => {
 
 export const yearOf = (h, year) =>
   Array.isArray(h?.years) ? h.years.find((y) => y.year === year) ?? null : null
+
+/** An age in years and whole months: 66.74 -> « 66 ans et 9 mois ». */
+export const fmtAge = (v) => {
+  const months = Math.round(12 * v)
+  return `${Math.floor(months / 12)} ans${months % 12 ? ` et ${months % 12} mois` : ''}`
+}

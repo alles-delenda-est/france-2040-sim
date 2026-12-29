@@ -145,18 +145,20 @@ def test_pensions_after_loss_clamps_and_guards_index_factor():
 
 
 @pytest.mark.parametrize(
-    ("levers", "equinoxe", "legal_age", "legal_age_total"),
+    ("levers", "index", "equinoxe", "legal_age", "legal_age_total"),
     [
-        ({"pension_mode": 1.0, "age_legal": 66.5}, 17.7, 66.5, 0.8 * 2.5 * 4.95),
-        ({"pension_mode": 3.0}, 17.7, 64.0, 0.0),
-        ({"pension_mode": 2.0, "age_legal": 63.0}, 0.0, 63.0, -0.8 * 3.90),
+        ({"pension_mode": 1.0, "age_legal": 66.5}, 0.0, 17.7, 66.5, 0.8 * 2.5 * 4.95),
+        ({"pension_mode": 3.0}, 0.0, 17.7, 64.0, 0.0),
+        ({"pension_mode": 2.0, "age_legal": 63.0}, 0.0, 0.0, 63.0, -0.8 * 3.90),
         # Never more than two years below current law
-        ({"pension_mode": 2.0, "age_legal": 61.0}, 0.0, 62.0, -0.8 * 2 * 3.90),
-        ({}, 0.0, 64.0, 0.0),
+        ({"pension_mode": 2.0, "age_legal": 61.0}, 0.0, 0.0, 62.0, -0.8 * 2 * 3.90),
+        ({}, None, 0.0, 64.0, 0.0),
+        # Standard rule: the age that life expectancy gives in 2040
+        ({"pension_mode": 1.0, "age_legal": 66.5}, None, 17.7, 66.742, 0.8 * 2.742 * 4.95),
     ],
 )
 def test_simulator_passes_the_budget_totals(
-    monkeypatch, levers, equinoxe, legal_age, legal_age_total
+    monkeypatch, levers, index, equinoxe, legal_age, legal_age_total
 ):
     """Same totals as the public accounts at full effect; the 20 % moved to other benefits is out."""
     seen = {}
@@ -167,12 +169,14 @@ def test_simulator_passes_the_budget_totals(
     )
     monkeypatch.setattr(simulator, "step_panel_year", lambda p, *a, **kw: p)
     simulator.run_simulation(
-        simulator.SimulationRequest(levers=levers, financement={}, run_policyengine_microsim=True),
+        simulator.SimulationRequest(
+            levers=levers, financement={}, run_policyengine_microsim=True, age_indexation=index
+        ),
         panel=build_synthetic_panel(),
     )
     assert seen["equinoxe_total_md"] == equinoxe
-    assert seen["legal_age"] == legal_age
-    assert seen["legal_age_total_md"] == pytest.approx(legal_age_total)
+    assert seen["legal_age"] == pytest.approx(legal_age, abs=0.005)
+    assert seen["legal_age_total_md"] == pytest.approx(legal_age_total, abs=0.005)
 
 
 @pytest.mark.skipif(not is_policyengine_available(), reason="policyengine-fr not installed")

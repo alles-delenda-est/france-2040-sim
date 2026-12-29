@@ -47,6 +47,7 @@ DOCS: dict[str, tuple[str, ...]] = {
     "RISK_PREMIUM.md": ("risk-premium",),
     "TRANSITION_TAX_FINANCING.md": ("transition",),
     "PENSION_TRANSITION_CALIBRATION.md": ("pension-headline",),
+    "AGE_INDEXATION.md": ("indexation",),
     "DYNAMIC.md": ("dynamic-results", "dynamic-effort", "dynamic-receipts", "dynamic-sensitivity"),
 }
 _BLOCK = re.compile(r"(<!-- table:([\w-]+) -->\n)(.*?)(<!-- /table:\2 -->)", re.DOTALL)
@@ -253,6 +254,24 @@ def _pension_headline(export: dict[str, Any]) -> str:
     return _table(["Reference", "Pension reform", "2040", "2056"], rows)
 
 
+def _indexation(export: dict[str, Any]) -> str:
+    """Debt of each package with and without the link between legal age and life expectancy."""
+    rows = []
+    for s in export["scenarios"].values():
+        if "without_age_indexation" not in s:
+            continue
+        for band, label in (("prudent", "prudent"), ("central", "central"), ("ambitieux", "high")):
+            fixed, linked = s["without_age_indexation"]["bands"][band], s["bands"][band]
+            rows.append(
+                [s["label"], label]
+                + [_pair(run, y) for y in (2040, 2056) for run in (fixed, linked)]
+            )
+    return _table(
+        ["Package", "Band", "2040, fixed age", "2040, linked", "2056, fixed age", "2056, linked"],
+        rows,
+    )
+
+
 def _comparaison_moteurs() -> str:
     def pair(there: float, here: float) -> str:
         return f"{_num(there, 2, sign=True, fr=True)} / {_num(here, 2, sign=True, fr=True)}"
@@ -399,6 +418,7 @@ def render_tables(root: Path = ROOT) -> dict[str, str]:
         "risk-premium": _risk_premium(export),
         "transition": _transition(export),
         "pension-headline": _pension_headline(export),
+        "indexation": _indexation(export),
         **_dynamic(json.loads((root / "web/public/data/dynamic.json").read_text("utf-8"))),
         "dynamic-sensitivity": _dynamic_sensitivity(root),
     }
