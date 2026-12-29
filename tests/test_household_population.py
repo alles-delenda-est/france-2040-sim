@@ -367,6 +367,8 @@ def test_law_of_policyengine_fr_on_this_population(pop):
     assert got["d9_d1_ratio"] == pytest.approx(3.48, abs=0.2)  # Insee 2024
     assert got["gini"] == pytest.approx(0.302, abs=0.01)  # Insee 2024
     assert got["poverty_rate_60pct"] == pytest.approx(0.154, abs=0.02)  # Insee 2024
+    # Housing benefit, set nowhere: 16.4 billion paid in 2025. It was 19.6 with too many poor tenants
+    assert run.aggregates_meur["apl_meur"] == pytest.approx(16_400.0, rel=0.10)
     # More people without any income must not break the law's formulas
     out_of_work = np.arange(pop.n) % 20 == 0
     poor = replace(
@@ -375,5 +377,7 @@ def test_law_of_policyengine_fr_on_this_population(pop):
         wage_b=np.where(out_of_work, 0.0, pop.wage_b),
     )
     worse = on_policyengine_fr(poor)
-    income = worse.evaluate().household_arrays["revenu_disponible"]
-    assert np.all(np.isfinite(income))
+    result = worse.evaluate()
+    assert np.all(np.isfinite(result.household_arrays["revenu_disponible"]))
+    # The law must read this population, not the file policyengine-fr keeps (it did until 29 December)
+    assert result.aggregates_meur["rsa_meur"] > 1.1 * run.aggregates_meur["rsa_meur"]

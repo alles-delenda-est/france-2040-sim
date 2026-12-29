@@ -35,12 +35,19 @@ PARTNER_SKILL = 0.45
 PARENT_CHILD_SKILL = 0.45
 SKILL_IN_WAGE = 0.80  # the rest of the wage rank is luck and job history
 # Income and wealth, two settings, each on published joint figures (docs/HOUSEHOLD_POPULATION.md):
-# - rank of wealth against income per consumption unit, within an age group: 5.3 % of households are both in the
-#   top tenth by wealth and in the top tenth by standard of living (Insee, France portrait social 2025, 2021 survey)
+# - rank of wealth against income per consumption unit, within an age group: loose for most people, closer at
+#   the top. Loose, because 36, 53, 69 and 82 % of households own their home from the poorest to the richest
+#   quarter by standard of living (Insee, 2015 survey); closer, because 5.3 % of households are both in the top
+#   tenth by wealth and in the top tenth by standard of living (Insee, France portrait social 2025, 2021 survey).
+#   One close link for everybody (0.80, 27 to 29 December 2026) left 15 % of owners in the poorest quarter
 # - rank of property against wealth, among owners: 6,900 tax units are in the top 0.1 % (40,700) both by income and by
 #   property, and the 40,700 with the highest income pay 15 % of the property wealth tax (National Assembly,
 #   report n° 3056, 2026, p. 144: DGFiP, 2022). No value gives both here: this one lies in between
-INCOME_IN_WEALTH = 0.80
+INCOME_IN_WEALTH = 0.30
+MORE_AT_THE_TOP = (
+    1.5  # added slope above the place below, in standard deviations (the richest quarter)
+)
+TOP_FROM = 0.7
 WEALTH_IN_PROPERTY = 0.60
 SKILL_IN_JOB = 0.35
 SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
@@ -803,7 +810,7 @@ def _pool(n_candidates: int, n_common: int, rng: np.random.Generator) -> tuple[n
     sa, sb, la, lb, wn = rng.standard_normal((5, n_candidates), dtype=np.float32)
     sb = PARTNER_SKILL * sa + np.sqrt(1 - PARTNER_SKILL**2) * sb
     pay = SKILL_IN_WAGE * np.stack([sa, sb]) + np.sqrt(1 - SKILL_IN_WAGE**2) * np.stack([la, lb])
-    wealth = INCOME_IN_WEALTH * pay.max(axis=0) + np.sqrt(1 - INCOME_IN_WEALTH**2) * wn
+    wealth = _income_and_luck(pay.max(axis=0), wn)
     maybe_rich = (pay.max(axis=0) > 2.0) | (wealth > 2.0)
     rest = np.flatnonzero(~maybe_rich)
     common = rest[: min(n_common, rest.size)]  # draws are independent: the first are a sample
@@ -998,6 +1005,12 @@ def _normal_rank(x: np.ndarray, w: np.ndarray) -> np.ndarray:
     return _norm_ppf(np.clip(rank(x, w), 1e-9, 1.0 - 1e-9))
 
 
+def _income_and_luck(place: np.ndarray, luck: np.ndarray) -> np.ndarray:
+    """Part of the order of wealth that follows income (``place``: its normal score), and the rest."""
+    link = INCOME_IN_WEALTH * place + MORE_AT_THE_TOP * np.maximum(place - TOP_FROM, 0.0)
+    return link + np.sqrt(1.0 - INCOME_IN_WEALTH**2) * luck
+
+
 def _wealth_score(pop: Population, luck: np.ndarray) -> np.ndarray:
     """Order of wealth: income per consumption unit among people of the same age, luck, age, couple."""
     income = pop.income / pop.uc  # capital income is still zero here
@@ -1006,8 +1019,11 @@ def _wealth_score(pop: Population, luck: np.ndarray) -> np.ndarray:
     for g in np.unique(group):
         m = group == g
         place[m] = _normal_rank(income[m], pop.weight[m])
-    own = INCOME_IN_WEALTH * place + np.sqrt(1.0 - INCOME_IN_WEALTH**2) * luck
-    return own + by_age(pop.age_a, _WEALTH_AGES, _WEALTH_AGE_SHIFT) + 0.35 * pop.has_partner
+    return (
+        _income_and_luck(place, luck)
+        + by_age(pop.age_a, _WEALTH_AGES, _WEALTH_AGE_SHIFT)
+        + 0.35 * pop.has_partner
+    )
 
 
 def _share_out_property(

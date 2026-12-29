@@ -225,3 +225,40 @@ def test_arrivals_and_departures_have_insee_s_ages(pop):
     rest, gone = D._departures(pop.take(np.arange(pop.n)), 1.0, np.random.default_rng(3))
     assert gone == pytest.approx(-np.minimum(balance[:60], 0.0).sum(), rel=0.25)
     assert before - rest.total(rest.persons) == pytest.approx(gone)
+
+
+# --- homes and income ----------------------------------------------------------------------------------
+
+
+def _owners_by_quarter(p):
+    place = rank(p.income / p.uc, p.weight)
+    quarters = [(place >= a) & (place < a + 0.25) for a in (0.0, 0.25, 0.5, 0.75)]
+    return np.array([np.average(p.owner[m], weights=p.weight[m]) for m in quarters])
+
+
+def _homes_by_living_standard(p, home):
+    """Share of people in this kind of home: the 14.6 % with the lowest incomes, up to 40 %, above.
+    Students living alone are left out, as in the source."""
+    people = p.weight * p.persons
+    place = rank(p.income / p.uc, people)
+    counted = (p.age_a >= 25) | p.has_partner
+    groups = [(place >= a) & (place < b) & counted for a, b in ((0, 0.146), (0.146, 0.4), (0.4, 1))]
+    return np.array([np.average(home[m], weights=people[m]) for m in groups])
+
+
+def test_some_low_incomes_own_their_home_and_some_high_ones_rent(pop, later):
+    """36, 53, 69 and 82 % of owners by quarter of living standard (Insee, 2015 survey, 5371267). With one close link between
+    income and wealth, the poorest quarter had 15 % and the richest 90 %: too many poor tenants, and
+    housing benefit 3 billion too high. The next years start from there and must stay close."""
+    published = np.array([0.356, 0.529, 0.689, 0.815])
+    assert _owners_by_quarter(pop) == pytest.approx(published, abs=0.07)
+    for p in later:
+        assert _owners_by_quarter(p) == pytest.approx(published, abs=0.09), p.year
+
+
+def test_social_and_private_tenants_by_living_standard(pop):
+    """DREES, from the 2019 income survey. Private tenants include people housed for free."""
+    social = pop.social_tenant.astype(bool)
+    private = ~pop.owner.astype(bool) & ~social
+    assert _homes_by_living_standard(pop, social) == pytest.approx([0.369, 0.245, 0.064], abs=0.06)
+    assert _homes_by_living_standard(pop, private) == pytest.approx([0.363, 0.291, 0.185], abs=0.08)

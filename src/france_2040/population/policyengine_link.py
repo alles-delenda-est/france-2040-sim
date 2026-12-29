@@ -7,7 +7,6 @@ and adjusts the weights to published totals. Here the same code reads a populati
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-from unittest.mock import patch
 
 from .export import columns
 from .households import Population
@@ -21,7 +20,6 @@ LAW_YEAR = 2025  # last year whose law is complete in policyengine-fr
 def on_policyengine_fr(pop: Population) -> SyntheticFrancePopulation:
     """``.evaluate(reform)`` applies the law, ``.insee_measures(run)`` gives inequality as Insee
     measures it."""
-    from policyengine_fr.population import SyntheticFrancePopulation, census
+    from policyengine_fr.population import SyntheticFrancePopulation
 
-    with patch.object(census, "load_households", return_value=columns(pop)):
-        return SyntheticFrancePopulation(LAW_YEAR)
+    return SyntheticFrancePopulation(LAW_YEAR, households=columns(pop))
