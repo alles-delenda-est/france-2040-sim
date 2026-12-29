@@ -161,7 +161,7 @@ def test_rgdu_lever_no_longer_moves_ai_capture_or_panel_reallocation():
     panel = build_synthetic_panel()
     runs = [
         run_simulation(
-            SimulationRequest(levers=lev, financement={}, band="central", ai_enabled=True),
+            SimulationRequest(levers=lev, financement={}, ai_enabled=True, age_indexation=0.0),
             panel=panel,
         )
         for lev in ({}, {"smic_rgdu_slope": 1.0})

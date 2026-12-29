@@ -94,7 +94,9 @@ def runs():
 
     def run(levers):
         return run_simulation(
-            SimulationRequest(levers=levers, financement={}), panel=panel, reference_result=ref
+            SimulationRequest(levers=levers, financement={}, age_indexation=0.0),
+            panel=panel,
+            reference_result=ref,
         )
 
     return ref, run({"tva_normal": 3.0})

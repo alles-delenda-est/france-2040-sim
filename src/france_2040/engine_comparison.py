@@ -78,7 +78,8 @@ class ReferenceYear:
 
 
 def _run(levers: dict[str, float], panel: Any) -> dict[int, Any]:
-    request = SimulationRequest(levers=levers, financement={})
+    # Each reform alone, as in the other model: no link between the legal age and life expectancy
+    request = SimulationRequest(levers=levers, financement={}, age_indexation=0.0)
     return {r.year: r for r in run_simulation(request, panel=panel).apu_rows}
 
 

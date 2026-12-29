@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 from france_2040.config import BANDS, GDP_2026_MD, START_YEAR
-from france_2040.parameters import REFERENCE_LEGAL_AGE, SHARED_YIELD_TO_2026
+from france_2040.parameters import SHARED_YIELD_TO_2026
 from france_2040.population.retirement import legal_age_change
 from france_2040.presets import PRESETS
 from france_2040.simulator import SimulationRequest, SimulationResult
@@ -112,7 +112,7 @@ def _accounts_path(run: SimulationResult, ref: SimulationResult) -> list[dict[st
 def _jobs_and_pay(r: LinkResult, people) -> tuple[list[float], list[float]]:
     """Year by year: thousands of jobs, and mean gross pay (%), against no reform."""
     workers = interpolate({y: e.year.workers_m for y, e in r.effects.items()})
-    age = r.request.levers.get("age_legal", REFERENCE_LEGAL_AGE)
+    rule = {"case": HELD_BACK_CASE, "index_share": r.request.age_index_share}
     full_rise = {
         y: e.mean_pay_rise_pct / _progress(y) for y, e in r.effects.items() if y > START_YEAR
     }
@@ -125,7 +125,7 @@ def _jobs_and_pay(r: LinkResult, people) -> tuple[list[float], list[float]]:
         # The new age applies once the accounts book its first savings (2028)
         started = r.accounts.pension_summary.rows[i].age_effect_md != 0.0
         if started and y in people:
-            found = legal_age_change(people[y], age, case=HELD_BACK_CASE).summary(people[y])
+            found = legal_age_change(people[y], r.request.legal_age, **rule).summary(people[y])
             kept = share[i] * found["work"] / 1e3
         jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive + g.jobs_young) + kept)
         pay.append(g.pay + rise[i] * _progress(y))

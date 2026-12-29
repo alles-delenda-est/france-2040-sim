@@ -25,6 +25,7 @@ from france_2040.macro.growth_effects import (
     build_up_share,
     growth_effects_pct,
     jobs_effects_pct,
+    legal_age_effect_per_year_pct,
 )
 from france_2040.macro.household_feedback import NO_FEEDBACK, HouseholdFeedback
 from france_2040.macro.tax_financing import params_for
@@ -32,7 +33,6 @@ from france_2040.parameters import (
     BENEFIT_TAX_RETURN_SHARE,
     EMPLOYER_SSC_WAGE_PASS_THROUGH,
     EQUINOXE_SAVINGS_MD,
-    REFERENCE_LEGAL_AGE,
     SHARED_YIELD_TO_2026,
     YOUTH_JOB_OUTPUT,
 )
@@ -215,6 +215,9 @@ class Scenario:
         }
         for k in _JOBS:
             self.jobs[k] = self.lasting[k]
+        self.lasting["age_legal"] = self.lasting["age_legal"] + legal_age_effect_per_year_pct(
+            request.band, very_pessimistic=request.sigma_zero_floor
+        ) * np.array([request.years_added_in(y) for y in YEARS])
 
     def growth(self, accounts: SimulationResult, year: int, workers: float) -> Growth:
         """``workers``: millions of people in work without reform."""
@@ -279,7 +282,8 @@ class Scenario:
             equinoxe_md=EQUINOXE_SAVINGS_MD * min(i / 10.0, 1.0) * units(year) if equinoxe else 0.0,
             equinoxe_progress=min(i / 10.0, 1.0),
             held_back_case=HELD_BACK_CASE,
-            legal_age=levers.get("age_legal", REFERENCE_LEGAL_AGE),
+            legal_age=self.request.legal_age,
+            age_index_share=self.request.age_index_share,
             young_jobs=levers.get("emploi_jeunes", 0.0) > 0.0,
             contributions_cut_md=-self.static["cotis_patronales_delta"] * ramp * units(year),
             pay_rise_md=-self.static["cotis_patronales_delta"]

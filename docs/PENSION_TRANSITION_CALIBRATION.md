@@ -135,14 +135,14 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe 2025 (flagship) | −6.2 % / 140.7 % | −14.8 % / 222.0 % |
-| commission | Chile switch (variant) | −10.1 % / 184.4 % | restructured in 2050 |
-| officiel | Équinoxe 2025 (flagship) | −1.3 % / 98.5 % | −3.0 % / 90.8 % |
-| officiel | Chile switch (variant) | −4.0 % / 136.8 % | −4.2 % / 138.8 % |
+| commission | Équinoxe 2025 (flagship) | −6.2 % / 140.6 % | −14.5 % / 219.8 % |
+| commission | Chile switch (variant) | −10.1 % / 184.3 % | restructured in 2050 |
+| officiel | Équinoxe 2025 (flagship) | −1.3 % / 98.5 % | −2.7 % / 89.1 % |
+| officiel | Chile switch (variant) | −4.0 % / 136.7 % | −3.9 % / 136.9 % |
 <!-- /table:pension-headline -->
 
 **In this case the Chile switch adds 38 to 44 points of GDP of debt by 2040.** In the central band it adds 34 points in 2040 and
-33 in 2056, and the package still stabilises debt. In the prudent band it does not: the 2056 deficit is 7.9 % of GDP, for a limit of 3 %, and 8.7 % without the lower premium we assume for a credible reform ([RISK_PREMIUM](RISK_PREMIUM.md)).
+33 in 2056, and the package still stabilises debt. In the prudent band it does not: the 2056 deficit is 7.1 % of GDP, for a limit of 3 %, and 8.0 % without the lower premium we assume for a credible reform ([RISK_PREMIUM](RISK_PREMIUM.md)).
 The flagship uses Équinoxe 2025 alone since 2026-12-18, and **Patrick confirmed that choice on 2026-12-24**. The first reason given, a debt
 never repaid, came from counting the State's share twice and no longer holds. This one does: the switch means a deficit of about 15 % of GDP
 in 2027, and more debt than Équinoxe 2025 alone until 2056 in every band.
@@ -170,7 +170,7 @@ The hump at the start is there because 100 % of contributions are diverted at on
   debt path.
 - **The target reflects CapiModel up to `#78`** (24 Dec 2026). Refit if CapiModel changes further.
 - **Three CapiModel settings carry the result, and are not proven.** Debt of the Chile package in 2056, central band.
-  *Computed on 2026-12-24, before the health-saving correction, the fading fuel taxes and the stronger CSG effect: "as fitted" is now 110.5 %, with a balance of −1.9 / −7.9 % and stabilised yes / **no**. Read the gaps between rows, not the levels:*
+  *Computed on 2026-12-24, before the health-saving correction, the fading fuel taxes and the stronger CSG effect: "as fitted" is now 105.3 %, with a balance of −1.4 / −7.1 % (110.5 % and −1.9 / −7.9 % with a legal age that does not follow life expectancy) and stabilised yes / **no**. Read the gaps between rows, not the levels:*
 
   | CapiModel setting | Debt 2056 | Balance 2056, central / prudent | Stabilised, central / prudent |
   |---|---|---|---|

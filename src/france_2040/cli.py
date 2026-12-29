@@ -64,6 +64,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         transition_fin: str,
         *,
         tier3_haircut: float = FLOOR_TIER3_HAIRCUT,
+        age_indexation: float | None = None,
     ) -> SimulationRequest:
         return SimulationRequest(
             levers=preset.levers,
@@ -74,6 +75,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             tier3_haircut=tier3_haircut,
             reference_variant=variant,
             pension_transition_financement=transition_fin,
+            age_indexation=age_indexation,
         )
 
     def rate_sensitivity(preset, options: dict[str, dict[str, object]]) -> dict[str, object]:
@@ -160,9 +162,13 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
     use_pe = include_policyengine_microsim and is_policyengine_available()
     scenarios_out: dict[str, object] = {}
 
-    def run_set(preset, transition_fin: str, with_microsim: bool) -> dict[str, object]:
+    def run_set(
+        preset, transition_fin: str, with_microsim: bool, *, indexed: bool = True
+    ) -> dict[str, object]:
         """All bands, the very pessimistic case and that case under each reference, for one choice of
-        how the funded-pension transition is financed."""
+        how the funded-pension transition is financed. ``indexed``: the legal age follows life
+        expectancy, the standard rule of every reform (macro/age_indexation.py)."""
+        age_indexation = None if indexed else 0.0
         is_ref = preset.id == "statu_quo"
 
         def run_bands(*, ai: bool, microsim: bool) -> dict[str, object]:
@@ -175,6 +181,7 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
                     ai_enabled=ai,
                     run_policyengine_microsim=(microsim and band == "central"),
                     pension_transition_financement=transition_fin,
+                    age_indexation=age_indexation,
                 )
                 ref = None if is_ref else ref_for(req)
                 res = run_simulation(req, panel=panel, reference_result=ref)
@@ -183,18 +190,17 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
 
         floor_by_reference = {}
         for v in REFERENCE_VARIANTS:
-            freq = floor_request(preset, v, transition_fin)
+            freq = floor_request(preset, v, transition_fin, age_indexation=age_indexation)
             floor_by_reference[v] = _headline(
                 run_simulation(
                     freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
                 )
             )
-        freq = floor_request(
-            preset, DEFAULT_REFERENCE_VARIANT, transition_fin, tier3_haircut=FLOOR_TIER3_HAIRCUT
-        )
+        usual = (preset, DEFAULT_REFERENCE_VARIANT, transition_fin)
+        freq = floor_request(*usual, age_indexation=age_indexation)
         floor_ref = None if is_ref else ref_for(freq)
         floor_res = run_simulation(freq, panel=panel, reference_result=floor_ref)
-        sreq = floor_request(preset, DEFAULT_REFERENCE_VARIANT, transition_fin, tier3_haircut=0.0)
+        sreq = floor_request(*usual, tier3_haircut=0.0, age_indexation=age_indexation)
         stress_ref = None if is_ref else ref_for(sreq)
         stress_res = run_simulation(sreq, panel=panel, reference_result=stress_ref)
         return {
@@ -220,6 +226,11 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "ai_capture_sensitivity": ai_capture_sensitivity(preset),
             "corporate_effect_sensitivity": corporate_effect_sensitivity(preset),
         }
+        if preset.levers:
+            # The switch of the site: the same package with a legal age that stops moving. No second
+            # household table: it stands for 2040, when the link has added a few months
+            entry["legal_age"] = _legal_ages(preset)
+            entry["without_age_indexation"] = run_set(preset, "deficit", False, indexed=False)
         # A funded-pension transition can be financed by borrowing (default), a rise in the
         # standard VAT rate, the removal of the reduced VAT rates (capped: the rest is borrowed)
         # or a CSG rise. They differ in yield, leakage, CPI indexation clawback, long-run supply
@@ -276,6 +287,18 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             for lv in LEVERS
         ],
         "scenarios": scenarios_out,
+    }
+
+
+def _legal_ages(preset) -> dict[str, object]:
+    """The package's legal age, and the one reached when it follows life expectancy."""
+    req = SimulationRequest(levers=preset.levers, financement=preset.financement)
+    return {
+        "fixed": req.legal_age,
+        "index_share": round(req.age_index_share, 4),
+        "indexed": {
+            str(y): round(req.legal_age + req.years_added_in(y), 2) for y in (2040, 2050, 2056)
+        },
     }
 
 

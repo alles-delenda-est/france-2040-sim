@@ -53,6 +53,7 @@ class Package:
     equinoxe_md: float = 0.0  # pensions saved by the Équinoxe 2025 brackets
     equinoxe_progress: float = 0.0  # 0 to 1
     legal_age: float = REFERENCE_LEGAL_AGE
+    age_index_share: float = 0.0  # of the gains in life expectancy (macro/age_indexation.py)
     held_back_case: str = "central"  # how many people kept from retiring work
     contributions_cut_md: float = 0.0  # employers' contributions
     pay_rise_md: float = 0.0  # the part of that cut that reaches gross pay
@@ -238,7 +239,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
         jobs_young = year.by_household(who.astype(float))
 
     later = after
-    if package.legal_age != REFERENCE_LEGAL_AGE:
+    if package.legal_age != REFERENCE_LEGAL_AGE or package.age_index_share:
         later = run(**_with_legal_age(year, package, new_pension, raised, new_benefit, with_rise))
 
     benefits = taxed.benefits - base.benefits + taxed.unemployment - base.unemployment
@@ -330,7 +331,12 @@ def _with_legal_age(
     and work, or live on a benefit until then; pensions follow the length of careers. ``with_rise``:
     pay for these months with the pay rise of the package, which they receive like others."""
     pop, people = year.law.pop, year.people
-    change = legal_age_change(people, package.legal_age, case=package.held_back_case)
+    change = legal_age_change(
+        people,
+        package.legal_age,
+        case=package.held_back_case,
+        index_share=package.age_index_share,
+    )
     before = pop.pension_retraite.astype(float)
     kept_of_pension = np.divide(pension, before, out=np.ones(before.size), where=before > 0.0)
     out = {

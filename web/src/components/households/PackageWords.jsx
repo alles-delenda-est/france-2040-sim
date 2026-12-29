@@ -17,7 +17,7 @@ export const savingsOn = (levers) =>
     ...(levers.dep_regalien_education < 0 ? ['l’éducation', 'la défense', 'la sécurité'] : []),
   ].filter(Boolean)
 
-function words({ levers, bands }) {
+function words({ levers, bands, legal_age: legalAge }) {
   const central = bands.central
   // Total rise, with the part that pays for the new relief on low wages
   const vat = Math.round(10 * (central.microsim?.vat_points ?? levers.tva_normal ?? 0)) / 10
@@ -27,6 +27,8 @@ function words({ levers, bands }) {
     vat > 0 && `TVA +${points(vat)}`,
     levers.csg_activite_delta > 0 && `CSG +${points(levers.csg_activite_delta)}`,
     levers.age_legal && `retraite à ${age(levers.age_legal)}`,
+    // The households are always computed with this rule, whatever the switch of the page
+    legalAge && 'un âge de la retraite qui suit l’espérance de vie',
     levers.indexation_pensions < 0 && 'pensions moins revalorisées',
     levers.pension_mode > 0 && 'pensions élevées réduites',
     levers.ir_abattement_pensions > 0 && 'fin de l’abattement d’impôt des retraités',

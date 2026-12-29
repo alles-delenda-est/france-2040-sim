@@ -20,6 +20,7 @@ from france_2040.parameters import (
     CORPORATE_START_DELAY_YEARS,
     GROWTH_EFFECT_RANGES,
     JOBS_EFFECT_RANGES,
+    REFERENCE_LEGAL_AGE,
     SHARED_YIELD_TO_2026,
     YIELD_CSG_ALL_BASES_MD_PER_PT,
     YIELD_TVA_NORMAL_MD_PER_PT,
@@ -144,6 +145,14 @@ def growth_effects_pct(
         very_pessimistic=very_pessimistic,
         corporate_effect=corporate_effect,
     )
+
+
+def legal_age_effect_per_year_pct(band: EpistemicBand, *, very_pessimistic: bool = False) -> float:
+    """Lasting effect on GDP, in %, of each year added to the legal age by its link to life expectancy:
+    that of the ``age_legal`` lever. The link adds a few weeks a year, so no build-up on top."""
+    return growth_effects_pct(
+        {"age_legal": REFERENCE_LEGAL_AGE + 1.0}, band, very_pessimistic=very_pessimistic
+    )["age_legal"]
 
 
 def jobs_effects_pct(

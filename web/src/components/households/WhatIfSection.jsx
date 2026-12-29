@@ -124,7 +124,8 @@ function ByDate({ result, label }) {
         Dette stabilisée : déficit de 3&nbsp;% du PIB au plus cette année-là, et dette pas plus haute que cinq ans plus
         tôt (à un demi-point près). Sans nouvelle mesure, de 2028 à 2056, les comptes publics perdent 2,6 points de PIB
         avant intérêts : santé et dépendance (0,9), autres dépenses (0,8), taxes sur les carburants et le gaz qui
-        s&apos;effacent (0,5), retraites (0,4). Un paquet voté une seule fois ne suit pas cette pente.
+        s&apos;effacent (0,5), retraites (0,4). Un paquet voté une seule fois ne suit pas cette
+        pente ; seul l&apos;âge de la retraite s&apos;adapte, avec l&apos;espérance de vie.
       </p>
     </>
   )

@@ -11,6 +11,7 @@ import ParameterCatalogue from './components/ParameterCatalogue.jsx'
 import HorizonPanel from './components/HorizonPanel.jsx'
 import OtherSimulators from './components/OtherSimulators.jsx'
 import HouseholdsSection from './components/households/HouseholdsSection.jsx'
+import { fmtAge } from './format.js'
 import WhatIfSection from './components/households/WhatIfSection.jsx'
 import WithoutReformSection from './components/households/WithoutReformSection.jsx'
 
@@ -22,6 +23,9 @@ export default function App() {
   const [transitionFin, setTransitionFin] = useState('deficit')
   // Productivity gains from AI: too uncertain to be counted unless the reader asks for them
   const [ai, setAi] = useState(false)
+
+  // Legal age following life expectancy: in every reform, unless the reader switches it off
+  const [indexed, setIndexed] = useState(true)
 
   const choosePreset = (id) => {
     setPresetId(id)
@@ -59,7 +63,10 @@ export default function App() {
 
   const withAi = (r) => (ai ? { ...r, bands: r.bands_with_ai } : r)
   const scenarioList = Object.values(data.scenarios)
-  const baseScenario = data.scenarios[presetId] || scenarioList[0]
+  const listed = data.scenarios[presetId] || scenarioList[0]
+  // A fixed legal age was computed with borrowing only: no choice of financing then
+  const fixedAge = !indexed && listed.without_age_indexation
+  const baseScenario = fixedAge ? { ...listed, ...fixedAge, transition_financing: null } : listed
   // Funded-pension transition: borrowing (default) or tax financing, when the package has one
   const finOptions = baseScenario.transition_financing?.options
   const altResults = finOptions && transitionFin !== 'deficit' ? finOptions[transitionFin] : null
@@ -72,7 +79,7 @@ export default function App() {
       ...chosen.bands,
       central: {
         ...chosen.bands.central,
-        microsim: baseScenario.bands.central?.microsim ?? null,
+        microsim: listed.bands.central?.microsim ?? null,
       },
     },
   }
@@ -184,6 +191,38 @@ export default function App() {
             </small>
           </div>
 
+          {listed.legal_age && (
+            <div className="control-group">
+              <span id="age-index-label">Âge de la retraite et espérance de vie</span>
+              <div className="filter-pills" role="group" aria-labelledby="age-index-label">
+                {[
+                  { on: true, label: 'Âge indexé' },
+                  { on: false, label: 'Âge fixe' },
+                ].map((o) => (
+                  <button
+                    key={o.label}
+                    type="button"
+                    className={`pill-btn ${indexed === o.on ? 'active' : ''}`}
+                    onClick={() => {
+                      setIndexed(o.on)
+                      setTransitionFin('deficit')
+                    }}
+                    aria-pressed={indexed === o.on}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              <small className="muted-note">
+                Dans toutes les réformes, l&apos;âge légal suit ensuite l&apos;espérance de vie : quand elle gagne un an,
+                il recule de huit mois. Avec ce paquet : {fmtAge(listed.legal_age.fixed)} pour les personnes nées en
+                1969, puis {fmtAge(listed.legal_age.indexed['2040'])} en 2040 et{' '}
+                {fmtAge(listed.legal_age.indexed['2056'])} en 2056. « Âge fixe » arrête cette hausse. Sans réforme,
+                l&apos;âge reste à 64 ans.
+              </small>
+            </div>
+          )}
+
           <div className="control-group">
             <span id="ai-label">Gains de productivité de l&apos;IA</span>
             <div className="filter-pills" role="group" aria-labelledby="ai-label">
@@ -228,6 +267,7 @@ export default function App() {
         band={band}
         onBand={setBand}
         ai={ai}
+        fixedAge={Boolean(fixedAge)}
         transitionFin={transitionFin}
       />
 
@@ -241,6 +281,13 @@ export default function App() {
         band={band}
         ai={ai}
       />
+
+      {fixedAge && (
+        <p className="muted-note">
+          Les tableaux de sensibilité ci-dessous et le tableau par niveau de vie gardent l&apos;âge indexé, la règle
+          par défaut.
+        </p>
+      )}
 
       <RiskPremiumPanel
         premiums={baseScenario.risk_premium_sensitivity?.[band]}

@@ -22,10 +22,12 @@ too small.
 - **Interest is the amplifier, and lenders are the limit.** Deficit → debt → premium → higher rate on all refinanced debt. Above 250 % of
   GDP, or 14.5 % on new debt, the model stops and calls it a forced restructuring: around 2049 without reform, 2043 if markets panic. The
   useful question is therefore not "how much debt in 2056" but "does the crisis come, and when".
-- **Two assumptions carry the flagship.** Its central result (95 % of GDP of debt in 2040, 77 % in 2056) rests on growth effects of the reforms
-  (about 2.3 % of GDP, tax rises deducted) and assumed spending savings. It needs about 82 % of those savings in the central band. In
-  the prudent band all of them are not enough (deficit of 4.6 % in 2056, limit 3 %). In the central band too, all of them are not enough without the growth effects (4.0 %). So the package
+- **Two assumptions carry the flagship.** Its central result (about 94 % of GDP of debt in 2040, 72 % in 2056) rests on growth effects of the reforms
+  (about 2.9 % of GDP in 2056, tax rises deducted) and assumed spending savings. It needs about 70 % of those savings in the central band. In
+  the prudent band all of them are not enough (deficit of 4.2 % in 2056, limit 3 %). In the central band too, all of them are not enough without the growth effects (3.8 %). So the package
   fails if either one clearly disappoints.
+- **The legal age follows life expectancy in every reform** (`docs/AGE_INDEXATION.md`), not without reform. It takes 5 points off the
+  flagship's debt in 2056 and almost nothing in 2040.
 - **AI is not part of the case.** AI gains are an option the reader can add, to the no-reform path and to the packages alike. They
   roughly halve the savings the flagship needs, which is why they must not be there by default.
 - **Pensions are the swing factor.** The Chile switch diverts all contributions from 2027 while the State
