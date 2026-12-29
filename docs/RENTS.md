@@ -47,10 +47,10 @@ declare, before tax. The law then lowers their taxes: they bear a little over ha
 
 Four draws, 2040, against no reform, central band:
 
-| Package | Median before rent | after rent | Tenants' median after rent | Under 40 better off by more than 1 %, after rent |
+| Package | Median before rent | after rent or loan payment | Tenants' median after rent | Under 40 better off by more than 1 %, after rent or loan |
 |---|---|---|---|---|
-| Supply shock and State reform | −0.7 % | −0.7 % | +0.9 % | 42 % |
-| Full package | −5.5 % | −5.5 % | −3.1 % | 7 % |
+| Supply shock and State reform | −0.7 % | −0.8 % | +1.0 % | 50 % |
+| Full package | −5.5 % | −5.6 % | −3.2 % | 7 % |
 
 Lower rents soften the losses of tenants. They do not make the full package a gain for most of them.
 

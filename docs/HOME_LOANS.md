@@ -45,8 +45,19 @@ fall, because buyers put in the same amount of their own money: a price 1 % lowe
 | Saved each year by those who bought since 2027 | 1.5 Md€ | 4.9 Md€ |
 | Saved by private tenants | 2.5 Md€ | 4.7 Md€ |
 | Value of all homes owned by households | −245 Md€ | −489 Md€ |
-| Median living standard after housing: those who bought since 2027 | +0.8 % | +1.3 % |
-| the same, tenants | +0.7 % | +1.4 % |
+| Median living standard after housing: those who bought since 2027 | +1.0 % | +1.3 % |
+| the same, tenants | +0.7 % | +1.5 % |
+
+In the published packages (four draws, central band, against no reform, after rent or loan payment):
+
+| | Median | Those who bought since 2027 | Under 40 better off by more than 1 % |
+|---|---|---|---|
+| Supply shock and State reform, 2040 | −0.8 % | 0.0 % | 50 % (42 % when loans were left out) |
+| the same, 2050 | +0.1 % | +0.4 % | 59 % |
+| Full package, 2040 | −5.6 % | −4.7 % | 7 % |
+| the same, 2050 | −4.4 % | −4.0 % | 9 % |
+
+Part of the rise among the under-40s is arithmetic: the same gain is a larger share of what is left once the loan is paid.
 
 **The value of homes falls by far more than buyers save in a year.** It is a loss only for those who sell without buying again, and for heirs. It is shown apart, not in living standards.
 In the very pessimistic case, prices do not fall.
