@@ -50,8 +50,13 @@ LIMITS = (
     ),
     (
         "Le vieillissement de la population suit des règles testées sur 2015-2023. Elles y font des erreurs : "
-        "trop peu d'emplois, surtout chez les jeunes, et une part des plus hauts revenus qui reste stable alors "
+        "un peu trop peu d'emplois, et une part des plus hauts revenus qui reste stable alors "
         "qu'elle a monté."
+    ),
+    (
+        "Les loyers sont calculés d'après les revenus des locataires, avec les parts publiées par l'Insee. Quand "
+        "on construit plus, ceux du privé baissent, d'après des études qui donnent de 1 à 2 % de baisse pour 1 % de "
+        "logements en plus. Le prix d'achat des logements et les remboursements ne sont pas suivis."
     ),
     "Les naissances, les couples et les départs de France ne changent pas avec les réformes.",
     (
@@ -122,7 +127,7 @@ def _jobs_and_pay(r: LinkResult, people) -> tuple[list[float], list[float]]:
         if started and y in people:
             found = legal_age_change(people[y], age, case=HELD_BACK_CASE).summary(people[y])
             kept = share[i] * found["work"] / 1e3
-        jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive) + kept)
+        jobs.append(1000.0 * (g.jobs_unemployed + g.jobs_inactive + g.jobs_young) + kept)
         pay.append(g.pay + rise[i] * _progress(y))
     return jobs, pay
 
@@ -243,7 +248,7 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
 
 
 _WHOLE = ("n", "income", "income_ref", "median", "median_ref", "year")
-_WHOLE += ("mean_change_household_eur",)
+_WHOLE += ("mean_change_household_eur", "median_tenants", "median_tenants_ref")
 
 
 def _average(parts: list, name: str = ""):

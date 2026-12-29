@@ -435,6 +435,8 @@ basis). We use 3 to 5 %. The Commission's own stress test is also 1 point, accor
 | growth, logement offre plu | 0.05 | 0.08 | 0.6 | % of GDP per unit of the lever | docs/GROWTH_EFFECTS.md |
 | growth, energie deregulation | 0 | 0.1 | 0.3 | % of GDP per unit of the lever | docs/GROWTH_EFFECTS.md |
 | growth, immigration selection | 0 | 0.2 | 0.45 | % of GDP per unit of the lever | docs/GROWTH_EFFECTS.md |
+| growth, services concurrence | 0.2 | 0.5 | 1.3 | % of GDP per unit of the lever | docs/GROWTH_EFFECTS.md |
+| growth, emploi jeunes | 0 | 0.4 | 1 | % of GDP per unit of the lever | docs/GROWTH_EFFECTS.md |
 | jobs, cotis patronales delta | 0.06 | 0.12 | 0.25 | % of GDP per unit of the lever | docs/GROWTH_EFFECTS.md |
 | jobs, csg activite delta | 0.08 | 0.16 | 0.32 | % of GDP per unit of the lever | docs/GROWTH_EFFECTS.md |
 | jobs, tva normal | 0 | 0 | 0.08 | % of GDP per unit of the lever | docs/GROWTH_EFFECTS.md |

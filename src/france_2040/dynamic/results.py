@@ -13,6 +13,7 @@ from .effects import Effects
 from .link import Mixed
 
 PARTS = ("impots_directs", "tva", "pensions", "age_legal", "prestations", "salaires_emplois")
+PARTS += ("loyers_recus",)
 SAME_WITHIN_PCT = 1.0
 TYPES = {
     "seul": (0, 6),
@@ -42,8 +43,48 @@ def situations(e: Effects, m: Mixed) -> list[tuple[np.ndarray, np.ndarray]]:
     always = e.reform.income - e.base.income + m.d_pay + m.d_capital
     moved = e.later.income != e.reform.income
     events = [(m.p_job, e.one_more_job), (m.p_lose, e.one_job_less), (m.p_later * moved, e.later)]
+    if m.p_young.any():
+        events.append((m.p_young, e.young_job))
     none = np.clip(1.0 - np.sum([p for p, _ in events], axis=0), 0.0, 1.0)
     return [(none, always)] + [(p, always + o.income - e.reform.income) for p, o in events]
+
+
+def after_rent(e: Effects, m: Mixed) -> dict:
+    """Living standard once rent is paid, in 2026 euros, by person. Students living alone are left out, as in
+    the median before rent. Owners' loans are not taken off."""
+    y, pop, home = e.year, e.year.law.pop, e.year.law.pop.ind_to_hh
+    counted = (y.weights >= 1.0) & ~y.student
+    before = (e.base.income - y.rent) / y.uc
+    cases = [(p, before + (d + y.rent - e.rent) / y.uc) for p, d in situations(e, m)]
+
+    def median(rows: list[tuple[np.ndarray, np.ndarray]], who: np.ndarray) -> float:
+        x = np.concatenate([v[who] for _, v in rows])
+        weight = np.concatenate([(p * y.weights * y.persons)[who] for p, _ in rows])
+        return round(_quantile(x, weight, 0.5) * y.euros)
+
+    def better(who: np.ndarray) -> float:
+        """Share of these people whose income after rent rises by more than 1 %, in %."""
+        here = who & (y.weights >= 1.0)[home]
+        count = np.bincount(home[here], weights=y.weights[home][here], minlength=y.n)
+        return 100.0 * float(
+            sum(np.sum(count * p * (x > before + 0.01 * np.maximum(before, 1.0))) for p, x in cases)
+            / count.sum()
+        )
+
+    one = [(np.ones(y.n), before)]
+    adults = pop.age >= 18
+    # The same change for every private tenant
+    private = y.private_tenant & (y.rent > 0.0)
+    paid = max(float(y.rent[private].sum()), 1.0)
+    return {
+        "median_ref": median(one, counted),
+        "median": median(cases, counted),
+        "median_tenants_ref": median(one, counted & ~pop.is_owner),
+        "median_tenants": median(cases, counted & ~pop.is_owner),
+        "under_40_better_off_pct": round(better(adults & (pop.age < 40)), 1),
+        "private_rent_change_pct": round(100.0 * float(e.rent[private].sum() / paid - 1.0), 1),
+        "saved_by_tenants_md": round(y.total(y.rent - e.rent) * y.euros, 1),
+    }
 
 
 def income_table(e: Effects, m: Mixed) -> dict:
@@ -52,7 +93,9 @@ def income_table(e: Effects, m: Mixed) -> dict:
     pop = y.law.pop
     people = y.weights * y.persons
     known = y.weights >= 1.0  # typical households are shown apart
-    parts = {k: e.parts[k] for k in ("impots_directs", "tva", "pensions", "prestations")}
+    parts = {
+        k: e.parts[k] for k in ("impots_directs", "tva", "pensions", "prestations", "loyers_recus")
+    }
     parts["age_legal"] = m.d_age
     parts["salaires_emplois"] = e.parts["salaires_emplois"] + m.d_pay + m.d_jobs + m.d_capital
     change = np.sum(list(parts.values()), axis=0)
@@ -118,6 +161,7 @@ def income_table(e: Effects, m: Mixed) -> dict:
         return round(100.0 * float(np.sum(chance[who])) / float(everyone), 1)
 
     return {
+        "after_rent": after_rent(e, m),
         "by_tenth": by_tenth,
         "by_age": by_age,
         "by_type": by_type,

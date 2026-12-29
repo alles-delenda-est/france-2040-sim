@@ -44,7 +44,7 @@ START, END, PAST = 2015, 2023, 2010
 VARIANTS = ("known_in_2015", "observed_flows")
 # As the first one, but unemployment does not fall: the COR tested a rate kept at 10 % in June 2015
 NO_FALL = "unemployment_stays"
-JOB_ITEMS = ("in_work", "job_25_49", "job_50_64", "job_60_64")
+JOB_ITEMS = ("in_work", "job_15_24", "job_25_49", "job_50_64", "job_60_64")
 DATA: dict = json.loads(
     (resources.files("france_2040") / "data" / "backtest-2015.json").read_text("utf-8")
 )
@@ -431,22 +431,19 @@ def _at_work(pop: H.Population) -> dict[str, float]:
     """People at work at a given date: months worked over twelve; young adults at their parents' by
     the chance they are given."""
     draw, kids = H._child_draw(pop), pop.children
-    rate = H.employment_rate(kids, np.zeros_like(kids))
-    rate = np.maximum(rate + np.where(kids >= 25, T.CHILD_AT_HOME_OVER_25 / 100.0, 0.0), 0.0)
-    rate = rate + (1.0 - W.jobseekers_ratio(pop.year)) * H.jobless_rate(kids)
+    rate = H.child_job_rate(kids, W.jobseekers_ratio(pop.year))
     age = np.concatenate([pop.age_a, pop.age_b, kids.ravel()])
-    works = np.concatenate(
-        [pop.months_a / 12.0, pop.months_b / 12.0, ((kids >= 18) & (draw < rate)).ravel()]
-    )
+    works = np.concatenate([pop.months_a / 12.0, pop.months_b / 12.0, (draw < rate).ravel()])
     w = np.concatenate([pop.weight, pop.weight, np.repeat(pop.weight, kids.shape[1])])
 
     def share(lo: int, hi: int) -> float:
         m = (age >= lo) & (age < hi)
         return 100.0 * float(np.sum(w[m] * works[m]) / np.sum(w[m]))
 
-    m = age >= 18
+    m = age >= 15
     return {
         "in_work": float(np.sum(w[m] * works[m])),
+        "job_15_24": share(15, 25),
         "job_25_49": share(25, 50),
         "job_50_64": share(50, 65),
         "job_60_64": share(60, 65),
@@ -550,7 +547,12 @@ def published(year: int) -> dict[str, float | None]:
     out["people_per_household"] = out["people"] / out["households"]
     rate = DATA["employment_rate_pct"][y]
     out |= {"in_work": DATA["people_in_work_thousands"][y] * 1000.0, "job_60_64": EUROSTAT_60_64[y]}
-    out |= {"job_25_49": rate["25_49"], "job_50_64": rate["50_64"], "owners": DATA["owners_pct"][y]}
+    out |= {
+        "job_15_24": rate["15_24"],
+        "job_25_49": rate["25_49"],
+        "job_50_64": rate["50_64"],
+        "owners": DATA["owners_pct"][y],
+    }
     total = DATA["pensioners_thousands_31_december"]
     if year == END:
         by_age = DATA["pensioners_by_age_2022_thousands"]
@@ -592,6 +594,7 @@ ITEMS: dict[str, Item] = {
     "at_parents_20_24": Item("Living with their parents, 20-24", True, "%"),
     "at_parents_25_34": Item("Living with their parents, 25-34", True, "%"),
     "in_work": Item("People in work", unit="million"),
+    "job_15_24": Item("Employment rate, 15-24", True, "%"),
     "job_25_49": Item("Employment rate, 25-49", True, "%"),
     "job_50_64": Item("Employment rate, 50-64", True, "%"),
     "job_60_64": Item("Employment rate, 60-64", True, "%"),
@@ -760,12 +763,12 @@ def variant_table(data: dict, variant: str) -> str:
     head = (*head, "Error: no change", "Error: trend", "Better than no change / trend?")
     rows = []
     for r in data["items"]:
-        v, u, old = r[variant], r["unit"], BEFORE[variant][r["item"]]
+        v, u, old = r[variant], r["unit"], BEFORE[variant].get(r["item"], {})
         verdicts = [_WORDS[v[k]] if k in v else "-" for k in ("against_no_change", "against_trend")]
         rows.append(
             [
                 _label(r["item"]) + (" (set)" if r["fixed"] else ""),
-                *(_show(x, u) for x in (r["start"], old["model"], v["model"], r["observed"])),
+                *(_show(x, u) for x in (r["start"], old.get("model"), v["model"], r["observed"])),
                 f"{_show(v['error'], u, True)} (± {_show(v['spread_of_one_draw'], u)})",
                 _show(r["error_no_change"], u, True),
                 _show(r["error_trend"], u, True),
@@ -799,7 +802,7 @@ def score(data: dict, variant: str) -> str:
     items = [r for r in data["items"] if not r["fixed"]]
     out = []
     for when, row in (
-        ("Before", lambda r: BEFORE[variant][r["item"]]),
+        ("Before", lambda r: BEFORE[variant].get(r["item"], {})),
         ("Now", lambda r: r[variant]),
     ):
         parts = []
@@ -811,7 +814,9 @@ def score(data: dict, variant: str) -> str:
                 f" {n['worse']} of {len(got)}"
             )
         out.append(f"{when}: {'; '.join(parts)}.")
-    pairs = [(abs(BEFORE[variant][r["item"]]["error"]), r) for r in items]
+    # Work at 15-24 was not followed in the first run
+    known = [r for r in items if r["item"] in BEFORE[variant]]
+    pairs = [(abs(BEFORE[variant][r["item"]]["error"]), r) for r in known]
     noise = [2.0 * r[variant]["spread_of_one_draw"] / np.sqrt(data["draws"]) for _, r in pairs]
     change = [old - abs(r[variant]["error"]) for old, r in pairs]
     less = sum(c > e for c, e in zip(change, noise, strict=True))

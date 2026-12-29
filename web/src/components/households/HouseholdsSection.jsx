@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { BAND_LABELS, fmt } from '../../format.js'
+import AfterRent from './AfterRent.jsx'
 import CasesPanel from './CasesPanel.jsx'
 import EvolutionPanel from './EvolutionPanel.jsx'
 import DataSection, { Message, PackageSelect, Part } from './Frame.jsx'
@@ -116,6 +117,7 @@ function Results({ data, atlas, presetId, onPreset, band, onBand, ai, transition
         ) : (
           noResult
         )}
+        {result && <AfterRent result={result} today={run.households?.['2026']} year={year} />}
       </Part>
 
       <Part id="hh-cases" title="2. Et quelqu'un comme moi ?">

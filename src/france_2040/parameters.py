@@ -159,7 +159,20 @@ GROWTH_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
     "logement_offre_plu": (0.05, 0.08, 0.60),  # full intensity: +100,000 starts a year
     "energie_deregulation": (0.0, 0.10, 0.30),  # full intensity
     "immigration_selection": (0.0, 0.20, 0.45),  # full intensity
+    # Approved by Patrick on 2026-12-28 (docs/GROWTH_REFORMS_REVIEW.md); size reached in 2040
+    "services_concurrence": (0.2, 0.5, 1.3),  # full intensity
+    "emploi_jeunes": (0.0, 0.4, 1.0),  # full intensity
 }
+# Work of the under-25s: jobs build up steadily until 2040, the year for which the effect was set
+YOUTH_BUILD_UP_YEARS: float = 14.0
+# Output of a young person's new job relative to the average job: their pay at 20 to 24 at their parents',
+# half the average here (population/households.py) [assumption]
+YOUTH_JOB_OUTPUT: float = 0.5
+# Public cost of the measures at full intensity, billions of 2026 euros a year: about 250,000 net jobs (0.4 % of GDP
+# at half the average output) at 28,000 EUR each. Between about 23,000 (guarantee scheme:
+# 1.26 bn for 290,000 entries, 17 to 21 points more in work) and 31,000 to 47,000 (apprentices: 16 to
+# 24 bn for 1.02 million, half of whom replace other jobs). Our calculation (Haut-commissariat, 2026; OFCE, 2024)
+YOUTH_COST_MD: float = 7.0
 # Jobs that depend on the cost of labour, in % of GDP per unit: a higher tax on wages raises lasting
 # unemployment (Bassanini and Duval 2006: 0.28 point per point of tax wedge). This comes on top of
 # the effects above, which are about hours worked. Decided by Patrick for budget_fr_sim_test on
@@ -945,6 +958,56 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
             " WP/25/67) porte sur l'IA, comptée à part. Avec le logement, le total central "
             "(0,18 %) reste sous le maximum du FMI (0,7 %)."
         ),
+    ),
+    ParameterEntry(
+        id="growth_competition",
+        category="growth",
+        label="Effet sur le PIB : concurrence dans les services (intensité 1)",
+        value=GROWTH_EFFECT_RANGES["services_concurrence"][1],
+        unit="% du PIB",
+        epistemic_status="assumption",
+        bounds=GROWTH_EFFECT_RANGES["services_concurrence"][::2],
+        source=(
+            "OCDE, étude économique de la France (juin 2026), tableau 1.7 : +0,5 % après dix ans si les "
+            "barrières dans les services passent à la moyenne de l'OCDE. Bas : professions du droit seules (OCDE, "
+            "2015). Haut : France Stratégie (2019)"
+        ),
+        notes=(
+            "Professions réglementées et commerce. L'OCDE suppose une application complète et rapide. Une étude de la "
+            "BCE ne trouve pas d'effet direct sur la productivité. Décision du 28 décembre 2026 "
+            "(docs/GROWTH_REFORMS_REVIEW.md)."
+        ),
+    ),
+    ParameterEntry(
+        id="growth_youth_jobs",
+        category="growth",
+        label="Effet sur le PIB en 2040 : emploi des moins de 25 ans (intensité 1)",
+        value=GROWTH_EFFECT_RANGES["emploi_jeunes"][1],
+        unit="% du PIB",
+        epistemic_status="assumption",
+        bounds=GROWTH_EFFECT_RANGES["emploi_jeunes"][::2],
+        source=(
+            "OCDE, étude économique de la France (juin 2026), tableau 1.7 : +0,8 % après dix ans si l'emploi des "
+            "15-24 ans atteint la moyenne de l'OCDE en 2050. Haut : ce chemin, en 2040. Centre : moins de la moitié"
+        ),
+        notes=(
+            "Aucune mesure connue n'a comblé cet écart : la valeur centrale est un jugement et la valeur basse est "
+            "zéro. Décision du 28 décembre 2026 (docs/GROWTH_REFORMS_REVIEW.md)."
+        ),
+    ),
+    ParameterEntry(
+        id="youth_jobs_cost",
+        category="tier3",
+        label="Coût public des mesures pour l'emploi des jeunes (intensité 1)",
+        value=YOUTH_COST_MD,
+        unit="Md€ 2026 par an",
+        epistemic_status="assumption",
+        bounds=(5.0, 11.0),
+        source=(
+            "Notre calcul : environ 250 000 emplois nets à 28 000 € chacun. Repères : contrat d'engagement jeune et "
+            "apprentissage (Haut-commissariat, décembre 2026 ; OFCE, 2024)"
+        ),
+        notes="Payé même si les emplois ne viennent pas (fourchette prudente).",
     ),
     ParameterEntry(
         id="growth_immigration",

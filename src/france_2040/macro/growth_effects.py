@@ -23,6 +23,7 @@ from france_2040.parameters import (
     SHARED_YIELD_TO_2026,
     YIELD_CSG_ALL_BASES_MD_PER_PT,
     YIELD_TVA_NORMAL_MD_PER_PT,
+    YOUTH_BUILD_UP_YEARS,
 )
 
 EffectSize = Literal["basse", "centrale", "haute"]
@@ -53,11 +54,14 @@ CHANNELS: dict[str, tuple[str, ...]] = {
     "corporate_capital_is": ("is_impots_prod",),
     "energy_industrial": ("energie_deregulation",),
     "immigration_mix": ("immigration_selection",),
+    "services_competition": ("services_concurrence",),
+    "youth_jobs": ("emploi_jeunes",),
     "household_taxes": ("tva_normal", "csg_activite_delta", "ir_bareme_delta"),
 }
 # Jobs that depend on taxes on labour: one channel of its own, for all of them together.
 JOBS_CHANNEL = "labour_tax_jobs"
 CORPORATE_CHANNEL = "corporate_capital_is"
+YOUTH_CHANNEL = "youth_jobs"
 STANDARD_BUILD_UP_YEARS = 8.0
 # Levers whose RISE lowers GDP; for the others a higher setting raises it.
 _TAX_LIKE = frozenset(
@@ -80,6 +84,8 @@ def build_up_share(channel: str, idx: int) -> float:
     """
     if idx <= 0:
         return 0.0
+    if channel == YOUTH_CHANNEL:
+        return min(1.0, idx / YOUTH_BUILD_UP_YEARS)
     if channel != CORPORATE_CHANNEL:
         return min(1.0, idx / STANDARD_BUILD_UP_YEARS)
     years = CORPORATE_BUILD_UP_YEARS - CORPORATE_START_DELAY_YEARS

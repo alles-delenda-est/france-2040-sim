@@ -1,16 +1,17 @@
 # Growth reforms the model leaves out: what the evidence supports
 
-**Status (28 December 2026).** An evidence review with proposed values. **Nothing here is in the model.** New growth effects need Patrick's approval.
+**Status (28 December 2026).** The values below were approved by Patrick the same evening. Competition and work of the under-25s are now two levers
+(`services_concurrence`, `emploi_jeunes`), in no published package. Schools have no lever: their central value is 0 by 2040.
 It follows from [GOALS](GOALS.md): with today's levers, no mix brings the median 15 % above 2026 with debt under 100 % of GDP.
 
 ## Answer
 
 - **The OECD's own total for France is 4.6 % of GDP after 10 years. About 1.7 points of it are missing here.** Work of older people (2.1) is covered
   by our legal-age lever, and digital tools and AI (0.8) are counted apart.
-- **We propose 0.9 % of GDP in 2040 in the central case** (0.2 to 2.8), for competition in services and work of the under-25s.
+- **They are worth 0.9 % of GDP in 2040 in the central case** (0.2 to 2.8), for competition in services and work of the under-25s.
 - **It is not enough.** About 1.9 % would be needed for the median and the debt level together, with the searched mix. And even with the high values for
   certain, that mix has debt under 100 % and falling in about one draw in four.
-- **Better schools matter, but after 2040.** Large-scale building matters more through rents than through GDP, and the goals do not see rents.
+- **Better schools matter, but after 2040.** Large-scale building matters more through rents than through GDP.
 
 ## The OECD's estimates for France
 
@@ -30,7 +31,7 @@ The totals are the OECD's. Its 25-year rows add up to 10.3, not 10.5: rounding, 
 
 Most rows are results to reach, not measures. The table does not say which law would bring one more young person into work.
 
-## Proposed values
+## Values
 
 % of GDP in 2040, reforms starting in 2027.
 
@@ -62,8 +63,13 @@ Most rows are results to reach, not measures. The table does not say which law w
 - **Central, 0.4:** a judgement, less than half of it. We found no measure shown to close the gap. Employment at 15-24 rose by six points from 2017 to 2023, about half
   through work-study contracts, whose cost is put at 16 to 24 Md€ in 2024. About half of those contracts are thought to have replaced other jobs (OFCE).
 - **Low, 0:** as apprentice subsidies were cut in 2025, employment at 15-24 fell again.
-- **To mend first:** the model has too few jobs at 15-24 even without reform ([BACKTEST](BACKTEST.md)). A lever added now would partly fill that error. Its cost
-  must be in it, and so must its overlap with the levers on contributions and unemployment insurance.
+- **Mended first:** the model had 0.75 million jobs too few at 15-24 even without reform ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). A lever added before would partly have filled
+  that error.
+- **Cost: 7 Md€ a year at full strength,** due even if no job comes. About 250,000 jobs at 28,000 € each, our calculation. Two landmarks per net job: about 23,000 € for the youth
+  guarantee scheme (1.26 Md€ for 290,000 entries, 17 to 21 points more in work) and 31,000 to 47,000 € for apprentices (16 to 24 Md€ for 1.02 million, half of whom
+  replace other jobs).
+- **It does not pay for itself by 2040.** Young people earn half the average pay here and pay little tax: debt is about 1.5 points higher.
+- **Not counted:** overlap with the levers on contributions and unemployment insurance, and what early work brings later in life.
 
 ### Quality of schools
 
@@ -77,17 +83,18 @@ Most rows are results to reach, not measures. The table does not say which law w
 - **No change to the growth effect (0.08 for 100,000 more homes a year).** No new evidence on GDP.
 - **Rents are the real gain.** Auckland allowed denser building on about three quarters of its residential land in 2016. Rents are estimated 21 to 23 % lower than
   they would have been, six to eight years later, always by the same lead author. One city; a published critique finds the effect overstated.
-- **Our goals miss it.** Living standard, as Insee defines it, does not take off rent. For a tenant who spends 25 % of income on rent (illustration), rents 10 % lower are
+- **Our goals missed it.** Living standard, as Insee defines it, does not take off rent. For a tenant who spends 25 % of income on rent (illustration), rents 10 % lower are
   worth 2.5 % of income. Landlords lose the same amount, so the median may barely move while tenants, who are younger, gain.
-- **Proposal:** show living standards after housing costs next to the usual measure, above all for the under-40s.
+- **Done since:** results are also shown after rent, and more homes lower rents: [RENTS](RENTS.md).
 
 ### Left aside
 
 Staff thresholds for firms: DG Trésor (2018) put the change made by the PACTE law at about 10,000 jobs, too small to show.
 
-## What it does to the goals
+## What it did to the goals, before the levers existed
 
-Trial runs, not published results: the extra growth is added as a gain in productivity that builds up over 8 years. Two draws of the population for the
+First trial, kept for the record. The levers themselves are in the table of [GOALS](GOALS.md); they give less, because young people's jobs are paid little
+and the measures cost money. Trial runs, not published results: the extra growth is added as a gain in productivity that builds up over 8 years. Two draws of the population for the
 amounts (seeds 1 and 2), one for the chances (seed 1; 1,500 draws, which use the whole range). To repeat: add the extra growth to the low, central and high values of
 `energie_deregulation`, which all three packages set to 1. The third package is `debt_near_108` of `dynamic/goals.py` with `indexation_pensions` at -1.5 and
 `tva_normal` at 0.
@@ -106,7 +113,6 @@ amounts (seeds 1 and 2), one for the chances (seed 1; 1,500 draws, which use the
 
 - **Why the median moves so little.** Pay follows productivity slowly: 35 % after 5 years, 65 % after 10 (Insee's Mésange model). Pensions do not follow it. Growth
   that builds up over 8 years has only partly reached pay by 2040.
-- **This understates the work of young people,** which pays those who find a job at once. Only a proper lever would show it.
 - The searched mixes keep all the faults listed in [GOALS](GOALS.md).
 
 ## Sources, and how they were read

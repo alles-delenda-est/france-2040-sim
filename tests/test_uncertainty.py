@@ -189,6 +189,7 @@ def test_every_input_reaches_the_model_in_the_right_direction(item):
     if item.id == "unemployment_2040":  # only used by the employment goal
         return
     levers = FLAGSHIP.levers | {"ir_bareme_delta": 5.0}
+    levers |= {"services_concurrence": 1.0, "emploi_jeunes": 1.0}
 
     def debt(value):
         draw = u.central_draw(savings_share=0.2)

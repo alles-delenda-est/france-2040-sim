@@ -50,13 +50,15 @@ _COMMON = {
     "is_impots_prod": 5.0,
     "energie_deregulation": 1.0,
     "immigration_selection": 1.0,
+    "services_concurrence": 1.0,
 }
 SEARCHED: dict[str, dict[str, float]] = {
     "debt_near_100": _COMMON | {"tva_normal": 3.0},
-    "debt_near_108": _COMMON | {"tva_normal": -1.0},
+    "debt_near_108": _COMMON | {"tva_normal": -3.0},
 }
 _BEST = SEARCHED["debt_near_108"]
 _NO_RETURN = {"pass_through": lambda _: 0.0, "PROFIT_TAX_RATE": 0.0}
+_NEW_LEVERS = {"services_concurrence": 1.0, "emploi_jeunes": 1.0}
 _HALF_SAVINGS = {"dep_admin_millesfeuille": 7.5, "ondam": -2.0, "dep_regalien_education": -2.5}
 _CURRENT = PRESET_BY_ID["paquet_complet_2040"]
 
@@ -64,6 +66,13 @@ _CURRENT = PRESET_BY_ID["paquet_complet_2040"]
 CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
     "no_reform": ("No reform", {}, {}, "central", {}),
     "current": ("Full package, as published", _CURRENT.levers, _CURRENT.financement, "central", {}),
+    "current_new_levers": (
+        "- with competition in services and work of the under-25s",
+        _CURRENT.levers | _NEW_LEVERS,
+        _CURRENT.financement,
+        "central",
+        {},
+    ),
     "debt_near_100": (
         "Searched, debt near 100 %",
         SEARCHED["debt_near_100"],
@@ -80,6 +89,13 @@ CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
         {},
         "central",
         _NO_RETURN,
+    ),
+    "under_25s": (
+        "- with the measures for the under-25s too",
+        _BEST | {"emploi_jeunes": 1.0},
+        {},
+        "central",
+        {},
     ),
     "capital_taxes_unchanged": (
         "- corporate and flat taxes unchanged",
@@ -112,13 +128,17 @@ def measure(r: LinkResult) -> dict[str, float]:
         poor = sum(np.sum(w * p * (income / year.uc * year.euros < line)) for p, income in outcomes)
         return 100.0 * float(poor / w.sum())
 
+    rent, rent_today = table["after_rent"], today["after_rent"]
     line = _POVERTY_LINE * today["median_ref"]
     adults = pop.age >= 18
     debt = [a.debt_pct_gdp for a in r.accounts.apu_rows]
     i = YEAR - START_YEAR
     return {
         "median_vs_2026_pct": 100.0 * (table["median"] / today["median_ref"] - 1.0),
-        "under_40_better_off_pct": share(adults & (pop.age < 40), lambda x: x > 0.0),
+        "under_40_better_off_pct": share(adults & (pop.age < 40), lambda x: x > 1.0),
+        "median_after_rent_pct": 100.0 * (rent["median"] / rent_today["median_ref"] - 1.0),
+        "under_40_better_off_after_rent_pct": rent["under_40_better_off_pct"],
+        "private_rents_pct": rent["private_rent_change_pct"],
         "lose_pct": table["lose_pct"],
         "lose_under_65_pct": share(pop.age < 65, lambda x: x < -1.0),
         "lose_65_plus_pct": share(pop.age >= 65, lambda x: x < -1.0),
@@ -188,7 +208,9 @@ def build(seeds: Sequence[int] = (1, 2, 3, 4), n_draws: int = N_DRAWS) -> dict[s
 
 COLUMNS = {
     "median_vs_2026_pct": "Median against 2026, %",
+    "median_after_rent_pct": "Median after rent, %",
     "under_40_better_off_pct": "Under 40 better off, %",
+    "under_40_better_off_after_rent_pct": "The same after rent, %",
     "poverty_line_2026_pct": "Under the poverty line of 2026, %",
     "debt_pct": "Debt, % of GDP",
     "debt_change_pts": "Change in the year, points",

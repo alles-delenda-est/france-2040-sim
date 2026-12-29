@@ -19,6 +19,7 @@ from france_2040.parameters import (
     VAT_HOUSEHOLD_SHARE,
     VAT_PUBLIC_BODIES_SHARE,
 )
+from france_2040.population.households import CHILD_PAY
 from france_2040.population.retirement import UNCHANGED, WORK, legal_age_change
 from france_2040.tax_benefit.household_vat import indexation_rate
 from france_2040.tax_benefit.pension_cuts import pension_losses
@@ -32,6 +33,7 @@ from .parameters import (
     PASS_THROUGH_FULL_FROM_SMIC,
     SMIC_GROSS_YEAR_2025,
 )
+from .rents import RENTS_TO_PEOPLE
 
 # Levers applied to people's pensions and unemployment benefit, not to the law
 _ON_INPUTS = ("indexation_pensions", "travail_assurance_chomage")
@@ -54,6 +56,8 @@ class Package:
     held_back_case: str = "central"  # how many people kept from retiring work
     contributions_cut_md: float = 0.0  # employers' contributions
     pay_rise_md: float = 0.0  # the part of that cut that reaches gross pay
+    young_jobs: bool = False  # measures for the work of the under-25s
+    private_rent_change: float = 0.0  # share, negative when more homes are built
 
 
 @dataclass(frozen=True)
@@ -68,6 +72,8 @@ class Effects:
     jobs_inactive: np.ndarray  # the same for people out of work without benefit
     one_job_less: Outcome
     jobs_at_risk: np.ndarray
+    young_job: Outcome  # one more job for someone under 25
+    jobs_young: np.ndarray  # full-year jobs this stands for
     later: Outcome  # with the new legal age
     pay_up: Outcome  # all pay raised by ``WAGE_STEP``
     capital: np.ndarray  # capital income and rents
@@ -76,6 +82,8 @@ class Effects:
     contributions_cut: float  # billions
     before_pay: Outcome  # the reform without the pay rise from lower employers' contributions
     mean_pay_rise_pct: float  # that pay rise
+    rent: np.ndarray  # rent paid with the reform
+    landlords_receipts: float  # tax on rents that landlords no longer receive (negative), billions
 
     @property
     def base(self) -> Outcome:
@@ -141,9 +149,21 @@ def compute_effects(year: Year, package: Package) -> Effects:
     benefit = pop.allocation_chomage_brute.astype(float)
     new_benefit = benefit * (1.0 + levers.get("travail_assurance_chomage", 0.0) / 100.0)
 
+    # Lower private rents: tenants pay less (``rent`` below), landlords receive less. Housing benefit hardly
+    # moves, because most rents are above its ceiling: left out
+    rent, landlords = year.rent, {}
     taxed = year.run(reform, allocation_chomage_brute=new_benefit)
+    after_rents = taxed
+    if package.private_rent_change:
+        saved = -package.private_rent_change * np.where(year.private_tenant, rent, 0.0)
+        rent = rent - saved
+        received = pop.revenus_fonciers_bruts.astype(float)
+        total = float(np.sum(received * year.weights[pop.ff_to_hh])) / 1e9
+        kept = max(1.0 - RENTS_TO_PEOPLE * year.total(saved) / max(total, 1e-9), 0.0)
+        landlords = {"revenus_fonciers_bruts": received * kept}
+        after_rents = year.run(reform, allocation_chomage_brute=new_benefit, **landlords)
     cut_pensions = year.run(
-        reform, allocation_chomage_brute=new_benefit, pension_retraite=new_pension
+        reform, allocation_chomage_brute=new_benefit, pension_retraite=new_pension, **landlords
     )
 
     vat_cost = package.vat_points * vat_per_point(year)
@@ -176,6 +196,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
             "salaire_brut": raised,
             "allocation_chomage_brute": new_benefit,
             "pension_retraite": new_pension,
+            **landlords,
         }
         return finish(year.run(reform, **(inputs | changed)))
 
@@ -202,6 +223,20 @@ def compute_effects(year: Year, package: Package) -> Effects:
         mois_chomage=np.where(lose, 12.0, pop.mois_chomage),
     )
 
+    young, jobs_young = after, np.zeros(year.n)
+    if package.young_jobs:
+        # Pay of the working children of other households: ``CHILD_PAY`` of the average
+        who = _who_starts(year)
+        first_job = (
+            CHILD_PAY * total_pay * 1e9 / float(np.sum((wage > 0) * year.weights[pop.ind_to_hh]))
+        )
+        young = run(
+            salaire_brut=np.where(who, np.maximum(raised, first_job), raised),
+            mois_travailles=np.where(who, 12.0, months),
+            allocation_chomage_brute=np.where(who, 0.0, new_benefit),
+        )
+        jobs_young = year.by_household(who.astype(float))
+
     later = after
     if package.legal_age != REFERENCE_LEGAL_AGE:
         later = run(**_with_legal_age(year, package, new_pension, raised, new_benefit, with_rise))
@@ -210,7 +245,8 @@ def compute_effects(year: Year, package: Package) -> Effects:
     parts = {
         "impots_directs": taxed.income - base.income - benefits - land_tax,
         "prestations": benefits,
-        "pensions": cut_pensions.income - taxed.income,
+        "loyers_recus": after_rents.income - taxed.income,
+        "pensions": cut_pensions.income - after_rents.income,
         "tva": before_pay.income - cut_pensions.income + land_tax,
         "salaires_emplois": after.income - before_pay.income,
     }
@@ -228,6 +264,8 @@ def compute_effects(year: Year, package: Package) -> Effects:
         jobs_inactive=year.by_household(gain * ~unemployed * missing),
         one_job_less=less,
         jobs_at_risk=year.by_household(lose.astype(float)),
+        young_job=young,
+        jobs_young=jobs_young,
         later=later,
         pay_up=run(salaire_brut=raised * (1.0 + WAGE_STEP)),
         capital=year.by_household(savings) + rents,
@@ -236,6 +274,8 @@ def compute_effects(year: Year, package: Package) -> Effects:
         contributions_cut=package.contributions_cut_md,
         before_pay=before_pay,
         mean_pay_rise_pct=100.0 * (year.total(year.by_household(raised)) / total_pay - 1.0),
+        rent=rent,
+        landlords_receipts=year.total(after_rents.receipts - taxed.receipts),
     )
 
 
@@ -258,6 +298,17 @@ def _who_gains(year: Year, adult: np.ndarray) -> np.ndarray:
     able &= (pop.pension_invalidite <= 0.0) & ~pop.is_student[pop.ind_to_hh]
     idle = able & ((pop.salaire_brut <= 0.0) | (pop.mois_travailles < 12.0))
     return _one_per_household(year, idle, -(pop.allocation_chomage_brute > 0.0).astype(float))
+
+
+def _who_starts(year: Year) -> np.ndarray:
+    """Someone of 18 to 24 with no pay or a few weeks' pay in the year, students included, whether they live with
+    their parents or not; one per household, those without any pay first."""
+    pop = year.law.pop
+    wage = pop.salaire_brut.astype(float)
+    child = pop.role_men == "enfant"
+    few_weeks = np.where(child, wage < 0.3 * SMIC_GROSS_YEAR_2025, pop.mois_travailles < 6.0)
+    able = (pop.age >= 18) & (pop.age < 25) & ~pop.handicap_aah & (pop.pension_invalidite <= 0.0)
+    return _one_per_household(year, able & ((wage <= 0.0) | few_weeks), wage)
 
 
 def _who_loses(year: Year, adult: np.ndarray) -> np.ndarray:

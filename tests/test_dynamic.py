@@ -276,3 +276,25 @@ def test_nothing_happens_before_the_reform(full, households):
     first = package_result(full, households[0].people)["path"][0]
     assert first["jobs_vs_ref_k"] == first["real_wage_vs_ref_pct"] == 0.0
     assert first["gdp_vs_ref_pct"] == 0.0 and first["household_taxes_vs_ref_md"] == 0.0
+
+
+@_needs_later_years
+def test_measures_for_the_under_25s_go_to_them(households):
+    """Jobs from this lever go to people of 18 to 24, at low pay; the accounts pay for the measures."""
+    from france_2040.dynamic.link import solve
+    from france_2040.dynamic.results import income_table
+    from france_2040.parameters import YOUTH_JOB_OUTPUT
+
+    r = solve(SimulationRequest({"emploi_jeunes": 1.0}, {}, ai_enabled=False), households[0])
+    e, m, g = r.effects[2040], r.mixed[2040], r.growth[2040]
+    y, pop = e.year, e.year.law.pop
+    assert g.jobs_young == pytest.approx(0.4 / 100 / YOUTH_JOB_OUTPUT * y.workers_m, rel=0.01)
+    assert np.sum(y.weights * m.p_young * e.jobs_young) / 1e6 == pytest.approx(g.jobs_young)
+    # One each, in homes where someone of that age lives
+    young = y.by_household(((pop.age >= 18) & (pop.age < 25)).astype(float))
+    assert np.all(young[e.jobs_young > 0] >= 1) and e.jobs_young.max() == 1.0
+    assert not g.jobs_unemployed > 0.01 and not (m.p_young[e.jobs_young == 0] > 0).any()
+    table = income_table(e, m)
+    assert table["poverty_fixed_pct"] < table["poverty_fixed_ref_pct"]
+    # They pay little tax: households send back less than the accounts expect from such growth
+    assert sum(m.receipts.values()) / y.law.growth.wages < r.already_counted[2040]

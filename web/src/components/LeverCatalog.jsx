@@ -32,7 +32,7 @@ export default function LeverCatalog({ levers, scenarioLevers, scenarioFinanceme
     <section className="panel-card">
       <div className="section-header-row">
         <div>
-          <h2>Catalogue des 26 leviers — Classification épistémique en 3 niveaux</h2>
+          <h2>Catalogue des 28 leviers — Classification épistémique en 3 niveaux</h2>
           <p className="muted-note">
             Chaque curseur affiche explicitement son niveau épistémique principal :{' '}
             <strong>T1</strong> (chiffrage statutaire / <code>policyengine-fr</code>),{' '}

@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from france_2040.cli import build_atlas_payload
-from france_2040.config import EPS_OFFRE
+from france_2040.config import EPS_OFFRE, GDP_2026_MD
 from france_2040.levers import LEVER_BY_ID
 from france_2040.macro.growth_effects import (
     CHANNELS,
@@ -49,11 +49,11 @@ def _run(panel, levers, financement=None, **kw):
 # plus 0.360 to finance the relief (2.14 / 0.77 / 7.71, so that 2.14 is left after fraud and
 # indexation), x 0.12 = 0.403; CSG 1.5 x 0.34 = 0.51.
 WORKED = {
-    #                     labour  age   housing corp. energy immig.  VAT + CSG
-    "very pessimistic": (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.4485),
-    "prudent": (0.670, 0.75, 0.05, 0.08, 0.0, 0.0, -1.4485),
-    "central": (1.210, 1.25, 0.08, 0.20, 0.10, 0.15, -0.913),
-    "ambitieux": (1.950, 1.75, 0.60, 0.40, 0.30, 0.3375, -0.535),
+    #                     labour  age   housing corp. energy immig. services young  VAT + CSG
+    "very pessimistic": (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.4485),
+    "prudent": (0.670, 0.75, 0.05, 0.08, 0.0, 0.0, 0.0, 0.0, -1.4485),
+    "central": (1.210, 1.25, 0.08, 0.20, 0.10, 0.15, 0.0, 0.0, -0.913),
+    "ambitieux": (1.950, 1.75, 0.60, 0.40, 0.30, 0.3375, 0.0, 0.0, -0.535),
 }
 
 
@@ -225,6 +225,7 @@ def test_effects_build_up_over_eight_years(panel):
         ({"energie_deregulation": 1.0}, "energy_industrial"),
         ({"immigration_selection": 1.0}, "immigration_mix"),
         ({"age_legal": 66.0}, "age_legal_participation"),
+        ({"services_concurrence": 1.0}, "services_competition"),
     ],
 )
 def test_the_other_reforms_also_take_eight_years(panel, levers, channel):
@@ -235,6 +236,19 @@ def test_the_other_reforms_also_take_eight_years(panel, levers, channel):
     assert path[2030] == pytest.approx(lasting / 2, abs=2e-3)
     assert path[2033] < path[2034]
     assert path[2034] == path[2056] == pytest.approx(lasting, abs=2e-3)
+
+
+def test_work_under_25_builds_up_until_2040_and_costs_money(panel):
+    """+0.4 % of GDP in 2040, a straight line from 2027. The 7 bn a year is due even when no job comes."""
+    central = _run(panel, {"emploi_jeunes": 1.0}, ai_enabled=False)
+    path = {r.year: r.ys_pct for r in central.apu_rows}
+    assert path[2033] == pytest.approx(0.2, abs=1e-3)
+    assert path[2040] == path[2056] == pytest.approx(0.4, abs=1e-3)
+    prudent = _run(panel, {"emploi_jeunes": 1.0}, band="prudent", ai_enabled=False)
+    assert all(r.ys_pct == pytest.approx(0.0, abs=1e-9) for r in prudent.apu_rows)
+    for res in (central, prudent):
+        row = res.apu_rows[14]
+        assert row.ex_ante_md == pytest.approx(-7.0 * row.yb_md / GDP_2026_MD, abs=1e-3)
 
 
 def test_the_corporate_effect_takes_sixteen_years(panel):
@@ -343,7 +357,7 @@ def test_every_effect_is_catalogued_and_shown_once():
         JOBS_EFFECT_RANGES.values()
     )
     # IMF WP/25/104: all business-regulation reforms together, at most 0.7 % of GDP
-    permits = ("logement_offre_plu", "energie_deregulation")
+    permits = ("logement_offre_plu", "energie_deregulation", "services_concurrence")
     assert sum(GROWTH_EFFECT_RANGES[k][1] for k in permits) <= 0.7
 
 

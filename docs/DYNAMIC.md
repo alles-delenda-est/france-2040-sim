@@ -32,10 +32,10 @@ until now. Changes of income in 2040 in %, against the France without reform, af
 <!-- table:dynamic-results -->
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Consolidation classique | 157.9 (158.1) | restructured | −0.8 | −1.4 | −1.3 | −1.4 | −1.3 | −1.4 | −1.5 | 15.1 → 15.6 | 86 / 0 |
-| Choc d'offre + Réforme de l'État | 145.4 (148.5) | restructured | −0.5 | −0.8 | 0.0 | +2.7 | −1.2 | −0.6 | −1.0 | 15.1 → 15.8 | 37 / 17 |
-| Paquet complet France 2040 | 91.6 (94.8) | 64.9 (77.0) | −2.9 | −4.9 | −2.9 | +2.5 | −7.3 | −3.7 | −5.6 | 15.1 → 17.3 | 93 / 3 |
-| Paquet complet — variante bascule chilienne | 125.3 (128.8) | 97.7 (110.5) | −2.9 | −4.9 | −2.9 | +2.5 | −7.3 | −3.7 | −5.6 | 15.1 → 17.3 | 93 / 3 |
+| Consolidation classique | 157.9 (158.1) | restructured | −0.7 | −1.4 | −1.3 | −1.4 | −1.3 | −1.4 | −1.5 | 14.9 → 15.5 | 85 / 0 |
+| Choc d'offre + Réforme de l'État | 145.9 (148.5) | restructured | −0.3 | −0.8 | −0.1 | +2.6 | −1.2 | −0.6 | −0.9 | 14.9 → 15.3 | 36 / 14 |
+| Paquet complet France 2040 | 92.1 (94.8) | 66.3 (77.0) | −2.8 | −4.9 | −3.1 | +2.4 | −7.2 | −3.8 | −5.5 | 14.9 → 17.2 | 93 / 3 |
+| Paquet complet — variante bascule chilienne | 125.9 (128.8) | 99.2 (110.5) | −2.8 | −4.9 | −3.1 | +2.4 | −7.2 | −3.8 | −5.5 | 14.9 → 17.2 | 93 / 3 |
 <!-- /table:dynamic-results -->
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
@@ -50,10 +50,10 @@ are in place in 2040, before growth and pay react (billions of euros at the GDP 
 <!-- table:dynamic-effort -->
 | Package | Effort | Households | Public services | Companies | Other | Change of income per household, € |
 |---|---|---|---|---|---|---|
-| Consolidation classique | 44.9 | 17.2 | 20.9 | 0.0 | 6.7 | −694 |
-| Choc d'offre + Réforme de l'État | 31.8 | 24.9 | 33.5 | −28.8 | 2.1 | −334 |
-| Paquet complet France 2040 | 170.3 | 98.2 | 84.5 | −34.1 | 21.7 | −2,388 |
-| Paquet complet — variante bascule chilienne | 170.3 | 98.2 | 84.5 | −34.1 | 21.7 | −2,388 |
+| Consolidation classique | 44.7 | 17.1 | 20.9 | 0.0 | 6.7 | −688 |
+| Choc d'offre + Réforme de l'État | 31.0 | 24.9 | 33.5 | −28.8 | 1.4 | −334 |
+| Paquet complet France 2040 | 169.2 | 98.2 | 84.5 | −34.1 | 20.7 | −2,378 |
+| Paquet complet — variante bascule chilienne | 169.2 | 98.2 | 84.5 | −34.1 | 20.7 | −2,378 |
 <!-- /table:dynamic-effort -->
 
 "Companies" is negative because they receive the cuts in contributions and corporate tax. "Other" is VAT paid by
@@ -64,7 +64,7 @@ moves some pensioners to a higher CSG rate and lowers some benefits. The losses 
 anything, overstated for pensioners.
 
 **Against today**, not against the no-reform France: with the full package the median living standard, prices taken out, falls by about 4 % by 2030,
-is back at its 2026 level around 2035, and is about 5 % higher in 2040 (11 % without reform).
+is back at its 2026 level around 2035, and is about 4 % higher in 2040 (10 % without reform).
 
 ## What households decide, and what they do not
 
@@ -87,10 +87,10 @@ Billions of euros at the GDP of 2025, in 2040:
 <!-- table:dynamic-receipts -->
 | Package | Growth | Later retirement | Cut in contributions | Unemployment benefit | Already in the accounts | Sent to the accounts |
 |---|---|---|---|---|---|---|
-| Consolidation classique | −5.2 | 0.0 | 0.0 | 0.0 | +5.3 | +0.2 |
-| Choc d'offre + Réforme de l'État | +13.3 | 0.0 | +10.6 | +1.5 | −18.8 | +6.7 |
-| Paquet complet France 2040 | +4.2 | +12.5 | +12.4 | +2.1 | −23.9 | +7.3 |
-| Paquet complet — variante bascule chilienne | +4.2 | +12.5 | +12.4 | +2.1 | −23.9 | +7.3 |
+| Consolidation classique | −5.1 | 0.0 | 0.0 | 0.0 | +5.4 | +0.2 |
+| Choc d'offre + Réforme de l'État | +13.3 | 0.0 | +10.6 | +1.4 | −19.0 | +6.4 |
+| Paquet complet France 2040 | +4.2 | +12.7 | +12.3 | +2.0 | −24.2 | +7.1 |
+| Paquet complet — variante bascule chilienne | +4.2 | +12.7 | +12.3 | +2.0 | −24.2 | +7.1 |
 <!-- /table:dynamic-receipts -->
 
 | Risk | Rule |
@@ -100,6 +100,7 @@ Billions of euros at the GDP of 2025, in 2040:
 | A VAT rise lifts pensions and benefits | In the accounts through the shared 20 % offset; households receive it, but it is not sent back |
 | Later legal age | The accounts hold the pensions saved, less 21 % of tax lost on them and 20 % for other benefits. Households add the taxes on the work done, and the even share of that growth is subtracted, as for any other growth |
 | A cut in employers' contributions raises pay, and so does growth | Pay rises with the cut itself, for the part that reaches it. The tax on that pay, and corporate tax on what companies keep, are sent back: the accounts count the full cost of the cut and no return. Growth from the cut raises hours and jobs only |
+| Lower rents mean less tax from landlords | Sent back as "rents": the accounts do not have it |
 | Pay catches up with productivity over 20 years | What pay has not received yet is taxed as profits |
 
 **The return on the cut in contributions is the largest item, and it favours the packages.** It follows from the arithmetic (pay
@@ -141,16 +142,16 @@ Full package, one draw of the population, three years calculated: the central li
 <!-- table:dynamic-sensitivity -->
 | Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
-| Central | 92.3 | 65.5 | −3.2 | −5.2 | −2.9 | −0.6 |
-| Thresholds and benefits follow prices, not pay | 92.3 | 65.3 | −3.5 | −5.5 | −2.7 | −0.5 |
-| Productivity reaches pay fast and in full | 92.1 | 65.0 | −3.2 | −5.2 | −2.9 | −0.5 |
-| Productivity reaches pay slowly, half of it | 92.5 | 66.2 | −3.2 | −5.3 | −3.0 | −0.5 |
-| Employers' contributions never reach pay | 94.1 | 71.3 | −3.2 | −5.6 | −3.4 | −0.6 |
-| No tax comes back from the cut in contributions | 96.2 | 77.8 | −3.2 | −5.6 | −3.4 | −0.6 |
-| Employers' contributions reach pay in full | 90.2 | 59.0 | −3.1 | −4.8 | −2.3 | −0.3 |
-| Fewer of those kept from retiring work | 92.8 | 67.9 | −3.4 | −5.4 | −2.9 | −0.5 |
-| More of those kept from retiring work | 92.1 | 64.7 | −3.1 | −5.2 | −2.9 | −0.4 |
-| No more capital income with growth | 92.6 | 66.6 | −3.3 | −5.3 | −3.3 | −0.5 |
+| Central | 92.2 | 65.2 | −2.9 | −4.9 | −3.1 | −0.7 |
+| Thresholds and benefits follow prices, not pay | 92.2 | 65.2 | −3.1 | −5.2 | −2.9 | −0.5 |
+| Productivity reaches pay fast and in full | 92.0 | 64.7 | −2.9 | −4.9 | −3.0 | −0.7 |
+| Productivity reaches pay slowly, half of it | 92.4 | 66.0 | −2.9 | −5.0 | −3.1 | −0.7 |
+| Employers' contributions never reach pay | 94.0 | 71.0 | −2.9 | −5.3 | −3.6 | −0.9 |
+| No tax comes back from the cut in contributions | 96.1 | 77.5 | −2.9 | −5.3 | −3.6 | −0.9 |
+| Employers' contributions reach pay in full | 90.1 | 58.8 | −2.9 | −4.4 | −2.5 | −0.4 |
+| Fewer of those kept from retiring work | 93.2 | 68.5 | −2.9 | −4.9 | −3.1 | −0.7 |
+| More of those kept from retiring work | 91.9 | 64.4 | −2.9 | −4.9 | −3.1 | −0.7 |
+| No more capital income with growth | 92.5 | 66.3 | −3.0 | −5.0 | −3.5 | −0.8 |
 <!-- /table:dynamic-sensitivity -->
 
 ## Typical households
@@ -185,7 +186,7 @@ Four reviewers who had not written the code tried to break it. What changed:
 ## Limits
 
 - The law is that of 2025, with the cap above. Behaviour such as claiming benefits stays as it is.
-- Migration, births, couples and housing do not react to reforms. New housing lowers rents in the accounts only.
+- Migration, births and couples do not react to reforms. More homes lower private rents ([RENTS](RENTS.md)); purchase prices and loans are not followed.
 - The Chile variant gives households the same results as the full package: what is saved on individual accounts is not counted as income.
 - New jobs go to people who could take one, with the same chance for all inside a group. Skills, region and health are not used.
 - People kept at work by a later legal age gain income. The free time they lose is not counted.

@@ -259,6 +259,7 @@ REFORM: tuple[Item, ...] = (
     ),
 )
 ITEMS: tuple[Item, ...] = WORLD + REFORM
+_ADDED = ("growth:services_concurrence", "growth:emploi_jeunes")
 ITEM_BY_ID: dict[str, Item] = {i.id: i for i in ITEMS}
 
 FACTOR_LABELS: dict[str, str] = {
@@ -282,6 +283,8 @@ FACTOR_LABELS: dict[str, str] = {
     "growth:logement_offre_plu": "Growth effect of housing",
     "growth:energie_deregulation": "Growth effect of energy and industrial permits",
     "growth:immigration_selection": "Growth effect of skilled immigration",
+    "growth:services_concurrence": "Growth effect of competition in services",
+    "growth:emploi_jeunes": "Growth effect of work under 25",
     "jobs:tva_normal": "Response of jobs to VAT",
     "vat_leakage": "VAT lost to fraud",
     "vat_indexation": "VAT paid back through indexed benefits",
@@ -393,7 +396,9 @@ class Draws:
 def make_draws(n: int = N_DRAWS, seed: int = SEED, setting: Setting = MAIN) -> Draws:
     """Settings share the same random numbers, so they differ only by what they change."""
     rng = np.random.default_rng(seed)
-    own = {i.id: rng.standard_normal(n) for i in ITEMS}
+    # Items added after the first publication have their own numbers, so that the others keep theirs
+    added = np.random.default_rng([seed, 1])
+    own = {i.id: (added if i.id in _ADDED else rng).standard_normal(n) for i in ITEMS}
     luck = rng.standard_normal(n)
     starts = rng.random((n, N_YEARS)) < RECESSION_FREQUENCY
     depths = rng.choice(RECESSION_DEPTHS_PCT, size=(n, N_YEARS))

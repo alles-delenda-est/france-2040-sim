@@ -1,4 +1,4 @@
-"""26-lever catalogue with explicit 3-tier epistemic classification & funding rules."""
+"""28-lever catalogue with explicit 3-tier epistemic classification & funding rules."""
 
 from __future__ import annotations
 
@@ -504,6 +504,48 @@ LEVERS: tuple[LeverSpec, ...] = (
             "Distinct des réductions progressives de pensions Équinoxe 2025 (17,7 Md€, pension_mode)."
         ),
         citation=("CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025)"),
+    ),
+    # H. Growth reforms added on 28 December 2026 (2)
+    LeverSpec(
+        id="services_concurrence",
+        num=27,
+        label="Concurrence dans les services (professions réglementées, commerce)",
+        family="public_spending_growth",
+        tier=2,
+        secondary_tier=None,
+        unit="intensité 0..1",
+        min_val=0.0,
+        max_val=1.0,
+        step=0.25,
+        default=0.0,
+        supports_financement=False,
+        is_financing_only=False,
+        summary=(
+            "Ouvre les professions réglementées et le commerce. À pleine intensité, les règles françaises rejoignent la "
+            "moyenne de l'OCDE : +0,5 % de PIB (0,2 à 1,3). Les gains peuvent mettre plusieurs années à venir."
+        ),
+        citation="OCDE, étude économique de la France (2026), tableau 1.7 ; France Stratégie (2019)",
+    ),
+    LeverSpec(
+        id="emploi_jeunes",
+        num=28,
+        label="Emploi des moins de 25 ans",
+        family="labour_wedge_market",
+        tier=2,
+        secondary_tier=3,
+        unit="intensité 0..1",
+        min_val=0.0,
+        max_val=1.0,
+        step=0.25,
+        default=0.0,
+        supports_financement=False,
+        is_financing_only=False,
+        summary=(
+            "Aide davantage de jeunes à travailler, pendant ou après leurs études. À pleine intensité, environ 250 000 "
+            "emplois et +0,4 % de PIB en 2040 (0 à 1,0), pour 7 Md€ par an. Aucune mesure connue n'a comblé cet écart : "
+            "la valeur est un jugement."
+        ),
+        citation="OCDE, étude économique de la France (2026), tableau 1.7 ; Haut-commissariat à la stratégie et au plan (2026)",
     ),
 )
 
