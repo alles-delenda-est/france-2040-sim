@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from france_2040.engine_comparison import _run as run_for_comparison
+from france_2040.macro import age_indexation
 from france_2040.macro.age_indexation import (
     is_reform,
     life_expectancy_at_60,
@@ -88,6 +89,25 @@ def test_below_current_law_the_years_added_undo_the_cost():
     assert fixed.pension_summary.rows[30].age_effect_md < 0.0
     # 63 plus 1.3 years is above 64: the cost has become a saving
     assert moving.pension_summary.rows[30].age_effect_md > 0.0
+
+
+def test_a_fall_in_life_expectancy_does_not_lower_the_age(monkeypatch):
+    fall = np.linspace(26.0, 30.0, 45)
+    fall[20:25] = 25.0  # five bad years, 2046 to 2050
+    monkeypatch.setattr(age_indexation, "_life_expectancy", lambda: fall)
+    age_indexation._highest_so_far.cache_clear()
+    try:
+        added = years_added_in(np.arange(2034, 2071), 65.0, 1.0)
+    finally:
+        age_indexation._highest_so_far.cache_clear()
+    assert np.all(np.diff(added) >= 0.0) and added[-1] == pytest.approx(30.0 - fall[8])
+    assert added[2048 - 2034] == added[2045 - 2034]
+
+
+def test_an_age_under_62_counts_as_62_in_the_savings_too():
+    low, floor = _run({"age_legal": 61.0}), _run({"age_legal": 62.0})
+    for a, b in zip(low.pension_summary.rows, floor.pension_summary.rows):
+        assert a.age_effect_md == pytest.approx(b.age_effect_md, abs=1e-9)
 
 
 def test_it_brings_no_growth_in_the_very_pessimistic_case():

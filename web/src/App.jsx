@@ -286,6 +286,8 @@ export default function App() {
         <p className="muted-note">
           Les tableaux de sensibilité ci-dessous et le tableau par niveau de vie gardent l&apos;âge indexé, la règle
           par défaut.
+          {listed.transition_financing &&
+            ' L’âge fixe n’est calculé qu’avec une transition des retraites financée par l’emprunt.'}
         </p>
       )}
 

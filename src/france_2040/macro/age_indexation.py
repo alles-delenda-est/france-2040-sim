@@ -40,6 +40,12 @@ def _life_expectancy() -> np.ndarray:
     return out
 
 
+@lru_cache(maxsize=1)
+def _highest_so_far() -> np.ndarray:
+    """What the law follows: a fall in life expectancy never brings the age down."""
+    return np.maximum.accumulate(_life_expectancy())
+
+
 def life_expectancy_at_60(year: float | np.ndarray) -> np.ndarray:
     """Constant before 2026 and after 2070, for want of figures."""
     return np.interp(year, np.arange(_FIRST, _LAST + 1), _life_expectancy())
@@ -51,8 +57,9 @@ def years_added_for_generation(
     """Years added to ``legal_age`` for each year of birth. The gain is measured between the years when
     the generation of 1969 and this one reach ``legal_age``."""
     g = np.maximum(np.asarray(generation, dtype=float), LAST_FIXED_GENERATION)
-    start = life_expectancy_at_60(LAST_FIXED_GENERATION + legal_age)
-    return share * np.maximum(life_expectancy_at_60(g + legal_age) - start, 0.0)
+    years, highest = np.arange(_FIRST, _LAST + 1), _highest_so_far()
+    start = np.interp(LAST_FIXED_GENERATION + legal_age, years, highest)
+    return share * (np.interp(g + legal_age, years, highest) - start)
 
 
 def years_added_in(year: float | np.ndarray, legal_age: float, share: float) -> np.ndarray:

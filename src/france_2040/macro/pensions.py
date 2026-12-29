@@ -196,10 +196,9 @@ def project_pension_module(
         age_savings_md = legal_age_savings_md(age_legal, min(max(t - 1, 0) / 6.0, 1.0))
         if age_index_share:
             # Later years follow life expectancy (macro/age_indexation.py): what the age reached adds
-            added = float(years_added_in(y, max(age_legal, 62.0), age_index_share))
-            age_savings_md += legal_age_savings_md(age_legal + added) - legal_age_savings_md(
-                age_legal
-            )
+            base = max(age_legal, 62.0)  # two years below current law at most, as for the savings
+            reached = base + float(years_added_in(y, base, age_index_share))
+            age_savings_md += legal_age_savings_md(reached) - legal_age_savings_md(base)
         index_savings_md = (
             -indexation_pensions_pp * PENSION_INDEXATION_MD_PER_PP * min(t / 4.0, 1.0)
         )
