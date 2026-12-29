@@ -8,17 +8,17 @@ Interest rates that follow those of the State are an option, off by default. Sou
 from __future__ import annotations
 
 from france_2040.config import START_YEAR
+from france_2040.macro.land_prices import (
+    IN_PRICES,
+    LAND_IN_HOMES,
+    land_after_swap_md,
+    swap_prices,
+)
 from france_2040.macro.lvt_housing import compute_incremental_lvt_state
-from france_2040.shared_assumptions import shared_value
 from france_2040.simulator import SimulationResult
 
 from .rents import private_rent_change
 
-# Three values shared with the budget simulator: part of a lasting tax that shows in prices (0.8; 0.6 to 1),
-# real discount rate (3.5 %), and part of land in the value of homes (0.45)
-IN_PRICES = shared_value("lvt.capi.part")
-DISCOUNT = shared_value("lvt.capi.taux_actualisation") / 100.0
-LAND_IN_HOMES = shared_value("lvt.capi.part_sol")
 # From the first year in full: buyers know of the tax (decision D12 of the budget simulator)
 TAX_IN_PRICES_FROM = START_YEAR + 1
 # New home loans: rate, and years (Banque de France, September 2026) [extract]
@@ -32,14 +32,16 @@ def building_change(intensity: float, year: int, band: str, very_pessimistic: bo
     return private_rent_change(intensity, year, band, very_pessimistic)
 
 
-def land_tax_change(yearly_tax_per_euro: float, extra_land_tax_md: float) -> float:
-    """Change of prices because of land taxes, as a share.
+def land_tax_change(scenario: float, extra_land_tax_md: float) -> float:
+    """Change of the price of homes because of land taxes, as a share.
 
-    ``yearly_tax_per_euro``: what a home pays more each year, per euro of its value, once the land tax
-    replaces the present taxes. ``extra_land_tax_md``: the land tax that comes on top to finance tax cuts."""
-    swap = -IN_PRICES * yearly_tax_per_euro / DISCOUNT
-    extra = compute_incremental_lvt_state(extra_land_tax_md, cap_rate=IN_PRICES).delta_v_ratio
-    return max(swap + LAND_IN_HOMES * extra, -0.9)
+    ``scenario``: the swap at equal yield (``macro/land_prices.py``), in which the money of the abolished taxes
+    comes back to prices. ``extra_land_tax_md``: the land tax that comes on top to finance tax cuts."""
+    swap = swap_prices(scenario)
+    extra = compute_incremental_lvt_state(
+        extra_land_tax_md, v0_md=land_after_swap_md(scenario), cap_rate=IN_PRICES
+    )
+    return swap.homes + LAND_IN_HOMES * (1.0 + swap.land) * extra.delta_v_ratio
 
 
 def yearly_payment(rate: float) -> float:

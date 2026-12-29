@@ -121,11 +121,9 @@ def test_cheaper_homes_help_only_those_who_buy_later(building):
 
 
 def test_a_land_tax_lowers_prices():
-    # Nothing changes without a tax, and a home that pays less is worth more
     assert P.land_tax_change(0.0, 0.0) == 0.0
-    assert P.land_tax_change(-0.001, 0.0) > 0.0
-    # 0.1 % of the value a year for ever, discounted at 3.5 %, of which 80 % shows in the price
-    assert P.land_tax_change(0.001, 0.0) == pytest.approx(-0.8 * 0.001 / 0.035)
+    # The money of the abolished taxes comes back: households pay less, so homes are worth a little more
+    assert 0.01 < P.land_tax_change(5.0, 0.0) < 0.02
     # A tax on land alone moves the price by the part of land in it
     extra = P.land_tax_change(0.0, 26.6)
     assert -0.08 < extra < -0.05
@@ -142,10 +140,10 @@ def test_the_land_tax_of_the_full_package_reaches_later_buyers():
     package = next(p for p in PRESETS if p.id == "paquet_complet_2040")
     households = Households(build_years((2026, 2040)))
     r = solve(SimulationRequest(package.levers, package.financement, ai_enabled=False), households)
-    swap = households.land_tax_swap(package.levers["lvt_scenario"])
-    assert 0.0005 < swap < 0.002  # S3 with the wealth tax: homes pay a little more than today
     e, m = r.effects[2040], r.mixed[2040]
-    land = P.land_tax_change(swap, r.scenario.financing["lvt_incremental"])
+    land = P.land_tax_change(
+        package.levers["lvt_scenario"], r.scenario.financing["lvt_incremental"]
+    )
     homes = P.building_change(package.levers["logement_offre_plu"], 2040, "central", False)
     assert e.land_tax_in_prices == land < 0.0
     assert e.home_price_change == pytest.approx((1 + land) * (1 + homes) - 1)

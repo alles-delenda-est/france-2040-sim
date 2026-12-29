@@ -13,6 +13,7 @@ from france_2040.config import (
     GDP_2025_MD,
     GDP_2026_MD,
     HEADLINE_YEAR,
+    HOUSEHOLD_LAND_VALUE_MD,
     PENSION_ALLOWANCE_REMOVAL_MD,
     RATE_STAR,
     START_YEAR,
@@ -48,6 +49,7 @@ from france_2040.macro.growth_effects import (
     validate_corporate_effect,
 )
 from france_2040.macro.household_feedback import NO_FEEDBACK, HouseholdFeedback
+from france_2040.macro.land_prices import IN_PRICES, land_after_swap_md
 from france_2040.macro.lvt_housing import (
     LvtIncrementalState,
     compute_incremental_lvt_state,
@@ -121,7 +123,7 @@ class SimulationRequest:
     # Very pessimistic case: no AI, no growth gain from reforms, growth COST of tax rises kept
     sigma_zero_floor: bool = False
     tier3_haircut: float = 1.0  # realization share [0, 1] applied to positive Tier-3 savings
-    lvt_capitalisation_rate: float = 1.0
+    lvt_capitalisation_rate: float = IN_PRICES  # part of a land tax that shows in prices
     run_policyengine_microsim: bool = False
     # How the funded-pension transition cost is financed (decision 2026-12-17: debt by default)
     pension_transition_financement: Literal["deficit", "tva", "tva_assiette", "csg"] = "deficit"
@@ -340,7 +342,9 @@ def _estimate_lever_impacts_2026_md(
 
     # Funding from `depenses` cannot create phantom money above actual #20-#22 savings
     dep_fund_covered = min(dep_fund_requested, max(0.0, total_dep_savings))
-    lvt_state = compute_incremental_lvt_state(lvt_fund_needed, cap_rate=cap_rate)
+    # The base is land at the prices that follow the swap: abolished taxes come back to them in part
+    base = land_after_swap_md(levers.get("lvt_scenario", 0.0), in_prices=cap_rate)
+    lvt_state = compute_incremental_lvt_state(lvt_fund_needed, v0_md=base, cap_rate=cap_rate)
 
     # Gross VAT and CSG: the rate is set so that what is left after leakage and indexation covers
     # the cost, as for the Chile transition (macro/tax_financing.py)
@@ -709,7 +713,8 @@ def run_simulation(
                 microsim_levers.get("csg_activite_delta", 0.0) + csg_fin_pts
             )
         lvt_inc_rate = (
-            lvt_state.tau_inc * (1.0 + lvt_state.delta_v_ratio) / SHARED_YIELD_TO_2026
+            # Share of land at its present price
+            lvt_state.net_yield_md / HOUSEHOLD_LAND_VALUE_MD / SHARED_YIELD_TO_2026
             if lvt_state.net_yield_md > 0.0
             else 0.0
         )
