@@ -71,8 +71,7 @@ first year had as many low-income owners as it should ([HOUSEHOLD_POPULATION](HO
 
 ## Not counted
 
-- **Purchase prices and loans.** Cheaper homes help those who buy later, mostly under 40, and lower the wealth of owners. So the gain of the young
-  is understated.
+- Purchase prices and loans: added since, in [HOME_LOANS](HOME_LOANS.md).
 - The rents of the new homes, and the return their owners would have had elsewhere.
 - That rents of people who do not move follow an index: the fall reaches them later than those who move.
 - Where homes are built: one fall for the whole country, when scarce areas would see most of it.

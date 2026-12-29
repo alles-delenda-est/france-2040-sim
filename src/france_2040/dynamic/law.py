@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cached_property
 from typing import TYPE_CHECKING, Literal
@@ -19,6 +20,8 @@ from france_2040.parameters import SHARED_YIELD_TO_2026
 from france_2040.population.dynamics import CURRENT_LAW, simulate
 from france_2040.population.export import SEED, columns
 from france_2040.population.households import Population, build_population
+from france_2040.population.loans import BORROWED_PART
+from france_2040.population.loans import SHARE_OF_INCOME as SHARE_REPAID
 from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
 
 from .cases import add_cases, settle
@@ -83,6 +86,7 @@ class Year:
         self.social_tenant = social_tenant & ~law.pop.is_owner
         self.private_tenant = ~social_tenant & ~law.pop.is_owner
         self.rent_scales: tuple[float, float] | None = None  # those of the base year
+        self.loan_scale: float | None = None  # that of the base year
         self.people = people  # the same households, before the law's own adjustments
         self.euros = euros  # 2026 euros for one unit of ``law``'s amounts
         pop = law.pop
@@ -154,6 +158,28 @@ class Year:
         if self.rent_scales is None:
             self.rent_scales = rent_scales(*who, self.student, self.weights)
         return unit * rents_paid(*who, self.rent_scales)
+
+    @cached_property
+    def repayment(self) -> np.ndarray:
+        """Payments of each household on the loan for its main home (``population/loans.py``)."""
+        growth = (1.0 + CURRENT_LAW.real_wage_growth) ** (self.year - START_YEAR)
+        # Typical households, after the others, have no loan
+        paid = np.zeros(self.n)
+        paid[: self.people.n] = self.people.repayment / growth
+        if self.loan_scale is None:
+            income = self.base.income + self.base.property_taxes
+            self.loan_scale = (
+                SHARE_REPAID * self.total(income * (paid > 0.0)) / max(self.total(paid), 1e-9)
+            )
+        return growth * SHARED_YIELD_TO_2026 / self.euros * self.loan_scale * paid
+
+    def repayment_at_prices(self, changes: Mapping[int, float]) -> np.ndarray:
+        """The same if homes had cost less or more in some years: ``changes``, as shares, by year of
+        purchase. The payment is fixed on the day of purchase, so owners who bought before pay the same."""
+        at_purchase = np.zeros(self.n)
+        bought = self.people.bought
+        at_purchase[: self.people.n] = [changes.get(int(y), 0.0) for y in bought]
+        return self.repayment * np.maximum(1.0 + at_purchase / BORROWED_PART, 0.0)
 
     @cached_property
     def rank(self) -> np.ndarray:

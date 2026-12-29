@@ -67,7 +67,7 @@ from .parameters import (
     PAY_OF_EMPLOYEES_MD,
     PROFIT_TAX_RATE,
 )
-from .rents import private_rent_change
+from .rents import home_price_change, private_rent_change
 
 YEARS = tuple(range(START_YEAR, END_YEAR + 1))
 # Years for which the law is applied; the others are interpolated
@@ -272,6 +272,11 @@ class Scenario:
         csg = self.financing["csg"] / (
             params_for("csg").yield_md_per_pt_2025 * SHARED_YIELD_TO_2026
         )
+        homes = (
+            levers.get("logement_offre_plu", 0.0),
+            self.request.band,
+            self.request.sigma_zero_floor,
+        )
         equinoxe = round(levers.get("pension_mode", 0.0)) in (1, 3)
         return Package(
             levers=applied,
@@ -290,12 +295,12 @@ class Scenario:
             * ramp
             * pass_through(year.year)
             * units(year),
-            private_rent_change=private_rent_change(
-                levers.get("logement_offre_plu", 0.0),
-                year.year,
-                self.request.band,
-                self.request.sigma_zero_floor,
-            ),
+            private_rent_change=private_rent_change(homes[0], year.year, *homes[1:]),
+            home_prices={
+                y: change
+                for y in range(START_YEAR, year.year + 1)
+                if (change := home_price_change(homes[0], y, *homes[1:]))
+            },
         )
 
 
@@ -394,9 +399,11 @@ class Households:
     def __init__(self, future: Future) -> None:
         self.years, self.people = dict(future.years), future.people
         first = self.years[START_YEAR]
-        scale, _ = household_vat_scale(first), first.rent  # sets ``first.rent_scales``
+        scale = household_vat_scale(first)
+        _ = first.rent, first.repayment  # set ``first.rent_scales`` and ``first.loan_scale``
         for year in self.years.values():
             year.vat_scale, year.rent_scales = scale, first.rent_scales
+            year.loan_scale = first.loan_scale
         self._effects: dict[tuple, Effects] = {}
         self._yields: dict[tuple, float] = {}
 

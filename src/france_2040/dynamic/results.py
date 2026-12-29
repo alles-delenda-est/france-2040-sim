@@ -8,6 +8,8 @@ from collections.abc import Callable
 
 import numpy as np
 
+from france_2040.config import START_YEAR
+
 from .cases import CASES
 from .effects import Effects
 from .link import Mixed
@@ -50,12 +52,14 @@ def situations(e: Effects, m: Mixed) -> list[tuple[np.ndarray, np.ndarray]]:
 
 
 def after_rent(e: Effects, m: Mixed) -> dict:
-    """Living standard once rent is paid, in 2026 euros, by person. Students living alone are left out, as in
-    the median before rent. Owners' loans are not taken off."""
+    """Living standard once rent, or the payment on the home loan, is paid, in 2026 euros, by person. Students
+    living alone are left out, as in the median before rent. Part of a loan payment is saving: owners are
+    richer in the end, which this does not show."""
     y, pop, home = e.year, e.year.law.pop, e.year.law.pop.ind_to_hh
     counted = (y.weights >= 1.0) & ~y.student
-    before = (e.base.income - y.rent) / y.uc
-    cases = [(p, before + (d + y.rent - e.rent) / y.uc) for p, d in situations(e, m)]
+    before = (e.base.income - y.rent - y.repayment) / y.uc
+    saved = y.rent - e.rent + y.repayment - e.repayment
+    cases = [(p, before + (d + saved) / y.uc) for p, d in situations(e, m)]
 
     def median(rows: list[tuple[np.ndarray, np.ndarray]], who: np.ndarray) -> float:
         x = np.concatenate([v[who] for _, v in rows])
@@ -76,12 +80,21 @@ def after_rent(e: Effects, m: Mixed) -> dict:
     # The same change for every private tenant
     private = y.private_tenant & (y.rent > 0.0)
     paid = max(float(y.rent[private].sum()), 1.0)
+    # Those who buy after the first year and still repay: the only ones whose payment can change
+    buyers = np.zeros(y.n, bool)
+    buyers[: y.people.n] = (y.people.bought > START_YEAR) & (y.people.repayment > 0.0)
+    property_owned = y.people.total(y.people.property_value) / 1e9
     return {
         "median_ref": median(one, counted),
         "median": median(cases, counted),
         "median_tenants_ref": median(one, counted & ~pop.is_owner),
         "median_tenants": median(cases, counted & ~pop.is_owner),
         "under_40_better_off_pct": round(better(adults & (pop.age < 40)), 1),
+        "median_buyers_ref": median(one, counted & buyers) if buyers.any() else None,
+        "median_buyers": median(cases, counted & buyers) if buyers.any() else None,
+        "home_price_change_pct": round(100.0 * e.home_price_change, 1),
+        "saved_by_buyers_md": round(y.total(y.repayment - e.repayment) * y.euros, 2),
+        "property_value_change_md": round(e.home_price_change * property_owned),
         "private_rent_change_pct": round(100.0 * float(e.rent[private].sum() / paid - 1.0), 1),
         "saved_by_tenants_md": round(y.total(y.rent - e.rent) * y.euros, 1),
     }
