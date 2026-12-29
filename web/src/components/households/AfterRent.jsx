@@ -9,7 +9,7 @@ export default function AfterRent({ result, today, year }) {
   const after = result.after_rent
   if (!after) return null
   const rows = [
-    { label: 'Avant le loyer', ref: result.median_ref, now: result.median, start: today?.median_ref },
+    { label: 'Avant le loyer ou le prêt', ref: result.median_ref, now: result.median, start: today?.median_ref },
     { label: 'Après le loyer ou le prêt', ref: after.median_ref, now: after.median, start: today?.after_rent?.median_ref },
     {
       label: 'Locataires seulement, après le loyer',

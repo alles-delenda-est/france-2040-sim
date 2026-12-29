@@ -403,6 +403,7 @@ En anglais, avec sources et exemples chiffrés :
 | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) | Les ménages simulés, de 2026 à 2056 |
 | [BACKTEST](BACKTEST.md) | Les mêmes règles lancées en 2015, comparées à 2023 |
 | [RENTS](RENTS.md) | Loyers payés et reçus, effet de la construction, niveau de vie après loyer |
+| [HOME_LOANS](HOME_LOANS.md) | Prêts immobiliers, prix d'achat, niveau de vie après la mensualité |
 | [GOALS](GOALS.md) | Objectifs pour 2040 : ce que les leviers actuels permettent, et à quel prix |
 | [GROWTH_REFORMS_REVIEW](GROWTH_REFORMS_REVIEW.md) | Concurrence dans les services, emploi des jeunes, école : ce que disent les études, et les valeurs retenues |
 | [UNCERTAINTY](UNCERTAINTY.md) | Et si la croissance, les taux ou les économies déçoivent : 5 000 tirages |

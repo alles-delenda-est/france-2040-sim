@@ -39,7 +39,7 @@
 <!-- end -->
 
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
-show 99 % better off. After rent: [RENTS](RENTS.md). The rows with a dash change one thing in the mix of the row above them. Chances
+show 99 % better off. After rent or loan payment: [RENTS](RENTS.md), [HOME_LOANS](HOME_LOANS.md). The rows with a dash change one thing in the mix of the row above them. Chances
 are not given for the prudent band and for the case without tax return: the draws already vary the first.
 
 ## What the searched mixes contain

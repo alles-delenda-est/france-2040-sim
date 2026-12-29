@@ -187,7 +187,7 @@ Four reviewers who had not written the code tried to break it. What changed:
 ## Limits
 
 - The law is that of 2025, with the cap above. Behaviour such as claiming benefits stays as it is.
-- Migration, births and couples do not react to reforms. More homes lower private rents ([RENTS](RENTS.md)); purchase prices and loans are not followed.
+- Migration, births and couples do not react to reforms. More homes lower private rents ([RENTS](RENTS.md)), and what later buyers repay ([HOME_LOANS](HOME_LOANS.md)); interest rates of home loans do not move.
 - The Chile variant gives households the same results as the full package: what is saved on individual accounts is not counted as income.
 - New jobs go to people who could take one, with the same chance for all inside a group. Skills, region and health are not used.
 - People kept at work by a later legal age gain income. The free time they lose is not counted.
