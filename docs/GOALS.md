@@ -1,6 +1,6 @@
 # Goals for 2040, and what the model says can reach them
 
-**Status (28 December 2026).** A search, not a proposal. Code: `src/france_2040/dynamic/goals.py` and
+**Status (28 December 2026, measured again on the 29th with the corrected homes by income).** A search, not a proposal. Code: `src/france_2040/dynamic/goals.py` and
 `tools/search_packages.py`. Figures: `docs/goals.json`, four draws of the population, no gains from AI.
 
 ## The goals
@@ -9,13 +9,13 @@
 |---|---|
 | Median living standard, prices taken out | 15 % above 2026 |
 | People under 40 | Most are better off than without reform |
-| Poverty | No more people than today (14.3 %) under today's line, prices taken out |
+| Poverty | No more people than today (14.5 %) under today's line, prices taken out |
 | Debt | Under 100 % of GDP and falling, in two draws out of three ([UNCERTAINTY](UNCERTAINTY.md)) |
 
 ## Answer
 
-- **15 % is within reach, but not with debt under 100 %.** Without reform the median rises by 10 %, and debt reaches 173 % of GDP. The mix with debt near 108 % brings it to
-  about 15 %. No mix reaches all four goals.
+- **15 % is within reach, but not with debt under 100 %.** Without reform the median rises by 11 %, and debt reaches 173 % of GDP. The mix with debt near 108 % brings it to
+  about 16 %. No mix reaches all four goals.
 - **The debt goal is the furthest away.** The best chance is about one in three, with the full package as published and the two new levers. The draws do not assume
   that all the planned savings are made: the central figure hides that.
 - **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it:
@@ -26,16 +26,16 @@
 <!-- table: goals -->
 | Package | Median against 2026, % | Median after rent, % | Under 40 better off, % | The same after rent, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| No reform | 10.0 | 8.6 | 0.0 | 0.0 | 10.2 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
-| Full package, as published | 4.1 | 2.5 | 2.3 | 6.7 | 12.1 | 91.5 | -2.4 | 30 | 68 | 91.3 | 95.5 | 2.3 |
-| - with competition in services and work of the under-25s | 4.6 | 3.0 | 4.5 | 8.6 | 11.9 | 90.9 | -2.4 | 34 | 70 | 89.2 | 95.2 | 3.2 |
-| Searched, debt near 100 % | 12.1 | 10.9 | 64.4 | 76.0 | 10.2 | 99.2 | -1.4 | 23 | 51 | 10.3 | 65.2 | 6.2 |
-| Searched, debt near 108 % | 14.8 | 13.6 | 85.3 | 89.7 | 9.5 | 109.3 | -0.5 | 12 | 36 | 6.3 | 52.6 | 6.9 |
-| - the same, prudent band | 13.3 | 12.1 | 81.5 | 87.3 | 9.9 | 128.2 | 1.1 |  |  | 7.6 | 55.6 | 2.9 |
-| - half of the public savings | 14.8 | 13.6 | 85.3 | 89.7 | 9.5 | 125.5 | 1.2 | 5 | 21 | 6.3 | 52.5 | 7.0 |
-| - no tax comes back from the cut in contributions | 13.7 | 12.6 | 84.4 | 88.9 | 9.6 | 119.4 | 0.5 |  |  | 7.0 | 52.8 | 6.9 |
-| - with the measures for the under-25s too | 15.1 | 13.9 | 85.9 | 90.0 | 9.4 | 110.7 | -0.3 | 11 | 35 | 6.2 | 52.3 | 7.3 |
-| - corporate and flat taxes unchanged | 15.0 | 13.8 | 85.8 | 90.1 | 9.5 | 113.2 | -0.2 | 9 | 31 | 6.1 | 50.7 | 7.3 |
+| No reform | 11.4 | 11.5 | 0.0 | 0.0 | 10.2 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
+| Full package, as published | 5.3 | 5.3 | 2.2 | 6.7 | 12.1 | 91.3 | -2.4 | 30 | 68 | 91.2 | 95.9 | 2.3 |
+| - with competition in services and work of the under-25s | 5.8 | 5.8 | 4.4 | 8.7 | 11.9 | 90.7 | -2.4 | 34 | 70 | 89.3 | 95.6 | 3.2 |
+| Searched, debt near 100 % | 13.5 | 14.1 | 64.4 | 76.4 | 10.3 | 99.0 | -1.4 | 23 | 52 | 10.7 | 66.8 | 6.2 |
+| Searched, debt near 108 % | 16.0 | 16.9 | 85.0 | 89.6 | 9.5 | 109.0 | -0.5 | 13 | 36 | 6.9 | 54.4 | 6.9 |
+| - the same, prudent band | 14.5 | 15.2 | 81.2 | 87.0 | 10.0 | 128.1 | 1.1 |  |  | 8.0 | 57.5 | 2.9 |
+| - half of the public savings | 16.0 | 16.9 | 85.0 | 89.6 | 9.5 | 125.2 | 1.1 | 5 | 22 | 6.9 | 54.4 | 7.0 |
+| - no tax comes back from the cut in contributions | 14.9 | 15.7 | 84.2 | 88.7 | 9.6 | 119.1 | 0.5 |  |  | 7.5 | 54.7 | 6.9 |
+| - with the measures for the under-25s too | 16.3 | 17.2 | 85.6 | 89.9 | 9.4 | 110.4 | -0.4 | 11 | 35 | 6.7 | 54.1 | 7.3 |
+| - corporate and flat taxes unchanged | 16.1 | 17.1 | 85.5 | 89.9 | 9.5 | 112.9 | -0.2 | 9 | 32 | 6.6 | 52.7 | 7.3 |
 <!-- end -->
 
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could

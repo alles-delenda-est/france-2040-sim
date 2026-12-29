@@ -65,7 +65,7 @@ L'Atlas a une nouvelle section, « Les ménages jusqu'en 2056 ». Des ménages s
 
 Trois points à garder en tête :
 - La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
-- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 4 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 5 % en 2040 (10 % sans réforme). Les 0,1 % les plus aisés gagnent environ 2 %.
+- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 3 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 5 % en 2040 (11 % sans réforme). Les 0,1 % les plus aisés gagnent 2 à 3 %.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
 ### Effet sur les ménages : l'ancien calcul (paquet complet, bande centrale)
@@ -298,6 +298,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-28 | **Emploi des jeunes et logement social dans la population simulée** | 34,5 % des 15-24 ans travaillent, comme le publie l'Insee. Les locataires du parc social partent et sont remplacés par des ménages modestes. | Il manquait environ 750 000 emplois de jeunes, et le parc social se vidait peu à peu de ses locataires. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2026-12-28 | **Concurrence dans les services et emploi des moins de 25 ans** | Deux leviers de plus : +0,5 % de PIB (0,2 à 1,3) pour la concurrence, +0,4 % en 2040 (0 à 1,0) pour l'emploi des jeunes, avec un coût de 7 Md€ par an. Aucun paquet publié ne les utilise. | L'OCDE chiffre ces réformes pour la France et le modèle ne les avait pas. Pour les jeunes, aucune mesure connue n'a comblé l'écart avec les voisins : la valeur est un jugement. | [GROWTH_REFORMS_REVIEW](GROWTH_REFORMS_REVIEW.md) |
 | 2026-12-29 | **Âge de la retraite et espérance de vie** | Dans toutes les réformes, l'âge légal suit l'espérance de vie après la génération 1969 : quand elle gagne un an à 60 ans, il recule de huit mois. Il ne baisse jamais. Un bouton permet de l'arrêter. Sans réforme, l'âge reste à 64 ans. | Avec un âge fixe, la retraite dure de plus en plus longtemps quand l'espérance de vie augmente. Quatre pays européens ajoutent deux tiers du gain, cinq en ajoutent la totalité. | [AGE_INDEXATION](AGE_INDEXATION.md) |
+| 2026-12-29 | **Propriétaires et locataires selon le revenu** | Dans la population simulée, 33 % des ménages du quart le plus modeste sont propriétaires, et 82 % du quart le plus aisé, comme dans l'enquête de l'Insee (36 et 82 %). | Depuis le 27 décembre, le lien entre revenu et patrimoine était trop fort : il y avait un million de locataires modestes de trop, et 3 Md€ d'aides au logement de trop. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier

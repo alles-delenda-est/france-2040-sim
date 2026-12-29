@@ -452,5 +452,12 @@
     "choix": "Dans toutes les réformes, l'âge légal suit l'espérance de vie après la génération 1969 : quand elle gagne un an à 60 ans, il recule de huit mois. Il ne baisse jamais. Un bouton permet de l'arrêter. Sans réforme, l'âge reste à 64 ans.",
     "raison": "Avec un âge fixe, la retraite dure de plus en plus longtemps quand l'espérance de vie augmente. Quatre pays européens ajoutent deux tiers du gain, cinq en ajoutent la totalité.",
     "doc": "AGE_INDEXATION.md"
+  },
+  {
+    "date": "2026-12-29",
+    "sujet": "Propriétaires et locataires selon le revenu",
+    "choix": "Dans la population simulée, 33 % des ménages du quart le plus modeste sont propriétaires, et 82 % du quart le plus aisé, comme dans l'enquête de l'Insee (36 et 82 %).",
+    "raison": "Depuis le 27 décembre, le lien entre revenu et patrimoine était trop fort : il y avait un million de locataires modestes de trop, et 3 Md€ d'aides au logement de trop.",
+    "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]

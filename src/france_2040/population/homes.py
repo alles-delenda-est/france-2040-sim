@@ -29,7 +29,7 @@ LEAVE_SOCIAL = 0.071
 POORER = 0.7
 # How much more often high incomes buy: power of their place among tenants. Set so that the incomes of
 # owners and tenants stay about as far apart as in the first year. Buyers were picked by savings alone before:
-# by 2040 the median income of private tenants gained 37 % on pay. It still gains 18 % (two draws)
+# by 2040 the median income of private tenants gained 37 % on pay. It still gains 10 % (two draws)
 BUYERS_BY_INCOME = 8
 
 
