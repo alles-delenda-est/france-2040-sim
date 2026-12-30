@@ -480,5 +480,12 @@
     "choix": "L'argent des impôts supprimés reste aux propriétaires, et 80 % de sa valeur revient dans les prix : dans celui du sol, sauf une partie de la taxe foncière, qui relève celui des bâtiments. Les comptes publics retiennent aussi 80 %, au lieu de 100 %.",
     "raison": "On ne comptait que la baisse des prix due à la nouvelle taxe. Avec les deux effets, les logements perdent environ 5 % au lieu de 7 à 9 %. La dette ne change pas : le taux de la taxe est fixé pour rapporter la même somme.",
     "doc": "LAND_PRICES.md"
+  },
+  {
+    "date": "2026-12-30",
+    "sujet": "Paquet allégé",
+    "choix": "Un sixième paquet, moins extrême : ni hausse de TVA ou de CSG, ni économies sur la santé ou l'éducation. Retraite à 67 ans, administration −15 %, Équinoxe 2025, cotisations patronales −4 points, impôt sur le revenu −10 %, pensions revalorisées de 1,5 point de moins, une fois.",
+    "raison": "Le paquet complet fait perdre la plupart des ménages. Celui-ci en fait gagner beaucoup avant 40 ans, mais ne ramène pas la dette sous 100 % du PIB. Avec une retraite à 65 ans, une administration à −8 % et sans Équinoxe 2025, la dette monterait à 144 % en 2040.",
+    "doc": "GOALS.md"
   }
 ]

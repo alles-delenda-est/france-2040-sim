@@ -9,6 +9,7 @@ import pytest
 
 from france_2040.dynamic import goals as G
 from france_2040.levers import LEVER_BY_ID
+from france_2040.presets import PRESET_BY_ID
 from france_2040.uncertainty import NEVER, Outcome
 
 
@@ -52,6 +53,9 @@ def test_the_less_extreme_package_keeps_the_agreed_limits():
     )
     assert (m["cotis_patronales_delta"], m["indexation_pensions"]) == (-4.0, -1.5)
     assert not {"ondam", "dep_regalien_education"} & (m.keys() | G.STEADY_DEBT.keys())
+    # The package of the Atlas differs by three measures only
+    more = {"pension_mode": 1.0, "age_legal": 67.0, "dep_admin_millesfeuille": 15.0}
+    assert G.STEADY_DEBT == m | more
 
 
 def test_the_less_extreme_package_does_what_the_document_says(saved):
@@ -62,6 +66,11 @@ def test_the_less_extreme_package_does_what_the_document_says(saved):
     assert row["debt_change_pts"] > 2.0
     assert row["debt_goal_chance_pct"] < 1.0
     assert abs(steady["debt_change_pts"]) < 0.6
+
+
+def test_the_lighter_package_of_the_atlas_says_that_debt_misses_the_goal(saved):
+    assert "l'objectif de 100 % n'est pas atteint" in PRESET_BY_ID["paquet_allege_2040"].tagline
+    assert 115.0 < saved["cases"]["steady_debt"]["debt_pct"] < 125.0
 
 
 def test_debt_goal_needs_debt_low_falling_and_no_crisis_before():

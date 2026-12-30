@@ -42,8 +42,8 @@
 | - the same, prudent band | 12.5 | 11.7 | 58.4 | 75.6 | 10.4 | 154.6 | 4.1 |  |  | 7.1 | 21.6 | 1.7 |
 | - no tax comes back from the cut in contributions | 12.5 | 11.9 | 63.5 | 80.3 | 10.2 | 150.2 | 3.7 |  |  | 7.0 | 20.8 | 3.5 |
 | - growth levers at half strength | 12.9 | 12.2 | 65.8 | 79.9 | 10.2 | 146.3 | 3.2 | 0 | 3 | 6.6 | 20.6 | 3.1 |
-| - with retirement at 67, administration -15 % and Équinoxe 2025 | 12.9 | 12.4 | 68.1 | 82.2 | 10.2 | 120.3 | 0.4 | 4 | 25 | 7.7 | 52.5 | 4.5 |
-| - and VAT +3 points | 11.5 | 10.9 | 38.0 | 60.0 | 10.5 | 115.1 | -0.0 | 7 | 31 | 11.9 | 67.5 | 4.1 |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 12.9 | 12.4 | 68.1 | 82.2 | 10.2 | 120.3 | 0.4 | 4 | 25 | 7.7 | 52.5 | 4.5 |
+| - and VAT +3 points | 11.5 | 10.9 | 38.0 | 60.0 | 10.5 | 115.1 | 0.0 | 7 | 31 | 11.9 | 67.5 | 4.1 |
 <!-- end -->
 
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
@@ -74,7 +74,7 @@ which changes almost nothing. The mixes were found before; the search was not ru
 
 Limits agreed by Patrick on 30 December: retirement at 65, then linked to life expectancy; public administration −8 %; income tax −10 %; employers' contributions −4 points; pensions 1.5
 points under prices, once; no cut to health or education. **Our choice for the rest:** land value tax S1 at equal yield, unemployment benefit −10 %, building, energy, immigration and competition
-levers at full strength, no rise in any tax. Code: `MODERATE` in `goals.py`. Not on the Atlas.
+levers at full strength, no rise in any tax. Code: `MODERATE` in `goals.py`.
 
 **Against the goals:** the median misses 15 % by two points; most people under 40 gain; poverty falls; debt fails in practically every draw.
 
@@ -92,6 +92,8 @@ What each part does alone, one draw, against no reform in 2040:
 | Land value tax, equal yield | +0.1 | −0.6 |
 | Income tax −10 % | +0.9 | +0.1 |
 
+Added up, these lines make −37 points; the whole package makes −30. One reason: the rate on new debt rises with debt, so the first savings cut interest most.
+
 **The two tax cuts look free, and that is the weakest point.** The model says that growth pays for them. If no tax comes back from the cut in contributions, debt is 6 points higher in 2040.
 
 **What would stop debt.** One change at a time to the package, one draw, debt in 2040:
@@ -108,6 +110,9 @@ What each part does alone, one draw, against no reform in 2040:
 
 None is enough alone. With retirement at 67, administration −15 % and Équinoxe 2025, health and education untouched, debt is almost steady at 120 % of GDP in 2040 (it rises
 again later: 146 % in 2056). Adding 3 points of VAT stops it at 115 %, but then only 38 % of people under 40 gain. These two are the last lines of the table above.
+
+**On the Atlas** since 30 December (Patrick): the version at 120 %, as « Paquet allégé ». Its weak points: that figure counts every planned saving. When growth, rates, recessions and savings
+vary together, debt is 135 % in 2040 in the middle draw, falls that year in one draw out of four, and is stabilised in 2056 in 3 draws out of 100 ([UNCERTAINTY](UNCERTAINTY.md)).
 
 A cut of 8 % in administration costs nothing in services here, as for the searched mixes.
 

@@ -105,12 +105,14 @@ def test_capture_parameters_are_catalogued_as_assumptions():
 def test_presets_set_unemployment_insurance_and_employment_protection_alike():
     """Why moving the weight from #11 to #10 changed no published figure (docs/AI_CAPTURE.md)."""
     for p in PRESETS:
+        if p.id == "paquet_allege_2040":  # added later, with no change to employment protection
+            continue
         s = ai_capture_scores(p.levers)
         assert s["are_activation_score"] == pytest.approx(s["epl_reform"])
 
 
 def test_each_lever_uses_its_own_weight():
-    """Unequal intensities, so swapping #10 and #11 (equal in every preset) would be caught."""
+    """Unequal intensities, so swapping #10 and #11 (equal in most presets) would be caught."""
     levers = {"travail_assurance_chomage": -5.0, "travail_licenciement": 1.0}
     # 0.72 + 0.13 x (0 x 0.25 + 0.325 x 1.0)
     assert _phi(levers, "centrale") == pytest.approx(0.76225)

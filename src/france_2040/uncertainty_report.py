@@ -75,6 +75,7 @@ SHORT_NAMES = {
     "statu_quo": "No reform",
     "consolidation_classique": "Classic consolidation",
     "choc_offre_etat": "Supply shock",
+    "paquet_allege_2040": "Lighter package",
     "paquet_complet_2040": "Full package",
     "paquet_complet_variante_chili": "Full package, Chile variant",
 }

@@ -25,22 +25,22 @@ and table on this page: `python -m france_2040.uncertainty_report` (about 8 minu
 Share of 5,000 draws in which each goal is reached.
 
 <!-- table:goals -->
-| Goal | No reform | Classic consolidation | Supply shock | Full package | Full package, Chile variant |
-|---|---|---|---|---|---|
-| Debt stabilised or falling in 2056 | under 1 % | under 1 % | under 1 % | 24 % | 22 % |
-| Debt never restructured by 2056 | 7 % | 18 % | 29 % | 91 % | 69 % |
-| The same, if markets panic above 150 % of GDP | under 1 % | 4 % | 9 % | 77 % | 45 % |
-| Debt in 2040 below its end-2025 level | under 1 % | under 1 % | 2 % | 56 % | 8 % |
-| Deficit of 3 % of GDP or less in 2030 | 1 % | 4 % | 5 % | 49 % | under 1 % |
-| Deficit of 3 % of GDP or less in 2040 | under 1 % | under 1 % | 2 % | 52 % | 24 % |
-| Deficit of 3 % of GDP or less in 2056 | under 1 % | under 1 % | under 1 % | 26 % | 24 % |
-| GDP per head in 2040 above no reform | under 1 % | 1 % | over 99 % | over 99 % | over 99 % |
-| GDP per head in 2040 above no reform by a year of growth or more | under 1 % | under 1 % | over 99 % | over 99 % | over 99 % |
-| GDP per head in 2040 at Germany's level of 2025 | 11 % | 10 % | 27 % | 32 % | 32 % |
-| Employment rate at 20-64 of 78 % or more in 2040 | 43 % | 40 % | 56 % | 54 % | 54 % |
-| Employment rate at 20-64 in 2040 at Germany's level of 2025 | under 1 % | under 1 % | 3 % | 2 % | 2 % |
-| Median living standard in 2040 above no reform | to come | to come | to come | to come | to come |
-| Poverty rate in 2040 no higher than without reform | to come | to come | to come | to come | to come |
+| Goal | No reform | Classic consolidation | Supply shock | Lighter package | Full package | Full package, Chile variant |
+|---|---|---|---|---|---|---|
+| Debt stabilised or falling in 2056 | under 1 % | under 1 % | under 1 % | 3 % | 24 % | 22 % |
+| Debt never restructured by 2056 | 7 % | 18 % | 29 % | 64 % | 91 % | 69 % |
+| The same, if markets panic above 150 % of GDP | under 1 % | 4 % | 9 % | 39 % | 77 % | 45 % |
+| Debt in 2040 below its end-2025 level | under 1 % | under 1 % | 2 % | 20 % | 56 % | 8 % |
+| Deficit of 3 % of GDP or less in 2030 | 1 % | 4 % | 5 % | 11 % | 49 % | under 1 % |
+| Deficit of 3 % of GDP or less in 2040 | under 1 % | under 1 % | 2 % | 16 % | 52 % | 24 % |
+| Deficit of 3 % of GDP or less in 2056 | under 1 % | under 1 % | under 1 % | 4 % | 26 % | 24 % |
+| GDP per head in 2040 above no reform | under 1 % | 1 % | over 99 % | over 99 % | over 99 % | over 99 % |
+| GDP per head in 2040 above no reform by a year of growth or more | under 1 % | under 1 % | over 99 % | over 99 % | over 99 % | over 99 % |
+| GDP per head in 2040 at Germany's level of 2025 | 11 % | 10 % | 27 % | 59 % | 32 % | 32 % |
+| Employment rate at 20-64 of 78 % or more in 2040 | 43 % | 40 % | 56 % | 61 % | 54 % | 54 % |
+| Employment rate at 20-64 in 2040 at Germany's level of 2025 | under 1 % | under 1 % | 3 % | 5 % | 2 % | 2 % |
+| Median living standard in 2040 above no reform | to come | to come | to come | to come | to come | to come |
+| Poverty rate in 2040 no higher than without reform | to come | to come | to come | to come | to come | to come |
 <!-- /table:goals -->
 
 - **"GDP per head above no reform: over 99 %" is not proof that growth is certain.** All the published ranges for growth-friendly
@@ -64,6 +64,8 @@ Share of 5,000 draws in which each goal is reached.
 | Classic consolidation: debt lower than in 2026 | 2 % | under 1 % | under 1 % | under 1 % | under 1 % |
 | Supply shock: debt stabilised | 3 % | 2 % | under 1 % | under 1 % | under 1 % |
 | Supply shock: debt lower than in 2026 | 5 % | 3 % | 1 % | under 1 % | under 1 % |
+| Lighter package: debt stabilised | 22 % | 14 % | 9 % | 6 % | 3 % |
+| Lighter package: debt lower than in 2026 | 29 % | 23 % | 17 % | 12 % | 8 % |
 | Full package: debt stabilised | 58 % | 50 % | 42 % | 32 % | 24 % |
 | Full package: debt lower than in 2026 | 60 % | 60 % | 56 % | 51 % | 43 % |
 | Full package, Chile variant: debt stabilised | 25 % | 24 % | 24 % | 21 % | 22 % |
@@ -81,6 +83,7 @@ Share of 5,000 draws in which each goal is reached.
 | No reform | 173 | 180 | 41 % |
 | Classic consolidation | 157 | 168 | 34 % |
 | Supply shock | 148 | 158 | 35 % |
+| Lighter package | 122 | 135 | 30 % |
 | Full package | 95 | 112 | 20 % |
 | Full package, Chile variant | 128 | 148 | 22 % |
 <!-- /table:published -->
@@ -113,6 +116,9 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | Supply shock | 2030 | 117 | 121 | 124 | 130 | 145 |
 | Supply shock | 2040 | 122 | 141 | 158 | 178 | 213 |
 | Supply shock | 2056 | 166 | 237 | restructured | restructured | restructured |
+| Lighter package | 2030 | 113 | 117 | 121 | 127 | 141 |
+| Lighter package | 2040 | 102 | 119 | 135 | 154 | 188 |
+| Lighter package | 2056 | 107 | 156 | 212 | restructured | restructured |
 | Full package | 2030 | 111 | 115 | 119 | 125 | 140 |
 | Full package | 2040 | 81 | 97 | 112 | 130 | 162 |
 | Full package | 2056 | 53 | 94 | 126 | 178 | restructured |
@@ -135,6 +141,9 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | Supply shock | 2030 | −11.0 | −7.1 | −5.6 | −4.4 | −3.0 |
 | Supply shock | 2040 | −17.3 | −11.8 | −8.9 | −6.6 | −4.1 |
 | Supply shock | 2056 | restructured | restructured | restructured | −16.0 | −8.3 |
+| Lighter package | 2030 | −10.3 | −6.5 | −5.0 | −3.8 | −2.5 |
+| Lighter package | 2040 | −13.6 | −8.6 | −5.9 | −3.9 | −1.6 |
+| Lighter package | 2056 | restructured | restructured | −13.7 | −8.0 | −3.5 |
 | Full package | 2030 | −8.6 | −4.6 | −3.1 | −1.9 | −0.4 |
 | Full package | 2040 | −9.8 | −5.2 | −2.8 | −1.1 | 1.0 |
 | Full package | 2056 | restructured | −10.7 | −5.8 | −2.8 | 0.3 |
@@ -154,6 +163,9 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | Supply shock | 2030 | 0.4 | 0.6 | 0.7 | 0.9 | 1.1 |
 | Supply shock | 2040 | 1.4 | 1.7 | 2.0 | 2.3 | 2.7 |
 | Supply shock | 2056 | 1.9 | 2.2 | 2.5 | 2.9 | 3.4 |
+| Lighter package | 2030 | 1.6 | 2.1 | 2.4 | 2.7 | 3.3 |
+| Lighter package | 2040 | 3.5 | 4.3 | 5.0 | 5.6 | 6.7 |
+| Lighter package | 2056 | 3.8 | 4.8 | 5.5 | 6.2 | 7.3 |
 | Full package | 2030 | −0.8 | −0.2 | 0.2 | 0.6 | 1.0 |
 | Full package | 2040 | 1.5 | 2.1 | 2.5 | 2.9 | 3.5 |
 | Full package | 2056 | 1.9 | 2.6 | 3.0 | 3.5 | 4.3 |
@@ -170,6 +182,7 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | No reform | 3 % | 33 % | 73 % | 93 % |
 | Classic consolidation | 2 % | 20 % | 54 % | 82 % |
 | Supply shock | under 1 % | 12 % | 39 % | 71 % |
+| Lighter package | under 1 % | 3 % | 15 % | 36 % |
 | Full package | under 1 % | under 1 % | 3 % | 9 % |
 | Full package, Chile variant | 1 % | 6 % | 18 % | 31 % |
 <!-- /table:restructuring -->
@@ -226,6 +239,7 @@ Share of the spread of debt explained by each input (squared rank correlation, a
 | No reform | Recessions (46 %) | Interest rate on new debt (25 %) | Ordinary budget surprises (21 %) | Trend productivity (4 %) |
 | Classic consolidation | Recessions (47 %) | Interest rate on new debt (24 %) | Ordinary budget surprises (21 %) | Trend productivity (4 %) |
 | Supply shock | Recessions (46 %) | Interest rate on new debt (23 %) | Ordinary budget surprises (21 %) | Trend productivity (4 %) |
+| Lighter package | Recessions (44 %) | Interest rate on new debt (20 %) | Ordinary budget surprises (20 %) | Trend productivity (3 %) |
 | Full package | Recessions (48 %) | Ordinary budget surprises (21 %) | Interest rate on new debt (17 %) | Share of planned savings achieved (5 %) |
 | Full package, Chile variant | Recessions (39 %) | Interest rate on new debt (26 %) | Ordinary budget surprises (19 %) | Share of planned savings achieved (4 %) |
 <!-- /table:importance-2040 -->
@@ -238,6 +252,7 @@ Share of the spread of debt explained by each input (squared rank correlation, a
 | No reform | Interest rate on new debt (37 %) | Recessions (28 %) | Risk premium slope (13 %) | Ordinary budget surprises (11 %) |
 | Classic consolidation | Interest rate on new debt (37 %) | Recessions (27 %) | Risk premium slope (12 %) | Ordinary budget surprises (11 %) |
 | Supply shock | Interest rate on new debt (36 %) | Recessions (26 %) | Ordinary budget surprises (11 %) | Risk premium slope (10 %) |
+| Lighter package | Interest rate on new debt (32 %) | Recessions (25 %) | Ordinary budget surprises (12 %) | Trend productivity (7 %) |
 | Full package | Recessions (29 %) | Interest rate on new debt (26 %) | Ordinary budget surprises (14 %) | Trend productivity (7 %) |
 | Full package, Chile variant | Interest rate on new debt (37 %) | Recessions (23 %) | Ordinary budget surprises (11 %) | Trend productivity (7 %) |
 <!-- /table:importance-2056 -->
@@ -249,6 +264,7 @@ Share of the spread of debt explained by each input (squared rank correlation, a
 |---|---|---|---|---|
 | Classic consolidation | Response of hours worked to taxes (72 %) | Growth effect of the pension age (12 %) | Response of jobs to taxes on work (8 %) | Response of jobs to VAT (7 %) |
 | Supply shock | Response of jobs to taxes on work (30 %) | Response of hours worked to taxes (30 %) | Growth effect of housing (16 %) | Growth effect of unemployment insurance (10 %) |
+| Lighter package | Growth effect of the pension age (27 %) | Response of hours worked to taxes (27 %) | Growth effect of competition in services (20 %) | Response of jobs to taxes on work (15 %) |
 | Full package | Growth effect of the pension age (55 %) | Growth effect of housing (12 %) | Growth effect of unemployment insurance (9 %) | Growth effect of skilled immigration (5 %) |
 | Full package, Chile variant | Growth effect of the pension age (55 %) | Growth effect of housing (12 %) | Growth effect of unemployment insurance (9 %) | Growth effect of skilled immigration (5 %) |
 <!-- /table:importance-gdp -->
@@ -266,6 +282,7 @@ At purchasing power, Germany's GDP per head was 19.4 % above France's in 2025 (E
 | No reform | 0.92 % | 96 % |
 | Classic consolidation | 0.89 % | 96 % |
 | Supply shock | 1.05 % | 98 % |
+| Lighter package | 1.24 % | 101 % |
 | Full package | 1.08 % | 98 % |
 | Full package, Chile variant | 1.08 % | 98 % |
 <!-- /table:germany -->
@@ -317,6 +334,9 @@ No package here comes near it by 2040.
 | Supply shock | Main result | 1.4 | 2.0 | 2.7 | over 99 % |
 | Supply shock | Every effect drawn on its own | 1.4 | 2.0 | 2.7 | over 99 % |
 | Supply shock | The same luck for every reform effect | 0.6 | 1.7 | 3.9 | over 99 % |
+| Lighter package | Main result | 3.5 | 5.0 | 6.7 | over 99 % |
+| Lighter package | Every effect drawn on its own | 3.6 | 5.0 | 6.5 | over 99 % |
+| Lighter package | The same luck for every reform effect | 2.5 | 4.5 | 8.6 | over 99 % |
 | Full package | Main result | 1.5 | 2.5 | 3.5 | over 99 % |
 | Full package | Every effect drawn on its own | 1.3 | 2.5 | 3.7 | over 99 % |
 | Full package | The same luck for every reform effect | −1.4 | 2.2 | 6.5 | 85 % |
