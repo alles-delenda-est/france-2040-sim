@@ -163,12 +163,11 @@ With the deaths, births, arrivals and unemployment observed, and the law of 2010
 
 ## Why it is wrong where it is wrong
 
-1. **People alone, single parents, couples.** The yearly chances of leaving home, forming a couple and sharing a home turn the census of 2010 into that of 2015.
-   Applied to the census of 2006, by calculation and without simulating, they give 2 points too few people in a couple at 20-29 after five years, and about half a point too few
-   from 45 to 64. So couples formed more often, or lasted longer, before 2010 than after: chances held constant do not hold over fifteen years. The number of couples says the same: it grew by
-   49,000 a year from 2006 to 2010, 36,000 to 2015 and 11,000 to 2023 (censuses). The model, with constant chances (about 400,000 separations and 600,000 couples formed a year),
-   gives -5,000 from 2006 and between 0 and +20,000 from 2015 (two draws). It describes the last fifteen years, not the years before. **For 2040, the same doubt holds:** people alone would be more numerous
-   if couples go on becoming rarer, fewer if they stop. Not corrected here.
+1. **People alone, single parents, couples.** Not the yearly chances, but how the simulation uses them. The chances of leaving home, forming a couple and sharing a home turn the
+   census of 2010 into that of 2015. Applied by calculation to the census of 2006, they also give the couples of 2015, within half a point at nearly all ages from 20 to 64 (1.4 points
+   too few at 25-29). The simulation forms fewer couples than they say, for two reasons: it takes the smaller of the numbers of men and women ready to form a couple (about 13 %
+   below the mean of the two), and it lowers the chance of single parents without raising that of the others. A third fault works the other way after 70: people who lost their partner
+   form a couple as often as at 60, hence too many couples and too few people alone over 80. Not corrected here: these are the frozen rules.
 2. **Home owners.** Each age and type of household keeps its share of owners. When the model makes too many people alone, who own less often, owners fall. In the
    survey they rose by 0.4 point.
 3. **Work at 50-64.** Between 2006 and 2015, employment at 55-59 went from 56 to 70 %. Insee's projection of 2006 had the labour force of that age gain 3 to 7 points. The end of
