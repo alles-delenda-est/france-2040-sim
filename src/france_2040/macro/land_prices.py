@@ -28,9 +28,10 @@ HOUSEHOLDS_PAY_LESS_MD = {0: 0.0, 1: 1.285, 2: 0.353, 3: 0.996, 4: 5.427, 5: 6.0
 # (policyengine-fr, 2025)
 PRESENT_PROPERTY_TAXES_MD = 31.1 + 3.1
 # Part of these that belongs to the building rather than to the land: at most the building's part of the value (0.55), at
-# least none, since more can be built and the price of a building then returns to its cost. Half-way [assumption]
+# least none, since more can be built and the price of a building then returns to its cost. Half-way (0.5, from the
+# budget simulator) [assumption]
 BUILDING_PART_RANGE = (0.0, 1.0 - LAND_IN_HOMES)
-BUILDING_PART = 0.5 * sum(BUILDING_PART_RANGE)
+BUILDING_PART = shared_value("lvt.capi.part_bati_retenue") * BUILDING_PART_RANGE[1]
 
 
 @dataclass(frozen=True)

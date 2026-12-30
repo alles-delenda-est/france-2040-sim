@@ -30,7 +30,7 @@ Households pay less because companies, which own 31 % of the land taxed, pay mor
 
 Land still falls a little: it bears all of the new tax and gets back only part of the old property tax.
 
-**The assumption that matters least and is least known:** the part of the present property taxes that belongs to buildings. It lies between 0 and 0.55 (the building's part of the value). We take the middle, 0.27, with no source. It moves money
+**The assumption that matters least and is least known:** the part of the present property taxes that belongs to buildings. It lies between 0 and 0.55 (the building's part of the value). We take the middle, 0.27, with no source (`lvt.capi.part_bati_retenue`, budget simulator). It moves money
 between land and buildings, not the price of homes as a whole.
 
 ## The land tax that comes on top
@@ -57,4 +57,4 @@ The yield is a goal, so the rate adapts: **deficit and debt do not change**.
   each year (about 0.1 % of its value) while its price hardly moves.
 - Transfer duties are spread over all owners and years.
 - Rents: none of this changes them here.
-- The budget simulator counts the national taxes abolished, but not property tax or transfer duties, and only when buyers' reaction lowers the yield. To bring in line there, if Patrick agrees.
+- At a fixed rate the swap would cost about 0.1 % of GDP a year, because the price of land falls: the budget simulator counts it (its #110, same rule and same values since 30 December). Here the rate rises to keep the yield.
