@@ -129,6 +129,10 @@ class Population:
     # Place, 0 to 1, in the order in which a generation completes its career (``retirement``)
     career_a: np.ndarray
     career_b: np.ndarray
+    # Loan on the main home (``loans``): yearly payment, year of purchase and last year, NONE without a loan
+    repayment: np.ndarray
+    bought: np.ndarray
+    loan_until: np.ndarray
 
     @property
     def n(self) -> int:
@@ -884,6 +888,9 @@ def build_population(
         zone=rng.choice([1, 2, 3], size=n, p=[0.25, 0.50, 0.25]),
         career_a=zeros,
         career_b=zeros,
+        repayment=zeros,
+        bought=np.full(n, NONE),
+        loan_until=np.full(n, NONE),
     )
     set_work(
         pop,
@@ -907,10 +914,12 @@ def build_population(
         pop.income, pop.weight, sort_key(pop), rng, strata, force=True, apart=much_property(pop)
     )
     pop = pop.take(rows, weight)
-    # Last, and without a random draw: the exported base year does not depend on it
+    # Last, and without a draw from ``rng``: the exported base year does not depend on them
+    from .loans import start_loans
     from .retirement import start_careers
 
     start_careers(pop)
+    start_loans(pop)
     return pop
 
 

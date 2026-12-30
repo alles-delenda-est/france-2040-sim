@@ -17,6 +17,7 @@ from france_2040.macro.ai_productivity import (
     compute_capture_rate_phi,
 )
 from france_2040.macro.growth_effects import CORPORATE_EFFECT_LABELS, GAIN_SIZE
+from france_2040.macro.land_prices import swap_prices
 from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
 from france_2040.macro.risk_premium import (
     BASE_RATE_OPTIONS_PCT,
@@ -378,6 +379,7 @@ def _serialize_result(res, ref=None) -> dict[str, object]:
             "solvency_ratio_2056": res.pension_summary.solvency_ratio_2056,
         },
         "lvt_incremental": asdict(res.lvt_incremental),
+        "swap_prices": asdict(swap_prices(res.request.levers.get("lvt_scenario", 0.0))),
         "rent_absorption_2030_tight_pct": res.rent_absorption_2030_tight_pct,
         "tier_breakdown_2040_md": res.tier_breakdown_2040_md,
         "gdp_channels_2040_pct": res.gdp_channels_2040_pct,

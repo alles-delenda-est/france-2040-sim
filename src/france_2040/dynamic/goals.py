@@ -208,9 +208,9 @@ def build(seeds: Sequence[int] = (1, 2, 3, 4), n_draws: int = N_DRAWS) -> dict[s
 
 COLUMNS = {
     "median_vs_2026_pct": "Median against 2026, %",
-    "median_after_rent_pct": "Median after rent, %",
+    "median_after_rent_pct": "Median after rent or loan, %",
     "under_40_better_off_pct": "Under 40 better off, %",
-    "under_40_better_off_after_rent_pct": "The same after rent, %",
+    "under_40_better_off_after_rent_pct": "The same after rent or loan, %",
     "poverty_line_2026_pct": "Under the poverty line of 2026, %",
     "debt_pct": "Debt, % of GDP",
     "debt_change_pts": "Change in the year, points",

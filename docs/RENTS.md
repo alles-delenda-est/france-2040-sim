@@ -47,10 +47,10 @@ declare, before tax. The law then lowers their taxes: they bear a little over ha
 
 Four draws, 2040, against no reform, central band:
 
-| Package | Median before rent | after rent | Tenants' median after rent | Under 40 better off by more than 1 %, after rent |
+| Package | Median before rent | after rent or loan payment | Tenants' median after rent | Under 40 better off by more than 1 %, after rent or loan |
 |---|---|---|---|---|
-| Supply shock and State reform | −0.7 % | −0.7 % | +0.9 % | 42 % |
-| Full package | −5.5 % | −5.5 % | −3.1 % | 7 % |
+| Supply shock and State reform | −0.7 % | −0.2 % | +1.0 % | 57 % |
+| Full package | −5.5 % | −5.2 % | −3.2 % | 8 % |
 
 Lower rents soften the losses of tenants. They do not make the full package a gain for most of them.
 
@@ -71,8 +71,7 @@ first year had as many low-income owners as it should ([HOUSEHOLD_POPULATION](HO
 
 ## Not counted
 
-- **Purchase prices and loans.** Cheaper homes help those who buy later, mostly under 40, and lower the wealth of owners. So the gain of the young
-  is understated.
+- Purchase prices and loans: added since, in [HOME_LOANS](HOME_LOANS.md).
 - The rents of the new homes, and the return their owners would have had elsewhere.
 - That rents of people who do not move follow an index: the fall reaches them later than those who move.
 - Where homes are built: one fall for the whole country, when scarce areas would see most of it.

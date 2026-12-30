@@ -718,3 +718,16 @@ select {
 .tier-bar-row strong {
   white-space: nowrap;
 }
+
+.hh-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.hh-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}

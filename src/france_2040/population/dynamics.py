@@ -19,6 +19,7 @@ from france_2040.config import START_YEAR
 from . import care_homes as C
 from . import homes as O
 from . import living as L
+from . import loans as K
 from . import retirement as R
 from . import savings as S
 from . import tables as T
@@ -293,6 +294,7 @@ def _children_leave(pop: Population, rng: np.random.Generator) -> Population:
     new.social_tenant = np.zeros(k, bool)  # those who enter social housing do so later in the year
     new.widowed = np.zeros(k, bool)
     _blank_side_b(new)
+    K.clear(new, np.ones(k, bool))
     return concat([pop, new])
 
 
@@ -328,6 +330,7 @@ def _separations(pop: Population, rng: np.random.Generator) -> tuple[Population,
     new.owner = np.zeros(new.n, bool)
     new.property_share, new.rent_yield = np.zeros(new.n), np.zeros(new.n)
     new.widowed[:] = False
+    K.clear(new, np.ones(new.n, bool))  # the one who keeps the home keeps the loan
     return concat([pop, new]), n
 
 
@@ -379,7 +382,9 @@ def _join(
     both.rent_yield = rents / both.wealth
     both.capital_yield = capital / np.maximum(fin, 1.0)
     both.owner = both.owner | other.owner
-    both.zone = np.where(keeps_hers, other.zone, both.zone)
+    # They keep the more valuable home and its loan; the sale of the other repays its own
+    for field in ("zone", "repayment", "bought", "loan_until"):
+        setattr(both, field, np.where(keeps_hers, getattr(other, field), getattr(both, field)))
     both.social_tenant = both.social_tenant & ~both.owner
     both.unmarried = np.full(both.n, couples)
     both.unrelated = np.full(both.n, not couples)
@@ -523,6 +528,7 @@ def _arrivals(pop: Population, scale: float, rng: np.random.Generator) -> Popula
     new.wealth = np.full(_ARRIVALS, 5_000.0)
     new.owner = np.zeros(_ARRIVALS, bool)
     new.property_share, new.rent_yield = np.zeros(_ARRIVALS), np.zeros(_ARRIVALS)
+    K.clear(new, np.ones(_ARRIVALS, bool))
     return concat([pop, new])
 
 
@@ -608,6 +614,7 @@ class Anchors:
     shape: S.Shape
     owners: O.OwnerRates
     social: O.SocialRates
+    loans: K.Loans
     not_retired: np.ndarray  # share of people of 60-64, then 65-69, not yet retired
 
     @classmethod
@@ -629,6 +636,7 @@ class Anchors:
             shape=S.Shape.of(pop),
             owners=O.OwnerRates.of(pop),
             social=O.SocialRates.of(pop),
+            loans=K.Loans.of(pop),
             not_retired=_not_retired(pop),
         )
 
@@ -652,6 +660,7 @@ def _wealth(pop: Population, growth: float, base: Anchors, rng: np.random.Genera
     pop.wealth = np.maximum(pop.wealth, 300.0)
     buys = base.owners.buyers(pop, rng)
     pop.owner[buys] = True
+    base.loans.next_year(pop, buys, growth)
     base.social.move(pop, rng)
     pop.property_share[buys] = _HOME_SHARE_OF_BUYERS
     scale = growth * pop.total(1.0 + pop.has_partner) / base.adults

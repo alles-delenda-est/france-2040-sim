@@ -54,6 +54,12 @@ from .effects import (
     tax_reform,
     vat_per_point,
 )
+from .home_prices import (
+    TAX_IN_PRICES_FROM,
+    building_change,
+    land_tax_change,
+    payment_factors,
+)
 from .law import Future, Outcome, Year
 from .parameters import (
     CAPITAL_PER_GDP,
@@ -147,6 +153,9 @@ class LinkResult:
     already_counted: dict[int, float]  # tax on growth held by the accounts, bn at the GDP of 2025
     yield_ratios: dict[str, list[float]]
     receipts_md: dict[int, float]  # sent to the accounts, billions of current euros
+    # Option: payments on loans by year of purchase if rates followed those of the State, without
+    # and with the reform (``home_prices.payment_factors``)
+    loan_rates: tuple[dict[int, float], dict[int, float]]
 
 
 def interpolate(by_year: Mapping[int, float]) -> list[float]:
@@ -272,6 +281,14 @@ class Scenario:
         csg = self.financing["csg"] / (
             params_for("csg").yield_md_per_pt_2025 * SHARED_YIELD_TO_2026
         )
+        homes = (
+            levers.get("logement_offre_plu", 0.0),
+            self.request.band,
+            self.request.sigma_zero_floor,
+        )
+        land_tax = land_tax_change(
+            levers.get("lvt_scenario", 0.0), self.financing["lvt_incremental"]
+        )
         equinoxe = round(levers.get("pension_mode", 0.0)) in (1, 3)
         return Package(
             levers=applied,
@@ -290,12 +307,12 @@ class Scenario:
             * ramp
             * pass_through(year.year)
             * units(year),
-            private_rent_change=private_rent_change(
-                levers.get("logement_offre_plu", 0.0),
-                year.year,
-                self.request.band,
-                self.request.sigma_zero_floor,
-            ),
+            private_rent_change=private_rent_change(homes[0], year.year, *homes[1:]),
+            home_prices={
+                y: (1.0 + building_change(homes[0], y, *homes[1:])) * (1.0 + land_tax) - 1.0
+                for y in range(TAX_IN_PRICES_FROM, year.year + 1)
+            },
+            land_tax_in_prices=land_tax if i else 0.0,
         )
 
 
@@ -394,9 +411,11 @@ class Households:
     def __init__(self, future: Future) -> None:
         self.years, self.people = dict(future.years), future.people
         first = self.years[START_YEAR]
-        scale, _ = household_vat_scale(first), first.rent  # sets ``first.rent_scales``
+        scale = household_vat_scale(first)
+        _ = first.rent, first.repayment  # set ``first.rent_scales`` and ``first.loan_scale``
         for year in self.years.values():
             year.vat_scale, year.rent_scales = scale, first.rent_scales
+            year.loan_scale = first.loan_scale
         self._effects: dict[tuple, Effects] = {}
         self._yields: dict[tuple, float] = {}
 
@@ -487,4 +506,5 @@ def solve(request: SimulationRequest, households: Households) -> LinkResult:
         already_counted=already,
         yield_ratios=ratios,
         receipts_md=receipts,
+        loan_rates=(payment_factors(reference, reference), payment_factors(result, reference)),
     )
