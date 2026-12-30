@@ -212,7 +212,7 @@ def _owners_survey() -> list[float]:
 def world_of_2006(variant: str) -> Iterator[dict[str, list[float]]]:
     """Give the model the inputs of 2006 instead of those of 2026, as ``backtest.world_of_2015``. No rule
     changes. Yields net arrivals by year."""
-    L.yearly_chances(), L.parents_less_often()
+    L.yearly_chances("women"), L.yearly_chances("men"), L.yearly_chances(), L._daughters()
     flows = _flows(variant)
     census = {k: np.asarray(v[:-1], float) for k, v in DATA["households_2006_by_age"].items()}
     n_households = float(census["all"].sum())

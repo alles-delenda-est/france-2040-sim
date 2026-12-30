@@ -296,7 +296,7 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
     """Give the model the inputs of 2015 instead of those of 2026. No rule changes. Yields net
     arrivals by year, to be put in ``T.INSEE["net_migration"]``."""
     # Calculated once, from the censuses of 2010 and 2015, before the tables are replaced
-    L.yearly_chances(), L.parents_less_often()
+    L.yearly_chances("women"), L.yearly_chances("men"), L.yearly_chances(), L._daughters()
     flows = _flows(variant)
     census = {k: np.asarray(v[:-1], float) for k, v in DATA["households_2015_by_age"].items()}
     n_households = float(census["all"].sum())

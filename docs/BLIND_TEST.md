@@ -135,31 +135,31 @@ On 30 December, after this first run, we corrected how couples form, and made tw
 <!-- table: after -->
 |  | Published 2015 | Error: first run | Error: present rules | Error: no change |
 | --- | --- | --- | --- | --- |
-| People in households (million) (blind) | 64.71 | +0.27 | +0.28 | -3.01 |
-| Households (million) | 29.01 | +0.57 | +0.34 | -2.32 |
+| People in households (million) (blind) | 64.71 | +0.27 | +0.14 | -3.01 |
+| Households (million) | 29.01 | +0.57 | +0.24 | -2.32 |
 | People per household | 2.23 | -0.03 | -0.01 | +0.08 |
-| Aged under 20 (%) (blind) | 24.7 | +0.2 | +0.3 | +0.6 |
+| Aged under 20 (%) (blind) | 24.7 | +0.2 | +0.2 | +0.6 |
 | Aged 65 and over (%) (blind) | 18.0 | +0.3 | +0.3 | -2.1 |
 | Aged 75 and over (%) (blind) | 8.5 | +0.1 | +0.1 | -0.9 |
-| Aged 80 and over (%) (blind) | 5.2 | +0.2 | +0.2 | -1.1 |
-| People living alone (million) | 10.25 | +0.92 | +0.73 | -1.48 |
+| Aged 80 and over (%) (blind) | 5.2 | +0.2 | +0.3 | -1.1 |
+| People living alone (million) | 10.25 | +0.92 | +0.59 | -1.48 |
 | - under 40 (million) | 2.74 | +0.50 | +0.14 | -0.09 |
-| - 40 to 64 (million) | 3.62 | +0.49 | +0.24 | -0.77 |
-| - 65 to 79 (million) | 2.24 | +0.07 | +0.19 | -0.23 |
-| - 80 and over (million) | 1.65 | -0.15 | +0.16 | -0.39 |
-| Couples without a child at home (million) | 7.69 | -0.03 | +0.02 | -0.49 |
-| Couples with a child at home (million) | 7.65 | -0.47 | -0.25 | +0.11 |
-| Single parents (million) | 2.83 | +0.35 | +0.06 | -0.47 |
-| Households of people who are not a family (million) | 0.74 | -0.17 | -0.21 | +0.00 |
-| Living with their parents, 20-24 (%) | 47.0 | -1.8 | -1.4 | -1.3 |
-| Living with their parents, 25-34 (%) | 11.6 | +1.2 | +0.6 | -0.8 |
-| People in work (million) (blind) | 26.69 | -0.61 | -0.77 | -0.77 |
-| Employment rate, 15-24 (%) (blind) | 28.3 | +1.3 | +1.3 | +1.6 |
-| Employment rate, 25-49 (%) (blind) | 79.9 | +0.8 | +0.7 | +1.8 |
-| Employment rate, 50-64 (%) (blind) | 60.6 | -3.4 | -4.3 | -6.3 |
-| Employment rate, 60-64 (%) (blind) | 28.8 | -2.4 | -3.5 | -13.4 |
-| People aged 60 and over with a pension (million) (blind) | 14.38 | -0.01 | +0.05 | -2.58 |
-| Home owners (%) | 57.6 | -1.8 | -1.0 | -0.4 |
+| - 40 to 64 (million) | 3.62 | +0.49 | +0.18 | -0.77 |
+| - 65 to 79 (million) | 2.24 | +0.07 | +0.12 | -0.23 |
+| - 80 and over (million) | 1.65 | -0.15 | +0.15 | -0.39 |
+| Couples without a child at home (million) | 7.69 | -0.03 | +0.11 | -0.49 |
+| Couples with a child at home (million) | 7.65 | -0.47 | -0.22 | +0.11 |
+| Single parents (million) | 2.83 | +0.35 | +0.00 | -0.47 |
+| Households of people who are not a family (million) | 0.74 | -0.17 | -0.23 | +0.00 |
+| Living with their parents, 20-24 (%) | 47.0 | -1.8 | -1.9 | -1.3 |
+| Living with their parents, 25-34 (%) | 11.6 | +1.2 | +0.7 | -0.8 |
+| People in work (million) (blind) | 26.69 | -0.61 | -0.72 | -0.77 |
+| Employment rate, 15-24 (%) (blind) | 28.3 | +1.3 | +1.2 | +1.6 |
+| Employment rate, 25-49 (%) (blind) | 79.9 | +0.8 | +0.9 | +1.8 |
+| Employment rate, 50-64 (%) (blind) | 60.6 | -3.4 | -4.1 | -6.3 |
+| Employment rate, 60-64 (%) (blind) | 28.8 | -2.4 | -2.6 | -13.4 |
+| People aged 60 and over with a pension (million) (blind) | 14.38 | -0.01 | +0.03 | -2.58 |
+| Home owners (%) | 57.6 | -1.8 | -0.4 | -0.4 |
 | Share of taxable income, top 10 % (%) (blind) | 30.1 | -0.7 | -0.8 | +0.3 |
 | Share of taxable income, top 1 % (%) (blind) | 8.7 | +0.4 | +0.4 | +0.7 |
 <!-- end -->
