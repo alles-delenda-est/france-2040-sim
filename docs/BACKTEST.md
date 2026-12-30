@@ -204,7 +204,7 @@ correction, simulated 2023 less published 2023.
 
 ## Limits
 
-- One period, eight years, with Covid at the end. **A blind test needs another one:** 2006 to 2015, or the years after 2023 as they are published.
+- One period, eight years, with Covid at the end. **A blind test needs another one:** see [BLIND_TEST.md](BLIND_TEST.md), 2006 to 2015.
 - It says nothing of reforms, taxes or benefits. Not tested: wealth, inheritance, poverty, pensions in euros, pay by age, moves between income groups.
 - Full pension without penalty: the model has 67 for all generations; it was 65 to 66 years and 7 months for those born before 1955.
 - The reference person of a household was redefined between the two censuses. Insee found little effect on ages.

@@ -408,7 +408,7 @@ def verdict(rows: list[dict]) -> dict:
         out["errors"][item] = {
             "error": error,
             "allowed": allowed,
-            "met": abs(error) <= allowed,
+            "met": bool(abs(error) <= allowed),
             "counts": item in TOLERANCE,
         }
     within = sum(x["met"] for x in out["errors"].values() if x["counts"])

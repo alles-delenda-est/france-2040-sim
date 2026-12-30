@@ -52,7 +52,7 @@ are not repeated here.
 Next:
 - No-reform growth after 2034: 1.05 % a year in the accounts, 0.7 then 0.4 % from the simulated population, 0.8 then 0.3 % at the COR (June 2026). Same path in `budget_fr_sim_test`.
 - Goals for 2040: no mix of today's levers reaches all four ([`GOALS.md`](GOALS.md)). Competition in services and work of the under-25s are levers ([`GROWTH_REFORMS_REVIEW.md`](GROWTH_REFORMS_REVIEW.md)); rents are in the household results ([`RENTS.md`](RENTS.md)).
-- Backtest: too few jobs, a top 1 % share that does not rise ([`BACKTEST.md`](BACKTEST.md)); a blind test on 2006-2015.
+- Backtest: too few jobs, a top 1 % share that does not rise ([`BACKTEST.md`](BACKTEST.md)). Blind test on 2006-2015 passed narrowly; it shows too many people alone and single parents, and too few owners ([`BLIND_TEST.md`](BLIND_TEST.md)).
 - One budget engine: the budget simulator now covers most levers of the France 2040 packages (`#93`, `#95`–`#97`). Still missing there: housing, dismissal rules, education
   reallocation, immigration, social-housing sales, the Swedish variant and the land-tax tiers. Once these are in, the packages can link to it.
 - Open calibration questions: [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md).
