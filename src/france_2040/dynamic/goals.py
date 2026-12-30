@@ -257,7 +257,8 @@ def build(seeds: Sequence[int] = (1, 2, 3, 4), n_draws: int = N_DRAWS) -> dict[s
     for case, (label, levers, financing, band, values) in CASES.items():
         rows = [x for x, _ in found[case]]
         out[case] = {"label": label} | {
-            k: round(float(np.mean([x[k] for x in rows])), 1) for k in rows[0]
+            k: round(float(np.mean([x[k] for x in rows])), 1) + 0.0  # no "-0.0"
+            for k in rows[0]
         }
         if band == "central" and not values:  # the draws hold the bands and the return already
             feedback = _mean_feedback([f for _, f in found[case]])

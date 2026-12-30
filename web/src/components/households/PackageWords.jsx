@@ -18,14 +18,16 @@ export const savingsOn = (levers) =>
   ].filter(Boolean)
 
 /** Taxes that the land tax replaces, by scenario (1: S1, 2 and 3: S2, 4 and 5: S3; 3 and 5 with the wealth tax). */
-export const replacedByLandTax = (scenario) =>
-  [
+export const replacedByLandTax = (code) => {
+  const scenario = Math.round(code)
+  return [
     'de la taxe foncière',
     [3, 5].includes(scenario) && 'de l’impôt sur la fortune immobilière',
     scenario >= 2 && 'de l’impôt sur les plus-values immobilières',
     scenario >= 4 && 'de l’impôt sur les loyers',
     'des taxes à l’achat d’un logement',
   ].filter(Boolean)
+}
 
 function words({ levers, bands, legal_age: legalAge }) {
   const central = bands.central

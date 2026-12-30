@@ -43,7 +43,7 @@
 | - no tax comes back from the cut in contributions | 12.5 | 11.9 | 63.5 | 80.3 | 10.2 | 150.2 | 3.7 |  |  | 7.0 | 20.8 | 3.5 |
 | - growth levers at half strength | 12.9 | 12.2 | 65.8 | 79.9 | 10.2 | 146.3 | 3.2 | 0 | 3 | 6.6 | 20.6 | 3.1 |
 | - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 12.9 | 12.4 | 68.1 | 82.2 | 10.2 | 120.3 | 0.4 | 4 | 25 | 7.7 | 52.5 | 4.5 |
-| - and VAT +3 points | 11.5 | 10.9 | 38.0 | 60.0 | 10.5 | 115.1 | -0.0 | 7 | 31 | 11.9 | 67.5 | 4.1 |
+| - and VAT +3 points | 11.5 | 10.9 | 38.0 | 60.0 | 10.5 | 115.1 | 0.0 | 7 | 31 | 11.9 | 67.5 | 4.1 |
 <!-- end -->
 
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
@@ -91,6 +91,8 @@ What each part does alone, one draw, against no reform in 2040:
 | Employers' contributions −4 points | +1.1 | −1.1 |
 | Land value tax, equal yield | +0.1 | −0.6 |
 | Income tax −10 % | +0.9 | +0.1 |
+
+Added up, these lines make −37 points; the whole package makes −30. One reason: the rate on new debt rises with debt, so the first savings cut interest most.
 
 **The two tax cuts look free, and that is the weakest point.** The model says that growth pays for them. If no tax comes back from the cut in contributions, debt is 6 points higher in 2040.
 
