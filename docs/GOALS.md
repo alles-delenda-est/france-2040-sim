@@ -15,9 +15,7 @@
 ## Answer
 
 - **15 % is only just within reach, and not with debt under 100 %.** Without reform the median rises by 11 to 12 %, and debt reaches 173 % of GDP. The mix with debt near 108 % brings it to
-  about 16 %. No mix reaches all four goals. **Do not read the level to the point.** From one draw of the population to another, the rise of the median by 2040 varies by 0.8 point (our calculation from the four draws, standard
-  deviation; from 9.9 to 11.8 % without reform in the four draws of the Atlas). The mean of four draws is good to about 0.8 point either way. On 30 December it moved by 1.3 points down, then up, after
-  two corrections of the population: mostly chance. **The gap between two packages is firm:** it changes by 0.1 to 0.2 point from draw to draw. The mix with debt near 108 % adds 4.4 points to the median.
+  about 16 %. No mix reaches all four goals. **We cannot say on which side of 15 % this mix falls** ([below](#how-firm-is-the-median)).
 - **The debt goal is the furthest away.** The best chance is about one in three, with the full package as published and the two new levers. The draws do not assume
   that all the planned savings are made: the central figure hides that.
 - **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it:
@@ -51,6 +49,23 @@
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
 show 99 % better off. After rent or loan payment: [RENTS](RENTS.md), [HOME_LOANS](HOME_LOANS.md). The rows with a dash change one thing in the mix of the row above them. Chances
 are not given for the prudent band and for the case without tax return: the draws already vary the first.
+
+## How firm is the median
+
+Eleven draws of the population (30 December 2026, after the last corrections), rise of the median by 2040, %. The table above rests on the first four, which are among the higher ones:
+
+| | Mean | Lowest to highest | Gap with no reform: mean (from draw to draw) |
+|---|---|---|---|
+| No reform | 10.9 | 9.9 to 12.0 | |
+| Full package, as published | 4.7 | 3.5 to 5.8 | -6.2 (± 0.3) |
+| Searched, debt near 100 % | 12.9 | 11.3 to 13.9 | +2.0 (± 0.3) |
+| Searched, debt near 108 % | 15.3 | 13.6 to 16.6 | +4.4 (± 0.4) |
+| Less extreme package | 12.6 | 11.2 to 13.8 | +1.7 (± 0.2) |
+| - on the Atlas | 12.2 | 11.0 to 13.4 | +1.4 (± 0.2) |
+
+**The gap between packages is firm. The level is not:** one draw varies by 0.7 to 0.9 point. All draws also start from the same population of 2026, so this is not the whole error. Adding the eleven typical households of the
+Atlas, which weigh nothing, changes a random draw and moves the figure by half a point: the Atlas says 11.0 % without reform where the table above says 11.5. Read every level within a point. On 30 December, two
+corrections of the population moved it by 1.3 points down, then up: mostly chance.
 
 ## What the searched mixes contain
 
