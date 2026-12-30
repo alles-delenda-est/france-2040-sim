@@ -61,6 +61,9 @@ class DynamicsSettings:
     new_pension_follows_wages: float = 0.5  # share of real wage growth passed on; provisional
     work: str = "central"  # jobs by age after 2026 (``work_path``): or "low", "high"
     care_homes: str = "central"  # share of each age in a care home: or "low", "constant"
+    couples: str = (
+        "central"  # how often couples form (``living.UNION_PATHS``): or "constant", "past_pace"
+    )
 
 
 CURRENT_LAW = DynamicsSettings()
@@ -269,7 +272,7 @@ def _blank_side_b(pop: Population) -> None:
 
 def _children_leave(pop: Population, rng: np.random.Generator) -> Population:
     leave = by_age(pop.children, L.LEAVE_AGES, L.yearly_chances()["leave"])
-    p = np.where(pop.children >= 18, leave, 0.0)
+    p = np.where(pop.children >= 18, leave * L.leave_trend(pop.year), 0.0)
     rows, cols = np.nonzero(_happens(p, pop.weight, rng))
     if rows.size == 0:
         return pop
@@ -334,15 +337,29 @@ def _separations(pop: Population, rng: np.random.Generator) -> tuple[Population,
     return concat([pop, new]), n
 
 
-def _unions(pop: Population, rng: np.random.Generator) -> tuple[Population, float]:
-    single = ~pop.has_partner
-    p = np.where(single, by_age(pop.age_a, L.UNION_AGES, L.yearly_chances()["union"]), 0.0)
-    p = p * np.where(pop.n_children > 0, L.parents_less_often(), 1.0)
-    woman = pop.woman_a.astype(bool)
-    expected = [pop.total(p * woman), pop.total(p * ~woman)]
-    p = p * np.where(
-        woman, min(1.0, expected[1] / expected[0]), min(1.0, expected[0] / expected[1])
+def _union_chances(pop: Population, path: str = "central") -> np.ndarray:
+    """Census chance at each age, less often for single parents and so a little more for the others. As many
+    men as women form a couple: half of the people expected. Until 30 December 2026 the smaller number was taken,
+    and the parents' lower chance was not made up: one couple in six was missing each year."""
+    base = np.where(~pop.has_partner, L.union_chance(pop.age_a, pop.year, path), 0.0)
+    p = base * np.where(pop.n_children > 0, L.parents_less_often(), 1.0)
+    group = np.searchsorted(L.UNION_AGES, pop.age_a, side="right")
+    size = len(L.UNION_AGES) + 1
+    level = np.bincount(group, pop.weight * base, size) / np.maximum(
+        np.bincount(group, pop.weight * p, size), 1e-9
     )
+    p = p * level[group]
+    woman = pop.woman_a.astype(bool)
+    women, men = pop.total(p * woman), pop.total(p * ~woman)
+    half = 0.5 * (women + men)
+    return np.minimum(p * np.where(woman, half / max(women, 1e-9), half / max(men, 1e-9)), 0.9)
+
+
+def _unions(
+    pop: Population, rng: np.random.Generator, path: str = "central"
+) -> tuple[Population, float]:
+    p = _union_chances(pop, path)
+    woman = pop.woman_a.astype(bool)
     chosen = np.zeros(pop.n, bool)
     for sex in (woman, ~woman):
         chosen |= _happens(p * sex, pop.weight, rng)
@@ -712,7 +729,7 @@ def step_year(
     pop, events["entrees_ehpa"] = _enter_care_homes(pop, homes, rng)
     pop = _children_leave(pop, rng)
     pop, events["separations"] = _separations(pop, rng)
-    pop, events["unions"] = _unions(pop, rng)
+    pop, events["unions"] = _unions(pop, rng, settings.couples)
     pop = _share_homes(pop, rng)
     events["naissances"] = _births(pop, settings.births, rng)
     pop, events["departs"] = _departures(pop, settings.migration, rng)

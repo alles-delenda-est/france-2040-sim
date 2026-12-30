@@ -178,7 +178,7 @@ France were not taken out; the starting population had too few people of 18 and 
 **Where the chances come from now** (`living.py`):
 
 - **Leaving home, forming a couple, sharing a home:** calculated from Insee's censuses of 2010 and 2015. People of 20-24 in 2010 are those of 25-29 in 2015: the change
-  gives the yearly chances. Our calculation, on published tables. No later year is used.
+  gives the yearly chances. Our calculation, on published tables. Since 30 December they also move with time (next section).
 - **Separations by age:** Insee's panel, 2014-2020: 8.3 % a year under 30, 3.8, 2.8, 2.5 % at 30, 40 and 50, then 1.4 and 1.0 %. Published for Île-de-France only;
   its total, 2.7 %, is close to that of France (2.6 %, 425,000 a year in 2011-2014). More often with a child under 18, so that half of separations are in families, as published.
 - **Single parents who form a couple again:** 40 % in four years (Insee, 2019), extended by us to twelve.
@@ -193,6 +193,8 @@ France were not taken out; the starting population had too few people of 18 and 
 | now | 16 % | 13 % | 22 % | 11 % | 5 % | 5, then 3 % | 3 % | 3 % |
 | Forming a couple, without partner: before | 14 % | 14 % | 29 % | 26 % | 26 % | 16 % | 8 % | 8, then 1 % |
 | now | 18 % | 18 % | 27 % | 15 % | 13 % | 6 % | 6 % | 4 % |
+
+*The two tests below are those of 27 December. See the next section and [BACKTEST.md](BACKTEST.md) for the present rules.*
 
 **Test 1: 2015 to 2023.** The rules start from 2015 with the observed births, deaths and arrivals (tool of the branch `feat/backtest`; before: ten draws, now: three).
 
@@ -226,7 +228,7 @@ It also extends the trend of 2008-2018 towards living alone; our chances are con
 **What remains wrong**
 
 - **Too many people alone over 60, and 0.8 million households too many in 2040**: nobody enters a care home yet (branch `feat/care-homes-jobs-savings`).
-- **Leaving home between 20 and 24 is still too early:** young people left later after 2015, and no rule follows that trend.
+- Leaving home between 20 and 24 was still too early: corrected on 30 December (next section).
 - Still assumed: how long people share a home, the share of children who stay with their mother (75 %), births to women without a partner,
   the shape of the time between children, and that people under 18 all live with a parent.
 - Rank of birth is read from the children at home, so a mother whose eldest has left counts as having fewer.
@@ -234,12 +236,48 @@ It also extends the trend of 2008-2018 towards living alone; our chances are con
 
 **Tests:** `tests/test_property_and_living.py`. Each correction was undone in turn (eight trials): at least one test failed every time.
 
+## How couples form: corrected on 30 December 2026
+
+The blind test ([BLIND_TEST.md](BLIND_TEST.md)) found too few couples, too many single parents and too many couples over 80. Three faults, in `population/dynamics.py`:
+
+| Fault | Now |
+|---|---|
+| As many couples formed as the smaller of the numbers of men and women ready to: about 13 % below the census chances | Half of all people ready to form one, men and women in equal numbers |
+| Single parents form a couple less often, but the chance of the others was not raised | The mean at each age is that of the census |
+| After 70, people without a partner formed a couple as often as at 60 (4 % a year) | A quarter of it at 70-79, none later. **Our choice,** set on the share of women over 80 in a couple (tests of 2015 and 2023) |
+
+**The chances now move with time** (`living.py`). The same calculation on three pairs of censuses gives multiples of the chances of 2010-2015:
+
+| | 2006 to 2010 | 2010 to 2015 | 2015 to 2023 | A year |
+|---|---|---|---|---|
+| Leaving home | 1.10 | 1 | 0.91 | -1.7 %, then constant from 2019: nothing says how it goes on |
+| Forming a couple | 1.05 | 1 | 0.94 | -1.0 % to 2023 |
+
+**After 2023, couples go on becoming rarer, more slowly than before.** Patrick decided this on 30 December 2026. *Half* the past pace, 0.5 % a year, is our reading of it. The two other paths are a variant (`DynamicsSettings.couples`):
+
+| Mean of three draws, millions | 2026 | 2040: constant / **central** / past pace | 2056: constant / **central** / past pace |
+|---|---|---|---|
+| Households | 31.7 | 34.0 / **34.3** / 34.4 | 34.3 / **34.6** / 35.4 |
+| People living alone | 12.5 | 14.7 / **15.1** / 15.4 | 15.3 / **16.0** / 17.4 |
+| Single parents | 3.2 | 3.0 / **3.1** / 3.1 | 2.9 / **3.0** / 3.1 |
+| Couples without a child at home | 8.1 | 9.5 / **9.3** / 9.2 | 9.9 / **9.4** / 8.8 |
+| Couples with a child at home | 7.4 | 6.2 / **6.2** / 6.0 | 5.7 / **5.6** / 5.4 |
+| Home owners, % of households | 58.0 | 58.7 / **58.3** / 58.0 | 59.8 / **59.4** / 58.6 |
+
+**Beside Insee's projection** (test 2 above), 2026 to 2040: all households +8 % for +7; alone at 30 or less +13 for +6; at 31 to 60 +10 for +10; over 60 +33 for +17; single parents -3 for +9;
+couples with a child -16 for -5. People alone over 60 remain far above it: not explained.
+
+**Limits.** Separations stay constant, with a panel that starts in 2014. The census of 2006 is the first of the new kind: its comparison with 2010 is fragile. Couples of the same sex are not described.
+Tests: `tests/test_property_and_living.py`.
+
 ## Care homes, work after 2026, savings
 
 Corrected on 27 and 28 December 2026: three faults of the yearly simulation, found by the 2015-2023 backtest and by a review.
 Tests: `tests/test_care_work_savings.py`.
 
 ### The merged model
+
+*Before the couples of 30 December: households and people alone are updated in the section above.*
 
 Mean of three draws, central settings, with property by income, living arrangements and careers. One draw moves the number of people in work by about 0.2 million.
 

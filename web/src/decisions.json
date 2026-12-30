@@ -487,5 +487,12 @@
     "choix": "Un sixième paquet, moins extrême : ni hausse de TVA ou de CSG, ni économies sur la santé ou l'éducation. Retraite à 67 ans, administration −15 %, Équinoxe 2025, cotisations patronales −4 points, impôt sur le revenu −10 %, pensions revalorisées de 1,5 point de moins, une fois.",
     "raison": "Le paquet complet fait perdre la plupart des ménages. Celui-ci en fait gagner beaucoup avant 40 ans, mais ne ramène pas la dette sous 100 % du PIB. Avec une retraite à 65 ans, une administration à −8 % et sans Équinoxe 2025, la dette monterait à 144 % en 2040.",
     "doc": "GOALS.md"
+  },
+  {
+    "date": "2026-12-30",
+    "sujet": "Formation des couples dans la population simulée",
+    "choix": "Les couples continuent de se faire plus rares, mais deux fois moins vite qu'entre 2006 et 2023 : la chance d'en former un baisse de 0,5 % par an, au lieu de 1 %. Après 70 ans, on en forme rarement ; après 80 ans, plus du tout.",
+    "raison": "Le ralentissement est un choix de Patrick ; la moitié est notre traduction. Un essai lancé en 2006 a montré que la simulation formait un couple sur six de moins que ne le disent les recensements, et en gardait trop après 80 ans. C'est corrigé.",
+    "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]

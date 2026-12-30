@@ -6,7 +6,7 @@ the rewritten rules on years that did not serve to correct them. Code: `populati
 (four minutes): `python -m france_2040.population.blind_test`.
 
 **Order of events, 30 December 2026.** Protocol: commit `0ca1941`. Inputs of 2006 and code: commit `864d113`. First run: after both. Its
-results are the ones below; no rule and no input has been changed since. (It stopped while writing its file, on a type of number;
+results are the ones below, kept as they came. (It stopped while writing its file, on a type of number;
 that line was mended and the same draws run again.)
 
 ## In short
@@ -18,7 +18,7 @@ that line was mended and the same draws run again.)
 - **Jobs: wrong forecast, better rules.** With what was known in 2006, 0.8 million jobs too many: unemployment was to fall to 4.5 %, it rose to 10.4 %.
   With the real unemployment, 0.6 million too few (2.3 %, just outside our limit). The rise in work at 55-59 is missing: Insee did not expect it either.
 - **Incomes: weak.** The share of the top 10 % falls by 1.1 points in the model and by 0.3 in the tax tables. "Nothing changes" does better.
-- **Bad: ways of living.** They do not count in the verdict, as their rules were set on the censuses of 2010 and 2015. **Even so, they fail:** 0.9
+- **Bad: ways of living** (corrected since, table "After the test"). They do not count in the verdict, as their rules were set on the censuses of 2010 and 2015. **Even so, they fail:** 0.9
   million too many people alone (9 %), 0.35 million too many single parents, 0.5 million too few couples with a child, and 1.8 points too few home owners. The
   good scores of 2015-2023 on these items owe something to the period.
 - **For 2040:** trust totals by age, pensioners and jobs at a given unemployment more than the number of people alone, single parents or owners.
@@ -127,13 +127,50 @@ With the deaths, births, arrivals and unemployment observed, and the law of 2010
 | Home owners (%) | 57.2 | 55.8 | 57.6 | -1.8 (± 0.4) | -0.4 | +1.8 | **no** / same |
 <!-- end -->
 
+## After the test: rules corrected
+
+On 30 December, after this first run, we corrected how couples form, and made two chances fall with time ([HOUSEHOLD_POPULATION.md](HOUSEHOLD_POPULATION.md)). The fall was measured on censuses that include 2006 to 2015.
+**So this second table is no longer blind,** and the verdict above does not move. `docs/blind-test-after.json`, run "What happened":
+
+<!-- table: after -->
+|  | Published 2015 | Error: first run | Error: present rules | Error: no change |
+| --- | --- | --- | --- | --- |
+| People in households (million) (blind) | 64.71 | +0.27 | +0.28 | -3.01 |
+| Households (million) | 29.01 | +0.57 | +0.34 | -2.32 |
+| People per household | 2.23 | -0.03 | -0.01 | +0.08 |
+| Aged under 20 (%) (blind) | 24.7 | +0.2 | +0.3 | +0.6 |
+| Aged 65 and over (%) (blind) | 18.0 | +0.3 | +0.3 | -2.1 |
+| Aged 75 and over (%) (blind) | 8.5 | +0.1 | +0.1 | -0.9 |
+| Aged 80 and over (%) (blind) | 5.2 | +0.2 | +0.2 | -1.1 |
+| People living alone (million) | 10.25 | +0.92 | +0.73 | -1.48 |
+| - under 40 (million) | 2.74 | +0.50 | +0.14 | -0.09 |
+| - 40 to 64 (million) | 3.62 | +0.49 | +0.24 | -0.77 |
+| - 65 to 79 (million) | 2.24 | +0.07 | +0.19 | -0.23 |
+| - 80 and over (million) | 1.65 | -0.15 | +0.16 | -0.39 |
+| Couples without a child at home (million) | 7.69 | -0.03 | +0.02 | -0.49 |
+| Couples with a child at home (million) | 7.65 | -0.47 | -0.25 | +0.11 |
+| Single parents (million) | 2.83 | +0.35 | +0.06 | -0.47 |
+| Households of people who are not a family (million) | 0.74 | -0.17 | -0.21 | +0.00 |
+| Living with their parents, 20-24 (%) | 47.0 | -1.8 | -1.4 | -1.3 |
+| Living with their parents, 25-34 (%) | 11.6 | +1.2 | +0.6 | -0.8 |
+| People in work (million) (blind) | 26.69 | -0.61 | -0.77 | -0.77 |
+| Employment rate, 15-24 (%) (blind) | 28.3 | +1.3 | +1.3 | +1.6 |
+| Employment rate, 25-49 (%) (blind) | 79.9 | +0.8 | +0.7 | +1.8 |
+| Employment rate, 50-64 (%) (blind) | 60.6 | -3.4 | -4.3 | -6.3 |
+| Employment rate, 60-64 (%) (blind) | 28.8 | -2.4 | -3.5 | -13.4 |
+| People aged 60 and over with a pension (million) (blind) | 14.38 | -0.01 | +0.05 | -2.58 |
+| Home owners (%) | 57.6 | -1.8 | -1.0 | -0.4 |
+| Share of taxable income, top 10 % (%) (blind) | 30.1 | -0.7 | -0.8 | +0.3 |
+| Share of taxable income, top 1 % (%) (blind) | 8.7 | +0.4 | +0.4 | +0.7 |
+<!-- end -->
+
 ## Why it is wrong where it is wrong
 
 1. **People alone, single parents, couples.** Not the yearly chances, but how the simulation uses them. The chances of leaving home, forming a couple and sharing a home turn the
    census of 2010 into that of 2015. Applied by calculation to the census of 2006, they also give the couples of 2015, within half a point at nearly all ages from 20 to 64 (1.4 points
    too few at 25-29). The simulation forms fewer couples than they say, for two reasons: it takes the smaller of the numbers of men and women ready to form a couple (about 13 %
    below the mean of the two), and it lowers the chance of single parents without raising that of the others. A third fault works the other way after 70: people who lost their partner
-   form a couple as often as at 60, hence too many couples and too few people alone over 80. Not corrected here: these are the frozen rules.
+   form a couple as often as at 60, hence too many couples and too few people alone over 80. Corrected after this run.
 2. **Home owners.** Each age and type of household keeps its share of owners. When the model makes too many people alone, who own less often, owners fall. In the
    survey they rose by 0.4 point.
 3. **Work at 50-64.** Between 2006 and 2015, employment at 55-59 went from 56 to 70 %. Insee's projection of 2006 had the labour force of that age gain 3 to 7 points. The end of
