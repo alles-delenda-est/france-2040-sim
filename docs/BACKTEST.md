@@ -3,7 +3,7 @@
 **Status (30 December 2026).** A test, not a result. The yearly rules of `population/` start from the France of 2015, run
 for eight years, and are compared with the France of 2023. Code: `population/backtest.py`. Results: `docs/backtest.json`;
 those of 27 December, before the corrections: `docs/backtest-before.json`. Three more rules were corrected on the evening of
-28 December: home owners, income from capital, work after 60; then work before 25 and social housing. On 30 December, how couples form and when young people leave home. Rebuild (about three minutes):
+28 December: home owners, income from capital, work after 60; then work before 25 and social housing. On 30 December, how couples form, when young people leave home, and deaths of people with and without a partner. Rebuild (about three minutes):
 `python -m france_2040.population.backtest`.
 
 **This is no longer a blind test.** The first run, on 27 December, was. It showed which rules were wrong, and they were then rewritten.
@@ -12,9 +12,9 @@ period that prompted them. It does not show that they will hold after 2026.
 
 ## In short
 
-- **Better:** the error fell on 19 items of 27 and rose on 7 (known in 2015). The model now beats "nothing changes" on
-  21 items, against 16 before, and the plain trend on 10 of 21, against 8 of 20.
-- **Mended:** leaving home, single parents, couples over 80, homes shared, the number of people over 80 (mostly), work at 60-64, home owners (0.1 point too many).
+- **Better:** the error fell on 17 items of 27 and rose on 7 (known in 2015). The model now beats "nothing changes" on
+  20 items, against 16 before, and the plain trend on 10 of 21, against 8 of 20.
+- **Mended:** leaving home, single parents, couples over 80, homes shared, people alone from 40 to 79, the number of people over 80 (mostly), work at 60-64, home owners (0.4 to 0.6 point too many).
 - **Less good since 30 December:** the number of households (0.6 million too few, against 0.35) and people alone under 40 (0.4 million too few). Two faults had been cancelling out: couples formed too seldom, and young
   people left home too early.
 - **Jobs as a whole:** 0.9 to 1.3 million too few in 2023. Work before 25 was wrong from the start (25 % instead of 34.5 in 2026) and was mended on 28 December. What is
@@ -28,13 +28,14 @@ period that prompted them. It does not show that they will hold after 2026.
 | Rule | Set on | Known in 2015? |
 |---|---|---|
 | Leaving home, forming a couple, sharing a home | Censuses of 2010 and 2015; since 30 December, their fall over time from the censuses of 2006 to 2023 | **No:** the fall is set on the years tested |
+| Deaths with and without a partner | Deaths of 2019 and 2022 | **No** |
 | New couples after 70 | Share of women over 80 in a couple in 2015 and 2023 | **No** |
 | Births by rank | Births of 2012; spacing assumed | Yes |
 | Law on retirement, by generation | Laws of 2010 and 2014, decree of 2012 | Yes |
 | Labour force by age | Insee's projection of April 2011, from the level of 2015 | Yes |
 | Unemployment | COR, June 2015, middle scenario: 7 % in 2025; straight line assumed | Yes |
 | Separations | Panel 2014-2020; total of 2011-2014 | **No,** in part |
-| Single parents who form a couple again | Published in 2019 | **No** |
+| Single parents who form a couple again | Survey of 2013-2014, published in 2017 | **No** |
 | Who retires when, at a given legal age | Shares retired at the end of 2024, survey of 2020 | **No** |
 | Entry into care homes, residents' deaths | Survey of 2023; its shares by age are used for all years | **No** |
 | Savings, gifts, inheritance | 2017 to 2023 | **No** |
@@ -169,12 +170,12 @@ The order is ours: size of the error, and weight in the public accounts.
 2. **Concentration of income.** The share of the top 1 % rose from 8.7 to 10.2 %; here it stays near 8.6 %. It used to fall, because high incomes and large
    portfolios drifted apart in the simulation: the top 1 % now keep their share of income from capital. Part of the
    rise may come from the flat tax of 2018: not measured.
-3. **Home owners.** Right within 0.2 point since 30 December. Each age and type of household buys until it has its share again (`population/homes.py`). Until 28 December one assumed rate of purchase stood for all ages, and the start
+3. **Home owners.** 0.4 to 0.6 point too many since 30 December. Each age and type of household buys until it has its share again (`population/homes.py`). Until 28 December one assumed rate of purchase stood for all ages, and the start
    had a jump at 65 (59 % of owners at 60-64, 83 % at 65-69).
 4. **Work at 60-64.** Now right within the noise (38 for 38.9 %, one draw moves by three points). People who wait longer for their pension than at the start
    work less than the others: 66 % instead of 77 %, the figure already used for a later legal age.
 5. **Leaving home at 20-24.** One point too few at their parents', against 5 before 30 December. The chance now falls with time, as in the censuses.
-6. **People over 80.** Those living alone are too many by 0.15 million, after too few by 0.2. Their total is slightly
+6. **People over 80.** Those living alone are too many by 0.1 to 0.15 million, after too few by 0.2. Their total is slightly
    too high. Until 30 December they formed new couples as often as people of 60.
 7. **Children.** People under 20 are too many by about one point, 1.4 as known in 2015. Fertility fell from 2.00 to 1.78 children per woman, which
    nobody had to foresee; but 0.9 remains with the observed births.
