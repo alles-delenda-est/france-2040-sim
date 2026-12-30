@@ -384,7 +384,7 @@ def test_housing_effect_is_per_100_000_extra_starts():
 
 
 def test_export_shows_the_corporate_options():
-    payload = build_atlas_payload(include_policyengine_microsim=False)
+    payload = build_atlas_payload()
     assert payload["corporate_effect_default"] == GAIN_SIZE
     scenarios = payload["scenarios"]
     assert scenarios["statu_quo"]["corporate_effect_sensitivity"] is None

@@ -168,7 +168,8 @@ class SimulationResult:
     rent_absorption_2030_tight_pct: float
     tier_breakdown_2040_md: dict[str, float]
     gdp_channels_2040_pct: dict[str, float]
-    microsim: PolicyEngineBridgeResult | None
+    vat_points: float  # rise of the standard rate: the lever, and what finances tax cuts
+    microsim: PolicyEngineBridgeResult | None  # cross-check on the old panel, not published
     final_panel_summary: dict[str, float]
     is_solvent_2056: bool
     # First year when no lender is assumed any more (None: not by 2056), with this run's risk premium
@@ -686,6 +687,10 @@ def run_simulation(
             capi_nominal_return=0.065,
         )
 
+    # Financing is in 2026 euros, yields in 2025 euros
+    vat_points = request.levers.get("tva_normal", 0.0) + (
+        fin_flows["tva"] / (params_for("tva").yield_md_per_pt_2025 * SHARED_YIELD_TO_2026)
+    )
     microsim = None
     if request.run_policyengine_microsim:
         # Household table: the levers, plus the taxes that finance tax cuts (VAT, CSG and
@@ -696,7 +701,6 @@ def run_simulation(
         age_shift = max(request.legal_age - REFERENCE_LEGAL_AGE, -2.0) + request.years_added_in(
             HEADLINE_YEAR
         )
-        # Financing is in 2026 euros, yields in 2025 euros
         csg_fin_pts = fin_flows["csg"] / (
             params_for("csg").yield_md_per_pt_2025 * SHARED_YIELD_TO_2026
         )
@@ -704,9 +708,6 @@ def run_simulation(
             microsim_levers["csg_activite_delta"] = (
                 microsim_levers.get("csg_activite_delta", 0.0) + csg_fin_pts
             )
-        vat_points = request.levers.get("tva_normal", 0.0) + (
-            fin_flows["tva"] / (params_for("tva").yield_md_per_pt_2025 * SHARED_YIELD_TO_2026)
-        )
         lvt_inc_rate = (
             lvt_state.tau_inc * (1.0 + lvt_state.delta_v_ratio) / SHARED_YIELD_TO_2026
             if lvt_state.net_yield_md > 0.0
@@ -811,6 +812,7 @@ def run_simulation(
         rent_absorption_2030_tight_pct=round(100.0 * abs_tight_2030, 2),
         tier_breakdown_2040_md=tier_2040,
         gdp_channels_2040_pct=gdp_2040_channels,
+        vat_points=round(vat_points, 4),
         microsim=microsim,
         final_panel_summary=final_panel_summary,
         is_solvent_2056=is_solvent,

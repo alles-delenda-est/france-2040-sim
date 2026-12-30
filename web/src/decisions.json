@@ -459,5 +459,12 @@
     "choix": "Dans la population simulée, 33 % des ménages du quart le plus modeste sont propriétaires, et 82 % du quart le plus aisé, comme dans l'enquête de l'Insee (36 et 82 %).",
     "raison": "Depuis le 27 décembre, le lien entre revenu et patrimoine était trop fort : il y avait un million de locataires modestes de trop, et 3 Md€ d'aides au logement de trop.",
     "doc": "HOUSEHOLD_POPULATION.md"
+  },
+  {
+    "date": "2026-12-29",
+    "sujet": "Ancien tableau des ménages retiré",
+    "choix": "Un seul calcul montre ce que les réformes changent pour les ménages : la population simulée jusqu'en 2056. L'ancien tableau, sur 40 000 ménages figés en 2025, n'est plus publié.",
+    "raison": "Les deux tableaux donnaient des chiffres différents pour la même réforme. L'ancien ne comptait ni les emplois créés, ni les aides au logement, ni les salaires gagnés en travaillant plus longtemps.",
+    "doc": "METHODOLOGIE.md"
   }
 ]

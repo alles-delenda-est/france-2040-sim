@@ -26,16 +26,16 @@
 <!-- table: goals -->
 | Package | Median against 2026, % | Median after rent, % | Under 40 better off, % | The same after rent, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| No reform | 11.4 | 11.5 | 0.0 | 0.0 | 10.2 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
-| Full package, as published | 5.3 | 5.3 | 2.2 | 6.7 | 12.1 | 91.3 | -2.4 | 30 | 68 | 91.2 | 95.9 | 2.3 |
-| - with competition in services and work of the under-25s | 5.8 | 5.8 | 4.4 | 8.7 | 11.9 | 90.7 | -2.4 | 34 | 70 | 89.3 | 95.6 | 3.2 |
-| Searched, debt near 100 % | 13.5 | 14.1 | 64.4 | 76.4 | 10.3 | 99.0 | -1.4 | 23 | 52 | 10.7 | 66.8 | 6.2 |
-| Searched, debt near 108 % | 16.0 | 16.9 | 85.0 | 89.6 | 9.5 | 109.0 | -0.5 | 13 | 36 | 6.9 | 54.4 | 6.9 |
-| - the same, prudent band | 14.5 | 15.2 | 81.2 | 87.0 | 10.0 | 128.1 | 1.1 |  |  | 8.0 | 57.5 | 2.9 |
-| - half of the public savings | 16.0 | 16.9 | 85.0 | 89.6 | 9.5 | 125.2 | 1.1 | 5 | 22 | 6.9 | 54.4 | 7.0 |
-| - no tax comes back from the cut in contributions | 14.9 | 15.7 | 84.2 | 88.7 | 9.6 | 119.1 | 0.5 |  |  | 7.5 | 54.7 | 6.9 |
-| - with the measures for the under-25s too | 16.3 | 17.2 | 85.6 | 89.9 | 9.4 | 110.4 | -0.4 | 11 | 35 | 6.7 | 54.1 | 7.3 |
-| - corporate and flat taxes unchanged | 16.1 | 17.1 | 85.5 | 89.9 | 9.5 | 112.9 | -0.2 | 9 | 32 | 6.6 | 52.7 | 7.3 |
+| No reform | 11.5 | 11.5 | 0.0 | 0.0 | 10.4 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
+| Full package, as published | 5.3 | 5.3 | 2.2 | 6.7 | 12.2 | 91.3 | -2.4 | 30 | 68 | 91.3 | 95.9 | 2.3 |
+| - with competition in services and work of the under-25s | 5.8 | 5.8 | 4.4 | 8.7 | 12.0 | 90.8 | -2.4 | 34 | 70 | 89.3 | 95.6 | 3.2 |
+| Searched, debt near 100 % | 13.5 | 14.1 | 64.6 | 76.5 | 10.4 | 99.0 | -1.4 | 23 | 52 | 10.7 | 66.7 | 6.2 |
+| Searched, debt near 108 % | 16.0 | 16.9 | 85.0 | 89.6 | 9.7 | 109.0 | -0.5 | 13 | 36 | 6.9 | 54.4 | 6.9 |
+| - the same, prudent band | 14.5 | 15.2 | 81.3 | 87.1 | 10.1 | 128.1 | 1.1 |  |  | 8.1 | 57.5 | 2.9 |
+| - half of the public savings | 16.0 | 16.9 | 85.1 | 89.6 | 9.7 | 125.2 | 1.1 | 5 | 22 | 6.9 | 54.4 | 7.0 |
+| - no tax comes back from the cut in contributions | 14.9 | 15.7 | 84.2 | 88.8 | 9.7 | 119.1 | 0.5 |  |  | 7.5 | 54.7 | 6.9 |
+| - with the measures for the under-25s too | 16.2 | 17.2 | 85.7 | 90.0 | 9.5 | 110.4 | -0.4 | 11 | 35 | 6.7 | 54.1 | 7.3 |
+| - corporate and flat taxes unchanged | 16.2 | 17.1 | 85.6 | 89.9 | 9.6 | 112.9 | -0.2 | 9 | 32 | 6.7 | 52.7 | 7.3 |
 <!-- end -->
 
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could

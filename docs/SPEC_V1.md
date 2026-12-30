@@ -8,7 +8,7 @@
 > | Tier 1 computed on the household panel by `policyengine-fr` | Published yields per unit; the panel only shows who pays |
 > | Four packages | Five: the Chile switch is a separate variant (`paquet_complet_variante_chili`) |
 > | 25 levers | 26: `ir_abattement_pensions` removes the 10 % tax allowance on pensions |
-> | Yearly raking and a longitudinal panel | Raked once; the household table is a one-year picture |
+> | Yearly raking and a longitudinal panel | Raked once; its household table, a one-year picture, is no longer published since 29 December 2026 |
 > | Three-block public accounts | Fixed 78/14/8 split of one balance |
 > | Growth decomposed "with primary citations" | Studies cited per lever, but the coefficients are not derived from them (open item 10) |
 > | Optional fertility channel (#2) | Not implemented |

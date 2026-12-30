@@ -10,7 +10,7 @@ from france_2040.shared_assumptions import shared_assumptions
 
 @pytest.fixture(scope="module")
 def payload():
-    return build_atlas_payload(include_policyengine_microsim=False)
+    return build_atlas_payload()
 
 
 def test_financing_choice_only_for_funded_transition(payload):
@@ -63,19 +63,13 @@ def test_financing_choice_does_not_touch_references_or_status_quo(payload):
             assert r["debt_pct_gdp"] == ref[r["year"]]["debt_pct_gdp"]
 
 
-def test_export_refuses_to_silently_drop_the_household_table(monkeypatch, tmp_path):
-    """Without policyengine-fr the export must stop, not quietly write a macro-only file."""
-    import sys
-
-    from france_2040 import cli
-
-    monkeypatch.setattr(cli, "is_policyengine_available", lambda: False)
-    out = tmp_path / "atlas.json"
-    monkeypatch.setattr(sys, "argv", ["france_2040.cli", "--out", str(out)])
-    with pytest.raises(SystemExit) as exc:
-        cli.main()
-    assert exc.value.code == 2
-    assert not out.exists()
+def test_no_second_household_table(payload):
+    """Households are shown once, from dynamic.json. The rise of VAT stays, for the words of the page."""
+    package = payload["scenarios"]["paquet_complet_2040"]["bands"]["central"]
+    assert "microsim" not in package
+    # 3 points of the lever, and what pays for the relief on low wages
+    lever = payload["scenarios"]["paquet_complet_2040"]["levers"]["tva_normal"]
+    assert lever < package["vat_points"] < lever + 1.0
 
 
 def _runs(payload):

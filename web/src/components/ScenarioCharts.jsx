@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { BAND_LABELS, crisisText, fmt, fmtDebt } from '../format.js'
 
 function SvgTrajectoryChart({ title, unit, seriesList: all, refLineY = null }) {
@@ -182,44 +182,8 @@ const CHANNEL_LABELS = {
   cyclical_demand: 'Effet demande conjoncturel résiduel',
 }
 
-// Household table formatting (older exports lack the component fields: show a dash).
-function fmtEur(v) {
-  if (v === undefined || v === null || Number.isNaN(v)) return '—'
-  const r = Math.round(v)
-  return `${r > 0 ? '+' : ''}${r === 0 ? 0 : r}\u00a0€`
-}
-function fmtPct(v) {
-  if (v === undefined || v === null || Number.isNaN(v)) return '—'
-  const clean = Math.abs(v) < 0.005 ? 0 : v
-  return `${clean.toFixed(2)}\u00a0%`
-}
-function fmtMd(meur, signed = false) {
-  if (meur === undefined || meur === null || Number.isNaN(meur)) return '—'
-  const md = meur / 1000
-  const clean = Math.abs(md) < 0.05 ? 0 : md
-  return `${signed && clean > 0 ? '+' : ''}${clean.toFixed(1)} Md€`
-}
-function fmtPts(v) {
-  if (v === undefined || v === null || Number.isNaN(v)) return '—'
-  return `${v >= 0 ? '+' : ''}${v.toFixed(2)} pt`
-}
-
 export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
-  // Reader's choice of wage pass-through for the long-run view (null = the central value).
-  const [passThrough, setPassThrough] = useState(null)
   const headline = scenario.bands[band]
-  const ms = scenario.bands.central?.microsim
-  const ptCentral = ms?.wage_pass_through ?? 0.5
-  const ptOptions = ms?.wage_pass_through_options || []
-  const hasFullWage = typeof ms?.r_wage_full_meur === 'number'
-  const hasEmployerCut = hasFullWage && ms.r_wage_full_meur !== 0
-  const pt = hasEmployerCut && passThrough !== null ? passThrough : ptCentral
-  const ptLabel = `${Math.round(100 * pt)} %`
-  const wageOf = (row) =>
-    hasFullWage ? pt * row.eur_yr_salaires_plein : row.eur_yr_salaires_lt
-  const pctLongRunOf = (row) =>
-    hasFullWage ? row.pct_ndv + pt * row.pct_salaires_plein : row.pct_ndv_long_terme
-  const wageTotalMeur = hasFullWage ? pt * ms.r_wage_full_meur : ms?.r_wage_pass_through_meur
   const floor = scenario.prudent_ai_zero_floor
   const stress = scenario.prudent_ai_zero_tier3_zero_stress || null
   const sqHeadline = statuQuo.bands[band]
@@ -263,8 +227,6 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
     }))
   const debtSeries = seriesOf('debt_pct_gdp')
   const balanceSeries = seriesOf('maastricht_balance_pct_gdp')
-
-  const microsim = scenario.bands.central?.microsim
 
   // Low and high ends of each growth effect: the prudent and ambitious bands
   const channelRange = (k) => {
@@ -445,143 +407,6 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
         </div>
       </div>
 
-      <div className="panel-card" id="ancien-tableau">
-        <h3>Ancien tableau par décile de niveau de vie (bande centrale)</h3>
-        <p className="muted-note">
-          Ses chiffres diffèrent de ceux de la partie <a href="#menages-2056">Les ménages jusqu&apos;en 2056</a>, qui le
-          remplace : il applique tout le paquet d&apos;un coup à d&apos;autres ménages simulés
-          {microsim?.year ? `, avec la loi et les revenus de ${microsim.year}` : ''}, et ne compte pas les emplois créés.
-        </p>
-        <details>
-          <summary className="param-summary">Voir l&apos;ancien tableau</summary>
-        {microsim && microsim.available ? (
-          <>
-            <p className="muted-note">
-              {microsim.coverage_note || microsim.modelled_tail_note}
-            </p>
-            <p className="muted-note">
-              Montants agrégés sur le panel (année {microsim.year}, + = prélèvements nets sauf
-              salaires) : impôts directs et prestations <strong>{fmtMd(microsim.r_stat_meur)}</strong>
-              {microsim.r_tva_meur !== undefined && (
-                <>
-                  {' '}
-                  · TVA ({fmtPts(microsim.vat_points)}) <strong>{fmtMd(microsim.r_tva_meur)}</strong>
-                  {microsim.tva_indexation_meur !== undefined && (
-                    <>
-                      {' '}
-                      · pensions et prestations qui suivent les prix{' '}
-                      <strong>{fmtMd(-microsim.tva_indexation_meur)}</strong>
-                    </>
-                  )}
-                </>
-              )}
-              {microsim.r_lvt_incremental_meur !== undefined && (
-                <>
-                  {' '}
-                  · taxe sur la valeur du sol incrémentale{' '}
-                  <strong>{fmtMd(microsim.r_lvt_incremental_meur)}</strong>
-                </>
-              )}
-              {microsim.r_equinoxe_meur !== undefined && (
-                <>
-                  {' '}
-                  · pensions en moins, après impôts et prestations : Équinoxe 2025{' '}
-                  <strong>{fmtMd(microsim.r_equinoxe_meur)}</strong>, âge légal{' '}
-                  <strong>{fmtMd(microsim.r_legal_age_meur)}</strong>
-                </>
-              )}
-              {microsim.r_wage_pass_through_meur !== undefined && (
-                <>
-                  {' '}
-                  · long terme : salaires nets{' '}
-                  <strong>{fmtMd(wageTotalMeur, true)}</strong> (transmission {ptLabel} des baisses de
-                  cotisations employeurs, hypothèse)
-                </>
-              )}
-              . {microsim.modelled_tail_note}
-            </p>
-            {hasEmployerCut && ptOptions.length > 0 && (
-              <div
-                className="filter-pills"
-                role="group"
-                aria-label="Transmission aux salaires (vue long terme)"
-                aria-describedby="pass-through-note"
-              >
-                <small className="muted-note" id="pass-through-note">
-                  Vue long terme : part des baisses de cotisations employeurs transmise aux salaires
-                  (hypothèse ; la vue statutaire correspond à 0 %)
-                </small>
-                {ptOptions.map((o) => (
-                  <button
-                    key={o}
-                    type="button"
-                    className={`pill-btn ${pt === o ? 'active' : ''}`}
-                    onClick={() => setPassThrough(o)}
-                    aria-pressed={pt === o}
-                  >
-                    {Math.round(100 * o)} %{o === ptCentral ? ' (central)' : ''}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="table-scroll">
-              <table className="incidence-table">
-                <thead>
-                  <tr>
-                    <th>Cellule</th>
-                    <th>n non pondéré</th>
-                    <th>Garde ≥ 30</th>
-                    <th>Δ revenu disp. (€/an/ménage)</th>
-                    <th>Δ %</th>
-                    <th>dont impôts directs et prestations</th>
-                    <th>dont TVA</th>
-                    <th title="Hausse des pensions et des prestations qui suivent les prix, à partir de la deuxième année.">
-                      dont revalorisation (prix)
-                    </th>
-                    <th>dont taxe sol incr.</th>
-                    <th>dont pensions Équinoxe 2025</th>
-                    <th title="Pensions non versées pendant les années de travail en plus. Les salaires gagnés ne sont pas comptés.">
-                      dont âge légal
-                    </th>
-                    <th title="Part estimée des baisses de cotisations employeurs transmise aux salaires nets (hypothèse, hors vue statutaire)">
-                      + salaires (long terme, {ptLabel})
-                    </th>
-                    <th>Δ % long terme ({ptLabel})</th>
-                    <th>Queue Pareto modélisée</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...microsim.deciles, ...microsim.pareto_tail].map((row) => (
-                    <tr key={row.id}>
-                      <td>
-                        <strong>{row.id}</strong>
-                      </td>
-                      <td>{row.unweighted_n}</td>
-                      <td>{row.passes_30_guard ? 'OK' : 'Alerte'}</td>
-                      <td className={row.eur_yr >= 0 ? 'pos' : 'neg'}>{fmtEur(row.eur_yr)}</td>
-                      <td>{fmtPct(row.pct_ndv)}</td>
-                      <td>{fmtEur(row.eur_yr_direct)}</td>
-                      <td>{fmtEur(row.eur_yr_tva)}</td>
-                      <td>{fmtEur(row.eur_yr_tva_indexation)}</td>
-                      <td>{fmtEur(row.eur_yr_tvs_incr)}</td>
-                      <td>{fmtEur(row.eur_yr_equinoxe)}</td>
-                      <td>{fmtEur(row.eur_yr_age_legal)}</td>
-                      <td>{fmtEur(wageOf(row))}</td>
-                      <td>{fmtPct(pctLongRunOf(row))}</td>
-                      <td>{row.contains_modelled_tail ? 'Oui (I5/I6/W3)' : 'Non'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        ) : (
-          <p className="muted-note">
-            Aucune incidence micro-statutaire disponible pour ce scénario.
-          </p>
-        )}
-        </details>
-      </div>
     </div>
   )
 }

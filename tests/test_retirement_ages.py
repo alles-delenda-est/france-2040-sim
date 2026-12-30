@@ -226,10 +226,14 @@ def test_against_destinie(runs):
 
 
 def test_a_whole_run_gives_the_same_order_of_magnitude(runs):
-    """The quick comparison on one population agrees with a second simulation, which is noisier."""
-    first = runs[0][2026]
-    other = simulate(first, 2037, DynamicsSettings(legal_age=66.0), seed=1, keep_years=(2037,))[1]
-    p, q = runs[0][2037], other[2037]
-    quick = -R.legal_age_change(p, 66.0).summary(p)["pension_eur"]
-    slow = p.total(p.pension_a + p.pension_b) - q.total(q.pension_a + q.pension_b)
-    assert slow == pytest.approx(quick, rel=0.5)
+    """The quick comparison on one population agrees with second simulations, which are noisier: over 13
+    draws they give 18 billion, give or take 5, for 17.6. One draw alone failed on some processors,
+    whose last decimals differ: the two simulations then part ways at other places."""
+    quick, slow = [], []
+    for seed, run in enumerate(runs, start=1):
+        settings = DynamicsSettings(legal_age=66.0)
+        other = simulate(run[2026], 2037, settings, seed=seed, keep_years=(2037,))[1]
+        p, q = run[2037], other[2037]
+        quick.append(-R.legal_age_change(p, 66.0).summary(p)["pension_eur"])
+        slow.append(p.total(p.pension_a + p.pension_b) - q.total(q.pension_a + q.pension_b))
+    assert np.mean(slow) == pytest.approx(np.mean(quick), rel=0.5)

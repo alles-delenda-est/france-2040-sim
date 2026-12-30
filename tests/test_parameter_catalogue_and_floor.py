@@ -213,7 +213,7 @@ def test_lvt_ceiling_is_reported_not_silent():
 
 def test_tier1_label_is_honest_and_atlas_exports_stress_view():
     assert "précis" not in TIER_LABELS[1].lower()
-    payload = build_atlas_payload(include_policyengine_microsim=False)
+    payload = build_atlas_payload()
     assert "band_multipliers" not in payload  # replaced by one range per growth effect
     assert payload["floor_tier3_haircut"] == 0.5
     assert len(payload["parameters"]) == len(PARAMETER_CATALOGUE)

@@ -40,10 +40,9 @@ from france_2040.simulator import (
     reference_request_for,
     run_simulation,
 )
-from france_2040.tax_benefit.policyengine_bridge import is_policyengine_available
 
 
-def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[str, object]:
+def build_atlas_payload() -> dict[str, object]:
     panel = build_synthetic_panel()
     alloc = build_40k_allocation()
 
@@ -159,19 +158,16 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
     # appears in no official source (this is also what is checked against the sources)
     floor_refs = {v: ref_for(floor_request(PRESETS[0], v, "deficit")) for v in REFERENCE_VARIANTS}
 
-    use_pe = include_policyengine_microsim and is_policyengine_available()
     scenarios_out: dict[str, object] = {}
 
-    def run_set(
-        preset, transition_fin: str, with_microsim: bool, *, indexed: bool = True
-    ) -> dict[str, object]:
+    def run_set(preset, transition_fin: str, *, indexed: bool = True) -> dict[str, object]:
         """All bands, the very pessimistic case and that case under each reference, for one choice of
         how the funded-pension transition is financed. ``indexed``: the legal age follows life
         expectancy, the standard rule of every reform (macro/age_indexation.py)."""
         age_indexation = None if indexed else 0.0
         is_ref = preset.id == "statu_quo"
 
-        def run_bands(*, ai: bool, microsim: bool) -> dict[str, object]:
+        def run_bands(*, ai: bool) -> dict[str, object]:
             out: dict[str, object] = {}
             for band in BANDS:
                 req = SimulationRequest(
@@ -179,7 +175,6 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
                     financement=preset.financement,
                     band=band,
                     ai_enabled=ai,
-                    run_policyengine_microsim=(microsim and band == "central"),
                     pension_transition_financement=transition_fin,
                     age_indexation=age_indexation,
                 )
@@ -204,16 +199,16 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
         stress_ref = None if is_ref else ref_for(sreq)
         stress_res = run_simulation(sreq, panel=panel, reference_result=stress_ref)
         return {
-            "bands": run_bands(ai=False, microsim=with_microsim),
+            "bands": run_bands(ai=False),
             # Same package, with the productivity gains expected from AI: an option of the site
-            "bands_with_ai": run_bands(ai=True, microsim=False),
+            "bands_with_ai": run_bands(ai=True),
             "prudent_ai_zero_floor": _serialize_result(floor_res, floor_ref),
             "prudent_ai_zero_tier3_zero_stress": _serialize_result(stress_res, stress_ref),
             "prudent_floor_by_reference": floor_by_reference,
         }
 
     for preset in PRESETS:
-        main = run_set(preset, "deficit", use_pe)
+        main = run_set(preset, "deficit")
         entry: dict[str, object] = {
             "id": preset.id,
             "label": preset.label,
@@ -227,10 +222,9 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "corporate_effect_sensitivity": corporate_effect_sensitivity(preset),
         }
         if preset.levers:
-            # The switch of the site: the same package with a legal age that stops moving. No second
-            # household table: it stands for 2040, when the link has added a few months
+            # The switch of the site: the same package with a legal age that stops moving
             entry["legal_age"] = _legal_ages(preset)
-            entry["without_age_indexation"] = run_set(preset, "deficit", False, indexed=False)
+            entry["without_age_indexation"] = run_set(preset, "deficit", indexed=False)
         # A funded-pension transition can be financed by borrowing (default), a rise in the
         # standard VAT rate, the removal of the reduced VAT rates (capped: the rest is borrowed)
         # or a CSG rise. They differ in yield, leakage, CPI indexation clawback, long-run supply
@@ -240,9 +234,9 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
                 "default": "deficit",
                 "options": {
                     "deficit": None,  # the top-level results
-                    "tva": run_set(preset, "tva", with_microsim=False),
-                    "tva_assiette": run_set(preset, "tva_assiette", with_microsim=False),
-                    "csg": run_set(preset, "csg", with_microsim=False),
+                    "tva": run_set(preset, "tva"),
+                    "tva_assiette": run_set(preset, "tva_assiette"),
+                    "csg": run_set(preset, "csg"),
                 },
             }
         scenarios_out[preset.id] = entry
@@ -275,7 +269,6 @@ def build_atlas_payload(*, include_policyengine_microsim: bool = True) -> dict[s
             "kish_deff": round(float(alloc["kish_deff"]), 3),
             "n_eff": round(float(alloc["n_eff"]), 0),
             "validation": panel.validation_report,
-            "policyengine_fr_active": use_pe,
         },
         "tier_labels": {str(k): v for k, v in TIER_LABELS.items()},
         "parameters": export_parameter_catalogue(),
@@ -388,7 +381,7 @@ def _serialize_result(res, ref=None) -> dict[str, object]:
         "rent_absorption_2030_tight_pct": res.rent_absorption_2030_tight_pct,
         "tier_breakdown_2040_md": res.tier_breakdown_2040_md,
         "gdp_channels_2040_pct": res.gdp_channels_2040_pct,
-        "microsim": asdict(res.microsim) if res.microsim is not None else None,
+        "vat_points": res.vat_points,
         "final_panel_summary": res.final_panel_summary,
         "transition_tax": res.transition_tax,
     }
@@ -402,31 +395,11 @@ def main() -> None:
         default=Path("web/public/data/atlas-export.json"),
         help="Output JSON path.",
     )
-    parser.add_argument(
-        "--skip-microsim",
-        action="store_true",
-        help=(
-            "Deliberately export WITHOUT the policyengine-fr household pass (macro only). "
-            "The Atlas then shows policyengine-fr as 'inactif' and no decile table."
-        ),
-    )
     args = parser.parse_args()
-    if not args.skip_microsim and not is_policyengine_available():
-        # A silent macro-only export would drop the published household table while every
-        # check still passed. Refuse unless the user asks for it explicitly.
-        parser.exit(
-            2,
-            "error: policyengine-fr is not installed, so the household (decile) table would be "
-            "missing from the Atlas.\n"
-            '  Install it:  pip install -e ".[microsim]"\n'
-            "  Or export macro-only on purpose:  --skip-microsim\n",
-        )
-    payload = build_atlas_payload(include_policyengine_microsim=not args.skip_microsim)
+    payload = build_atlas_payload()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
-    active = payload["panel_meta"]["policyengine_fr_active"]
     print(f"Wrote {args.out} ({args.out.stat().st_size:,} bytes)")
-    print(f"policyengine-fr: {'actif' if active else 'INACTIF (no household table)'}")
 
 
 if __name__ == "__main__":

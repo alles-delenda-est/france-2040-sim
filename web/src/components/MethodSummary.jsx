@@ -44,9 +44,9 @@ export default function MethodSummary({ parameters, flagship }) {
               les effets sur la croissance et les intérêts.
             </li>
             <li>
-              <strong>Ménages :</strong> un panel de ménages fictifs, calé sur les statistiques publiques, montre qui
-              paie. Dans « Les ménages jusqu&apos;en 2056 », ils vieillissent d&apos;année en année et leurs impôts reviennent
-              dans les comptes publics. Les autres parties gardent l&apos;ancien calcul, sans ce retour.
+              <strong>Ménages :</strong> des ménages fictifs, calés sur les statistiques publiques, vieillissent
+              d&apos;année en année. Leurs impôts reviennent dans les comptes publics. Les parties sur la dette et le déficit
+              gardent l&apos;ancien calcul, sans ce retour.
             </li>
             <li>
               <strong>Test sévère :</strong> chaque résultat est aussi donné dans un « scénario très pessimiste » :
@@ -74,13 +74,7 @@ export default function MethodSummary({ parameters, flagship }) {
               croissance.
             </li>
             <li>
-              L&apos;ancien tableau par décile surestime les pertes dues à l&apos;âge légal : il compte les pensions non
-              versées, mais pas les salaires gagnés en travaillant plus longtemps. Avec Équinoxe 2025, le neuvième
-              dixième (D9) perd un peu plus que le dernier (D10) en proportion du revenu, mais bien moins en euros. L&apos;ordre
-              en proportion dépend de la source retenue. La
-              revalorisation des pensions et prestations après une hausse de TVA y est comptée en année pleine, alors
-              qu&apos;elle arrive avec un an de retard. Les aides au logement et l&apos;allocation aux adultes
-              handicapés, absentes du panel, n&apos;y figurent pas.
+              La baisse des services publics n&apos;est pas dans les revenus des ménages : le montant est donné à côté.
             </li>
             <li>
               Les gains de l&apos;IA ne sont comptés que si vous le demandez. Leur ampleur est une hypothèse, comme{' '}
