@@ -36,7 +36,9 @@ def test_published_figures_are_those_of_the_census_and_of_drees():
     assert (now["alone"], now["people"]) == pytest.approx((12_224_908, 66_681_802), rel=1e-6)
     # Tax units above 100,000 euros: 749,163 in 2015, 1,281,045 in 2023, with 14.2 and 19.7 % of income
     for year, n, share in ((2015, 749_163, 14.22), (2023, 1_281_045, 19.73)):
-        assert B._published_shares(year, 100.0 * n)["top_1"] == pytest.approx(share, abs=0.01)
+        assert B._published_shares(B.DATA["tax_units"][str(year)], 100.0 * n)[
+            "top_1"
+        ] == pytest.approx(share, abs=0.01)
 
 
 def test_the_model_is_left_as_it_was_after_a_run(draw):

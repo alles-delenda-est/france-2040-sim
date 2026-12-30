@@ -150,13 +150,14 @@ def _children_2015() -> np.ndarray:
     return 1000.0 * ((1 - w) * np.asarray(then["2012"]) + w * np.asarray(then["2017"]))
 
 
-def _families_with_minor_2015() -> tuple[dict[str, float], dict[str, tuple[float, ...]]]:
+def _families_with_minor(
+    then: dict[str, list[int]],
+) -> tuple[dict[str, float], dict[str, tuple[float, ...]]]:
     """Families with a child under 18 (thousands) and their split by number of children at home: the
-    families of each size in the census of 2015, times the share of them that have a child under 18
+    families of each size in the census of the time, times the share of them that have a child under 18
     in the model of 2026. A calculation: no table for 2015 was found."""
     since = T.children_at_home_2026()[:3].sum() / (T.MINORS_2022 * 1000.0)
     now = T.INSEE["families_2023_by_children_under_25"]
-    then = DATA["families_2015_by_children_under_25"]
     totals, sizes = {}, {}
     for kind, key in (("couple", "couple_with_children"), ("single_parent", "single_parent")):
         with_minor = T.FAMILIES_WITH_MINOR[kind] * since * np.array(T.SIZE_WITH_MINOR[kind])
@@ -194,27 +195,28 @@ def _jobs_known_in_2015(unemployment: tuple[float, float] = UNEMPLOYMENT) -> dic
     }
 
 
-def _place_2015() -> dict[str, np.ndarray]:
-    """People by place in the household in the census of 2015, as ``T.people_by_place_2026``."""
-    out = {k: np.asarray(v, float) for k, v in T.INSEE["people_2015_by_place"].items()}
-    children = _children_2015()
+def _place(people: dict[str, list[int]], children: np.ndarray) -> dict[str, np.ndarray]:
+    """People by place in the household in a census, as ``T.people_by_place_2026``."""
+    out = {k: np.asarray(v, float) for k, v in people.items()}
     out["child"][0] = children[3] - out["child"][1]
     out["child"][2:5] *= children[4] / out["child"][2:5].sum()
     out["child"][5:] *= children[5] / out["child"][5:].sum()
     return out
 
 
-def _extended_deaths(name: str) -> dict[str, list[float]]:
-    """Death rates for 2015 to 2022 from those of 2005 to 2014: log-linear trend by ten-year group
-    of age, applied to the average age profile of the last three years."""
-    years = np.arange(2005, START)
-    rates = np.array([DATA[f"deaths_per_100000_{name}"][str(y)] for y in years])
+def _extended_deaths(
+    published: dict[str, list[float]], start: int, end: int
+) -> dict[str, list[float]]:
+    """Death rates for ``start`` to ``end`` - 1 from those of the ten years before: log-linear trend by
+    ten-year group of age, applied to the average age profile of the last three years."""
+    years = np.arange(start - 10, start)
+    rates = np.array([published[str(y)] for y in years])
     group = np.minimum(np.arange(rates.shape[1]) // 10, 9)
     out = {}
     slope = np.array(
         [np.polyfit(years, np.log(rates[:, group == g].mean(axis=1)), 1)[0] for g in range(10)]
     )
-    for y in range(START, END):
+    for y in range(start, end):
         ahead = y - years[-3:].mean()
         out[str(y)] = (rates[-3:].mean(axis=0) * np.exp(slope[group] * ahead)).tolist()
     return out
@@ -235,8 +237,8 @@ def _flows(variant: str) -> dict:
     # 2013 is left out: Mayotte enters the population of France that year
     arrivals = np.mean([_both("net_arrivals", y) for y in (2010, 2011, 2012, 2014)], axis=0)
     return {
-        "deaths_women": _extended_deaths("women"),
-        "deaths_men": _extended_deaths("men"),
+        "deaths_women": _extended_deaths(DATA["deaths_per_100000_women"], START, END),
+        "deaths_men": _extended_deaths(DATA["deaths_per_100000_men"], START, END),
         "births": {y: DATA["births_per_10000_women_15_50"]["2014"] for y in years},
         "arrivals": {y: arrivals.tolist() for y in years},
     }
@@ -249,20 +251,25 @@ def _amounts() -> tuple[float, float]:
     return tuple(then[k] / now[k] for k in ("wages_meur", "pensions_meur"))
 
 
-class _Adapter2015(PublishedTablesAdapter):
-    def load_tables(self):
-        tables, ratio = super().load_tables(), _amounts()[0]
-        same = (
-            "menages_total",
-            "salaires_part_top_0_1",
-            "revenus_capital_part_top_0_1",
-            "foyers_ifi",
-        )
-        goal = {
-            k: v if k in same or "part_" in k else v * ratio
-            for k, v in tables.macro_targets_2026.items()
-        }
-        return replace(tables, macro_targets_2026=goal)
+def _adapter(ratio: float) -> type[PublishedTablesAdapter]:
+    """The totals of 2026, all amounts multiplied by ``ratio``."""
+
+    class Adapter(PublishedTablesAdapter):
+        def load_tables(self):
+            tables = super().load_tables()
+            same = (
+                "menages_total",
+                "salaires_part_top_0_1",
+                "revenus_capital_part_top_0_1",
+                "foyers_ifi",
+            )
+            goal = {
+                k: v if k in same or "part_" in k else v * ratio
+                for k, v in tables.macro_targets_2026.items()
+            }
+            return replace(tables, macro_targets_2026=goal)
+
+    return Adapter
 
 
 @contextmanager
@@ -297,7 +304,7 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
     retired, _, _ = retired_share_2015()
     job = np.array(EUROSTAT_2015) + EUROSTAT_REVISION * np.array([1, 1, 1, 0, 0])
     rate = DATA["employment_rate_pct"]["2015"]
-    families, sizes = _families_with_minor_2015()
+    families, sizes = _families_with_minor(DATA["families_2015_by_children_under_25"])
     insee = T.INSEE | {
         "population_women": {str(START): DATA["population_women"][str(START)]},
         "population_men": {str(START): DATA["population_men"][str(START)]},
@@ -312,7 +319,7 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
         "employment_pct": (rate["15_24"], rate["25_49"], *job[:4], 1.5),
         "unemployed_pct": UNEMPLOYED_2015,
         "employment_gap_men_women": (rate["men_15_64"] - rate["women_15_64"],),
-        "owners_pct": _owners_by_age(census["all"]),
+        "owners_pct": _owners_by_age(OWNERS_2013, DATA["owners_pct"]["2015"], census["all"]),
         "wealth_net_eur": T.value("wealth_net_eur") * pay,
     }
     tables = T.TABLES | {
@@ -324,7 +331,7 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
         "TABLES": tables,
         "households_2026": lambda: census,
         "children_at_home_2026": _children_2015,
-        "people_by_place_2026": _place_2015,
+        "people_by_place_2026": lambda: _place(T.INSEE["people_2015_by_place"], _children_2015()),
         # Published for 2018, with its change a year
         "COUPLES_FROM_85": 0.321 - 3 * 0.0023,
         "FAMILIES_WITH_MINOR": families,
@@ -340,7 +347,7 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
     in_households = {
         "START_YEAR": START,
         "N_HOUSEHOLDS": n_households,
-        "PublishedTablesAdapter": _Adapter2015,
+        "PublishedTablesAdapter": _adapter(pay),
         "SURVIVOR_PENSION_EUR": H.SURVIVOR_PENSION_EUR * pensions,
         # In proportion to jobseekers at 25-49
         "UNEMPLOYMENT_BENEFITS_MD": H.UNEMPLOYMENT_BENEFITS_MD
@@ -361,14 +368,14 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
         yield flows["arrivals"]
 
 
-def _owners_by_age(households: np.ndarray) -> np.ndarray:
-    """``OWNERS_2013`` times one number, so that owners are as many as published for 2015."""
+def _owners_by_age(survey: Sequence[float], goal_pct: float, households: np.ndarray) -> np.ndarray:
+    """Owners by age in a ``survey``, times one number, so that they are as many as published."""
     # Census groups (under 20, 20-24, 25-39, 40-54, 55-64, 65-79, 80 and over) by mean of the survey's
-    o = np.array(OWNERS_2013)
+    o = np.array(survey)
     mean = np.array([o[0], o[0], (o[1] + 2 * o[2]) / 3, (2 * o[3] + o[4]) / 3])
     mean = np.append(mean, [(o[4] + o[5]) / 2, (o[5] + 2 * o[6]) / 3, o[7]])
     now = float(np.average(mean, weights=households))
-    return o * DATA["owners_pct"]["2015"] / now
+    return o * goal_pct / now
 
 
 # --- measures ---------------------------------------------------------------------------------------
@@ -480,17 +487,17 @@ def _taxed_shares(pop: H.Population) -> dict[str, float]:
     return {f"top_{p}": 100.0 * np.interp(p / 100.0 * n, units, money) / money[-1] for p in (10, 1)}
 
 
-def _published_shares(year: int, households: float) -> dict[str, float]:
+def _published_shares(units: dict, households: float) -> dict[str, float]:
     """The same from the tax tables: the amount above a bracket is a power of the number of units
     between two edges (Pareto), and beyond the last edge of 2010 with the last two."""
-    table = np.array(DATA["tax_units"][str(year)]["units_and_income_meur_above"])
+    table = np.array(units["units_and_income_meur_above"])
     n, money = np.log(table[:, 1]), np.log(table[:, 2])
     out = {}
     for p in (10, 1):
         x = np.log(p / 100.0 * households)
         k = int(np.clip(np.searchsorted(n, x), 1, n.size - 1))
         y = money[k - 1] + (money[k] - money[k - 1]) * (x - n[k - 1]) / (n[k] - n[k - 1])
-        out[f"top_{p}"] = 100.0 * float(np.exp(y)) / DATA["tax_units"][str(year)]["total"][1]
+        out[f"top_{p}"] = 100.0 * float(np.exp(y)) / units["total"][1]
     return out
 
 
@@ -562,7 +569,7 @@ def published(year: int) -> dict[str, float | None]:
     else:
         young = retired_share_2015()[2]
         out["pensioners"] = (total[str(year - 1)] - young) * 1000.0
-    return out | _published_shares(year, out["households"])
+    return out | _published_shares(DATA["tax_units"][str(year)], out["households"])
 
 
 @dataclass(frozen=True)
@@ -830,14 +837,18 @@ def tables(data: dict) -> dict[str, str]:
     return out | {"start": start_table(data)}
 
 
-def fill(text: str, data: dict) -> str:
+def put_tables(text: str, tables: dict[str, str]) -> str:
     """Put the tables between their marks, ``<!-- table: NAME -->`` and ``<!-- end -->``."""
-    for name, table in tables(data).items():
+    for name, table in tables.items():
         mark = f"<!-- table: {name} -->"
         before, rest = text.split(mark)
         after = rest.split("<!-- end -->", 1)[1]
         text = f"{before}{mark}\n{table}\n<!-- end -->{after}"
     return text
+
+
+def fill(text: str, data: dict) -> str:
+    return put_tables(text, tables(data))
 
 
 def main() -> None:
