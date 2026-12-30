@@ -30,7 +30,7 @@ export default function AfterRent({ result, today, year, lastSoundYear }) {
       ref: after.median_tenants_ref,
       now: after.median_tenants, // no comparison with 2026: tenants are not the same people
     },
-    ...(after.median_buyers
+    ...(after.median_buyers != null
       ? [
           {
             label: 'Ceux qui ont acheté depuis 2027, après leur mensualité',

@@ -181,7 +181,7 @@ Effet sur le PIB en 2040, en %, bande centrale :
 ### 3.6 La taxe sur le sol
 
 Deux usages distincts :
-- **Remplacement à rendement égal** de la taxe foncière, des droits de mutation, de la taxe sur les résidences secondaires, de l'IFI, et de l'impôt et des prélèvements sociaux sur les loyers et les plus-values immobilières. L'effet sur le budget est supposé nul.
+- **Remplacement à rendement égal** de la taxe foncière, des droits de mutation, de la taxe sur les résidences secondaires, de l'IFI, et de l'impôt et des prélèvements sociaux sur les loyers et les plus-values immobilières. L'effet sur le budget est supposé nul. L'argent des impôts supprimés reste aux propriétaires, et 80 % de sa valeur revient dans les prix : surtout celui du sol, et un peu celui des bâtiments pour la taxe foncière ([LAND_PRICES](LAND_PRICES.md)).
 - **Taxe supplémentaire** qui finance les baisses de cotisations. Elle fait baisser la valeur du sol, donc sa propre base : le modèle résout ce cercle exactement. Elle ne peut pas dépasser 92 % de la rente foncière.
 
 ### 3.7 Les allègements de cotisations autour du SMIC
@@ -299,6 +299,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-29 | **Propriétaires et locataires selon le revenu** | Dans la population simulée, 33 % des ménages du quart le plus modeste sont propriétaires, et 82 % du quart le plus aisé, comme dans l'enquête de l'Insee (36 et 82 %). | Depuis le 27 décembre, le lien entre revenu et patrimoine était trop fort : il y avait un million de locataires modestes de trop, et 3 Md€ d'aides au logement de trop. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2026-12-29 | **Ancien tableau des ménages retiré** | Un seul calcul montre ce que les réformes changent pour les ménages : la population simulée jusqu'en 2056. L'ancien tableau, sur 40 000 ménages figés en 2025, n'est plus publié. | Les deux tableaux donnaient des chiffres différents pour la même réforme. L'ancien ne comptait ni les emplois créés, ni les aides au logement, ni les salaires gagnés en travaillant plus longtemps. | ce document |
 | 2026-12-29 | **Prêts immobiliers et prix d'achat** | Le niveau de vie est aussi montré une fois la mensualité du prêt payée. Quand on construit plus, les prix baissent comme les loyers (1,5 % pour 1 % de logements en plus) : ceux qui achètent ensuite remboursent moins, et les logements déjà possédés valent moins. | Seul le gain des locataires était compté. Les remboursements prennent 17,6 % du revenu de ceux qui ont un prêt (Insee, 2024). L'acheteur déduit aussi du prix 80 % de la taxe sur le sol qu'il paiera (60 à 100 %), sinon il paierait la taxe sans payer le sol moins cher. En option, désactivée : les taux des prêts suivent ceux de l'État. | [HOME_LOANS](HOME_LOANS.md) |
+| 2026-12-30 | **Impôts remplacés par la taxe sur le sol** | L'argent des impôts supprimés reste aux propriétaires, et 80 % de sa valeur revient dans les prix : dans celui du sol, sauf une partie de la taxe foncière, qui relève celui des bâtiments. Les comptes publics retiennent aussi 80 %, au lieu de 100 %. | On ne comptait que la baisse des prix due à la nouvelle taxe. Avec les deux effets, les logements perdent environ 5 % au lieu de 7 à 9 %. La dette ne change pas : le taux de la taxe est fixé pour rapporter la même somme. | [LAND_PRICES](LAND_PRICES.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -404,6 +405,7 @@ En anglais, avec sources et exemples chiffrés :
 | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) | Les ménages simulés, de 2026 à 2056 |
 | [BACKTEST](BACKTEST.md) | Les mêmes règles lancées en 2015, comparées à 2023 |
 | [RENTS](RENTS.md) | Loyers payés et reçus, effet de la construction, niveau de vie après loyer |
+| [LAND_PRICES](LAND_PRICES.md) | Impôts remplacés par la taxe sur le sol : argent rendu aux propriétaires, prix des terrains et des bâtiments |
 | [HOME_LOANS](HOME_LOANS.md) | Prêts immobiliers, prix d'achat, niveau de vie après la mensualité |
 | [GOALS](GOALS.md) | Objectifs pour 2040 : ce que les leviers actuels permettent, et à quel prix |
 | [GROWTH_REFORMS_REVIEW](GROWTH_REFORMS_REVIEW.md) | Concurrence dans les services, emploi des jeunes, école : ce que disent les études, et les valeurs retenues |

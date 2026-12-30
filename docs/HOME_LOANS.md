@@ -1,6 +1,6 @@
 # Home loans and purchase prices
 
-**Status (29 December 2026).** Who repays, how much, and what more homes, land taxes and interest rates change for those who buy later. Code:
+**Status (30 December 2026).** Who repays, how much, and what more homes, land taxes and interest rates change for those who buy later. Code:
 `src/france_2040/population/loans.py`, `dynamic/home_prices.py`, `dynamic/law.py`. Tests: `tests/test_home_loans.py`. Asked for by Patrick.
 
 ## Why
@@ -53,29 +53,16 @@ In the very pessimistic case, prices do not fall.
 
 ## What a land tax changes
 
-Asked for by Patrick on 29 December. A tax on land lasts for ever, so a buyer takes it off the price. Before this, later buyers paid the tax here without the
-cheaper home, and the reform looked too costly for the young.
+A tax on land lasts for ever, so a buyer takes 80 % of it off the price (60 to 100 %). And the money of the taxes it replaces comes back to prices. Both are in
+[LAND_PRICES](LAND_PRICES.md). Before this, later buyers paid the tax here without the cheaper home, and the reform looked too costly for the young.
 
-| | Central | Range | Source |
-|---|---|---|---|
-| Part of a lasting tax that shows in the price | 80 % | 60 to 100 % | Budget simulator, decision D12: Palmon and Smith (1998) find 62 %, a Danish study all of it |
-| Real discount rate | 3.5 % | 3 to 4 % | The same |
-| Part of land in the value of homes | 45 % | 43 to 60 % | Insee, wealth of households at the end of 2025 |
-
-Two taxes count, in full from 2027 because buyers know of them:
-
-- **The swap at equal yield.** Owners stop paying property tax and transfer duties, and pay the land tax instead. For someone whose only property is their home, the household file gives how much more or less a year.
-- **The extra land tax** that finances cuts in contributions, on land alone.
-
-| Fall in the price of homes because of land taxes | |
+| Price of homes because of land taxes, in full from 2027 | |
 |---|---|
-| Supply shock and State reform | −6.9 % |
-| Full package | −9.2 % |
+| Supply shock and State reform | −5.2 % |
+| Full package | −4.8 % |
 
-- **This is not a gain for society.** The buyer pays less now and the tax later; today's owners bear the fall. Because a loan is repaid in about 20 years and the
-  tax goes on, results after housing flatter the first years.
-- The accounts use another share: all of the tax shows in the price of land (100 %), which lowers the base of the tax. That is the cautious choice for receipts, as 80 % is here for buyers. One value for both would be better.
-- Rents do not move with the land tax here.
+**This is not a gain for society.** The buyer pays less now and the tax later; today's owners bear the fall. Because a loan is repaid in about 20 years and the
+tax goes on, results after housing flatter the first years.
 
 ## Option: loans that follow the rate of the State
 
@@ -96,14 +83,14 @@ Four draws, central band, against no reform, after rent or loan payment. In brac
 
 | | Price of homes | Median | Those who bought since 2027 | Under 40 better off by more than 1 % |
 |---|---|---|---|---|
-| Supply shock and State reform, 2040 | −9.5 % | −0.1 % (+0.3) | +1.8 % (+3.0) | 58 % (60) |
-| the same, 2045 | −10.6 % | +0.5 % (+1.1) | +1.6 % (+4.3) | 64 % (67) |
-| Full package, 2040 | −12.5 % | −4.9 % (−4.4) | −2.3 % (−0.5) | 11 % (18) |
-| the same, 2045 | −14.0 % | −3.8 % (−2.8) | −2.4 % (+1.7) | 15 % (27) |
+| Supply shock and State reform, 2040 | −7.8 % | −0.2 % (+0.1) | +1.4 % (+2.5) | 57 % (59) |
+| the same, 2045 | −8.9 % | +0.3 % (+0.9) | +1.1 % (+3.8) | 62 % (66) |
+| Full package, 2040 | −8.3 % | −5.2 % (−4.7) | −3.4 % (−1.7) | 8 % (15) |
+| the same, 2045 | −9.8 % | −4.2 % (−3.2) | −3.7 % (+0.3) | 10 % (24) |
 
 - With building alone counted, 50 and 7 % of people under 40 were better off in 2040; with rents alone, 42 and 7 %. Part of the rise from rents to loans is
   arithmetic: the same gain is a larger share of what is left once the loan is paid.
-- **The other side:** homes owned by households lose 632 Md€ of value in 2040 with the first package, 838 with the second. Later buyers save 7 and 9 Md€ a year.
+- **The other side:** homes owned by households lose 519 Md€ of value in 2040 with the first package, 553 with the second. Later buyers save about 6 Md€ a year with each.
 
 ## Not counted
 

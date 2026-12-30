@@ -55,6 +55,7 @@ def payment_factors(run: SimulationResult, reference: SimulationResult) -> dict[
     start = reference.apu_rows[0].i_new
     stop = run.restructuring.year if run.restructuring else None
     out: dict[int, float] = {}
+    rate = LOAN_RATE
     for row in run.apu_rows:
         if stop is None or row.year < stop:
             rate = max(LOAN_RATE + row.i_new - start, 0.0)

@@ -473,5 +473,12 @@
     "choix": "Le niveau de vie est aussi montré une fois la mensualité du prêt payée. Quand on construit plus, les prix baissent comme les loyers (1,5 % pour 1 % de logements en plus) : ceux qui achètent ensuite remboursent moins, et les logements déjà possédés valent moins.",
     "raison": "Seul le gain des locataires était compté. Les remboursements prennent 17,6 % du revenu de ceux qui ont un prêt (Insee, 2024). L'acheteur déduit aussi du prix 80 % de la taxe sur le sol qu'il paiera (60 à 100 %), sinon il paierait la taxe sans payer le sol moins cher. En option, désactivée : les taux des prêts suivent ceux de l'État.",
     "doc": "HOME_LOANS.md"
+  },
+  {
+    "date": "2026-12-30",
+    "sujet": "Impôts remplacés par la taxe sur le sol",
+    "choix": "L'argent des impôts supprimés reste aux propriétaires, et 80 % de sa valeur revient dans les prix : dans celui du sol, sauf une partie de la taxe foncière, qui relève celui des bâtiments. Les comptes publics retiennent aussi 80 %, au lieu de 100 %.",
+    "raison": "On ne comptait que la baisse des prix due à la nouvelle taxe. Avec les deux effets, les logements perdent environ 5 % au lieu de 7 à 9 %. La dette ne change pas : le taux de la taxe est fixé pour rapporter la même somme.",
+    "doc": "LAND_PRICES.md"
   }
 ]

@@ -58,6 +58,8 @@ class Loans:
     def of(cls, pop: Population) -> Loans:
         """From a population whose loans are known."""
         repays = pop.repayment > 0.0
+        if not repays.any():  # only in small test populations
+            return cls(0.0, 1.0)
         mean = pop.total(pop.income * repays) / pop.total(repays * 1.0)
         return cls(pop.total(pop.repayment) / pop.total(_shape(pop, mean)), mean)
 
@@ -93,7 +95,8 @@ def start_loans(pop: Population) -> None:
     pop.bought = np.where(repays, pop.year - since.astype(int), NONE)
     pop.loan_until = np.where(repays, pop.bought + years - 1, NONE)
     shape = _shape(pop, 1.0)
-    pop.repayment = shape * SHARE_OF_INCOME * pop.total(pop.income * repays) / pop.total(shape)
+    paid = SHARE_OF_INCOME * pop.total(pop.income * repays)
+    pop.repayment = shape * paid / max(pop.total(shape), 1e-9)
 
 
 def clear(pop: Population, who: np.ndarray) -> None:
