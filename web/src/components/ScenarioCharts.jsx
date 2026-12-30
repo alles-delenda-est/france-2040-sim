@@ -1,5 +1,5 @@
 import React from 'react'
-import { BAND_LABELS, crisisText, fmt, fmtDebt } from '../format.js'
+import { BAND_LABELS, crisisText, fmt, fmtDebt, signed } from '../format.js'
 
 function SvgTrajectoryChart({ title, unit, seriesList: all, refLineY = null }) {
   // No figure after a forced debt restructuring: the line stops there, with a dot
@@ -334,19 +334,19 @@ export default function ScenarioCharts({ scenario, statuQuo, band, ai }) {
 
           <div className="subbox">
             <h4>Taxe sur le sol : prix des terrains et loyers</h4>
-            {headline.swap_prices?.land !== 0 && headline.swap_prices && (
+            {headline.swap_prices && headline.swap_prices.land !== 0 && (
               <p className="muted-note">
                 Remplacement à rendement égal : l&apos;argent des impôts supprimés revient en grande partie dans les prix. Sol
-                des ménages <strong>{fmt(100 * headline.swap_prices.land)} %</strong>, bâtiments{' '}
-                <strong>+{fmt(100 * headline.swap_prices.buildings)} %</strong>, logements au total{' '}
-                <strong>+{fmt(100 * headline.swap_prices.homes)} %</strong>.
+                des ménages <strong>{signed(100 * headline.swap_prices.land)} %</strong>, bâtiments{' '}
+                <strong>{signed(100 * headline.swap_prices.buildings)} %</strong>, logements au total{' '}
+                <strong>{signed(100 * headline.swap_prices.homes)} %</strong>.
               </p>
             )}
             <p className="muted-note">
               Taxe en plus, qui finance des baisses de cotisations :{' '}
               <strong>{fmt(headline.lvt_incremental.net_yield_md)} Md€</strong> par an, soit{' '}
-              <strong>{fmt(100 * headline.lvt_incremental.tau_inc, 2)} %</strong> de la valeur du sol, dont le prix change de{' '}
-              <strong>{fmt(100 * headline.lvt_incremental.delta_v_ratio)} %</strong>.
+              <strong>{fmt(100 * headline.lvt_incremental.tau_inc, 2)} %</strong> de la valeur du sol, dont le prix change encore de{' '}
+              <strong>{signed(100 * headline.lvt_incremental.delta_v_ratio)} %</strong>{headline.swap_prices?.land ? ' après cet effet' : ''}.
             </p>
             {headline.lvt_incremental.ceiling_hit && (
               <p className="lvt-shortfall-warning" role="alert">

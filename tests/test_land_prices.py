@@ -53,3 +53,6 @@ def test_what_households_pay_less_is_that_of_policyengine_fr():
     names = {1: "S1", 2: "S2", 3: "S2_IFI", 4: "S3", 5: "S3_IFI"}
     for code, name in names.items():
         assert L.HOUSEHOLDS_PAY_LESS_MD[code] == pytest.approx(found[name], abs=0.002), name
+    paid = data["baseline"]["aggregates_meur"]
+    present = (paid["taxe_fonciere_meur"] + paid["thrs_meur"]) / 1e3
+    assert L.PRESENT_PROPERTY_TAXES_MD == pytest.approx(present, abs=0.05)
