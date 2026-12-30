@@ -58,7 +58,8 @@ Both: legal age 67, public administration -15 %, health -4 %, education and othe
 tax at equal yield, building, energy and immigration levers at full strength, and competition in services. VAT: +3 points (debt near 100 %) or -3 (near 108 %).
 
 Since 29 December every package also has a legal age that follows life expectancy ([AGE_INDEXATION](AGE_INDEXATION.md)): the table counts it, a quarter of a year by 2040,
-which changes almost nothing. The mixes were found before; the search was not run again, nor after the change in how couples form.
+which changes almost nothing. The mixes were found before. The search was run again on 30 December, after the change in how
+couples form: it finds nearly the same mixes, and no higher median (one draw).
 
 **These are the ends of the levers, not advice.** Why to distrust them:
 
