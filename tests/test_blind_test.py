@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import re
 
@@ -21,6 +22,11 @@ from france_2040.population import work_path as W
 @pytest.fixture(scope="module")
 def saved():
     return json.loads((B.DOCS / "blind-test.json").read_text("utf-8"))
+
+
+@pytest.fixture(scope="module")
+def after():
+    return json.loads((B.DOCS / "blind-test-after.json").read_text("utf-8"))
 
 
 @pytest.fixture(scope="module")
@@ -96,11 +102,16 @@ def test_retired_shares_of_2006_agree_with_those_published_for_2010():
     assert 0.95 < kept < 1.0 and 300 < young < 800 and np.all(np.diff(share) >= 0.0)
 
 
-def test_the_saved_results_are_those_of_the_present_rules(saved):
-    """One small draw against the ten saved. If a rule changes, this test is no longer the first run:
-    say so in docs/BLIND_TEST.md before saving new results."""
+def test_the_first_run_is_never_written_again():
+    digest = hashlib.sha256((B.DOCS / "blind-test.json").read_bytes()).hexdigest()
+    assert digest == "17f06fecd3c1bfcd67d53b92d2195a20ef1280d48bf1464d4891cae2c2bf0d63"
+
+
+def test_the_saved_results_are_those_of_the_present_rules(after):
+    """One small draw against the ten saved. If a rule changes, run the test again:
+    python -m france_2040.population.blind_test"""
     results = X.simulate_draws(1, n_candidates=600_000, n_common=80_000)
-    rows = {r["item"]: r["what_happened"] for r in saved["items"]}
+    rows = {r["item"]: r["what_happened"] for r in after["items"]}
     with B._swapped((B, {"START": 2006, "published": X.published})):
         for item, allowed in {"people": 0.01, "households": 0.02, "pensioners": 0.05}.items():
             got = B.forecast(item, results["start"][item], results["what_happened"][item])[0]
@@ -110,8 +121,8 @@ def test_the_saved_results_are_those_of_the_present_rules(saved):
             assert got == pytest.approx(rows[item]["model"], abs=points), item
 
 
-def test_the_tables_of_the_document_are_those_of_the_results(saved, text):
+def test_the_tables_of_the_document_are_those_of_the_results(saved, after, text):
     assert X.verdict(saved["items"])["passed"] == saved["verdict"]["passed"]
-    assert B.put_tables(text, X.tables(saved)) == text, (
+    assert B.put_tables(text, X.tables(saved, after)) == text, (
         "run python -m france_2040.population.blind_test --tables-only"
     )

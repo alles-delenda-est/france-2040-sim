@@ -1,6 +1,6 @@
 """Blind test: start in 2006, run the yearly rules to 2015 and compare with what happened.
 
-    python -m france_2040.population.blind_test [--draws 10]
+    python -m france_2040.population.blind_test [--draws 10]        # with the present rules
     python -m france_2040.population.blind_test --tables-only   # rewrite the tables of docs/BLIND_TEST.md
 
 Same method as ``backtest``, on years that did not serve to set or correct the rules. What is compared and
@@ -9,6 +9,9 @@ what counts as a pass were written before the first run (docs/BLIND_TEST.md, com
 - ``known_in_2006``: law, deaths, births, arrivals, labour force and unemployment as seen in 2006;
 - ``what_happened``: deaths, births, arrivals, unemployment and the law of 2010 as they turned out. The
   labour force still follows the projection of 2006: giving the observed rates would test nothing.
+
+``docs/blind-test.json`` is the first run, with the rules of commit 84fc902: IT IS NEVER WRITTEN AGAIN. Rules were
+corrected after it, so later runs, in ``docs/blind-test-after.json``, are no longer blind.
 """
 
 from __future__ import annotations
@@ -505,8 +508,21 @@ def verdict_table(data: dict) -> str:
     return B._table(("", "Asked before the run", "Got", "Met?"), rows)
 
 
-def tables(data: dict) -> dict[str, str]:
-    out = {"verdict": verdict_table(data)}
+def after_table(first: dict, now: dict) -> str:
+    """Errors of the first run and with the present rules, run ``what_happened``."""
+    v = "what_happened"
+    head = ("", "Published 2015", "Error: first run", "Error: present rules", "Error: no change")
+    rows = []
+    for r, q in zip(first["items"], now["items"], strict=True):
+        u = r["unit"]
+        errors = (r[v]["error"], q[v]["error"], r["error_no_change"])
+        name = B._label(r["item"]) + (" (blind)" if r["blind"] else "")
+        rows.append([name, B._show(r["observed"], u), *(B._show(x, u, True) for x in errors)])
+    return B._table(head, rows)
+
+
+def tables(data: dict, now: dict) -> dict[str, str]:
+    out = {"verdict": verdict_table(data), "after": after_table(data, now)}
     for v in VARIANTS:
         out[f"{v}_blind"] = variant_table(data, v, True)
         out[f"{v}_not_blind"] = variant_table(data, v, False)
@@ -518,13 +534,15 @@ def main() -> None:
     parser.add_argument("--draws", type=int, default=10)
     parser.add_argument("--tables-only", action="store_true")
     args = parser.parse_args()
-    out, doc = B.DOCS / "blind-test.json", B.DOCS / "BLIND_TEST.md"
+    out, doc = B.DOCS / "blind-test-after.json", B.DOCS / "BLIND_TEST.md"
     if not args.tables_only:
         out.write_text(json.dumps(report(args.draws), indent=1) + "\n", "utf-8")
-    data = json.loads(out.read_text("utf-8"))
-    for name, table in tables(data).items():
-        print(f"\n{name}\n{table}")
-    doc.write_text(B.put_tables(doc.read_text("utf-8"), tables(data)), "utf-8")
+    first = json.loads((B.DOCS / "blind-test.json").read_text("utf-8"))
+    now = json.loads(out.read_text("utf-8"))
+    print(verdict_table(now))
+    found = tables(first, now)
+    print(found["after"])
+    doc.write_text(B.put_tables(doc.read_text("utf-8"), found), "utf-8")
 
 
 if __name__ == "__main__":

@@ -33,6 +33,19 @@ PARENTS_AGAIN = (0.18, 0.10, 0.07, 0.05)
 # are hosted by a family and are not described
 SHARERS_DESCRIBED = 0.67
 
+# How these chances move with time. Multiples of leaving home and of forming a couple that turn each census into
+# the next, same method: 2006 to 2010, 1.10 and 1.05; 2010 to 2015, 1 and 1; 2015 to 2023, 0.91 and 0.94. That is
+# a fall of 1.7 and 1.0 % a year (checked by a test).
+MIDDLE_YEAR = 2012.5  # of the censuses that give the level
+LEAVE_FALL, LEAVE_FALL_UNTIL = 0.017, 2019.0  # then constant: nothing says how it goes on
+UNION_FALL, LAST_CENSUS = 0.010, 2023.0
+# After the last census, couples go on forming less and less often, more slowly than before: decided by
+# Patrick on 30 December 2026. Half the pace is our reading of it. Share of the past pace:
+UNION_PATHS = {"central": 0.5, "constant": 0.0, "past_pace": 1.0}
+# People of 70 and over who form a couple, relative to those of 60 to 69: at 70-79, then later. The censuses
+# used above stop at 69. Set on the share of women of 80 and over in a couple
+UNION_LATE = (0.25, 0.0)
+
 LEAVE_AGES = (18, 20, 25, 30, 35, 45)
 UNION_AGES = (18, 25, 30, 35, 40, 50, 60)
 SHARE_AGES = (18, 25, 40, 65)
@@ -121,6 +134,22 @@ def yearly_chances() -> dict[str, np.ndarray]:
         else:
             damping *= 5.0
     return dict(zip(("leave", "union", "share"), np.split(np.exp(z), np.cumsum(sizes)[:-1])))
+
+
+def leave_trend(year: float) -> float:
+    return float(np.exp(-LEAVE_FALL * (min(year, LEAVE_FALL_UNTIL) - MIDDLE_YEAR)))
+
+
+def union_trend(year: float, path: str = "central") -> float:
+    past = UNION_FALL * (min(year, LAST_CENSUS) - MIDDLE_YEAR)
+    later = UNION_FALL * UNION_PATHS[path] * max(year - LAST_CENSUS, 0.0)
+    return float(np.exp(-past - later))
+
+
+def union_chance(age: np.ndarray, year: float, path: str = "central") -> np.ndarray:
+    """Yearly chance that someone without a partner forms a couple."""
+    late = np.select([age >= 80, age >= 70], [UNION_LATE[1], UNION_LATE[0]], 1.0)
+    return yearly_chances()["union"][_group(age, UNION_AGES)] * late * union_trend(year, path)
 
 
 @lru_cache(maxsize=1)
