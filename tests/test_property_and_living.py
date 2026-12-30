@@ -278,24 +278,13 @@ def _between_two_censuses(first: int, last: int) -> tuple[float, float]:
     goal = L._shares(last)[:2, 1:10].ravel()
 
     def gap(v: np.ndarray) -> np.ndarray:
-        child, couple, single, other = x.copy()
-        age = L._AGES.copy()
+        y, age = x, L._AGES
         for _ in range(last - first):
             age = age + 1
-            adult = age >= 18
-            gone = child * chance["leave"][L._group(age, L.LEAVE_AGES)] * v[0] * adult
-            apart = L.SEPARATE[1][L._group(age, L.SEPARATE[0])]
-            lost = couple * (apart + L._widowed(age)) * adult
-            stop = other * np.minimum(L.STOP_SHARING * apart, 0.9) * adult
-            free = single + gone + lost + stop
-            new = free * chance["union"][L._group(age, L.UNION_AGES)] * v[1] * adult
-            share = (free - new) * chance["share"][L._group(age, L.SHARE_AGES)] * adult
-            child, couple = child - gone, couple - lost + new
-            other, single = other - stop + share, free - new - share
-        got = [
-            [y[(age >= a) & (age < a + 5)].mean() for a in range(20, 65, 5)]
-            for y in (child, couple)
-        ]
+            y = L._next_year(
+                y, age, chance["leave"] * v[0], chance["union"] * v[1], chance["share"]
+            )
+        got = [[z[(age >= a) & (age < a + 5)].mean() for a in range(20, 65, 5)] for z in y[:2]]
         return np.ravel(got) - goal
 
     v = np.ones(2)
@@ -337,11 +326,48 @@ def test_couples_go_on_becoming_rarer_but_more_slowly():
 def test_as_many_couples_form_as_the_census_chances_say(pop):
     p = D._union_chances(pop)
     single, woman = ~pop.has_partner, pop.woman_a.astype(bool)
-    said = pop.total(np.where(single, L.union_chance(pop.age_a, pop.year), 0.0))
+    said = pop.total(np.where(single, L.union_chance(pop.age_a, woman, pop.year), 0.0))
     assert pop.total(p) == pytest.approx(said, rel=0.01)
     assert pop.total(p * woman) == pytest.approx(pop.total(p * ~woman), rel=0.01)
     assert not p[~single].any() and not p[pop.age_a >= 80].any()
     # Single parents less often than others of the same sex and age
     parent = pop.n_children > 0
     m = single & woman & (pop.age_a >= 30) & (pop.age_a < 35)
-    assert p[m & parent].mean() == pytest.approx(L.parents_less_often() * p[m & ~parent].mean())
+    assert p[m & parent].mean() == pytest.approx(0.75 * p[m & ~parent].mean())
+
+
+def test_chances_by_sex_give_as_many_men_as_women(pop):
+    """Calculated apart, from the women and the men of two censuses: they meet, though nothing asks them to."""
+    single, woman = ~pop.has_partner, pop.woman_a.astype(bool)
+    p = np.where(single, L.union_chance(pop.age_a, woman, 2026), 0.0)
+    assert pop.total(p * woman) == pytest.approx(pop.total(p * ~woman), rel=0.06)
+    old = pop.age_a >= 60  # published: men form a couple again more often, above all late in life
+    assert pop.total(p * ~woman * old) > 1.5 * pop.total(p * woman * old)
+
+
+def test_daughters_leave_earlier():
+    rng = np.random.default_rng(1)
+    leave = {a: L.is_daughter(np.full(20_000, a), rng, leaves=True).mean() for a in (19, 24, 32)}
+    assert leave[19] > 0.52 > leave[24] > leave[32]
+    # At 30-34, 81,000 daughters and 191,000 sons lived with a parent in 2015 (census)
+    assert L.is_daughter(np.full(20_000, 32), rng, leaves=False).mean() == pytest.approx(
+        0.3, abs=0.04
+    )
+
+
+def test_the_simulation_uses_the_sex_of_the_census(pop):
+    """Undoing one of the three uses must be seen: leaving home, taking over a home, sharing one."""
+    rng = np.random.default_rng(4)
+    grown = pop.take(np.flatnonzero(pop.n_children > 0))
+    for age, expected in ((19, 0.57), (30, 0.36)):
+        new = pop.take(np.flatnonzero(pop.n_children > 0))
+        new.children = np.where(new.children >= 0, age, new.children)
+        after = D._children_leave(new, rng)
+        gone = after.woman_a[new.n :]
+        assert gone.mean() == pytest.approx(expected, abs=0.06), age
+    grown.children = np.where(grown.children >= 0, 32, grown.children)
+    D._adult_child_takes_over(grown, np.ones(grown.n, bool), rng)
+    assert grown.woman_a.mean() == pytest.approx(0.3, abs=0.05)
+    assert L.share_chance(np.array([30]), np.array([False])) > 1.4 * L.share_chance(
+        np.array([30]), np.array([True])
+    )

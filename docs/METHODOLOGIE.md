@@ -68,7 +68,7 @@ L'Atlas a une nouvelle section, « Les ménages jusqu'en 2056 ». Des ménages s
 
 Trois points à garder en tête :
 - La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
-- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 3 à 4 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 4 % en 2040 (10 % sans réforme). Les 0,1 % les plus aisés gagnent 3 à 4 %, avec un écart d'un point selon le calage de la population.
+- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 3 à 4 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 5 % en 2040 (11 % sans réforme ; d'un tirage de la population à l'autre, ces deux chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent 3 à 4 %, avec un écart d'un point selon le calage de la population.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
 ### Effet sur les ménages (paquet complet, bande centrale, 2040)
@@ -78,18 +78,18 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 <!-- table:menages -->
 | Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
 |---|---|---|---|---|---|
-| 1er dixième (le plus modeste) | −3,0 % | −3,4 % | +0,1 % | −0,7 % | +0,9 % |
-| 2e dixième | −3,8 % | −3,3 % | −0,2 % | −0,6 % | +0,3 % |
-| 3e dixième | −4,7 % | −4,3 % | −0,3 % | −0,4 % | +0,3 % |
-| 4e dixième | −4,6 % | −4,1 % | −0,4 % | −0,4 % | +0,3 % |
-| 5e dixième | −4,8 % | −4,4 % | −0,4 % | −0,3 % | +0,4 % |
-| 6e dixième | −5,4 % | −4,6 % | −0,8 % | −0,3 % | +0,4 % |
-| 7e dixième | −5,6 % | −4,7 % | −1,1 % | −0,3 % | +0,4 % |
+| 1er dixième (le plus modeste) | −3,2 % | −3,3 % | 0,0 % | −0,8 % | +0,9 % |
+| 2e dixième | −3,9 % | −3,3 % | −0,3 % | −0,6 % | +0,4 % |
+| 3e dixième | −4,5 % | −4,3 % | −0,2 % | −0,4 % | +0,3 % |
+| 4e dixième | −4,7 % | −4,3 % | −0,4 % | −0,4 % | +0,4 % |
+| 5e dixième | −4,9 % | −4,5 % | −0,5 % | −0,4 % | +0,4 % |
+| 6e dixième | −5,4 % | −4,7 % | −0,7 % | −0,4 % | +0,4 % |
+| 7e dixième | −5,6 % | −4,6 % | −1,0 % | −0,4 % | +0,5 % |
 | 8e dixième | −5,4 % | −4,5 % | −1,2 % | −0,2 % | +0,5 % |
-| 9e dixième | −5,3 % | −4,3 % | −1,4 % | −0,1 % | +0,5 % |
-| 10e dixième (le plus aisé) | −3,0 % | −2,8 % | −0,8 % | −0,1 % | +0,8 % |
-| 1 % les plus aisés | +0,5 % | −0,2 % | −0,4 % | 0,0 % | +1,1 % |
-| 0,1 % les plus aisés | +3,7 % | +2,5 % | −0,3 % | 0,0 % | +1,5 % |
+| 9e dixième | −5,2 % | −4,3 % | −1,4 % | −0,1 % | +0,5 % |
+| 10e dixième (le plus aisé) | −3,0 % | −2,9 % | −0,9 % | −0,1 % | +0,8 % |
+| 1 % les plus aisés | +0,4 % | −0,3 % | −0,5 % | 0,0 % | +1,2 % |
+| 0,1 % les plus aisés | +3,9 % | +2,7 % | −0,3 % | 0,0 % | +1,5 % |
 <!-- /table:menages -->
 
 Moyenne de quatre tirages. La TVA est comptée pour les consommateurs, avec la hausse des pensions et des prestations qui suit les prix. Les salaires gagnés en travaillant plus longtemps sont comptés. Les 0,1 % les plus aisés représentent environ 65 000 personnes : leur résultat est le moins sûr.
@@ -307,6 +307,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-30 | **Impôts remplacés par la taxe sur le sol** | L'argent des impôts supprimés reste aux propriétaires, et 80 % de sa valeur revient dans les prix : dans celui du sol, sauf une partie de la taxe foncière, qui relève celui des bâtiments. Les comptes publics retiennent aussi 80 %, au lieu de 100 %. | On ne comptait que la baisse des prix due à la nouvelle taxe. Avec les deux effets, les logements perdent environ 5 % au lieu de 7 à 9 %. La dette ne change pas : le taux de la taxe est fixé pour rapporter la même somme. | [LAND_PRICES](LAND_PRICES.md) |
 | 2026-12-30 | **Paquet allégé** | Un sixième paquet, moins extrême : ni hausse de TVA ou de CSG, ni économies sur la santé ou l'éducation. Retraite à 67 ans, administration −15 %, Équinoxe 2025, cotisations patronales −4 points, impôt sur le revenu −10 %, pensions revalorisées de 1,5 point de moins, une fois. | Le paquet complet fait perdre la plupart des ménages. Celui-ci en fait gagner beaucoup avant 40 ans, mais ne ramène pas la dette sous 100 % du PIB. Avec une retraite à 65 ans, une administration à −8 % et sans Équinoxe 2025, la dette monterait à 144 % en 2040. | [GOALS](GOALS.md) |
 | 2026-12-30 | **Formation des couples dans la population simulée** | Les couples continuent de se faire plus rares, mais deux fois moins vite qu'entre 2006 et 2023 : la chance d'en former un baisse de 0,5 % par an, au lieu de 1 %. Après 70 ans, on en forme rarement ; après 80 ans, plus du tout. | Le ralentissement est un choix de Patrick ; la moitié est notre traduction. Un essai lancé en 2006 a montré que la simulation formait un couple sur six de moins que ne le disent les recensements, et en gardait trop après 80 ans. C'est corrigé. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
+| 2026-12-30 | **Décès et couples, hommes et femmes séparés** | À âge égal, une personne sans conjoint meurt plus souvent qu'une personne en couple : trois fois plus pour un homme de 60 ans. L'écart disparaît presque après 85 ans. Hommes et femmes ont chacun leur chance de former un couple. Les mères seules en forment un moins souvent que les autres femmes. | La simulation laissait trop d'hommes âgés vivre seuls. Lancée en 2015, elle en ajoutait 190 000 de trop en huit ans ; il en reste environ 60 000. Les écarts viennent des décès, de la population et des recensements publiés par l'Insee. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier

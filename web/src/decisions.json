@@ -494,5 +494,12 @@
     "choix": "Les couples continuent de se faire plus rares, mais deux fois moins vite qu'entre 2006 et 2023 : la chance d'en former un baisse de 0,5 % par an, au lieu de 1 %. Après 70 ans, on en forme rarement ; après 80 ans, plus du tout.",
     "raison": "Le ralentissement est un choix de Patrick ; la moitié est notre traduction. Un essai lancé en 2006 a montré que la simulation formait un couple sur six de moins que ne le disent les recensements, et en gardait trop après 80 ans. C'est corrigé.",
     "doc": "HOUSEHOLD_POPULATION.md"
+  },
+  {
+    "date": "2026-12-30",
+    "sujet": "Décès et couples, hommes et femmes séparés",
+    "choix": "À âge égal, une personne sans conjoint meurt plus souvent qu'une personne en couple : trois fois plus pour un homme de 60 ans. L'écart disparaît presque après 85 ans. Hommes et femmes ont chacun leur chance de former un couple. Les mères seules en forment un moins souvent que les autres femmes.",
+    "raison": "La simulation laissait trop d'hommes âgés vivre seuls. Lancée en 2015, elle en ajoutait 190 000 de trop en huit ans ; il en reste environ 60 000. Les écarts viennent des décès, de la population et des recensements publiés par l'Insee.",
+    "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]

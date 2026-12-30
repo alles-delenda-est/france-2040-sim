@@ -80,18 +80,20 @@ _PLACES = {
 }
 
 
-def _people_by_place(path: Path) -> dict[str, list[int]]:
-    """People by place in the household and five-year age group from 15, added over all towns."""
+def _people_by_place(path: Path, sexes: str = "12") -> dict[str, list[int]]:
+    """People by place in the household and five-year age group from 15, added over all towns.
+    ``sexes``: 1 for men, 2 for women."""
     count: Counter = Counter()
     with zipfile.ZipFile(path) as z, z.open(z.namelist()[0]) as f:
         names = [n.removeprefix("C_") for n in f.readline().decode("latin-1").strip().split(";")]
-        place, age, n = (
+        place, age, sex, n = (
             next(i for i, name in enumerate(names) if name.startswith(k))
-            for k in ("MOCO", "AGEQ", "NB")
+            for k in ("MOCO", "AGEQ", "SEXE", "NB")
         )
         for line in f:
             cells = line.decode("latin-1").strip().split(";")
-            count[cells[place], cells[age]] += float(cells[n].replace(",", "."))
+            if cells[sex] in sexes:
+                count[cells[place], cells[age]] += float(cells[n].replace(",", "."))
     ages = [f"{a:03d}" for a in range(15, 85, 5)]
     return {k: [round(sum(count[c, a] for c in v)) for a in ages] for k, v in _PLACES.items()}
 
@@ -160,6 +162,9 @@ def build(folder: Path) -> dict:
     # The same in 2010 and 2015, for the yearly rates of ``living.py``
     for y in (2010, 2015):
         out[f"people_{y}_by_place"] = _people_by_place(folder / f"BTT_TD_MEN7_{y}.zip")
+        for name, sex in (("women", "2"), ("men", "1")):
+            table = _people_by_place(folder / f"BTT_TD_MEN7_{y}.zip", sex)
+            out[f"{name}_{y}_by_place"] = table
     return out
 
 

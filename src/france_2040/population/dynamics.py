@@ -20,6 +20,7 @@ from . import care_homes as C
 from . import homes as O
 from . import living as L
 from . import loans as K
+from . import partner_deaths as M
 from . import retirement as R
 from . import savings as S
 from . import tables as T
@@ -96,8 +97,8 @@ def _who_dies(
 ) -> tuple[np.ndarray, ...]:
     """Reference persons, partners and children who die between 1 January of last year and of this
     one: Insee gives rates by age reached during the year, which is the age on this date. The poor
-    die earlier; within each sex and age group the ratios are rescaled so that the number of deaths
-    is Insee's, less those of care homes."""
+    die earlier and so do, from 40, those without a partner (``partner_deaths``); within each sex and
+    age group the number of deaths is Insee's, less those of care homes."""
     twentieth = np.minimum((20.0 * living_standard_rank(pop)).astype(int), 19)
     children = pop.children.ravel()
     age = np.concatenate([pop.age_a, pop.age_b, children]).astype(int)
@@ -106,6 +107,8 @@ def _who_dies(
     woman = np.concatenate([pop.woman_a, pop.woman_b, girl]).astype(bool)
     slots = np.repeat(np.arange(pop.n), MAX_CHILDREN)
     row = np.concatenate([np.arange(pop.n), np.arange(pop.n), slots])
+    couple = pop.has_partner & ~pop.unrelated.astype(bool)
+    single = ~np.concatenate([couple, couple, np.zeros(children.size, bool)])
     w, g = pop.weight[row], twentieth[row]
     a = np.clip(age, 0, 110)
     p = np.zeros(age.size)
@@ -117,9 +120,8 @@ def _who_dies(
             m = (woman == women) & (age >= lo) & (age < hi)
             if not m.any():
                 continue
-            base = rates[a[m]]
-            chance = base * _death_ratios(women)[g[m], np.minimum(a[m], 104)]
-            p[m] = chance * np.sum(w[m] * base) / np.sum(w[m] * chance)
+            by_income = _death_ratios(women)[g[m], np.minimum(a[m], 104)]
+            p[m] = M.chances(rates[a[m]], by_income, w[m], single[m], g[m], M.ratio(women, a[m]))
     dead = _happens(p, w, rng)
     n = pop.n
     return dead[:n], dead[n : 2 * n], dead[2 * n :].reshape(pop.children.shape)
@@ -154,7 +156,7 @@ def _adult_child_takes_over(pop: Population, gone: np.ndarray, rng) -> np.ndarra
     rows = np.flatnonzero(heir)
     pop.age_a[rows] = pop.children[rows, eldest[rows]]
     pop.children[rows, eldest[rows]] = NONE
-    pop.woman_a[rows] = rng.random(rows.size) < 0.5
+    pop.woman_a[rows] = L.is_daughter(pop.age_a[rows], rng, leaves=False)
     pop.retired_a[rows] = pop.widowed[rows] = False
     pop.pension_a[rows] = 0.0
     _remove_partner(pop, rows)
@@ -280,7 +282,7 @@ def _children_leave(pop: Population, rng: np.random.Generator) -> Population:
     new.age_a = pop.children[rows, cols].copy()
     pop.children[rows, cols] = NONE
     k = rows.size
-    new.woman_a = rng.random(k) < 0.5
+    new.woman_a = L.is_daughter(new.age_a, rng, leaves=True)
     parents = np.where(new.has_partner, 0.5 * (new.skill_a + new.skill_b) * 1.17, new.skill_a)
     new.skill_a = PARENT_CHILD_SKILL * parents + np.sqrt(
         1.0 - PARENT_CHILD_SKILL**2
@@ -341,15 +343,15 @@ def _union_chances(pop: Population, path: str = "central") -> np.ndarray:
     """Census chance at each age, less often for single parents and so a little more for the others. As many
     men as women form a couple: half of the people expected. Until 30 December 2026 the smaller number was taken,
     and the parents' lower chance was not made up: one couple in six was missing each year."""
-    base = np.where(~pop.has_partner, L.union_chance(pop.age_a, pop.year, path), 0.0)
-    p = base * np.where(pop.n_children > 0, L.parents_less_often(), 1.0)
-    group = np.searchsorted(L.UNION_AGES, pop.age_a, side="right")
+    woman = pop.woman_a.astype(bool)
+    base = np.where(~pop.has_partner, L.union_chance(pop.age_a, woman, pop.year, path), 0.0)
+    p = base * np.where(pop.n_children > 0, L.parents_union(woman), 1.0)
     size = len(L.UNION_AGES) + 1
-    level = np.bincount(group, pop.weight * base, size) / np.maximum(
-        np.bincount(group, pop.weight * p, size), 1e-9
+    group = np.searchsorted(L.UNION_AGES, pop.age_a, side="right") + size * woman
+    level = np.bincount(group, pop.weight * base, 2 * size) / np.maximum(
+        np.bincount(group, pop.weight * p, 2 * size), 1e-9
     )
     p = p * level[group]
-    woman = pop.woman_a.astype(bool)
     women, men = pop.total(p * woman), pop.total(p * ~woman)
     half = 0.5 * (women + men)
     return np.minimum(p * np.where(woman, half / max(women, 1e-9), half / max(men, 1e-9)), 0.9)
@@ -417,7 +419,7 @@ def _join(
 def _share_homes(pop: Population, rng: np.random.Generator) -> Population:
     """People living alone who start sharing a home without being a couple, with someone of their age."""
     alone = ~pop.has_partner & (pop.n_children == 0)
-    chance = by_age(pop.age_a, L.SHARE_AGES, L.yearly_chances()["share"]) * L.SHARERS_DESCRIBED
+    chance = L.share_chance(pop.age_a, pop.woman_a.astype(bool)) * L.SHARERS_DESCRIBED
     rows = np.flatnonzero(_happens(chance * alone, pop.weight, rng))
     rows = rows[np.argsort(pop.age_a[rows] + rng.random(rows.size))]
     if rows.size < 2:
