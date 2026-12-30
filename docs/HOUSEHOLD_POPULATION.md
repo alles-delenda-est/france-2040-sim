@@ -278,7 +278,7 @@ People alone over 60 grew twice as fast here as in Insee's projection. By age, n
 |---|---|
 | A death depended on sex, age and living standard, not on having a partner | People without a partner die more often from 40 on (`population/partner_deaths.py`, table below) |
 | Women and men had the same chance of forming a couple at each age | One chance each, by the same calculation on the women and the men of the censuses of 2010 and 2015. After 60, men's is three times women's |
-| Adult children who leave home were half daughters, half sons at every age | Daughters leave earlier, as in the census: at 30-34 in 2015, 47,000 daughters and 113,000 sons still lived with a parent |
+| Adult children who leave home were half daughters, half sons at every age | Daughters leave earlier, as in the census: at 30-34 in 2015, 81,000 daughters and 191,000 sons still lived with a parent |
 
 Lone parents: their lower chance of forming a couple was one figure for both sexes. It is now 0.75 of that of other women for mothers, 0.94 of that of other men for fathers (Insee, *Femmes et hommes, l'égalité en
 question*, 2017, sheet 1.2, from the Épic survey: six years after separating at 35-49, 30 % of mothers and 36 % of other women are in a couple again; 50 and 52 % of men).
@@ -290,28 +290,30 @@ question*, 2017, sheet 1.2, from the Épic survey: six years after separating at
 | Men | 3.5 | 3.3 | 3.0 | 2.6 | 2.2 | 1.7 | 1.4 | 1.1 |
 | Women | 2.7 | 2.6 | 2.3 | 1.9 | 1.6 | 1.2 | 1.0 | 1.0 |
 
-The two years agree within 0.2. The total number of deaths by sex and age, and the gap between rich and poor, stay as published: the three hold together, none is added on top of another. The ratio is
+The two years agree within 0.2, up to 85. The last column is calculated on 85-89. The total number of deaths by sex and age, and the gap between rich and poor, stay as published: the three hold together, none is added on top of another. The ratio is
 a difference between groups, not the effect of living alone: people in poor health also find a partner less often.
-From 80, the calculation gives women without a partner *fewer* deaths (0.9, then 0.7). It then rests on few couples and on the residents taken out: we assume no difference.
+**From 75, the figures depend on how care-home residents are taken out**, and so on how often they die. With deaths of residents 20 % higher or lower, women of 75-79 go from 1.1 to 1.3 and men of 80-84 from 1.25 to 1.5.
+For women of 80 and over, the calculation gives *fewer* deaths without a partner (0.9, then 0.7); with residents left in, more (1.4, then 1.1). We assume no difference.
 
-**A check nothing forces.** The chances of women and of men come from separate calculations. Applied to 2026, they give 505,000 women and 501,000 men who form a couple.
+**A check nothing forces.** The chances of women and of men come from separate calculations. Applied to 2026, they give 502,000 to 505,000 women and 501,000 men, by draw, who form a couple.
 
-**People alone, error of the simulated change, thousands** (four draws; before / now):
+**People alone, error of the simulated change, thousands** (ten draws, observed deaths, births and arrivals; before / now; one draw varies by 40 to 100):
 
 | | 2015-2023 | 2006-2015 |
 |---|---|---|
-| Men of 65 and over | +187 / +23 | +248 / +114 |
-| Women of 65 and over | +22 / +12 | +79 / +97 |
-| Men, sum of the errors of seven age groups | 483 / 315 | 537 / 320 |
-| Women, the same | 702 / 484 | 617 / 411 |
+| Men of 65 and over | +188 / +63 | +233 / +120 |
+| Women of 65 and over | +10 / +49 | +107 / +144 |
+| Men, sum of the errors of seven age groups | 495 / 238 | 470 / 312 |
+| Women, the same | 609 / 495 | 562 / 437 |
 
-Both periods had been seen before: this is a mend, not a blind test.
+Men are clearly better; women of 65 and over slightly worse, within the noise. With the deaths and arrivals *known in 2015*, people alone over 65 do not improve ([BACKTEST](BACKTEST.md)). Both periods had been seen
+before: this is a mend, not a blind test.
 
 **What remains.**
 
 - **Beside Insee's projection for 2040**, by age (one-adult households, SDES simulator, with the overseas departments): equal in 2030 (8.5 million people of 55 and over in both), then 9.9 million here for 9.5. Men of 75 to 84: 32 % here, 23 % there.
   That projection goes from 27 % of men at 55-74 in 2030 to 24 % at 75-84 in 2050: it extends the trend of each age, not of each generation. We think this explains part of the gap. Not shown.
-- **Women of 40 to 54:** about 150,000 too many alone and as many lone mothers too few, in both periods. Separations are at the published level (220,000 couples with a minor a year). Not explained.
+- **Women of 40 to 54:** about 130,000 to 180,000 too many alone and as many lone mothers too few, in both periods. Separations are at the published level (220,000 couples with a minor a year). Not explained.
 - Couples of the same sex are not described. Before 40, deaths do not depend on having a partner.
 
 Tests: `tests/test_partner_deaths.py`, `tests/test_property_and_living.py`.

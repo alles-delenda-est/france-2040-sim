@@ -29,8 +29,8 @@ FROM_AGE = 40  # below, deaths are too few to matter here
 AGES = ((40, 50), (50, 60), (60, 65), (65, 70), (70, 75), (75, 80), (80, 85), (85, 90))
 _MIDDLE = np.array([(lo + hi) / 2 for lo, hi in AGES])
 # Death rate without a partner over the rate with one: women, then men. Mean of the two years. At 80 and over
-# the calculation gives women without a partner fewer deaths than the others (0.9, then 0.7). It then rests on
-# few couples and on the care homes taken out: no difference is assumed
+# the calculation gives women without a partner fewer deaths than the others (0.9, then 0.7), only
+# because of the care-home residents taken out: no difference is assumed
 WITHOUT_PARTNER = np.array(
     [
         [2.7, 2.6, 2.3, 1.9, 1.6, 1.2, 1.0, 1.0],
@@ -58,7 +58,8 @@ def chances(
     ratio ``r`` between people without and with a partner. Each gap is that observed, not one on top of the
     other: people alone are also poorer."""
     deaths = np.sum(w * rate)
-    # Relative to everyone of the same age, so that deaths by age stay Insee's
+    # Relative to everyone, with the mean share of couples of the group: deaths of the group are Insee's
+    # exactly, those of each age within it nearly
     paired = np.average(~single, weights=w)
     by_partner = np.where(single, r, 1.0) / (paired + (1.0 - paired) * r)
 

@@ -349,7 +349,25 @@ def test_daughters_leave_earlier():
     rng = np.random.default_rng(1)
     leave = {a: L.is_daughter(np.full(20_000, a), rng, leaves=True).mean() for a in (19, 24, 32)}
     assert leave[19] > 0.52 > leave[24] > leave[32]
-    # At 30-34, 47,000 daughters and 113,000 sons lived with a parent in 2015 (census)
+    # At 30-34, 81,000 daughters and 191,000 sons lived with a parent in 2015 (census)
     assert L.is_daughter(np.full(20_000, 32), rng, leaves=False).mean() == pytest.approx(
         0.3, abs=0.04
+    )
+
+
+def test_the_simulation_uses_the_sex_of_the_census(pop):
+    """Undoing one of the three uses must be seen: leaving home, taking over a home, sharing one."""
+    rng = np.random.default_rng(4)
+    grown = pop.take(np.flatnonzero(pop.n_children > 0))
+    for age, expected in ((19, 0.57), (30, 0.36)):
+        new = pop.take(np.flatnonzero(pop.n_children > 0))
+        new.children = np.where(new.children >= 0, age, new.children)
+        after = D._children_leave(new, rng)
+        gone = after.woman_a[new.n :]
+        assert gone.mean() == pytest.approx(expected, abs=0.06), age
+    grown.children = np.where(grown.children >= 0, 32, grown.children)
+    D._adult_child_takes_over(grown, np.ones(grown.n, bool), rng)
+    assert grown.woman_a.mean() == pytest.approx(0.3, abs=0.05)
+    assert L.share_chance(np.array([30]), np.array([False])) > 1.4 * L.share_chance(
+        np.array([30]), np.array([True])
     )
