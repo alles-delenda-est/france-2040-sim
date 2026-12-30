@@ -173,7 +173,8 @@ Four reviewers who had not written the code tried to break it. What changed:
 - People who retire later were paid 63,000 € a year on average. Their pay now comes from their pension and the published replacement rate: about 40,000 €.
 - Property was tied too closely to income: the top 0.1 % by income paid 45 % of the wealth tax, against 15 % published. Now 22 %. Their gain from the full package falls from about 7 to 2 %.
 - Children left home too early, nobody entered a care home, jobs by age were frozen, capital income stayed with the rich of 2026. Corrected with published
-  rates (`HOUSEHOLD_POPULATION.md`), then tested on 2015-2023 (`BACKTEST.md`).
+  rates (`HOUSEHOLD_POPULATION.md`), then tested on 2015-2023 (`BACKTEST.md`) and on
+  2006-2015, a period that did not serve to correct them (`BLIND_TEST.md`).
 - In-work benefit: two rules were wrong in policyengine-fr. A single person at the minimum wage has about 900 € more a year than first shown.
 - In the prudent band, a division by a number of jobs that can be zero sent debt to nothing. Fixed; a test now runs the other bands.
 - Later retirement escaped the rule applied to all other growth. Fixed: it lowers what comes back.
