@@ -1,9 +1,9 @@
 # Backtest: 2015 to 2023
 
-**Status (28 December 2026).** A test, not a result. The yearly rules of `population/` start from the France of 2015, run
+**Status (30 December 2026).** A test, not a result. The yearly rules of `population/` start from the France of 2015, run
 for eight years, and are compared with the France of 2023. Code: `population/backtest.py`. Results: `docs/backtest.json`;
 those of 27 December, before the corrections: `docs/backtest-before.json`. Three more rules were corrected on the evening of
-28 December: home owners, income from capital, work after 60; then work before 25 and social housing. Rebuild (about three minutes):
+28 December: home owners, income from capital, work after 60; then work before 25 and social housing. On 30 December, how couples form and when young people leave home. Rebuild (about three minutes):
 `python -m france_2040.population.backtest`.
 
 **This is no longer a blind test.** The first run, on 27 December, was. It showed which rules were wrong, and they were then rewritten.
@@ -12,10 +12,11 @@ period that prompted them. It does not show that they will hold after 2026.
 
 ## In short
 
-- **Better:** the error fell on 17 items of 27 and rose on 5 (known in 2015). The model now beats "nothing changes" on
-  20 items, against 16 before, and the plain trend on 11 of 20, against 8.
-- **Mended:** leaving home at 25-34 (mostly), single parents, couples, people alone from 40 to 64, homes shared, the number of people over 80 (mostly), work at 60-64.
-- **Almost mended:** home owners. The model loses 0.7 point when nothing moved, against 2.3 in the morning of 28 December.
+- **Better:** the error fell on 19 items of 27 and rose on 7 (known in 2015). The model now beats "nothing changes" on
+  21 items, against 16 before, and the plain trend on 10 of 21, against 8 of 20.
+- **Mended:** leaving home, single parents, couples over 80, homes shared, the number of people over 80 (mostly), work at 60-64, home owners (0.1 point too many).
+- **Less good since 30 December:** the number of households (0.6 million too few, against 0.35) and people alone under 40 (0.4 million too few). Two faults had been cancelling out: couples formed too seldom, and young
+  people left home too early.
 - **Jobs as a whole:** 0.9 to 1.3 million too few in 2023. Work before 25 was wrong from the start (25 % instead of 34.5 in 2026) and was mended on 28 December. What is
   left at 15-24, 4 points, is the rise that nobody forecast in 2015.
 - **Still not explained:** the rise in the share of income of the richest. It no longer falls in the model, but nothing makes it rise.
@@ -26,7 +27,8 @@ period that prompted them. It does not show that they will hold after 2026.
 
 | Rule | Set on | Known in 2015? |
 |---|---|---|
-| Leaving home, forming a couple, sharing a home | Censuses of 2010 and 2015 | **Nearly:** the 2015 census averages surveys from 2013 to 2017 |
+| Leaving home, forming a couple, sharing a home | Censuses of 2010 and 2015; since 30 December, their fall over time from the censuses of 2006 to 2023 | **No:** the fall is set on the years tested |
+| New couples after 70 | Share of women over 80 in a couple in 2015 and 2023 | **No** |
 | Births by rank | Births of 2012; spacing assumed | Yes |
 | Law on retirement, by generation | Laws of 2010 and 2014, decree of 2012 | Yes |
 | Labour force by age | Insee's projection of April 2011, from the level of 2015 | Yes |
@@ -167,20 +169,18 @@ The order is ours: size of the error, and weight in the public accounts.
 2. **Concentration of income.** The share of the top 1 % rose from 8.7 to 10.2 %; here it stays near 8.6 %. It used to fall, because high incomes and large
    portfolios drifted apart in the simulation: the top 1 % now keep their share of income from capital. Part of the
    rise may come from the flat tax of 2018: not measured.
-3. **Home owners.** 0.7 to 0.8 point too few. Each age and type of household now buys until it has its share again (`population/homes.py`). What
-   is left comes from more people living alone, who own less often. Until 28 December one assumed rate of purchase stood for all ages, and the start
+3. **Home owners.** Right within 0.2 point since 30 December. Each age and type of household buys until it has its share again (`population/homes.py`). Until 28 December one assumed rate of purchase stood for all ages, and the start
    had a jump at 65 (59 % of owners at 60-64, 83 % at 65-69).
 4. **Work at 60-64.** Now right within the noise (38 for 38.9 %, one draw moves by three points). People who wait longer for their pension than at the start
    work less than the others: 66 % instead of 77 %, the figure already used for a later legal age.
-5. **Leaving home at 20-24.** Still 5 points too few at their parents'. Part of it is a start that has too many (table below). Young people
-   left later after 2015; the chances are constant.
-6. **People over 80.** Those living alone are now too few by 0.2 million, when they were too many by 0.4. Their total is slightly
-   too high. So too many live as a couple or with others: the balance between the two needs a look.
+5. **Leaving home at 20-24.** One point too few at their parents', against 5 before 30 December. The chance now falls with time, as in the censuses.
+6. **People over 80.** Those living alone are too many by 0.15 million, after too few by 0.2. Their total is slightly
+   too high. Until 30 December they formed new couples as often as people of 60.
 7. **Children.** People under 20 are too many by about one point, 1.4 as known in 2015. Fertility fell from 2.00 to 1.78 children per woman, which
    nobody had to foresee; but 0.9 remains with the observed births.
 8. **Low pay.** The first decile came closer to the median (7.4 to 6.4 times below). The shape of pay is fixed.
 
-People living alone and the number of households look slightly worse as known in 2015 than before. Before, large errors cancelled out; now each age is close, except after 80.
+Households are 0.35 million too few with the observed flows, and people alone under 40, 0.2 million too few: the next thing to look at.
 
 ## Where the simulated 2015 differs from the published one
 

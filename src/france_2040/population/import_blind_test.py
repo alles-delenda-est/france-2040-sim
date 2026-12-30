@@ -47,11 +47,17 @@ FILES_2006 = {k: FILES[k] for k in SAME} | {
 OUT = Path(__file__).resolve().parent.parent / "data" / "blind-test-2006.json"
 
 
+def _table(z: zipfile.ZipFile) -> str:
+    """The one data file of an archive."""
+    (name,) = (n for n in z.namelist() if n.lower().endswith((".csv", ".txt", ".xls")))
+    return name
+
+
 def _communes(path: Path, *keys: str) -> dict[tuple[str, ...], float]:
     """National totals of a census file with one line per commune. ``keys``: start of the names of the
     columns, which changed after 2006."""
     out: dict[tuple[str, ...], float] = defaultdict(float)
-    with zipfile.ZipFile(path) as z, z.open(z.namelist()[0]) as raw:
+    with zipfile.ZipFile(path) as z, z.open(_table(z)) as raw:
         lines = csv.reader(io.TextIOWrapper(raw, "latin-1"), delimiter=";")
         names = [n.removeprefix("C_") for n in next(lines)]
         n = names.index("NB")  # NBENFFR starts the same way
@@ -77,7 +83,7 @@ def _households_1999(path: Path) -> dict[str, float]:
         "PMEN": "people",
     }
     with zipfile.ZipFile(path) as z:
-        book = xlrd.open_workbook(file_contents=z.read(z.namelist()[0]), on_demand=True)
+        book = xlrd.open_workbook(file_contents=z.read(_table(z)), on_demand=True)
     sheet = book.sheet_by_name("COM_1999")
     head = next(i for i in range(10) if "CODGEO" in sheet.row_values(i))
     names = sheet.row_values(head)

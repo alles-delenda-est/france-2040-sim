@@ -266,3 +266,82 @@ def test_social_and_private_tenants_by_living_standard(pop):
     private = ~pop.owner.astype(bool) & ~social
     assert _homes_by_living_standard(pop, social) == pytest.approx([0.369, 0.245, 0.064], abs=0.06)
     assert _homes_by_living_standard(pop, private) == pytest.approx([0.363, 0.291, 0.185], abs=0.08)
+
+
+# --- couples: past trend, chosen path, how the chances are used ------------------------------------------
+
+
+def _between_two_censuses(first: int, last: int) -> tuple[float, float]:
+    """Multiples of the chances of leaving home and of forming a couple that turn the census of ``first`` into
+    that of ``last``: children at home and people in a couple at 20-64."""
+    chance, x = L.yearly_chances(), L._by_single_age(L._shares(first))
+    goal = L._shares(last)[:2, 1:10].ravel()
+
+    def gap(v: np.ndarray) -> np.ndarray:
+        child, couple, single, other = x.copy()
+        age = L._AGES.copy()
+        for _ in range(last - first):
+            age = age + 1
+            adult = age >= 18
+            gone = child * chance["leave"][L._group(age, L.LEAVE_AGES)] * v[0] * adult
+            apart = L.SEPARATE[1][L._group(age, L.SEPARATE[0])]
+            lost = couple * (apart + L._widowed(age)) * adult
+            stop = other * np.minimum(L.STOP_SHARING * apart, 0.9) * adult
+            free = single + gone + lost + stop
+            new = free * chance["union"][L._group(age, L.UNION_AGES)] * v[1] * adult
+            share = (free - new) * chance["share"][L._group(age, L.SHARE_AGES)] * adult
+            child, couple = child - gone, couple - lost + new
+            other, single = other - stop + share, free - new - share
+        got = [
+            [y[(age >= a) & (age < a + 5)].mean() for a in range(20, 65, 5)]
+            for y in (child, couple)
+        ]
+        return np.ravel(got) - goal
+
+    v = np.ones(2)
+    for _ in range(12):
+        slope = np.stack([(gap(v + 1e-4 * e) - gap(v)) / 1e-4 for e in np.eye(2)], axis=1)
+        v = v - np.linalg.lstsq(slope, gap(v), rcond=None)[0]
+    return float(v[0]), float(v[1])
+
+
+def test_the_past_fall_of_the_chances_is_that_of_the_censuses(monkeypatch):
+    from france_2040.population import blind_test as X
+
+    x = {k: np.asarray(v, float)[3:] for k, v in X.DATA["people_2006_by_way_of_living"].items()}
+    people = {k: x[k] for k in ("child", "alone", "other")}
+    people |= {
+        "couple": x["couple_no_child"] + x["couple_child"],
+        "single_parent": x["lone_parent"],
+    }
+    monkeypatch.setitem(T.INSEE, "people_2006_by_place", people)
+    for first, last in ((2006, 2010), (2010, 2015), (2015, 2023)):
+        middle = 0.5 * (first + last)
+        leave, union = _between_two_censuses(first, last)
+        assert L.leave_trend(middle) == pytest.approx(leave, abs=0.03), first
+        assert L.union_trend(middle) == pytest.approx(union, abs=0.015), first
+
+
+def test_couples_go_on_becoming_rarer_but_more_slowly():
+    def fall(a, b, path="central"):
+        return 1.0 - (L.union_trend(b, path) / L.union_trend(a, path)) ** (1.0 / (b - a))
+
+    assert fall(2010, 2023) == pytest.approx(0.010, abs=1e-3)
+    assert fall(2026, 2056) == pytest.approx(0.005, abs=1e-3)
+    assert fall(2026, 2056, "constant") == 0.0
+    assert fall(2026, 2056, "past_pace") == pytest.approx(fall(2010, 2023))
+    # The three paths only part after the last census
+    assert len({L.union_trend(2023, p) for p in L.UNION_PATHS}) == 1
+
+
+def test_as_many_couples_form_as_the_census_chances_say(pop):
+    p = D._union_chances(pop)
+    single, woman = ~pop.has_partner, pop.woman_a.astype(bool)
+    said = pop.total(np.where(single, L.union_chance(pop.age_a, pop.year), 0.0))
+    assert pop.total(p) == pytest.approx(said, rel=0.01)
+    assert pop.total(p * woman) == pytest.approx(pop.total(p * ~woman), rel=0.01)
+    assert not p[~single].any() and not p[pop.age_a >= 80].any()
+    # Single parents less often than others of the same sex and age
+    parent = pop.n_children > 0
+    m = single & woman & (pop.age_a >= 30) & (pop.age_a < 35)
+    assert p[m & parent].mean() == pytest.approx(L.parents_less_often() * p[m & ~parent].mean())
