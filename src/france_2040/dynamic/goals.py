@@ -57,6 +57,36 @@ SEARCHED: dict[str, dict[str, float]] = {
     "debt_near_108": _COMMON | {"tva_normal": -3.0},
 }
 _BEST = SEARCHED["debt_near_108"]
+
+# Limits agreed by Patrick on 30 December 2026: retirement at 65 (then linked to life expectancy, as in every
+# package), administration -8 %, income tax -10 %, employers' contributions -4 points, pensions 1.5 points under prices
+# (once, over four years), no cut to health or education. The rest was not specified and is our choice: land tax
+# S1, unemployment benefit -10 % as in the supply package, growth levers at full strength, and no rise in VAT,
+# corporate or flat tax
+MODERATE: dict[str, float] = {
+    "lvt_scenario": 1.0,
+    "ir_bareme_delta": -10.0,
+    "cotis_patronales_delta": -4.0,
+    "travail_assurance_chomage": -10.0,
+    "age_legal": 65.0,
+    "indexation_pensions": -1.5,
+    "dep_admin_millesfeuille": 8.0,
+    "logement_offre_plu": 1.0,
+    "energie_deregulation": 1.0,
+    "immigration_selection": 1.0,
+    "services_concurrence": 1.0,
+}
+_HALF_GROWTH = {
+    k: 0.5
+    for k in (
+        "logement_offre_plu",
+        "energie_deregulation",
+        "immigration_selection",
+        "services_concurrence",
+    )
+}
+# What it takes to stop the rise of debt, health and education still untouched
+STEADY_DEBT = MODERATE | {"pension_mode": 1.0, "age_legal": 67.0, "dep_admin_millesfeuille": 15.0}
 _NO_RETURN = {"pass_through": lambda _: 0.0, "PROFIT_TAX_RATE": 0.0}
 _NEW_LEVERS = {"services_concurrence": 1.0, "emploi_jeunes": 1.0}
 _HALF_SAVINGS = {"dep_admin_millesfeuille": 7.5, "ondam": -2.0, "dep_regalien_education": -2.5}
@@ -100,6 +130,36 @@ CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
     "capital_taxes_unchanged": (
         "- corporate and flat taxes unchanged",
         {k: v for k, v in _BEST.items() if k not in ("is_impots_prod", "pfu_delta")},
+        {},
+        "central",
+        {},
+    ),
+    "moderate": ("Less extreme package", MODERATE, {}, "central", {}),
+    "moderate_prudent": ("- the same, prudent band", MODERATE, {}, "prudent", {}),
+    "moderate_no_return": (
+        "- no tax comes back from the cut in contributions",
+        MODERATE,
+        {},
+        "central",
+        _NO_RETURN,
+    ),
+    "moderate_half_growth": (
+        "- growth levers at half strength",
+        MODERATE | _HALF_GROWTH,
+        {},
+        "central",
+        {},
+    ),
+    "steady_debt": (
+        "- with retirement at 67, administration -15 % and Équinoxe 2025",
+        STEADY_DEBT,
+        {},
+        "central",
+        {},
+    ),
+    "steady_debt_vat": (
+        "- and VAT +3 points",
+        STEADY_DEBT | {"tva_normal": 3.0},
         {},
         "central",
         {},

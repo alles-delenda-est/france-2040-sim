@@ -43,6 +43,27 @@ def test_no_package_reaches_every_goal_as_the_document_says(saved):
     assert best["lose_65_plus_pct"] > 40.0 > 4.0 * best["lose_under_65_pct"]
 
 
+def test_the_less_extreme_package_keeps_the_agreed_limits():
+    m = G.MODERATE
+    assert (m["age_legal"], m["dep_admin_millesfeuille"], m["ir_bareme_delta"]) == (
+        65.0,
+        8.0,
+        -10.0,
+    )
+    assert (m["cotis_patronales_delta"], m["indexation_pensions"]) == (-4.0, -1.5)
+    assert not {"ondam", "dep_regalien_education"} & (m.keys() | G.STEADY_DEBT.keys())
+
+
+def test_the_less_extreme_package_does_what_the_document_says(saved):
+    row, steady = saved["cases"]["moderate"], saved["cases"]["steady_debt"]
+    assert row["under_40_better_off_pct"] > 60.0
+    assert row["poverty_line_2026_pct"] < row["poverty_line_2026_now_pct"]
+    assert row["debt_pct"] > 140.0
+    assert row["debt_change_pts"] > 2.0
+    assert row["debt_goal_chance_pct"] < 1.0
+    assert abs(steady["debt_change_pts"]) < 0.6
+
+
 def test_debt_goal_needs_debt_low_falling_and_no_crisis_before():
     i = G.YEAR - G.START_YEAR
     debt = np.full((4, 31), 95.0)

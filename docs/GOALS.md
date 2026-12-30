@@ -1,6 +1,6 @@
 # Goals for 2040, and what the model says can reach them
 
-**Status (28 December 2026, measured again on the 29th with the corrected homes by income).** A search, not a proposal. Code: `src/france_2040/dynamic/goals.py` and
+**Status (30 December 2026).** The searched mixes are not proposals. The less extreme package has limits agreed by Patrick on 30 December. Code: `src/france_2040/dynamic/goals.py` and
 `tools/search_packages.py`. Figures: `docs/goals.json`, four draws of the population, no gains from AI.
 
 ## The goals
@@ -20,7 +20,9 @@
   that all the planned savings are made: the central figure hides that.
 - **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it:
   more homes lower rents, and the same gain weighs more once rent is paid.
-- **People of 65 and over pay for it:** about half of them lose or more, against less than one in ten under 65.
+- **The less extreme package is popular but does not hold debt.** The median rises by 13 %, two people under 40 out of three gain, few lose. Debt reaches 144 % of GDP and still rises by 3
+  points a year ([below](#the-less-extreme-package)).
+- **In the searched mixes, people of 65 and over pay for it:** about half of them lose or more, against less than one in ten under 65.
 - **Measures for the under-25s** raise the median and lower poverty, and add about 1.5 points of debt by 2040. The search leaves them out for that reason.
 
 <!-- table: goals -->
@@ -36,6 +38,12 @@
 | - no tax comes back from the cut in contributions | 14.9 | 14.9 | 84.2 | 89.1 | 9.7 | 119.1 | 0.5 |  |  | 7.5 | 54.7 | 6.9 |
 | - with the measures for the under-25s too | 16.2 | 16.5 | 85.7 | 90.2 | 9.5 | 110.4 | -0.4 | 11 | 35 | 6.7 | 54.1 | 7.3 |
 | - corporate and flat taxes unchanged | 16.2 | 16.4 | 85.6 | 90.2 | 9.6 | 112.9 | -0.2 | 9 | 32 | 6.7 | 52.7 | 7.3 |
+| Less extreme package | 13.1 | 12.5 | 68.3 | 82.5 | 10.2 | 143.8 | 3.0 | 0 | 5 | 6.4 | 20.7 | 3.5 |
+| - the same, prudent band | 12.5 | 11.7 | 58.4 | 75.6 | 10.4 | 154.6 | 4.1 |  |  | 7.1 | 21.6 | 1.7 |
+| - no tax comes back from the cut in contributions | 12.5 | 11.9 | 63.5 | 80.3 | 10.2 | 150.2 | 3.7 |  |  | 7.0 | 20.8 | 3.5 |
+| - growth levers at half strength | 12.9 | 12.2 | 65.8 | 79.9 | 10.2 | 146.3 | 3.2 | 0 | 3 | 6.6 | 20.6 | 3.1 |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 | 12.9 | 12.4 | 68.1 | 82.2 | 10.2 | 120.3 | 0.4 | 4 | 25 | 7.7 | 52.5 | 4.5 |
+| - and VAT +3 points | 11.5 | 10.9 | 38.0 | 60.0 | 10.5 | 115.1 | -0.0 | 7 | 31 | 11.9 | 67.5 | 4.1 |
 <!-- end -->
 
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
@@ -61,6 +69,47 @@ which changes almost nothing. The mixes were found before; the search was not ru
    debt 4 points higher.
 4. **The search is approximate** (effects are added up, then checked by the full model on one draw), and other mixes come out nearly equal. An earlier search
    cut pensions by 1.5 points instead of 3: same debt, a slightly lower median, and 42 % of people of 65 and over lose instead of about 55.
+
+## The less extreme package
+
+Limits agreed by Patrick on 30 December: retirement at 65, then linked to life expectancy; public administration −8 %; income tax −10 %; employers' contributions −4 points; pensions 1.5
+points under prices, once; no cut to health or education. **Our choice for the rest:** land value tax S1 at equal yield, unemployment benefit −10 %, building, energy, immigration and competition
+levers at full strength, no rise in any tax. Code: `MODERATE` in `goals.py`. Not on the Atlas.
+
+**Against the goals:** the median misses 15 % by two points; most people under 40 gain; poverty falls; debt fails in practically every draw.
+
+What each part does alone, one draw, against no reform in 2040:
+
+| Measure | Median, points | Debt, points of GDP |
+|---|---|---|
+| Administration −8 % | 0.0 | −14.7 |
+| Retirement at 65 | +0.2 | −5.5 |
+| Unemployment benefit −10 % | 0.0 | −4.3 |
+| Competition in services | +0.3 | −3.6 |
+| Pensions −1.5 points | −0.4 | −3.1 |
+| Immigration, energy, building | 0 to +0.1 | −2.2, −1.2, −0.9 |
+| Employers' contributions −4 points | +1.1 | −1.1 |
+| Land value tax, equal yield | +0.1 | −0.6 |
+| Income tax −10 % | +0.9 | +0.1 |
+
+**The two tax cuts look free, and that is the weakest point.** The model says that growth pays for them. If no tax comes back from the cut in contributions, debt is 6 points higher in 2040.
+
+**What would stop debt.** One change at a time to the package, one draw, debt in 2040:
+
+| Change | Debt, points of GDP |
+|---|---|
+| Administration −15 % instead of −8 | −12 |
+| Retirement at 67 instead of 65 | −8 |
+| Education and other State services −5 % | −7 |
+| VAT +3 points | −6 |
+| Health −4 % | −4 |
+| Équinoxe 2025 (cuts in the higher pensions) | −4 |
+| Pensions −3 points instead of −1.5 | −2 |
+
+None is enough alone. With retirement at 67, administration −15 % and Équinoxe 2025, health and education untouched, debt is almost steady at 120 % of GDP in 2040 (it rises
+again later: 146 % in 2056). Adding 3 points of VAT stops it at 115 %, but then only 38 % of people under 40 gain. These two are the last lines of the table above.
+
+A cut of 8 % in administration costs nothing in services here, as for the searched mixes.
 
 ## Where more could come from
 
