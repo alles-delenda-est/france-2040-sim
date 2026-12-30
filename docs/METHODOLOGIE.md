@@ -20,6 +20,7 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Statu quo | −11,0 % / 173,4 % | restructurée en 2049 | restructurée en 2052 | restructurée en 2049 | non / non |
 | Consolidation classique | −8,7 % / 157,3 % | restructurée en 2053 | −16,9 % / 241,4 % | restructurée en 2051 | non / non |
 | Choc d'offre + Réforme de l'État | −7,4 % / 147,8 % | −18,6 % / 255,6 % | −12,1 % / 199,0 % | restructurée en 2050 | non / non |
+| Paquet allégé | −4,0 % / 121,9 % | −7,3 % / 150,5 % | −4,3 % / 116,5 % | restructurée en 2051 | non / non |
 | Paquet complet France 2040 | −0,7 % / 94,5 % | −1,3 % / 72,1 % | +0,7 % / 43,4 % | −14,5 % / 219,8 % | oui / non |
 | Paquet complet — variante bascule chilienne | −2,7 % / 128,4 % | −1,4 % / 105,3 % | +0,7 % / 74,5 % | restructurée en 2050 | oui / non |
 <!-- /table:resultats -->
@@ -39,6 +40,7 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 | Statu quo | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 | 2049 / 2043 |
 | Consolidation classique | 2052 / 2045 | 2053 / 2046 | 2054 / 2047 | 2051 / 2044 | 2050 / 2044 |
 | Choc d'offre + Réforme de l'État | 2054 / 2047 | 2056 / 2049 | non / 2054 | 2050 / 2044 | 2049 / 2043 |
+| Paquet allégé | non / 2054 | non | non | 2051 / 2044 | 2048 / 2042 |
 | Paquet complet France 2040 | non | non | non | non / 2052 | 2053 / 2046 |
 | Paquet complet — variante bascule chilienne | non | non | non | 2050 / 2040 | 2046 / 2038 |
 <!-- /table:restructuration -->
@@ -50,6 +52,7 @@ Ce qu'il faut en retenir :
 - **Si toutes les économies supposées se réalisent et sans récession, le paquet complet stabilise la dette en bandes centrale et ambitieuse, mais pas en bande prudente** : le déficit de 2056 y est de 4,2 % du PIB, pour une limite de 3 %. Il évite la crise dans les trois bandes. Il a besoin des économies de dépenses supposées : environ 70 % en bande centrale et 12 % en bande ambitieuse. Avec 60 %, valeur centrale de notre étude d'incertitude, le déficit de 2056 serait de 3,6 % en bande centrale. En comptant les gains de l'IA, un tiers suffit en bande centrale ; en bande prudente, même la totalité ne suffit pas.
 - **Dans le scénario très pessimiste, il ne la stabilise pas**, même si toutes les économies supposées se réalisent (déficit de 7,2 % du PIB en 2056).
 - **La consolidation classique et le choc d'offre ne la stabilisent dans aucune bande**, avec ou sans IA. Sans les gains de l'IA et sans panique des marchés, la consolidation classique retarde la crise de quelques années et le choc d'offre la repousse à 2056 en bande centrale, et après 2056 en bande ambitieuse, mais la dette y monte toujours.
+- **Le paquet allégé** (choisi le 30 décembre 2026) ne touche ni à la santé ni à l'éducation, et ne relève ni la TVA ni la CSG. Il évite la crise dans les trois bandes, mais ne stabilise la dette qu'en bande ambitieuse : environ 120 % du PIB en 2040, puis 150 % en 2056. Quand tout varie ensemble, la dette est de 135 % en 2040 au milieu des tirages, et stabilisée en 2056 dans 3 cas sur 100. Dans le scénario très pessimiste, elle est restructurée en 2051. Le calcul par ménage et les variantes : [GOALS](GOALS.md).
 - **La bascule chilienne**, ajoutée à Équinoxe 2025 et financée par l'emprunt, stabilise aussi la dette, aux mêmes conditions, en bandes centrale et ambitieuse, mais à un niveau plus élevé : en bande centrale, 34 points de PIB de plus en 2040, 33 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2031 à 2051, l'État reprend chaque année l'équivalent de 80 à 92 % des cotisations versées sur les comptes individuels.
 - **Ce résultat de la bascule est fragile.** En bande prudente, la dette n'est pas stabilisée : le déficit de 2056 est de 7,1 % du PIB, pour une limite de 3 %. Il serait de 8,0 % sans une hypothèse que nous avons choisie : une réforme crédible paie une prime de risque trois fois plus faible. Même en bande centrale, la dette n'est plus stabilisée si l'emploi reste à son niveau actuel, au lieu de monter à 75,9 % comme dans CapiModel.
 
@@ -140,6 +143,7 @@ Effet sur le PIB en 2040, en %, bande centrale :
 | Statu quo | 0,00 | 0,00 | 0,00 | +2,09 |
 | Consolidation classique | +0,18 | −0,35 | −0,08 | +2,09 |
 | Choc d'offre + Réforme de l'État | +1,41 | −0,01 | +0,36 | +2,29 |
+| Paquet allégé | +3,53 | +0,38 | +0,60 | +2,28 |
 | Paquet complet France 2040 | +3,07 | −0,91 | +0,18 | +2,37 |
 | Paquet complet — variante bascule chilienne | +3,07 | −0,91 | +0,18 | +2,37 |
 <!-- /table:croissance -->
@@ -300,13 +304,14 @@ La trajectoire sans réforme est la même (en % du PIB). En 2049, la dette est r
 | 2026-12-29 | **Ancien tableau des ménages retiré** | Un seul calcul montre ce que les réformes changent pour les ménages : la population simulée jusqu'en 2056. L'ancien tableau, sur 40 000 ménages figés en 2025, n'est plus publié. | Les deux tableaux donnaient des chiffres différents pour la même réforme. L'ancien ne comptait ni les emplois créés, ni les aides au logement, ni les salaires gagnés en travaillant plus longtemps. | ce document |
 | 2026-12-29 | **Prêts immobiliers et prix d'achat** | Le niveau de vie est aussi montré une fois la mensualité du prêt payée. Quand on construit plus, les prix baissent comme les loyers (1,5 % pour 1 % de logements en plus) : ceux qui achètent ensuite remboursent moins, et les logements déjà possédés valent moins. | Seul le gain des locataires était compté. Les remboursements prennent 17,6 % du revenu de ceux qui ont un prêt (Insee, 2024). L'acheteur déduit aussi du prix 80 % de la taxe sur le sol qu'il paiera (60 à 100 %), sinon il paierait la taxe sans payer le sol moins cher. En option, désactivée : les taux des prêts suivent ceux de l'État. | [HOME_LOANS](HOME_LOANS.md) |
 | 2026-12-30 | **Impôts remplacés par la taxe sur le sol** | L'argent des impôts supprimés reste aux propriétaires, et 80 % de sa valeur revient dans les prix : dans celui du sol, sauf une partie de la taxe foncière, qui relève celui des bâtiments. Les comptes publics retiennent aussi 80 %, au lieu de 100 %. | On ne comptait que la baisse des prix due à la nouvelle taxe. Avec les deux effets, les logements perdent environ 5 % au lieu de 7 à 9 %. La dette ne change pas : le taux de la taxe est fixé pour rapporter la même somme. | [LAND_PRICES](LAND_PRICES.md) |
+| 2026-12-30 | **Paquet allégé** | Un sixième paquet, moins extrême : ni hausse de TVA ou de CSG, ni économies sur la santé ou l'éducation. Retraite à 67 ans, administration −15 %, Équinoxe 2025, cotisations patronales −4 points, impôt sur le revenu −10 %, pensions revalorisées de 1,5 point de moins, une fois. | Le paquet complet fait perdre la plupart des ménages. Celui-ci en fait gagner beaucoup avant 40 ans, mais ne ramène pas la dette sous 100 % du PIB. Avec une retraite à 65 ans, une administration à −8 % et sans Équinoxe 2025, la dette monterait à 144 % en 2040. | [GOALS](GOALS.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
 
 | Choix | Options | Par défaut |
 |---|---|---|
-| Paquet de réformes | Les cinq paquets de la section 2 | Paquet complet |
+| Paquet de réformes | Les six paquets de la section 2 | Paquet complet |
 | Bande d'incertitude | Prudent, central, ambitieux | Central |
 | Âge légal après la génération 1969 | Suit l'espérance de vie, fixe | Suit l'espérance de vie |
 | Gains de l'IA | Non comptés, comptés | Non comptés |

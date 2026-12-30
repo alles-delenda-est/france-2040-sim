@@ -17,6 +17,16 @@ export const savingsOn = (levers) =>
     ...(levers.dep_regalien_education < 0 ? ['l’éducation', 'la défense', 'la sécurité'] : []),
   ].filter(Boolean)
 
+/** Taxes that the land tax replaces, by scenario (1: S1, 2 and 3: S2, 4 and 5: S3; 3 and 5 with the wealth tax). */
+export const replacedByLandTax = (scenario) =>
+  [
+    'de la taxe foncière',
+    [3, 5].includes(scenario) && 'de l’impôt sur la fortune immobilière',
+    scenario >= 2 && 'de l’impôt sur les plus-values immobilières',
+    scenario >= 4 && 'de l’impôt sur les loyers',
+    'des taxes à l’achat d’un logement',
+  ].filter(Boolean)
+
 function words({ levers, bands, legal_age: legalAge }) {
   const central = bands.central
   // Total rise, with the part that pays for the new relief on low wages
@@ -31,16 +41,18 @@ function words({ levers, bands, legal_age: legalAge }) {
     legalAge && 'un âge de la retraite qui suit l’espérance de vie',
     levers.indexation_pensions < 0 && 'pensions moins revalorisées',
     levers.pension_mode > 0 && 'pensions élevées réduites',
+    levers.ir_bareme_delta > 0 && `impôt sur le revenu +${fmt(levers.ir_bareme_delta, 0)}\u00a0%`,
     levers.ir_abattement_pensions > 0 && 'fin de l’abattement d’impôt des retraités',
     levers.travail_assurance_chomage < 0 && 'chômage moins généreux',
     landExtra > 0 && `taxe sur le sol (${fmt(landExtra, 0)}\u00a0Md€ de plus que les impôts qu’elle remplace)`,
+    levers.lvt_scenario > 0 && !(landExtra > 0) && 'taxe sur le sol (autant que les impôts qu’elle remplace)',
     savings.length > 0 && `économies sur ${list(savings)}`,
   ].filter(Boolean)
   const gives = [
     (levers.cotis_patronales_delta < 0 || levers.smic_rgdu_slope > 0) && 'moins de cotisations pour les employeurs',
     levers.is_impots_prod < 0 && 'moins d’impôts pour les entreprises',
-    levers.lvt_scenario > 0 &&
-      'fin de la taxe foncière, de l’impôt sur la fortune immobilière et des taxes à l’achat d’un logement',
+    levers.ir_bareme_delta < 0 && `impôt sur le revenu ${fmt(levers.ir_bareme_delta, 0)}\u00a0%`,
+    levers.lvt_scenario > 0 && `fin ${list(replacedByLandTax(levers.lvt_scenario))}`,
     (levers.af_deplafonnement > 0 || levers.ir_plafond_qf > 1) &&
       'aides aux familles',
   ].filter(Boolean)

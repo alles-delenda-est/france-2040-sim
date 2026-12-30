@@ -34,6 +34,7 @@ until now. Changes of income in 2040 in %, against the France without reform, af
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Consolidation classique | 157.4 (157.3) | restructured | −0.7 | −1.4 | −1.3 | −1.2 | −1.2 | −1.4 | −1.5 | 15.3 → 15.9 | 85 / 0 |
 | Choc d'offre + Réforme de l'État | 145.2 (147.8) | restructured | −0.5 | −0.7 | −0.1 | +3.0 | −1.2 | −0.6 | −0.7 | 15.3 → 15.8 | 37 / 14 |
+| Paquet allégé | 121.0 (121.9) | 144.0 (150.5) | +2.2 | +1.2 | +3.4 | +5.8 | −1.3 | +2.8 | +1.4 | 15.3 → 14.9 | 19 / 58 |
 | Paquet complet France 2040 | 91.8 (94.5) | 62.6 (72.1) | −3.0 | −4.9 | −3.0 | +3.6 | −7.5 | −3.7 | −5.5 | 15.3 → 17.6 | 93 / 3 |
 | Paquet complet — variante bascule chilienne | 125.6 (128.4) | 95.3 (105.3) | −3.0 | −4.9 | −3.0 | +3.6 | −7.5 | −3.7 | −5.5 | 15.3 → 17.6 | 93 / 3 |
 <!-- /table:dynamic-results -->
@@ -52,6 +53,7 @@ are in place in 2040, before growth and pay react (billions of euros at the GDP 
 |---|---|---|---|---|---|---|
 | Consolidation classique | 46.4 | 18.6 | 20.9 | 0.0 | 6.9 | −678 |
 | Choc d'offre + Réforme de l'État | 33.4 | 26.8 | 33.5 | −28.8 | 1.8 | −336 |
+| Paquet allégé | 58.5 | 22.1 | 63.0 | −30.4 | 3.9 | 878 |
 | Paquet complet France 2040 | 170.4 | 99.0 | 84.5 | −34.1 | 21.1 | −2,424 |
 | Paquet complet — variante bascule chilienne | 170.4 | 99.0 | 84.5 | −34.1 | 21.1 | −2,424 |
 <!-- /table:dynamic-effort -->
@@ -89,6 +91,7 @@ Billions of euros at the GDP of 2025, in 2040:
 |---|---|---|---|---|---|---|
 | Consolidation classique | −5.2 | +1.5 | 0.0 | 0.0 | +3.3 | −0.4 |
 | Choc d'offre + Réforme de l'État | +13.3 | +1.5 | +10.6 | +1.6 | −20.9 | +6.1 |
+| Paquet allégé | +24.7 | +15.5 | +13.9 | +1.6 | −51.2 | +4.5 |
 | Paquet complet France 2040 | +4.1 | +13.2 | +12.4 | +2.2 | −25.3 | +6.6 |
 | Paquet complet — variante bascule chilienne | +4.1 | +13.2 | +12.4 | +2.2 | −25.3 | +6.6 |
 <!-- /table:dynamic-receipts -->

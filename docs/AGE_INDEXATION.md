@@ -44,6 +44,9 @@ It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* (count
 | Choc d'offre + Réforme de l'État | prudent | −8.4 % / 154.4 % | −8.2 % / 153.8 % | restructured in 2053 | restructured in 2054 |
 | Choc d'offre + Réforme de l'État | central | −7.6 % / 148.5 % | −7.4 % / 147.8 % | restructured in 2055 | −18.6 % / 255.6 % |
 | Choc d'offre + Réforme de l'État | high | −6.1 % / 136.7 % | −5.9 % / 135.8 % | −14.1 % / 214.8 % | −12.5 % / 202.8 % |
+| Paquet allégé | prudent | −5.9 % / 137.2 % | −5.9 % / 137.1 % | −13.7 % / 211.4 % | −12.9 % / 206.3 % |
+| Paquet allégé | central | −4.1 % / 122.2 % | −4.0 % / 121.9 % | −8.1 % / 156.5 % | −7.3 % / 150.5 % |
+| Paquet allégé | high | −1.6 % / 99.0 % | −1.5 % / 98.6 % | −3.1 % / 94.0 % | −2.5 % / 88.2 % |
 | Paquet complet France 2040 | prudent | −2.5 % / 111.4 % | −2.5 % / 111.2 % | −4.6 % / 117.9 % | −4.2 % / 114.0 % |
 | Paquet complet France 2040 | central | −0.8 % / 94.8 % | −0.7 % / 94.5 % | −1.9 % / 77.0 % | −1.3 % / 72.1 % |
 | Paquet complet France 2040 | high | +1.2 % / 76.5 % | +1.3 % / 76.1 % | +1.2 % / 31.7 % | +1.9 % / 26.0 % |

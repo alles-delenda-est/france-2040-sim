@@ -85,8 +85,8 @@ _HALF_GROWTH = {
         "services_concurrence",
     )
 }
-# What it takes to stop the rise of debt, health and education still untouched
-STEADY_DEBT = MODERATE | {"pension_mode": 1.0, "age_legal": 67.0, "dep_admin_millesfeuille": 15.0}
+# What it takes to stop the rise of debt, health and education still untouched: the lighter package of the Atlas
+STEADY_DEBT = PRESET_BY_ID["paquet_allege_2040"].levers
 _NO_RETURN = {"pass_through": lambda _: 0.0, "PROFIT_TAX_RATE": 0.0}
 _NEW_LEVERS = {"services_concurrence": 1.0, "emploi_jeunes": 1.0}
 _HALF_SAVINGS = {"dep_admin_millesfeuille": 7.5, "ondam": -2.0, "dep_regalien_education": -2.5}
@@ -151,7 +151,7 @@ CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
         {},
     ),
     "steady_debt": (
-        "- with retirement at 67, administration -15 % and Équinoxe 2025",
+        "- with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas)",
         STEADY_DEBT,
         {},
         "central",

@@ -59,6 +59,27 @@ PRESETS: tuple[PresetSpec, ...] = (
             "is_impots_prod": "depenses",
         },
     ),
+    # Chosen by Patrick on 30 December 2026 among the less extreme packages of docs/GOALS.md
+    PresetSpec(
+        id="paquet_allege_2040",
+        label="Paquet allégé",
+        tagline="Moins extrême que le paquet complet : ni hausse de TVA ou de CSG, ni économies sur la santé ou l'école. Retraite à 67 ans, administration −15 %, Équinoxe 2025, cotisations patronales −4 points, impôt sur le revenu −10 %, taxe sur le sol à la place de la taxe foncière. Si toutes les économies prévues se font, la dette est d'environ 120 % du PIB en 2040, puis remonte : l'objectif de 100 % n'est pas atteint.",
+        levers={
+            "lvt_scenario": 1.0,  # S1, equal yield
+            "ir_bareme_delta": -10.0,
+            "cotis_patronales_delta": -4.0,
+            "travail_assurance_chomage": -10.0,
+            "pension_mode": 1.0,
+            "age_legal": 67.0,
+            "indexation_pensions": -1.5,
+            "dep_admin_millesfeuille": 15.0,
+            "logement_offre_plu": 1.0,
+            "energie_deregulation": 1.0,
+            "immigration_selection": 1.0,
+            "services_concurrence": 1.0,
+        },
+        financement={},
+    ),
     PresetSpec(
         id="paquet_complet_2040",
         label="Paquet complet France 2040",
