@@ -131,7 +131,7 @@ With the deaths, births, arrivals and unemployment observed, and the law of 2010
 
 1. **People alone, single parents, couples.** The yearly chances of leaving home, forming a couple and sharing a home turn the census of 2010 into that of 2015.
    Applied to the census of 2006, by calculation and without simulating, they give 2 points too few people in a couple at 20-29 after five years, and about half a point too few
-   from 45 to 64. So couples formed more often before 2010 than after: chances held constant do not hold over fifteen years. The number of couples says the same: it grew by
+   from 45 to 64. So couples formed more often, or lasted longer, before 2010 than after: chances held constant do not hold over fifteen years. The number of couples says the same: it grew by
    49,000 a year from 2006 to 2010, 36,000 to 2015 and 11,000 to 2023 (censuses). The model, with constant chances (about 400,000 separations and 600,000 couples formed a year),
    gives -5,000 from 2006 and between 0 and +20,000 from 2015 (two draws). It describes the last fifteen years, not the years before. **For 2040, the same doubt holds:** people alone would be more numerous
    if couples go on becoming rarer, fewer if they stop. Not corrected here.
