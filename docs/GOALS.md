@@ -15,12 +15,12 @@
 ## Answer
 
 - **15 % is most likely missed, by about a point.** Without reform the median rises by 10 %, and debt reaches 173 % of GDP. The mix with debt near 108 % brings it to
-  14 %: 13.1 to 15.1 % in ten draws of the population. With debt under 100 %, 11 %. No mix reaches all four goals ([how firm is this](#how-firm-is-the-median)).
+  14 %: 13.5 to 15.1 % in ten draws of the population. With debt under 100 %, 12 %. No mix reaches all four goals ([how firm is this](#how-firm-is-the-median)).
 - **The debt goal is the furthest away.** The best chance is about one in three, with the full package as published and the two new levers. The draws do not assume
   that all the planned savings are made: the central figure hides that.
 - **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it:
   more homes lower rents, and the same gain weighs more once rent is paid.
-- **The less extreme package is popular but does not hold debt.** The median rises by 11 %, seven people under 40 out of ten gain, few lose. Debt reaches 143 % of GDP and still rises by 3
+- **The less extreme package is popular but does not hold debt.** The median rises by 11 %, seven people under 40 out of ten gain, few lose. Debt reaches 144 % of GDP and still rises by 3
   points a year ([below](#the-less-extreme-package)).
 - **In the searched mixes, people of 65 and over pay for it:** about half of them lose or more, against less than one in ten under 65.
 - **Measures for the under-25s** raise the median and lower poverty, and add about 1.5 points of debt by 2040. The search leaves them out for that reason.
@@ -28,22 +28,22 @@
 <!-- table: goals -->
 | Package | Median against 2026, % | Median after rent or loan, % | Under 40 better off, % | The same after rent or loan, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| No reform | 9.7 | 10.2 | 0.0 | 0.0 | 10.1 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
-| Full package, as published | 3.4 | 4.4 | 2.1 | 7.4 | 12.2 | 90.7 | -2.4 | 32 | 69 | 91.4 | 95.5 | 2.3 |
-| - with competition in services and work of the under-25s | 3.9 | 4.9 | 4.3 | 9.7 | 11.9 | 90.2 | -2.5 | 35 | 71 | 89.2 | 95.3 | 3.2 |
-| Searched, debt near 100 % | 11.4 | 13.2 | 66.5 | 78.9 | 10.2 | 98.2 | -1.5 | 24 | 53 | 10.6 | 65.0 | 6.2 |
-| Searched, debt near 108 % | 13.9 | 16.1 | 86.0 | 90.7 | 9.5 | 108.3 | -0.6 | 13 | 37 | 7.1 | 53.8 | 6.9 |
-| - the same, prudent band | 12.5 | 14.4 | 82.7 | 88.6 | 9.8 | 127.2 | 1.0 |  |  | 8.1 | 56.3 | 2.9 |
-| - half of the public savings | 13.9 | 16.2 | 86.0 | 90.7 | 9.5 | 124.5 | 1.1 | 5 | 23 | 7.1 | 53.8 | 7.0 |
-| - no tax comes back from the cut in contributions | 12.9 | 14.9 | 85.3 | 90.0 | 9.5 | 118.4 | 0.4 |  |  | 7.7 | 54.0 | 6.9 |
-| - with the measures for the under-25s too | 14.2 | 16.5 | 86.6 | 91.0 | 9.3 | 109.7 | -0.4 | 12 | 36 | 7.0 | 53.6 | 7.3 |
-| - corporate and flat taxes unchanged | 14.1 | 16.3 | 86.6 | 91.0 | 9.4 | 112.2 | -0.3 | 9 | 33 | 6.8 | 52.3 | 7.3 |
-| Less extreme package | 11.3 | 12.6 | 70.5 | 83.5 | 10.0 | 143.3 | 3.0 | 0 | 5 | 6.6 | 22.1 | 3.5 |
-| - the same, prudent band | 10.8 | 11.9 | 60.3 | 76.7 | 10.1 | 154.1 | 4.0 |  |  | 7.2 | 23.0 | 1.7 |
-| - no tax comes back from the cut in contributions | 10.8 | 12.0 | 65.6 | 81.2 | 10.0 | 149.6 | 3.7 |  |  | 7.1 | 22.2 | 3.5 |
-| - growth levers at half strength | 11.2 | 12.4 | 67.8 | 81.2 | 10.0 | 145.7 | 3.2 | 0 | 4 | 6.7 | 21.9 | 3.1 |
-| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 10.8 | 12.5 | 70.6 | 83.4 | 10.0 | 119.7 | 0.4 | 5 | 26 | 7.7 | 50.2 | 4.5 |
-| - and VAT +3 points | 9.6 | 11.0 | 39.7 | 60.9 | 10.3 | 114.5 | -0.1 | 7 | 32 | 11.6 | 65.0 | 4.1 |
+| No reform | 9.7 | 9.8 | 0.0 | 0.0 | 10.1 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
+| Full package, as published | 3.7 | 4.0 | 2.2 | 7.4 | 12.2 | 91.6 | -2.3 | 30 | 68 | 91.1 | 95.8 | 2.3 |
+| - with competition in services and work of the under-25s | 4.1 | 4.6 | 4.5 | 9.6 | 11.9 | 91.0 | -2.4 | 34 | 70 | 89.0 | 95.6 | 3.2 |
+| Searched, debt near 100 % | 11.7 | 12.8 | 66.5 | 78.1 | 10.0 | 99.0 | -1.4 | 23 | 52 | 10.1 | 65.8 | 6.2 |
+| Searched, debt near 108 % | 14.3 | 15.9 | 86.2 | 90.7 | 9.4 | 109.1 | -0.5 | 13 | 36 | 6.4 | 53.7 | 6.9 |
+| - the same, prudent band | 12.8 | 14.0 | 82.3 | 88.3 | 9.8 | 128.2 | 1.1 |  |  | 7.6 | 56.6 | 2.9 |
+| - half of the public savings | 14.3 | 15.9 | 86.2 | 90.8 | 9.4 | 125.4 | 1.1 | 5 | 22 | 6.4 | 53.7 | 7.0 |
+| - no tax comes back from the cut in contributions | 13.2 | 14.5 | 85.3 | 89.9 | 9.4 | 119.3 | 0.5 |  |  | 7.0 | 54.0 | 6.9 |
+| - with the measures for the under-25s too | 14.6 | 16.2 | 86.8 | 91.0 | 9.2 | 110.6 | -0.4 | 11 | 35 | 6.3 | 53.4 | 7.3 |
+| - corporate and flat taxes unchanged | 14.4 | 16.0 | 86.8 | 91.1 | 9.3 | 113.0 | -0.2 | 9 | 32 | 6.2 | 52.1 | 7.3 |
+| Less extreme package | 11.4 | 12.1 | 70.3 | 82.9 | 9.9 | 144.1 | 3.0 | 0 | 5 | 5.8 | 23.0 | 3.5 |
+| - the same, prudent band | 10.8 | 11.2 | 60.2 | 75.9 | 10.1 | 154.8 | 4.1 |  |  | 6.5 | 23.9 | 1.7 |
+| - no tax comes back from the cut in contributions | 10.9 | 11.4 | 65.0 | 80.6 | 9.9 | 150.4 | 3.7 |  |  | 6.3 | 23.0 | 3.5 |
+| - growth levers at half strength | 11.3 | 11.8 | 67.8 | 80.6 | 9.9 | 146.5 | 3.3 | 0 | 3 | 6.0 | 22.8 | 3.1 |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 11.0 | 11.9 | 70.3 | 82.6 | 9.9 | 120.4 | 0.4 | 4 | 25 | 7.2 | 51.1 | 4.5 |
+| - and VAT +3 points | 9.8 | 10.4 | 39.3 | 59.5 | 10.2 | 115.2 | 0.0 | 7 | 31 | 11.4 | 66.9 | 4.1 |
 <!-- end -->
 
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
@@ -56,17 +56,17 @@ Ten draws of the population, rise of the median by 2040, %:
 
 | | Mean | Lowest to highest | Gap with no reform: mean (from draw to draw) |
 |---|---|---|---|
-| No reform | 9.7 | 8.7 to 11.0 | |
-| Full package, as published | 3.4 | 2.7 to 4.8 | -6.2 (± 0.3) |
-| Searched, debt near 100 % | 11.4 | 10.5 to 12.5 | +1.7 (± 0.3) |
-| Searched, debt near 108 % | 13.9 | 13.1 to 15.1 | +4.3 (± 0.3) |
-| Less extreme package | 11.3 | 10.2 to 12.8 | +1.6 (± 0.2) |
-| - on the Atlas | 10.8 | 10.0 to 12.2 | +1.2 (± 0.3) |
+| No reform | 9.7 | 9.1 to 10.3 | |
+| Full package, as published | 3.7 | 3.1 to 4.1 | -6.0 (± 0.3) |
+| Searched, debt near 100 % | 11.7 | 10.9 to 12.3 | +2.0 (± 0.3) |
+| Searched, debt near 108 % | 14.3 | 13.5 to 15.1 | +4.6 (± 0.4) |
+| Less extreme package | 11.4 | 10.7 to 12.1 | +1.8 (± 0.2) |
+| - on the Atlas | 11.0 | 10.2 to 11.8 | +1.4 (± 0.2) |
 
-**The gap between packages is firm. The level is less so:** one draw varies by 0.7 to 0.9 point, the mean of ten by about 0.3. All draws also start from the same population of 2026, so this is not the whole error.
+**The gap between packages is firm. The level is less so:** one draw varies by 0.3 to 0.5 point, the mean of ten by 0.15 (twice as much before records were put in finer order on 31 December). All draws also start from the same population of 2026, so this is not the whole error.
 
-**It depends on how families change.** On 30 December, eleven draws gave 10.9 % without reform and 15.3 % for the best mix. The corrections of 31 December (couples became rarer faster than we had measured, mothers' ages, lone parents)
-came with a fall of 1.2 to 1.5 points in every package ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). We think the main reason is that more people live alone, and one person alone needs more income for the same
+**It depends on how families change.** On 30 December, eleven draws gave 10.9 % without reform and 15.3 % for the best mix. The first corrections of 31 December (couples became rarer faster than we had measured, mothers' ages, lone parents)
+came with a fall of 1.2 to 1.5 points in every package ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). The next ones (people hosted, separations after 60) changed little: 0 to +0.4 point. We think the main reason is that more people live alone, and one person alone needs more income for the same
 standard of living. We have not measured each correction apart.
 The earlier figures on this page rested on four draws. Its search for mixes was not run again on this population: a slightly better mix may exist.
 

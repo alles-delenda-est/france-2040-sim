@@ -257,15 +257,14 @@ The blind test ([BLIND_TEST.md](BLIND_TEST.md)) found too few couples, too many 
 
 | Mean of three draws, millions | 2026 | 2040: constant / **central** / past pace | 2056: constant / **central** / past pace |
 |---|---|---|---|
-| Households | 31.7 | 34.1 / **34.4** / 34.7 | 34.0 / **34.9** / 35.8 |
-| People living alone | 12.5 | 15.0 / **15.6** / 16.0 | 15.3 / **16.8** / 18.3 |
-| Single parents | 3.2 | 2.9 / **3.0** / 3.1 | 2.7 / **3.0** / 3.2 |
-| Couples without a child at home | 8.1 | 9.4 / **8.9** / 8.9 | 9.7 / **8.8** / 8.2 |
-| Couples with a child at home | 7.4 | 6.3 / **6.3** / 6.0 | 5.6 / **5.5** / 5.2 |
-| Home owners, % of households | 58.9 | 59.9 / **59.2** / 58.5 | 61.6 / **60.2** / 59.1 |
+| Households | 32.0 | 34.0 / **34.4** / 34.7 | 34.1 / **35.0** / 35.8 |
+| People living alone | 12.6 | 14.6 / **15.2** / 15.7 | 15.4 / **16.8** / 18.2 |
+| Single parents | 3.2 | 2.9 / **3.1** / 3.2 | 2.7 / **3.1** / 3.3 |
+| Couples without a child at home | 8.1 | 9.3 / **9.0** / 8.7 | 9.4 / **8.6** / 7.9 |
+| Couples with a child at home | 7.5 | 6.6 / **6.4** / 6.3 | 6.0 / **5.8** / 5.7 |
+| Home owners, % of households | 59.0 | 60.3 / **59.9** / 59.5 | 61.8 / **60.5** / 59.4 |
 
-**Beside Insee's projection** (test 2 above), 2026 to 2040: all households +8 % for +7; alone at 30 or less +13 for +6; at 31 to 60 +15 for +10; over 60 +37 for +17; single parents -7 for +9;
-couples with a child -16 for -5. **People alone over 60 are the largest gap,** wider since the past fall in couples was measured again (+30 before). These figures and the table include the corrections of the next two sections.
+This table is that of 31 December, all corrections included. The comparison with Insee's projection is [below](#the-remaining-population-gaps-31-december-2026).
 
 **Limits.** Separations stay constant, with a panel that starts in 2014. The census of 2006 is the first of the new kind: its comparison with 2010 is fragile. Couples of the same sex are not described.
 Tests: `tests/test_property_and_living.py`.
@@ -371,16 +370,40 @@ Couples with a child under 18 separate 0.9 times as often as others of their age
 
 **Noise.** Records are now put in order by five-year age groups before each redraw. In the starting population, one draw moves people alone of a given sex and age by 3,000, instead of some 40,000.
 
-@@TABLE@@
+**Error of the simulated change, thousands** (ten draws, observed deaths, births and arrivals; before / now; parents at their own age. One draw varies by 40 to 100, the mean of ten by 15 to 30):
 
-@@PROJ@@
+| | 2015-2023 | 2006-2015 |
+|---|---|---|
+| Women alone, 65 and over | +155 / +55 | +199 / +58 |
+| Men alone, 65 and over | +66 / +2 | +119 / +37 |
+| Women alone, 40 to 54 | +102 / +63 | +156 / +145 |
+| Lone mothers, 80 and over | -72 / -30 | -59 / -8 |
+| Women in a couple, 25 to 39 | -130 / -133 | -250 / -58 |
+| Women in a couple, 40 to 54 | +195 / +91 | +304 / +92 |
+| Men in a couple, 40 to 54 | -120 / +20 | -228 / -15 |
+| **Sum of all errors**, by sex, five-year age group and place | 3,260 / 2,262 | 3,560 / 2,406 |
+
+Pure chance alone would give a sum of about 1,100 on these ten draws [calculated from the spread of the draws]. Less good than before: people alone under 25 (about 220,000 too few in 2023, 140,000 before; 115,000 too few in 2015, 24,000 too many before), lone mothers of 40 to 54 (70,000 too few, 30,000 before).
+
+**Beside Insee's projection** (same source as above), 2026 to 2040, mean of four draws, before / now / projection:
+
+| | Before | Now | Projection |
+|---|---|---|---|
+| All households | +8 % | +8 % | +7 % |
+| Alone, 30 or less | +13 % | +10 % | +6 % |
+| Alone, 31 to 60 | +16 % | +18 % | +10 % |
+| Alone, over 60 | +36 % | +29 % | +17 % |
+| Single parents | -8 % | -5 % | +9 % |
+| Couples with a child at home | -16 % | -14 % | -5 % |
+
+At 75 to 84, 29 % of men live alone or as lone parents in 2040, for 31 % before and 23 % in the SDES projection; 49 % of women, unchanged, for 44 %. Nothing here is set on that projection, which has more births and more stable couples.
 
 **What remains.**
 
-- **Households in 2023:** 0.5 million too few with what happened, while 2015 is right (0.08 million). Nearly all are people alone under 40. The census counts 1.6 million people living with others in 2023, for 2.2 in 2015, after a slow fall from 2.36 in 2006.
+- **Households in 2023:** 0.4 million too few with what happened, while 2015 is right (0.03 million too many). Most are people alone under 40, and couples without a child. The census counts 1.6 million people living with others in 2023, for 2.2 in 2015, after a slow fall from 2.36 in 2006.
   Its form changed in 2018 and its way of finding families in 2021 (Insee, *Information sur les nouveautés du recensement 2021*). We think part of the gap is this change of definition. Not shown. The same change may make the fall in new couples from 2015 to 2023 look a little too fast.
-- **People over 80** in the past tests: some 50,000 to 90,000 too many of each sex in a couple. Those tests use the care homes of 2023, and there were more residents then (known before, [BACKTEST](BACKTEST.md)). It does not concern the years after 2023.
-- **People alone over 60 in 2040:** still a little more than in Insee's projection, which has couples more stable than the pace chosen here.
+- **People over 80** in the past tests: some 75,000 to 105,000 too many of each sex in a couple. Those tests use the care homes of 2023, and there were more residents then (known before, [BACKTEST](BACKTEST.md)). It does not concern the years after 2023.
+- **People alone over 60 in 2040:** still more than in Insee's projection (+29 % for +17). We think most of what is left comes from couples, which become rarer here (chosen pace) and not there. Not shown.
 - **Assumed:** constant shares beside the households, people beside like those of their age who live alone, and a parent 20 to 40 years older for those who go back.
 - People hosted have no income in the results: the living standard of their hosts leaves them out.
 - The Atlas's older panel still counts 31.7 million households (`config.N_HOUSEHOLDS`): amounts "per household" there use that figure.

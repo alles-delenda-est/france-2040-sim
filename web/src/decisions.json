@@ -491,7 +491,7 @@
   {
     "date": "2026-12-30",
     "sujet": "Formation des couples dans la population simulée",
-    "choix": "Les couples continuent de se faire plus rares, mais deux fois moins vite qu'entre 2006 et 2023 : la chance d'en former un baisse de 0,8 % par an, au lieu de 1,6 %. Après 70 ans, on en forme rarement ; après 80 ans, plus du tout.",
+    "choix": "Les couples continuent de se faire plus rares, mais deux fois moins vite qu'entre 2006 et 2023 : la chance d'en former un baisse de 0,8 % par an, au lieu de 1,6 %. Après 70 ans, on en forme rarement, les femmes moins encore que les hommes.",
     "raison": "Le ralentissement est un choix de Patrick, la moitié aussi. (Rythmes corrigés le 31 décembre : 0,5 et 1 % venaient d'une erreur de lecture des recensements.) Un essai lancé en 2006 a montré que la simulation formait un couple sur six de moins que ne le disent les recensements, et en gardait trop après 80 ans. C'est corrigé.",
     "doc": "HOUSEHOLD_POPULATION.md"
   },
@@ -507,6 +507,13 @@
     "sujet": "Parents seuls et âge des enfants",
     "choix": "L'âge des enfants suit les naissances de l'Insee selon l'âge de la mère, année par année depuis 1975. Les parents seuls sont comptés à leur propre âge. Après une séparation, 75 % des enfants vivent avec leur mère.",
     "raison": "La simulation donnait aux enfants des mères trop âgées, et rangeait des retraités vivant avec un enfant qui travaille à l'âge de cet enfant. Il manquait des mères seules de 40 à 54 ans. Paris, Lyon et Marseille étaient aussi comptés deux fois dans les fichiers de 2010 et 2015.",
+    "doc": "HOUSEHOLD_POPULATION.md"
+  },
+  {
+    "date": "2026-12-31",
+    "sujet": "Personnes hébergées, vieux parents, séparations après 60 ans",
+    "choix": "Les adultes hébergés par une famille ou logés en résidence, en foyer ou en prison (1,2 million) sont suivis à côté des ménages : ils en sortent et y entrent chaque année. Après 60 ans, un couple sur deux cents se sépare chaque année, puis un sur trois cents après 75 ans. Des adultes de plus de 45 ans retournent vivre avec un parent seul.",
+    "raison": "La simulation oubliait ces adultes : il manquait des trentenaires neuf ans plus tard. Elle séparait aussi trois fois trop de couples âgés, au vu des divorces publiés par l'Insee, et laissait trop de personnes âgées seules. Sur deux périodes passées, la somme des erreurs baisse d'environ un tiers. La part des séparations de couples non mariés après 60 ans est notre hypothèse.",
     "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]
