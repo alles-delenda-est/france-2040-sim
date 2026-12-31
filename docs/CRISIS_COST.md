@@ -188,7 +188,7 @@ growth effects are worth, interest saved included.
 | Package | Its own effort in 2040, points of GDP | Debt in 2040 | Same effort, no effect on growth | Debt in 2056 | Same effort, no effect on growth |
 |---|---|---|---|---|---|
 | Classic consolidation | 1.4 | 154 | 151 | restructured | restructured |
-| Supply shock | 1.3 | 142 | 154 | 218 | restructured |
+| Supply shock | 1.3 | 142 | 154 | 219 | restructured |
 | Lighter package | 2.0 | 118 | 149 | 126 | 240 |
 | Full package | 5.4 | 89 | 102 | 48 | 82 |
 | Full package, Chile variant | 5.0 | 123 | 153 | 80 | 165 |

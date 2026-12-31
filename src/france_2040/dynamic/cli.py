@@ -32,7 +32,7 @@ LIMITS = (
     (
         "La loi appliquée est celle de 2025. Ensuite, chaque montant suit sa règle : les prix pour le barème de "
         "l'impôt sur le revenu et les aides, les prix et la moitié du gain de pouvoir d'achat des salaires pour "
-        "le SMIC. Les aides prennent donc du retard sur les salaires. Un gouvernement peut en décider autrement : "
+        "le SMIC et les salaires qui en sont proches. Les aides prennent donc du retard sur les salaires. Un gouvernement peut en décider autrement : "
         "le résultat avec des montants qui suivent les salaires est donné à côté."
     ),
     (

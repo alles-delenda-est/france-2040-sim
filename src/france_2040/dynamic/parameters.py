@@ -27,6 +27,13 @@ PASS_THROUGH_YEARS = (6, 15)
 PASS_THROUGH_FULL_FROM_SMIC = 1.6
 SMIC_GROSS_YEAR_2025 = 21_622.0
 
+# --- Pay near the minimum wage ----------------------------------------------------------------
+# How far pay follows the minimum wage, by multiple of it: nearly in full up to 1.1, half at 1.4 to 1.5
+# (Koubi and Lhommeau, Insee-Dares 2007, after a year, same firm) [read]; almost nothing above 2. Upper end of
+# the evidence: after a year, Goarant and Muller (Insee 2011) find no effect above 1.1 [read].
+# The rest follows a common pace that keeps average pay unchanged.
+FOLLOWS_MINIMUM_WAGE = ((1.1, 1.0), (1.45, 0.5), (2.0, 0.0))
+
 # --- New jobs -----------------------------------------------------------------------------------
 # Share of the new jobs that goes to people on unemployment benefit or working part of the year; the
 # others were out of work without benefit [assumption, guided by evaluations]
