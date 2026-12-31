@@ -17,12 +17,12 @@ from france_2040.parameters import HOUSING_FULL_INTENSITY_STARTS_PER_YEAR
 # Première n° 2128, housing survey 2023-2024, figure 1) [read]
 SHARE_OF_INCOME = (0.216, 0.192)
 # How rent rises with income: 1 % more income, 0.3 % (private) and 0.4 % (social) more rent. Calculated from
-# the housing cost ratios of the four quarters of tenants by income (Insee, 2022, 8242367) [extract]
+# the housing cost ratios of the four quarters of tenants by income (Insee, 2022, 8242367) [read]
 RISES_WITH_INCOME = (0.3, 0.4)
-# Fall in private rents, in %, for 1 % more homes. Friggit (2015) finds 1 to 2 % on French house prices
-# [extract]; the two model values of Mense (Germany, JPE Macroeconomics, 0.44 and 0.79) mean 1.3 to 2.3 % on rents [extract]
+# Fall in private rents, in %, for 1 % more homes. Friggit (CGEDD, March 2021) gives 1 to 2 % on French house
+# prices, from other studies [read]; the two model values of Mense (Germany, JPE Macroeconomics 2025, 0.44 and 0.79) mean 1.3 to 2.3 % on rents [extract]
 RENT_FALL_PER_PCT_OF_HOMES = (1.0, 1.5, 2.0)
-# Homes on 1 January 2025, millions (Cour des comptes, October 2026) [extract], and yearly growth without
+# Homes on 1 January 2025, millions (Insee Focus n° 359) [read], and yearly growth without
 # reform [assumption]
 HOMES_2025_M = 38.4
 HOMES_MORE_PER_YEAR_M = 0.3
