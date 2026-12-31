@@ -21,19 +21,19 @@ from .households import NONE, Population
 # calculation from Insee, Revenus et patrimoine des ménages 2024, sheet 2.8, as in policyengine-fr [read]
 AGES = (40, 50, 65)
 STILL_REPAYING = (0.918, 0.778, 0.310, 0.043)
-# Payments, share of the income of those who repay (Insee Première n° 2128, housing survey 2023-2024) [extract]
+# Payments, share of the income of those who repay (Insee Première n° 2128, housing survey 2023-2024, figure 1) [read]
 SHARE_OF_INCOME = 0.176
 # 1 % more income, 0.87 % more payment. Calculated from the housing cost ratios of the four quarters of
 # owners who repay (43.8 to 23.9 %) less those of owners who do not (23.8 to 7.1 %): 20 % of income in the
-# poorest quarter, 17 % in the richest (Insee, 2022, 8242367) [extract]
+# poorest quarter, 17 % in the richest (Insee, 2022, 8242367) [read]
 RISES_WITH_INCOME = 0.87
 # Years from purchase to the last payment, evenly spread. New loans last 22 years and 8 months (Banque de France,
-# September 2026) [extract]; many are repaid early. Set so that the shares by age above hold in later years
+# July 2026) [read]; many are repaid early. Set so that the shares by age above hold in later years
 YEARS = (11, 28)
 LAST_AGE = 75  # nobody repays later, and nobody borrows in the five years before [assumption]
 FIRST_AGE = 22
 # Part of the price that is borrowed: loans of 191,000 € on average, down payments under 40,000 € (Banque de France,
-# 2026) [extract]. Buyers put in the same amount when prices fall, so the loan bears the whole fall
+# 2026) [read]. Buyers put in the same amount when prices fall, so the loan bears the whole fall
 BORROWED_PART = 0.83
 PAST_PAY_GROWTH = 0.005  # a year, on top of prices [assumption]
 

@@ -435,6 +435,7 @@ En anglais, avec sources et exemples chiffrés :
 | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md) | Effet de l'impôt sur les sociétés et des impôts de production sur le PIB : revue des études |
 | [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md) | Part d'une hausse de l'impôt sur le revenu perdue en optimisation : revue des études, et valeur retenue (10 %) |
 | [AI_CAPTURE](AI_CAPTURE.md) | Part des gains de l'IA captée par la France |
+| [OPEN_CHOICES](OPEN_CHOICES.md) | Choix encore ouverts, sur une page : ce que chacun changerait et notre avis |
 | [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md) | Sources à vérifier avant publication |
 | [SPEC_V1](SPEC_V1.md) | Spécification d'origine (17 décembre 2026) |
 | [REVIEW_2026-12-17](REVIEW_2026-12-17.md) | Revue externe et corrections |
