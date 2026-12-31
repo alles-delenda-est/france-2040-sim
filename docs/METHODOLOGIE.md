@@ -436,4 +436,5 @@ En anglais, avec sources et exemples chiffrés :
 | [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md) | Sources à vérifier avant publication |
 | [SPEC_V1](SPEC_V1.md) | Spécification d'origine (17 décembre 2026) |
 | [REVIEW_2026-12-17](REVIEW_2026-12-17.md) | Revue externe et corrections |
+| [ROADMAP_ACCURACY_2026-12-31](ROADMAP_ACCURACY_2026-12-31.md) | Feuille de route précision et qualité inter-dépôts (revue Claude) |
 | [ECOSYSTEM_STATUS](ECOSYSTEM_STATUS.md) | État des dépôts liés |
