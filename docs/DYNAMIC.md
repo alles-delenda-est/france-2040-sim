@@ -177,17 +177,17 @@ The path without reform is the same in every row, the first three included. Full
 <!-- table:dynamic-sensitivity -->
 | Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
-| Central | 89.6 | 48.0 | −3.3 | −5.2 | −2.7 | −0.1 |
+| Central | 89.6 | 47.9 | −3.2 | −5.2 | −2.7 | −0.1 |
 | Thresholds and benefits follow pay | 89.3 | 46.6 | −3.2 | −4.7 | −2.9 | −0.2 |
-| All of them follow prices, the minimum wage and the ceiling too | 89.3 | 46.8 | −3.2 | −5.2 | −2.7 | −0.1 |
-| Productivity reaches pay fast and in full | 89.4 | 47.5 | −3.2 | −5.1 | −2.7 | −0.2 |
-| Productivity reaches pay slowly, half of it | 89.8 | 48.8 | −3.3 | −5.2 | −2.8 | −0.1 |
-| Employers' contributions never reach pay | 91.4 | 54.0 | −3.3 | −5.6 | −3.2 | −0.3 |
-| No tax comes back from the cut in contributions | 93.5 | 60.4 | −3.3 | −5.6 | −3.2 | −0.3 |
-| Employers' contributions reach pay in full | 87.5 | 41.5 | −3.2 | −4.7 | −2.1 | 0.0 |
-| Fewer of those kept from retiring work | 90.4 | 51.4 | −3.2 | −5.3 | −2.8 | 0.0 |
-| More of those kept from retiring work | 89.3 | 46.8 | −3.0 | −5.1 | −2.7 | −0.3 |
-| No more capital income with growth | 90.0 | 49.2 | −3.4 | −5.2 | −3.2 | −0.1 |
+| All of them follow prices, the minimum wage and the ceiling too | 89.3 | 46.5 | −3.3 | −5.3 | −2.7 | −0.4 |
+| Productivity reaches pay fast and in full | 89.4 | 47.4 | −3.2 | −5.1 | −2.6 | −0.1 |
+| Productivity reaches pay slowly, half of it | 89.8 | 48.7 | −3.2 | −5.2 | −2.7 | −0.1 |
+| Employers' contributions never reach pay | 91.4 | 53.9 | −3.2 | −5.5 | −3.2 | −0.2 |
+| No tax comes back from the cut in contributions | 93.5 | 60.3 | −3.2 | −5.5 | −3.2 | −0.2 |
+| Employers' contributions reach pay in full | 87.4 | 41.4 | −3.2 | −4.7 | −2.1 | 0.0 |
+| Fewer of those kept from retiring work | 90.4 | 51.4 | −3.2 | −5.4 | −2.8 | 0.0 |
+| More of those kept from retiring work | 89.3 | 46.7 | −2.9 | −5.1 | −2.7 | −0.2 |
+| No more capital income with growth | 89.9 | 49.2 | −3.3 | −5.2 | −3.1 | −0.1 |
 <!-- /table:dynamic-sensitivity -->
 
 ## One debt figure
