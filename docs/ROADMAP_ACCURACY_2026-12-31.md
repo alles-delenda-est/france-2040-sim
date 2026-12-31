@@ -1,6 +1,6 @@
 # Accuracy & Quality Roadmap — Toward a Best-in-Class French Policy Simulator (2026-12-31)
 
-> **Status:** Proposal for technical review by Claude Code and sign-off by Patrick before opening implementation PRs.
+> **Status:** Revised v2 incorporating Claude Code's technical review ([ROADMAP_ACCURACY_2026-12-31_CLAUDE_REVIEW.md](ROADMAP_ACCURACY_2026-12-31_CLAUDE_REVIEW.md)) and Patrick's guidance on France-specific tax wedges (31 December 2026). Ready for final sign-off and sequenced implementation PRs.
 > **Scope:** Cross-ecosystem accuracy, empirical quality, and coherence across `france-2040-sim`, `policyengine-fr`, `budget_fr_sim_test`, `LVTShift`, `CapiModel`, `Destinie-test-engine`, `depense-publique-fonctions`, and `sim-ops`.
 > **Decision already taken:** Prioritize **scientific accuracy, statutory completeness, and cross-repo coherence** first (Phase 1); defer web portal unification and interactive *"Simuler mon foyer"* UX to Phase 2.
 
@@ -11,118 +11,118 @@
 Benchmarked against institutional and public gold standards — **IPP (`TAXIPP` / `LexImpact`)**, **INSEE (`INES` / `Destinie 2`)**, **OFCE (`e-mod.fr`)**, **DG Trésor (`Mésange` / `Saphir`)**, **PolicyEngine UK/US**, and the **Yale Budget Lab / CBO** — this ecosystem already possesses rare strengths that must be protected:
 
 1. **Epistemological transparency:** Public `decisions.json`, explicit evidence tiers (`T1`/`T2`/`T3`, `sourcé` vs `estimé (analyse interne)`), documented unsourced assumptions ([METHODOLOGIE.md](METHODOLOGIE.md)), and 5,000-draw Monte Carlo uncertainty bands ([UNCERTAINTY.md](UNCERTAINTY.md)).
-2. **Independent multi-oracle verification:** `policyengine-fr` validated `40/40` against DGFiP & `openfisca-france`; long-run pension spending cross-checked against INSEE's `Destinie 2` in GPL-3.0-isolated `Destinie-test-engine`; parcel-level LVT cross-checked against `LVTShift` with disclosure guards.
-3. **Pre-registered out-of-sample validation:** Frozen `2006–2015` blind test ([BLIND_TEST.md](BLIND_TEST.md)) and `2015–2023` backtest ([BACKTEST.md](BACKTEST.md)).
+2. **Independent multi-oracle verification:** `policyengine-fr` validated against DGFiP & `openfisca-france`; long-run pension spending cross-checked against INSEE's `Destinie 2` in GPL-3.0-isolated `Destinie-test-engine`; parcel-level LVT cross-checked against `LVTShift` with disclosure guards.
+3. **Out-of-sample historical testing:** A pre-registered `2006–2015` blind test ([BLIND_TEST.md](BLIND_TEST.md) — passed narrowly on the frozen first run; subsequent rules `#80`–`#83` were refined on the same period, so current scores are historical backtests rather than strictly blind) and the `2015–2023` backtest ([BACKTEST.md](BACKTEST.md)).
 4. **Integrated micro + macro + housing/LVT + pension-transition architecture** under deterministic CI and `CLAUDE.md §7` security/math sign-off gates.
 
 ### Why Pivot Now
-PRs `#79`–`#83` substantially improved demographic accuracy (sex×age×place L1 errors down from `3.56M → 2.26M` in 2015–2023 and `3.56M → 2.41M` in 2006–2015, single-draw median noise halved). Yet the policy conclusions barely moved: full-package 2040 median living standard shifted `+3.4% → +3.7%` and linked debt `91.2% → 92.1%`, while **12 test tolerances** had to be widened across `#82`–`#83` as synthetic raking tightened.
+PRs `#79`–`#83` substantially improved demographic accuracy (sex×age×place L1 errors down from `3.26M → 2.26M` in `2015–2023` and `3.56M → 2.41M` in `2006–2015`, single-draw median noise halved). Yet the headline policy conclusions barely moved: full-package 2040 median living standard shifted `+3.4% → +3.7%` and linked debt `91.2% → 92.1%` (while widened test tolerances in `#82`–`#83` mostly reflected limits tighter than single-draw noise).
 
-Meanwhile, **first-order fiscal and distributional drivers worth 15–50 Md€/yr and ±15 pts of 2040 debt** remain simplified, unlinked, or out of scope. This roadmap focuses engineering effort on the highest-leverage accuracy and coherence gains.
+Meanwhile, **first-order fiscal, macro-feedback, and distributional drivers worth 15–50 Md€/yr and ±15 pts of 2040 debt** remain unlinked, unverified, or out of scope. This roadmap focuses engineering effort on the highest-leverage accuracy and coherence gains.
 
 ---
 
 ## 2. Verified Ecosystem Baseline & Live Drift (`2026-12-31`)
 
-| Repository | Remote `main` HEAD | Current Downstream Pin / Status | Concrete Drift Identified |
+| Repository | Remote `main` HEAD | Downstream Pin / File Status | What Actually Matters |
 |---|---|---|---|
-| `france-2040-sim` | `03c6ad4` (`#83`) | Pins `policyengine-fr @ 0924ab4`, `budget_fr_sim_test @ f9c3a71` | Internal split: headline Atlas debt/deficit still uses unlinked macro (`94.5%`) vs linked households (`92.1%`); `config.py:N_HOUSEHOLDS = 31_700_000` disagrees with `31.98M` households built in `population/households.py` (`~0.9%` drift on per-household euro outputs). |
-| `policyengine-fr` | `0580d9f` (`#80`) | Pinned at `0924ab4` in `france-2040-sim` & `budget_fr_sim_test` | `census-households.csv.gz` still scaled to `31.7M`; docs/coverage updates `#80`–`#81` not yet repinned downstream. Statutory gaps: no VAT/excise, no `DMTG`, no self-employed (`BIC`/`BNC`/`BA`), no civil-service/special regimes, no `DOM`. |
-| `budget_fr_sim_test` | `f9c3a71` (`#110`) | Synced into `france-2040-sim` (`2d3b1a95...`) | Pins `LVTShift @ de85827` (2026-11-25), 1 month behind `LVTShift` `main`; carries `96` parameters tagged `estimé (analyse interne)`. |
-| `LVTShift` | `aa85236` (`#107`) | Pinned at `de85827` in `budget_fr_sim_test` | Disclosure fixes `#104`–`#107` (25 Dec) not yet refreshed into `budget_fr_sim_test`. |
-| `CapiModel` | `5c26b74` (`#82`) | Single-preset calibration in `france-2040-sim` | `france-2040-sim` reproduces only one `CapiModel` configuration ([METHODOLOGIE.md](METHODOLOGIE.md)). |
+| `france-2040-sim` | `03c6ad4` (`#83`) | Pins `policyengine-fr @ 0924ab4`, `budget_fr_sim_test @ f9c3a71` | Internal split: headline Atlas debt/deficit uses unlinked macro (`94.5%`) vs linked households (`92.1%`); `config.py:N_HOUSEHOLDS = 31_700_000` disagrees with `31.98M` households built in `population/households.py` (feeds two published euro-per-household figures and the retired 40k panel). |
+| `policyengine-fr` | `0580d9f` (`#80`) | Pinned at `0924ab4` downstream | Commits `0924ab4..0580d9f` are docs/comments only. **What matters:** its `census-households.csv.gz` predates `france-2040-sim #82–#83` (still scaled to `31.7M`). VAT household consumption already exists (`consumption.py`); statutory gaps remaining: excises, `DMTG`, self-employed (`BIC`/`BNC`/`BA`), civil-service/special regimes, `DOM`. |
+| `budget_fr_sim_test` | `f9c3a71` (`#110`); `#111` open (D17, Neon §7 approved) | Synced into `france-2040-sim` at `f9c3a71` | `#111` implements Decision D17 (`ref.derive.recettes = +0.04` pt GDP/yr from 2029, `355` params, `99` `estimé (analyse interne)`). Needs normal merge commit, then `sync_shared_assumptions` in `france-2040-sim`. |
+| `LVTShift` | `aa85236` (`#107`) | Pinned at `de85827` in `budget_fr_sim_test` | `lvtshift-fr/site/public/data/yields.json` (the only consumed file) is **byte-identical** at `de85827` and `aa85236` — no repin needed until `yields.json` itself changes. |
+| `CapiModel` | `5c26b74` (`#82`) | Single-preset calibration in `france-2040-sim` | `france-2040-sim` reproduces one `CapiModel` configuration ([METHODOLOGIE.md](METHODOLOGIE.md)). |
 | `Destinie-test-engine` *(private, GPL-3.0)* | `fc5b2d8` (`#1`) | Data-only oracle | Cleanly isolated; keep GPL boundary strictly data-only. |
 
 ---
 
-## 3. Tier 1 — Immediate Accuracy & Coherence Priorities (Next 2–4 Weeks)
+## 3. Tier 1 — Immediate Accuracy & Coherence Priorities (Sequenced)
 
-### W1. Unify `france-2040-sim` onto One Linked Micro-Macro Engine
-- **Problem:** As noted in [METHODOLOGIE.md](METHODOLOGIE.md), the Atlas headline debt/deficit charts still render the **unlinked** macro engine while the household section renders the **linked** dynamic micro-macro run (`dynamic.json`), producing two slightly different debt trajectories for the same reform package (`94.5%` vs `92.1%` in 2040).
-- **Target repos/files:** `france-2040-sim` (`src/france_2040/dynamic/`, `src/france_2040/cli.py`, `src/france_2040/doc_tables.py`, `web/src/components/ScenarioCharts.jsx`, `docs/DYNAMIC.md`, `docs/METHODOLOGIE.md`).
-- **Scope:**
-  1. Promote the linked micro-macro path to be the single canonical headline calculation for every published Atlas preset (debt, deficit, GDP, employment, and households all reconciled from one run).
-  2. Keep the unlinked macro engine strictly as a documented decomposition/diagnostic cross-check (`engine_comparison.py`) and for the 5,000-draw Monte Carlo fan (with explicit reconciliation against the linked central path).
-  3. Reconcile exact cause decomposition (`< 1e-6`) and update all generated tables and `web/src/decisions.json`.
-- **Acceptance criteria:** Every preset shown on the Atlas has one consistent 2040 debt/deficit/GDP/household figure across all tabs and docs; `pytest -q` (incl. `test_docs_current.py`) and `web` build green.
+### Step 1 (`W2`) — Household Count Harmonization, Base-Year Refresh & File-Hash Drift Guard
+- **Scope (small, clean foundation before regenerating headline exports):**
+  1. `france-2040-sim`: derive household count from `T.households_2026()["all"].sum()` (`~31.98M`) instead of hardcoded `config.py:N_HOUSEHOLDS = 31_700_000` (fixing the two per-household euro figures in `web_tables.py` and `uncertainty_report.py`); add defensive `np.maximum(total, 1e-9)` in `population/dynamics.py:_come_back`.
+  2. `policyengine-fr`: refresh `census-households.csv.gz` from post-`#83` `france-2040-sim` `main` and re-verify aggregate/oracle tests.
+  3. `budget_fr_sim_test`: refresh `microsim-snapshot.json` once `policyengine-fr` updates.
+  4. `sim-ops`: add a lightweight drift-check script comparing **SHA-256 of files actually consumed downstream** (`yields.json`, `economic-assumptions.json`, `microsim-snapshot.json`, `census-households.csv.gz`) rather than raw repo commit SHAs, so doc/typo commits never trigger churn.
+- **Patrick decision needed?** No (housekeeping / bugfix).
 
-### W2. Cross-Repo Pin & `N_HOUSEHOLDS` Harmonization + Automated Drift Guard
-- **Problem:** Live drift between `31.7M` (`config.py:N_HOUSEHOLDS`, `policyengine-fr/census-households.csv.gz`) and `31.98M` (`T.households_2026()["all"].sum()` after `#83`), plus stale pins to `policyengine-fr` (`0924ab4` vs `0580d9f`) and `LVTShift` (`de85827` vs `aa85236`).
-- **Target repos/files:**
-  - `france-2040-sim`: reconcile `config.py:N_HOUSEHOLDS` (or derive it from `T.households_2026()["all"].sum()` and align `web_tables.py`, `uncertainty_report.py`, `adapters/published_tables.py`, `panel/allocation.py`); add defensive `np.maximum(total, 1e-9)` in `population/dynamics.py:_come_back`; document or refine second-order `- dies * enters` in `_homes_that_end`.
-  - `policyengine-fr`: refresh `census-households.csv.gz` from updated `france-2040-sim` `main` (if desired) and re-run `openfisca-france` / DGFiP macro aggregate tests.
-  - `budget_fr_sim_test`: bump `lvt-yields.json` pin from `de85827` to `aa85236` (`LVTShift` `main`) and refresh `microsim-snapshot.json` once `policyengine-fr` lands; re-export `economic-assumptions.json`.
-  - `france-2040-sim`: re-pin `policyengine-fr` in `pyproject.toml` and run `sync_shared_assumptions` against the updated `budget_fr_sim_test` merge commit.
-  - `sim-ops`: add a lightweight `scripts/check-ecosystem-pins.py` audit script (run manually or via scheduled check) reporting any stale commit pins, `N_HOUSEHOLDS` mismatches, or SHA-256 drift.
-- **Acceptance criteria:** Zero stale pins across the 5 core repos; single consistent household count everywhere; `check-ecosystem-pins.py` exits `0`.
+### Step 2 (Priority A — In Progress) — No-Reform Threshold Indexation (Decision D17)
+- **Why this outranked W1–W4:** Previously the no-reform path kept receipts at a constant share of GDP (as if all thresholds followed pay), whereas French law/practice indexes IR brackets and most thresholds to prices, SMIC to prices + half real wage gains, and PASS to wages. Keeping both conventions visible materially changes *both* how bad "doing nothing" looks for debt and how good it looks for households.
+- **Current status:**
+  - Decision D17 approved by Patrick (31 Dec 2026).
+  - Implemented in `budget_fr_sim_test #111` (`ref.derive.recettes = +0.04` pt GDP/yr from 2029, `[0, 0.07]`, `70% / 40% / -10%` APU split; 2040 no-reform debt `173.4% → 169.8%`, crisis `2049 → 2050`; Neon §7 approved, 1-line PASS citation nit `CSS art. L242-3 → L241-3 / D242-17`).
+- **Next step:** After `#111` merges with a normal merge commit, sync `economic-assumptions.json` into `france-2040-sim` and expose both no-reform conventions (`prices` law/practice vs `pay` baseline) transparently on the page.
 
-### W3. First-Order Fiscal & Distributional Accuracy Gaps (`policyengine-fr` + `france-2040-sim`)
-Three high-impact omissions that directly change bottom-decile and 15-to-30-year distributional conclusions:
-1. **VAT & excise (`TVA` / `TICPE`) household incidence:**
-   - Model household consumption propensity by living-standard decile / age (INSEE *Budget de famille* 2017/2023 + national-accounts savings rate calibration) so VAT rate changes (`#5`) and excise reforms propagate directly into household disposable purchasing power and poverty rates.
-   - Cross-check aggregate VAT revenue & decile effort rates against INSEE / IPP published *Budget de famille* incidence tables.
-2. **Inheritance & gift tax (`DMTG`, CGI art. 777) connected to `dynamics.py` estates:**
-   - `france-2040-sim/population/dynamics.py` already passes household, care-home, and `beside` estates on at death. Add statutory `DMTG` schedules (direct-line allowance `100 000 €`, progressive brackets `5%–45%`, life-insurance art. 990 I/757 B approximation clearly flagged) in `policyengine-fr` and wire into dynamic estate transfers.
-   - Cross-check against DGFiP *DMTG* aggregate receipts (`~16–18 Md€/yr`) and IPP/CAE effective-rate tables.
-3. **Fiscal drag (threshold indexation) & SMIC inflation pass-through:**
-   - Resolve [METHODOLOGIE.md](METHODOLOGIE.md) §8 open item 6: make the indexation of IR brackets, PASS, social minima, and family benefits an explicit, testable switch (`CPI` vs `wage growth`) rather than an implicit convention, and propagate CPI/VAT shocks to the statutory SMIC floor (`Code du travail` art. L3231-5).
-   - Quantify the 2040 fiscal-drag sensitivity explicitly in `docs/DYNAMIC.md`.
+### Step 3 (Priority B) — Lever-by-Lever Tax-Cut Self-Financing Audit (France-Specific Benchmark)
+- **Why this matters now:** In the current central band, an unfunded `-30%` IR cut recovers **~80%** of its annual primary cost by 2040 (`46 Md€ → 9 Md€`) and almost all of its 2040 debt-to-GDP impact (`+13.0 → +0.7` pts); `-8` pts employer contributions recover **~59%** (`91 Md€ → 37 Md€`, debt `+29.1 → +8.3` pts). Because « Paquet allégé » and the searched mixes in [GOALS.md](GOALS.md) lean heavily on unfunded tax cuts, the self-financing arithmetic must be airtight and transparent. Also fix the stale line in [GROWTH_EFFECTS.md](GROWTH_EFFECTS.md) saying *"no published package uses this lever"* for IR.
+- **Decomposing the current `~80%` annual recovery on `-1%` IR (`~0.0336%` GDP static cost):**
+  1. Avoidance (`θ = 10%`): **`+10.0%`** of static cost.
+  2. Hours worked (`σ = 0.038%` GDP × `ε_offre = 0.436`): **`+49.3%`** of static cost.
+  3. Jobs (`+0.012%` GDP × `ε_offre = 0.436`, Bassanini–Duval 2006): **`+15.6%`** of static cost.
+  4. Unemployment benefits saved (`+0.012%` × `0.13`): **`+4.6%`** of static cost.
+  - **Sum:** **`~79.5%`** annual primary recovery — *plus* a separate **debt-ratio denominator effect** (`+1.50%` GDP at `~170%` debt/GDP mechanically shaves `~2.55` pts off `D/Y` with zero extra revenue, pushing the debt-ratio offset to `~95%`).
+- **Crucial France-specific economic evidence (Patrick's point — do NOT benchmark France naively against the EU-14 average):**
+  - On a concave Laffer curve, marginal self-financing rises steeply with $\tau_L / (1 - \tau_L)$. France sits near the very top of the OECD/EU-14 labor-tax wedge, well above the EU-14 average (`54%` in Trabandt & Uhlig 2011, which averages in Spain, UK, Ireland, Portugal, Greece).
+  - In **Trabandt & Uhlig (2011, JME / ECB WP 1174)** country-by-country tables, **France's headroom to the labor Laffer peak is only `5%`** (vs `8%` EU-14, `10%` Germany, `13%` Spain, `30%` US) and **`0%` on capital**, and adding human capital (**Trabandt & Uhlig 2012, NBER WP 17862**) pushes France even closer to the peak. Moreover, progressive French IR concentrates on brackets (`30%`, `41%`, `45%`) facing all-in marginal wedges of `60%–75%`, so a marginal IR cut in France *should* self-finance meaningfully more than the `54%` EU-14 average for a flat labor tax!
+- **What the audit PR must check (without prejudging whether central coefficients should drop or stay high):**
+  1. **Publish the full decomposition table** (lever × 3 bands): separate **primary-balance self-financing %** from the **debt-to-GDP denominator effect**, so readers never mistake high-debt denominator arithmetic for free revenue.
+  2. **Check hours + jobs overlap:** [GROWTH_EFFECTS.md](GROWTH_EFFECTS.md) uses `e_L = 0.25` (Elminejad et al. 2023 total labour elasticity) for hours *and* adds Bassanini & Duval's extensive-margin jobs channel on top, while reducing IR `σ` by `part_actifs = 68.9%` (and noting the counter-argument that hours-only elasticity `0.15–0.18` without the `68.9%` factor gives a similar result). Audit whether `hours + jobs + θ` double-counts any margin across IR, CSG, and employer contributions.
+  3. **Test Laffer concavity for large cuts (`-30%` IR, `-8` pts payroll):** Even if marginal self-financing is `65%–80%` at France's current top wedges, cutting IR by `30%` lowers $\tau / (1 - \tau)$ along the curve; recompute marginal wedges at `-10%`, `-20%`, `-30%` in `ir-tranches.js` to quantify non-linearity rather than extrapolating linearly.
+  4. **Benchmark against France-specific studies:** Trabandt & Uhlig (2011/2012) France calibration, DG Trésor *Mésange*, Bozio–Wasmer (2024), and French ETI literature.
+- **Patrick decision needed?** No for the diagnostic table & literature audit; **yes** for any change to approved coefficients or adding a concavity curve.
 
-### W4. Close Empirical Debt in `OPEN_CALIBRATION_ITEMS.md` & Separate Core vs. Speculative Assumptions
-- **Problem:** [OPEN_CALIBRATION_ITEMS.md](OPEN_CALIBRATION_ITEMS.md) still carries 7 primary-source verification items (`WID` top-wealth Pareto `alpha = 1.60`, DGFiP *Analyses n°08* joint income×property copula, Bozio–Wasmer skill-specific RGDU elasticities, ARE 2026 decree citations, ESA 2010 OPH perimeter, LVT capitalisation evidence beyond Palmon & Smith 1998, fertility elasticities). Meanwhile, `budget_fr_sim_test` carries `96` `estimé (analyse interne)` parameters and `france-2040-sim` lists `~35` unsourced assumptions in [METHODOLOGIE.md](METHODOLOGIE.md).
-- **Scope:**
-  1. Close items #1, #2, #3, #6, and #7 in [OPEN_CALIBRATION_ITEMS.md](OPEN_CALIBRATION_ITEMS.md) with primary-source tables and reproducible import scripts (defer #4 fertility until/unless post-2048 fertility channel is prioritized).
-  2. Audit the `96` `estimé (analyse interne)` parameters in `budget_fr_sim_test` and the `~35` unsourced hypotheses in `france-2040-sim`: upgrade every parameter that has a primary French source, and cleanly tag the remaining ones into **Core Fiscal/Statutory** vs. **Policy Judgment / Speculative Macro** so reviewers can inspect statutory/fiscal accuracy independently of AI-capture or housing-supply assumptions.
-  3. Tighten poverty calibration gap (`~14%` synthetic vs `15.4%` INSEE ERFS) by auditing bottom-decile take-up (*non-recours* RSA/PPA/APL — DREES published rates) rather than distorting demographic raking.
+### Step 4 (`W1`) — Unify `france-2040-sim` onto One Linked Micro-Macro Engine
+- **Scope:** After `W2` and D17 land (so headline numbers change once, not twice):
+  1. Promote the linked dynamic calculation (`solve()` / `dynamic.json`) to be the single canonical headline path across all Atlas tabs and docs (eliminating the `94.5%` vs `92.1%` split).
+  2. Add the missing linked views (very pessimistic case, AI capture, interest-rate sensitivity).
+  3. **Fast Monte Carlo reconciliation (Claude's design):** Keep 5,000 draws on the fast macro accounts, run **40 linked draws** (~15 min) on the same seeds, compare linked vs unlinked draw-by-draw, and publish the exact gap and its spread (avoiding a central-only offset that would hide whether the gap widens in bad draws).
+- **Patrick decision needed?** **Yes** — changes published Atlas headline debt figures (`94.5% → ~92%` before D17).
 
----
+### Step 5 (`W5`, Promoted to Tier 1) — Public Services in Kind (*Revenu élargi*) for `T3` Spending Cuts
+- **Why promoted from Tier 2 to Tier 1:** Largest remaining structural bias in favor of reform packages — in [GOALS.md](GOALS.md) searched mixes, `T3` spending cuts deliver `~38` pts of 2040 debt reduction at zero modelled cost to any household ([METHODOLOGIE.md](METHODOLOGIE.md) §7.4).
+- **Scope:** Add an opt-in *revenu élargi* view using INSEE *France, portrait social* (*redistribution élargie*) and `depense-publique-fonctions` COFOG shares (health by age/sex, education by children's ages, plus an explicit flat-per-person / proportional sensitivity for general administration), clearly stating that the allocation rule is a convention.
+- **Patrick decision needed?** **Yes** — on the default allocation rule across households.
 
-## 4. Tier 2 — Step-Change to Institutional Best-in-Class (1–3 Months)
+### Step 6 — Targeted Household Microsim Accuracy Fixes (Surfaced by Claude's Audit)
+1. **Opposing poverty errors (`14.7%` vs `15.4%` INSEE hides larger group errors):** Singles under 65 are too poor (`26.7%` vs `20.2%`) while single-parent families under 65 are not poor enough (`27.2%` vs `34.0%`). *Note:* `recours_rsa` and `recours_prime_activite` are already calibrated; fix the underlying **pay and employment calibration of singles under 65 and single mothers** in `households.py` while keeping poverty strictly as an out-of-sample test (never a raking target).
+2. **Backtest employment & top-10% drift:** Investigate why the `2015–2023` backtest ends `-0.9` to `-1.3M` jobs low (`-5` pts at ages `15–24`) and why the top-10% income share drifts down by 1–2 pts.
+3. **Excise duties & SMIC inflation pass-through:** VAT household incidence is already implemented (`policyengine_fr/population/consumption.py` + `dynamic/effects.py`, scaled to DG Trésor's `75.8%` household share). Add the remaining two household pieces: **excise duties (`TICPE`/energy/tobacco)** beside VAT in `policyengine-fr`, and **SMIC price indexation** (`Code du travail` art. L3231-5) in `france-2040-sim`.
 
-### W5. Public Services in Kind (*Revenu élargi* / *Transferts sociaux en nature*) for `T3` Spending Cuts
-- **Problem:** `T3` spending cuts (administration `#20`, health `#21`, reallocation `#22`) currently have **zero distributional impact** in household tables ([METHODOLOGIE.md](METHODOLOGIE.md) §7.4), creating an optical bias favoring spending cuts over tax rises.
-- **Approach:** Use INSEE *France, portrait social* (*redistribution élargie*) and `depense-publique-fonctions` COFOG breakdowns to add an **opt-in *revenu élargi* view** imputing health (by age/sex) and education (by children's ages) public services to households, and showing the exact distributional trade-off of `T3` cuts alongside standard *niveau de vie*.
-
-### W6. Statutory Workforce Breadth in `policyengine-fr`
-- **Problem:** ~30% of the French active workforce is currently proxied as private-sector salaried employees (`docs/coverage.md` explicitly excludes self-employed `BIC`/`BNC`/`BA`/micro-entrepreneurs ~3.5M and public-sector/civil-service regimes ~5.7M).
-- **Approach:**
-  1. Add **self-employed (`SSI` / *micro-entrepreneur* / *régime réel* `BIC`/`BNC`)** contribution & IR rules in `policyengine-fr`, validated against `openfisca-france` & URSSAF tables.
-  2. Add **civil-service (`fonctionnaires`)** employee/employer contribution & pension-base rules (`traitement indiciaire` + primes / `RAFP`), validated against `openfisca-france` & DGAFP/COR tables.
-  3. Keep `DOM` explicitly documented as out-of-scope (France métropolitaine scope) unless needed for national-accounts reconciliation.
-
-### W7. Real APU Subsector Routing (APUC / ASSO / APUL) & EU Net-Expenditure Rule (`2024/1263`)
-- **Problem:** The 3-bloc split (`78% APUC / 14% ASSO / 8% APUL`) is currently fixed ([METHODOLOGIE.md](METHODOLOGIE.md) §7.9) regardless of which lever moves, hiding PLF vs PLFSS vs local-government incidence and EU fiscal-rule compliance.
-- **Approach:**
-  1. Tag every lever with its statutory APU subsector destination (`APUC`, `ASSO`, `APUL`, or split) per SEC 2010 / INSEE *Comptes nationaux* so the 3-bloc output reflects actual French institutional governance.
-  2. Add an explicit **EU Regulation `2024/1263` net-expenditure growth indicator** (net of interest, cyclical unemployment, EU-funded programs, and discretionary revenue measures) alongside the Maastricht 3% deficit and 60% debt metrics.
-
-### W8. Micro-Behavioural & Business-Tax Incidence Closure
-- **Problem:** Micro-level labour-supply responses in `policyengine-fr` are not yet benchmarked against the macro supply elasticities in `budget_fr_sim_test/src/engine/supply.js` ([METHODOLOGIE.md](METHODOLOGIE.md) §8 item 1), and business LVT / corporate tax (`IS`) / production-tax incidence is not allocated to households ([METHODOLOGIE.md](METHODOLOGIE.md) §7.5).
-- **Approach:**
-  1. Build a reconciliation diagnostic comparing implied micro vs macro effective marginal tax rates (EMTR / participation tax rates) by wage decile across `policyengine-fr` and `budget_fr_sim_test`.
-  2. Add an explicit **sensitivity toggle** allocating corporate-tax (`IS`) and business-LVT changes to households (standard CBO / Oxford CBT / IPP incidence splits: capital owners vs wages vs consumers) so tax-shift distributional tables are closed-system.
-
-### W9. Real-Microdata Adapter Validation (`ERFS` / `FPR` / CASD)
-- **Problem:** Synthetic raking has hit a natural ceiling; external institutional credibility increases sharply if the exact same codebase runs cleanly on real INSEE microdata.
-- **Approach:** Exercise the existing `CalibrationSourceAdapter` interface in `france-2040-sim/src/france_2040/adapters/` with a documented schema/loader for INSEE *Fichier de production et de recherche* (`FPR` / `ERFS` via Quetelet-Progedo or CASD), keeping `data/restricted/` strictly gitignored and retaining the open synthetic population as the reproducible default.
+### Step 7 (`W4`, Sorted) — Close Live Empirical Debt & Split Internal Estimates
+- **Live items in [OPEN_CALIBRATION_ITEMS.md](OPEN_CALIBRATION_ITEMS.md):**
+  - **Item #1 (live):** Replace placeholder wealth Pareto `alpha = 1.60` with verified WID / Garbinti–Goupille-Lebret–Piketty French top 1% / 0.1% wealth shares.
+  - **Item #2 (retire, don't calibrate):** Describes the old 40k panel, which no longer publishes any household table — retire the legacy panel rather than investing in calibrating it.
+  - **Items #3, #6, #7:** Close Bozio–Wasmer skill-specific RGDU elasticities, ARE 2026 decree citations, and ESA 2010 OPH perimeter check (defer #4 fertility unless prioritized).
+- **Split the `99` `estimé (analyse interne)` parameters in `budget_fr_sim_test`** (and unsourced assumptions in [METHODOLOGIE.md](METHODOLOGIE.md) §6) into **Core Statutory/Fiscal** vs. **Policy Judgment / Speculative Macro**, and review the open COR June 2026 post-2034 baseline growth question (`1.05%` vs `0.8% → 0.3%` after 2045) + growth cost of education/public-investment cuts.
 
 ---
 
-## 5. Explicitly Parked / Stop Doing (Low Marginal ROI)
+## 4. Tier 2 — Institutional Depth (1–3 Months)
 
-1. **Pause further demographic micro-tuning in `france-2040-sim/population/`.** After `#79`–`#83`, the population engine passes its pre-registered blind test and backtests cleanly; remaining `1–2%` census discrepancies move 2040 headlines by `< 0.5` pt while tightening raking constraints and widening test tolerances. Only revisit if a real bug or material bias (`> 1` pt on 2040 debt/median) emerges.
-2. **Do not add new speculative `T2` supply-side levers** without primary French empirical elasticities; tighten documentation and bounds on existing levers first.
-3. **Defer Phase 2 UX unification** (merging `budget_fr_sim_test` and `france-2040-sim` portals, *"Simuler mon foyer"* personal calculator, 1-click *Note de chiffrage* PDF export) until Tier 1 accuracy & coherence workstreams (`W1`–`W4`) are landed.
+- **`W7` — Real APU subsector routing (`APUC` / `ASSO` / `APUL`) + EU Net-Expenditure Rule (`2024/1263`):** Replace the fixed `78/14/8%` split in `france-2040-sim` with per-lever statutory APU routing, and port `budget_fr_sim_test`'s cheap, high-value EU net-expenditure indicator (`helpers.js:evaluateFiscalTargets`).
+- **`W8` — Corporate-tax (`IS`) & business-LVT household incidence toggle:** Add a 3-way incidence sensitivity switch (capital owners / wages / consumers) so `+5` pts corporate tax or business LVT shifts do not appear costless to households.
+- **`W6` — Statutory workforce breadth in `policyengine-fr`:** Civil servants first (employer contributions and pension rules differ most from private sector), then self-employed (`SSI` / *micro-entrepreneur* / `BIC`/`BNC`), validated against `openfisca-france` and URSSAF/DGAFP tables.
+- **`DMTG` (Inheritance & gift tax, `20.8 Md€` in 2024, AN Q11677):** Demoted to Tier 2 — no current package moves it, aggregate national wealth is re-anchored each year, and the latest detailed DGFiP estate survey dates from 2010. When added, place statutory schedules in `policyengine-fr` and estate triggers in `france-2040-sim`.
+- **`W9` — Real-microdata (`ERFS` / `FPR` / CASD) eligibility check:** Verify legal/institutional access conditions with INSEE/Progedo *before* writing any adapter code; never commit restricted files.
 
 ---
 
-## 6. Questions for Claude Code's Review
+## 5. Explicitly Parked / Stop Doing
 
-Before opening implementation PRs, please review this roadmap and comment on:
+1. **Pause further demographic micro-tuning in `france-2040-sim/population/`** (aside from the targeted single/lone-parent pay & youth-jobs diagnostics in Step 6). Remaining 1–2% census residuals move 2040 headlines by `< 0.5` pt.
+2. **Do not add new speculative `T2` supply-side levers** without primary French elasticities.
+3. **Defer Phase 2 UX unification** (portal merge, *"Simuler mon foyer"*, 1-click *Note de chiffrage* export) until Tier 1 lands.
 
-1. **Sequencing & dependencies (`W1`–`W4`):** Should `W2` (`N_HOUSEHOLDS` + pin sync) land *before* `W1` (unifying the Atlas onto the linked micro-macro engine) so `W1` regenerates all exports on the harmonized `31.98M` population and latest `policyengine-fr` / `LVTShift` pins?
-2. **`W1` architecture trade-off:** What is the cleanest way to unify the Atlas on the linked dynamic run while keeping `uncertainty.json` (5,000 draws) fast and reconciled — calibrating an exact offset/surrogate to the linked central path, or running a lighter linked ensemble?
-3. **`W3` VAT & `DMTG` placement:** Should VAT/excise consumption incidence live in `policyengine-fr` (as an optional consumption module calibrated on *Budget de famille*) or in `france-2040-sim/population/`? Similarly, should `DMTG` be a statutory module in `policyengine-fr` validated against DGFiP/OpenFisca?
-4. **Bottom-decile poverty (`14%` vs `15.4%` INSEE):** Is modelling DREES *non-recours* rates for RSA / prime d'activité / APL the right primary lever to close the ~1.4 pt poverty gap, or is part of the gap driven by student/low-wage income calibration in `households.py`?
-5. **Effort & risk slicing:** Which `W1`–`W4` items should be split into small, independently reviewable PRs (and which require Patrick's explicit economic parameter sign-off before coding)?
-6. **Anything missed:** Are there higher-leverage accuracy bugs or hidden assumptions inside `france-2040-sim`, `policyengine-fr`, `budget_fr_sim_test`, `CapiModel`, or `LVTShift` that should jump ahead of `W1`–`W4`?
+---
+
+## 6. Agreed PR Execution Sequence
+
+| Order | PR / Workstream | Repo(s) | Patrick Decision First? |
+|---|---|---|---|
+| 1 | `W2`: `N_HOUSEHOLDS` (`31.98M`), `_come_back` guard, file-hash drift guard | `france-2040-sim`, `sim-ops` | No |
+| 2 | `W2` follow-up: refresh `census-households.csv.gz` & `microsim-snapshot.json` | `policyengine-fr`, `budget_fr_sim_test` | Normal merge |
+| 3 | **Priority A (D17):** merge `budget_fr_sim_test #111` (normal merge) & sync into `france-2040-sim`, showing both indexation conventions | `budget_fr_sim_test`, `france-2040-sim` | Already decided (D17) |
+| 4 | **Priority B:** lever-by-lever self-financing decomposition, France-specific Laffer benchmark, hours+jobs overlap & `-30%` concavity check | `france-2040-sim`, `budget_fr_sim_test` | No for audit table; **yes** for any coefficient/concavity change |
+| 5 | `W1`: unified linked Atlas headline + 40 linked Monte Carlo draws reconciliation | `france-2040-sim` | **Yes** (headline debt changes) |
+| 6 | `W5`: opt-in *revenu élargi* (public services in kind) for `T3` cuts | `france-2040-sim` | **Yes** (allocation rule) |
+| 7 | Step 6: pay/jobs of singles <65 & single mothers; backtest jobs; excises + SMIC inflation | `france-2040-sim`, `policyengine-fr` | No |
+| 8 | Step 7 & Tier 2: `W4` (WID `alpha`, retire 40k panel, tag split), `W7`, `W8`, `W6`, `DMTG`, `W9` check | Ecosystem-wide | Per item |
