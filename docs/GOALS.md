@@ -1,7 +1,7 @@
 # Goals for 2040, and what the model says can reach them
 
 **Status (30 December 2026).** The searched mixes are not proposals. The less extreme package has limits agreed by Patrick on 30 December. Code: `src/france_2040/dynamic/goals.py` and
-`tools/search_packages.py`. Figures: `docs/goals.json`, four draws of the population, no gains from AI.
+`tools/search_packages.py`. Figures: `docs/goals.json`, ten draws of the population, no gains from AI.
 
 ## The goals
 
@@ -14,13 +14,13 @@
 
 ## Answer
 
-- **15 % is only just within reach, and not with debt under 100 %.** Without reform the median rises by 11 to 12 %, and debt reaches 173 % of GDP. The mix with debt near 108 % brings it to
-  about 16 %. No mix reaches all four goals. **We cannot say on which side of 15 % this mix falls** ([below](#how-firm-is-the-median)).
+- **15 % is most likely missed, by about a point.** Without reform the median rises by 10 %, and debt reaches 173 % of GDP. The mix with debt near 108 % brings it to
+  14 %: 13.1 to 15.1 % in ten draws of the population. With debt under 100 %, 11 %. No mix reaches all four goals ([how firm is this](#how-firm-is-the-median)).
 - **The debt goal is the furthest away.** The best chance is about one in three, with the full package as published and the two new levers. The draws do not assume
   that all the planned savings are made: the central figure hides that.
 - **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it:
   more homes lower rents, and the same gain weighs more once rent is paid.
-- **The less extreme package is popular but does not hold debt.** The median rises by 13 %, two people under 40 out of three gain, few lose. Debt reaches 144 % of GDP and still rises by 3
+- **The less extreme package is popular but does not hold debt.** The median rises by 11 %, seven people under 40 out of ten gain, few lose. Debt reaches 143 % of GDP and still rises by 3
   points a year ([below](#the-less-extreme-package)).
 - **In the searched mixes, people of 65 and over pay for it:** about half of them lose or more, against less than one in ten under 65.
 - **Measures for the under-25s** raise the median and lower poverty, and add about 1.5 points of debt by 2040. The search leaves them out for that reason.
@@ -52,20 +52,23 @@ are not given for the prudent band and for the case without tax return: the draw
 
 ## How firm is the median
 
-Eleven draws of the population (30 December 2026, after the last corrections), rise of the median by 2040, %. The table above rests on the first four, which are among the higher ones:
+Ten draws of the population, rise of the median by 2040, %:
 
 | | Mean | Lowest to highest | Gap with no reform: mean (from draw to draw) |
 |---|---|---|---|
-| No reform | 10.9 | 9.9 to 12.0 | |
-| Full package, as published | 4.7 | 3.5 to 5.8 | -6.2 (± 0.3) |
-| Searched, debt near 100 % | 12.9 | 11.3 to 13.9 | +2.0 (± 0.3) |
-| Searched, debt near 108 % | 15.3 | 13.6 to 16.6 | +4.4 (± 0.4) |
-| Less extreme package | 12.6 | 11.2 to 13.8 | +1.7 (± 0.2) |
-| - on the Atlas | 12.2 | 11.0 to 13.4 | +1.4 (± 0.2) |
+| No reform | 9.7 | 8.7 to 11.0 | |
+| Full package, as published | 3.4 | 2.7 to 4.8 | -6.2 (± 0.3) |
+| Searched, debt near 100 % | 11.4 | 10.5 to 12.5 | +1.7 (± 0.3) |
+| Searched, debt near 108 % | 13.9 | 13.1 to 15.1 | +4.3 (± 0.3) |
+| Less extreme package | 11.3 | 10.2 to 12.8 | +1.6 (± 0.2) |
+| - on the Atlas | 10.8 | 10.0 to 12.2 | +1.2 (± 0.3) |
 
-**The gap between packages is firm. The level is not:** one draw varies by 0.7 to 0.9 point. All draws also start from the same population of 2026, so this is not the whole error. Adding the eleven typical households of the
-Atlas, which weigh nothing, changes a random draw and moves the figure by half a point: the Atlas says 11.0 % without reform where the table above says 11.5. Read every level within a point. On 30 December, two
-corrections of the population moved it by 1.3 points down, then up: mostly chance.
+**The gap between packages is firm. The level is less so:** one draw varies by 0.7 to 0.9 point, the mean of ten by about 0.3. All draws also start from the same population of 2026, so this is not the whole error.
+
+**It depends on how families change.** On 30 December, eleven draws gave 10.9 % without reform and 15.3 % for the best mix. The corrections of 31 December (couples became rarer faster than we had measured, mothers' ages, lone parents)
+came with a fall of 1.2 to 1.5 points in every package ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). We think the main reason is that more people live alone, and one person alone needs more income for the same
+standard of living. We have not measured each correction apart.
+The earlier figures on this page rested on four draws. Its search for mixes was not run again on this population: a slightly better mix may exist.
 
 ## What the searched mixes contain
 
@@ -127,7 +130,7 @@ Added up, these lines make −37 points; the whole package makes −30. One reas
 | Pensions −3 points instead of −1.5 | −2 |
 
 None is enough alone. With retirement at 67, administration −15 % and Équinoxe 2025, health and education untouched, debt is almost steady at 120 % of GDP in 2040 (it rises
-again later: 146 % in 2056). Adding 3 points of VAT stops it at 115 %, but then only 38 % of people under 40 gain. These two are the last lines of the table above.
+again later: 142 % in 2056). Adding 3 points of VAT stops it at 115 %, but then only 40 % of people under 40 gain. These two are the last lines of the table above.
 
 **On the Atlas** since 30 December (Patrick): the version at 120 %, as « Paquet allégé ». Its weak points: that figure counts every planned saving. When growth, rates, recessions and savings
 vary together, debt is 135 % in 2040 in the middle draw, falls that year in one draw out of four, and is stabilised in 2056 in 3 draws out of 100 ([UNCERTAINTY](UNCERTAINTY.md)).

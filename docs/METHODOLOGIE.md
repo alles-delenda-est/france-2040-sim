@@ -68,7 +68,7 @@ L'Atlas a une nouvelle section, « Les ménages jusqu'en 2056 ». Des ménages s
 
 Trois points à garder en tête :
 - La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
-- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse de 3 à 4 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 5 % en 2040 (11 % sans réforme ; d'un tirage de la population à l'autre, ces deux chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent 3 à 4 %, avec un écart d'un point selon le calage de la population.
+- Avec le paquet complet, 93 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 4 % d'ici 2030, retrouve celui de 2026 vers 2035, puis le dépasse d'environ 3 % en 2040 (10 % sans réforme ; d'un tirage de la population à l'autre, ces deux chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent 3 à 4 %, avec un écart d'un point selon le calage de la population.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
 ### Effet sur les ménages (paquet complet, bande centrale, 2040)

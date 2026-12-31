@@ -394,8 +394,8 @@ def test_lone_parents_by_their_own_age(pop):
 
 
 def test_children_were_born_at_the_ages_insee_counts(pop):
-    """Mean age of mothers at birth: 30.1 in 2010, 31.3 in 2023. Until 31 December 2026, teenagers had mothers 33 years older
-    than them, and one in six was born to a mother over 40 (3.6 % of the births of 2010)."""
+    """Mean age of mothers at birth, in completed years: 29.6 in 2010, 30.8 in 2023. Until 31 December 2026, teenagers had
+    mothers 33 years older than them, and one in six had a mother more than 40 years older."""
     mother = np.where(
         pop.woman_a, pop.age_a, np.where(pop.has_partner & pop.woman_b, pop.age_b, -99)
     )
@@ -426,3 +426,23 @@ def test_census_files_count_big_cities_once():
     for name, cells in place.items():
         by_sex = [T.INSEE[f"{s}_2015_by_place"][name] for s in ("women", "men")]
         assert np.sum(by_sex, axis=0) == pytest.approx(np.array(cells), abs=2), name
+
+
+def test_drawn_ages_follow_births_before_any_weight():
+    """The draw itself, without the weights that would hide a fault in it."""
+    from france_2040.population.households import _children_ages
+
+    rng = np.random.default_rng(2)
+    mother = rng.integers(25, 60, 40_000)
+    children = _children_ages(mother, np.full(mother.size, 1), rng)[:, 0]
+    gap = mother - children
+    assert gap.min() >= 15 and children.min() >= 0
+    young = children < 18
+    assert (
+        np.mean(gap[young] > 40) < 0.12
+    )  # women of every age in equal numbers: more late births than in life
+    # Women of 45 have teenagers, not babies
+    at_45 = children[mother == 45]
+    assert 12 < np.median(at_45) < 19 and np.mean(at_45 < 5) < 0.06
+    several = _children_ages(mother, np.full(mother.size, 3), rng)
+    assert np.all((several[:, 0] >= several[:, 1]) & (several[:, 1] >= several[:, 2]))

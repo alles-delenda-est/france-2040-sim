@@ -324,13 +324,13 @@ The simulation had too few lone mothers of 40 to 54 and too many of 55 to 64, in
 
 | Fault | Effect | Now |
 |---|---|---|
-| **Mothers too old.** Ages of children were drawn from a rule of ours | Teenagers had mothers 33 years older than them; one in six was born to a mother over 40 | Drawn from, then fitted to, Insee's births by age of the mother, for each year since 1975 (table T48bis): 30 years, and 3 to 4 % |
+| **Mothers too old.** Ages of children were drawn from a rule of ours | Teenagers had mothers 33 years older than them; one in six had a mother more than 40 years older | Drawn from, then fitted to, Insee's births by age of the mother, for each year since 1975 (table T48bis): 30 years, and 3 to 4 % |
 | **Lone parents by the wrong age.** Since the census of 2016, a working child who lives with a retired parent is the "reference person" and gives the household its age (Insee, 4172214) | 167,000 lone parents of 65 and over in the starting population, for 473,000 in the census of 2023 | The parent's own age, from the table of people (MEN7) |
 | **Three cities counted twice.** The files by town of 2010 and 2015 list Paris, Lyon and Marseille as towns and by district | Too many people alone in both years. The chances of leaving home and of forming a couple, and above all their past fall, were wrong | Counted once. Couples became rarer by 1.6 % a year, not 1.0 %; leaving home by 1.35 %, not 1.7 % |
 
 Couples are no longer fitted to the age of the reference person either, for the same reason: only to the age of each partner.
 
-**Lone parents, error of the simulated change by age, thousands** (ten draws, observed deaths, births and arrivals; before / now; parent's own age):
+**Lone parents, error of the simulated change by age, thousands** (ten draws, observed deaths, births and arrivals; before / now; parent's own age in 2015-2023, age of the reference person in 2006-2015, before that rule changed):
 
 | | 2015-2023 | 2006-2015 |
 |---|---|---|
@@ -342,12 +342,15 @@ Couples are no longer fitted to the age of the reference person either, for the 
 | Men alone, the same | 238 / 157 | 312 / 290 |
 
 **Children after a separation: 75 % go with the mother, kept.** Insee counts 82 % of the minors of separated parents with her (86 %, and half of the 11.5 % who alternate; Insee Première n° 1841, 2021).
-We tried it: it leaves still fewer lone fathers than the censuses. That figure also covers children whose parents never lived together, nearly all with their mother.
+We tried it, before the cities were counted once: it left still fewer lone fathers than the censuses. That figure also covers children whose parents never lived together, nearly all with their mother.
 
 **What remains.**
 
-- **Lone parents:** 0.24 million too few in 2023 (3.27 million), half of them over 65. As many women too many live alone at that age. The model has no adult child who comes back to live with a parent; we think this is the cause. Not shown.
+- **Lone parents:** 0.24 million too few in 2023 (3.27 million), six in ten of them over 65. As many women too many live alone at that age. The model has no adult child who comes back to live with a parent; we think this is the cause. Not shown.
 - **Women of 40 to 54:** still 100,000 to 160,000 too many alone. Not explained.
+- **Half a year.** The births are by the mother's age in completed years. The difference between two ages in completed years is half a year more on average, and we do not correct it: mothers are half a year too young
+  (0.3 to 1 year in six draws, by age of the child). Lone parents barely move. To mend at the next full run.
+- **Fathers alone** stand for a mother two years younger in this fit.
 - **Births by age** are those of the whole country. Children born abroad, whose mothers were often younger, are counted like the others.
 
 Tests: `test_lone_parents_by_their_own_age`, `test_children_were_born_at_the_ages_insee_counts`, `test_births_file_covers_every_year`, `test_census_files_count_big_cities_once`.
