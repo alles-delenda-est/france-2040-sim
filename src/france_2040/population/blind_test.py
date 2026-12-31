@@ -215,7 +215,6 @@ def world_of_2006(variant: str) -> Iterator[dict[str, list[float]]]:
     L.yearly_chances("women"), L.yearly_chances("men"), L.yearly_chances(), L._daughters()
     flows = _flows(variant)
     census = {k: np.asarray(v[:-1], float) for k, v in DATA["households_2006_by_age"].items()}
-    n_households = float(census["all"].sum())
     units, now = DATA["tax_units"]["2006"], B.DATA["tax_units"]["2023"]
     pay, pensions = (units[k] / now[k] for k in ("wages_meur", "pensions_meur"))
     retired, _, _ = _retired_share()
@@ -254,6 +253,10 @@ def world_of_2006(variant: str) -> Iterator[dict[str, list[float]]]:
         "households_2026": lambda: census,
         "children_at_home_2026": lambda: children.copy(),
         "people_by_place_2026": lambda: B._place(people, children),
+        "people_by_sex_and_place_2026": lambda: {
+            sex: {k: np.asarray(v, float) for k, v in DATA[f"{sex}_2006_by_place"].items()}
+            for sex in ("women", "men")
+        },
         # Published for 2018, with its change a year
         "COUPLES_FROM_85": 0.321 - 12 * 0.0023,
         "FAMILIES_WITH_MINOR": families,
@@ -269,7 +272,6 @@ def world_of_2006(variant: str) -> Iterator[dict[str, list[float]]]:
     }
     in_households = {
         "START_YEAR": START,
-        "N_HOUSEHOLDS": n_households,
         "PublishedTablesAdapter": B._adapter(pay),
         "SURVIVOR_PENSION_EUR": H.SURVIVOR_PENSION_EUR * pensions,
         "UNEMPLOYMENT_BENEFITS_MD": H.UNEMPLOYMENT_BENEFITS_MD
@@ -358,6 +360,7 @@ def run(pop: H.Population, variant: str, seed: int) -> dict[str, float]:
             pop, events = D.step_year(pop, base, rng, homes=homes)
             flows["births"] += events["naissances"]
             flows["deaths"] += events["deces"] + events["deces_ehpa"]
+            flows["deaths"] += events["deces_hors_menages"]
         return B.measure(pop) | flows
 
 

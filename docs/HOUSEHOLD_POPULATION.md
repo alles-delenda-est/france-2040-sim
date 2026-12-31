@@ -232,7 +232,7 @@ It also extends the trend of 2008-2018 towards living alone; our chances are con
 - Still assumed: how long people share a home, the share of children who stay with their mother (75 %), births to women without a partner,
   the shape of the time between children, and that people under 18 all live with a parent.
 - Rank of birth is read from the children at home, so a mother whose eldest has left counts as having fewer.
-- Couples hosted by relatives and people hosted by a family are not described.
+- Couples hosted by relatives are not described; adults hosted by a family are counted beside since 31 December ([below](#the-remaining-population-gaps-31-december-2026)).
 
 **Tests:** `tests/test_property_and_living.py`. Each correction was undone in turn (eight trials): at least one test failed every time.
 
@@ -244,7 +244,7 @@ The blind test ([BLIND_TEST.md](BLIND_TEST.md)) found too few couples, too many 
 |---|---|
 | As many couples formed as the smaller of the numbers of men and women ready to: about 13 % below the census chances | Half of all people ready to form one, men and women in equal numbers |
 | Single parents form a couple less often, but the chance of the others was not raised | The mean at each age is that of the census |
-| After 70, people without a partner formed a couple as often as at 60 (4 % a year) | A quarter of it at 70-79, none later. **Our choice,** set on the share of women over 80 in a couple (tests of 2015 and 2023) |
+| After 70, people without a partner formed a couple as often as at 60 (4 % a year) | Less often, and less for women than for men: Ined's figures since 31 December ([below](#the-remaining-population-gaps-31-december-2026)) |
 
 **The chances now move with time** (`living.py`). The same calculation on three pairs of censuses gives multiples of the chances of 2010-2015:
 
@@ -257,15 +257,14 @@ The blind test ([BLIND_TEST.md](BLIND_TEST.md)) found too few couples, too many 
 
 | Mean of three draws, millions | 2026 | 2040: constant / **central** / past pace | 2056: constant / **central** / past pace |
 |---|---|---|---|
-| Households | 31.7 | 34.1 / **34.4** / 34.7 | 34.0 / **34.9** / 35.8 |
-| People living alone | 12.5 | 15.0 / **15.6** / 16.0 | 15.3 / **16.8** / 18.3 |
-| Single parents | 3.2 | 2.9 / **3.0** / 3.1 | 2.7 / **3.0** / 3.2 |
-| Couples without a child at home | 8.1 | 9.4 / **8.9** / 8.9 | 9.7 / **8.8** / 8.2 |
-| Couples with a child at home | 7.4 | 6.3 / **6.3** / 6.0 | 5.6 / **5.5** / 5.2 |
-| Home owners, % of households | 58.9 | 59.9 / **59.2** / 58.5 | 61.6 / **60.2** / 59.1 |
+| Households | 32.0 | 34.0 / **34.4** / 34.7 | 34.1 / **35.0** / 35.8 |
+| People living alone | 12.6 | 14.6 / **15.2** / 15.7 | 15.4 / **16.8** / 18.2 |
+| Single parents | 3.2 | 2.9 / **3.1** / 3.2 | 2.7 / **3.1** / 3.3 |
+| Couples without a child at home | 8.1 | 9.3 / **9.0** / 8.7 | 9.4 / **8.6** / 7.9 |
+| Couples with a child at home | 7.5 | 6.6 / **6.4** / 6.3 | 6.0 / **5.8** / 5.7 |
+| Home owners, % of households | 59.0 | 60.3 / **59.9** / 59.5 | 61.8 / **60.5** / 59.4 |
 
-**Beside Insee's projection** (test 2 above), 2026 to 2040: all households +8 % for +7; alone at 30 or less +13 for +6; at 31 to 60 +15 for +10; over 60 +37 for +17; single parents -7 for +9;
-couples with a child -16 for -5. **People alone over 60 are the largest gap,** wider since the past fall in couples was measured again (+30 before). These figures and the table include the corrections of the next two sections.
+This table is that of 31 December, all corrections included. The comparison with Insee's projection is [below](#the-remaining-population-gaps-31-december-2026).
 
 **Limits.** Separations stay constant, with a panel that starts in 2014. The census of 2006 is the first of the new kind: its comparison with 2010 is fragile. Couples of the same sex are not described.
 Tests: `tests/test_property_and_living.py`.
@@ -346,14 +345,71 @@ We tried it, before the cities were counted once: it left still fewer lone fathe
 
 **What remains.**
 
-- **Lone parents:** 0.24 million too few in 2023 (3.27 million), six in ten of them over 65. As many women too many live alone at that age. The model has no adult child who comes back to live with a parent; we think this is the cause. Not shown.
-- **Women of 40 to 54:** still 100,000 to 160,000 too many alone. Not explained.
-- **Half a year.** The births are by the mother's age in completed years. The difference between two ages in completed years is half a year more on average, and we do not correct it: mothers are half a year too young
-  (0.3 to 1 year in six draws, by age of the child). Lone parents barely move. To mend at the next full run.
 - **Fathers alone** stand for a mother two years younger in this fit.
 - **Births by age** are those of the whole country. Children born abroad, whose mothers were often younger, are counted like the others.
 
 Tests: `test_lone_parents_by_their_own_age`, `test_children_were_born_at_the_ages_insee_counts`, `test_births_file_covers_every_year`, `test_census_files_count_big_cities_once`.
+
+## The remaining population gaps: 31 December 2026
+
+The two past tests still showed gaps by age that came back in both periods: older people alone, old mothers with an adult child, women of 40 to 54, young people alone, too few households. Seven causes:
+
+| Fault | Effect | Now |
+|---|---|---|
+| **The start.** Couples were fitted by age for both sexes together, people alone by wide age groups | 100,000 to 220,000 women of 50 to 54 missing in 2006 and 2015, in every draw | Couples, people alone, lone parents: each sex by five-year age group (census, table MEN7) |
+| **The start again.** Everything was scaled to a round 31.7 million households | 0.9 % of people missing | The census rates applied to 2026: 31.98 million |
+| **1.2 million adults left out:** hosted by a family, or in student residences, hostels, barracks, prisons. They never came back | Their generation stayed too small: people in their thirties were missing nine years later | Kept beside the households, at the census share of each sex and age (`population/beside.py`) |
+| **A parent's death counted twice.** The census chance of no longer living with a parent already holds it | Too few adult children living with an old parent | Taken off, by age. From 45, more lose their last parent than the census says leave: the difference goes back to live with a parent (10,000 to 15,000 a year) |
+| **Too many separations after 60:** 1.4 then 1.0 % a year, from a panel of tax returns of Île-de-France | Some 59,000 couples of 60 and over a year; too many people of 70 and over alone | 0.5 then 0.3 %, from divorces (below) |
+| **Couples late in life:** one guess for both sexes | The same | From Ined's figures: at 70, nearly five times fewer chances than at 50 for women, more than twice fewer for men |
+| **Mothers half a year too young** | | Half of the mothers have a birthday between the birth and the next 1 January: allowed for |
+
+**Separations after 60.** In 2014, 8,606 women and 13,677 men of 60 and over divorced (metropolitan France, Insee, table T28), out of some 9.6 million people of that age who live with a partner: 0.2 % a year. Unmarried couples, about 7 % of them, are
+**assumed** to separate at 4 % a year. That makes 0.5 % in all. In tax returns, a partner who goes into a care home may look like a separation; we think this explains the panel's figure. Each partner's own age now counts, not the older one's.
+Couples with a child under 18 separate 0.9 times as often as others of their age (1.6 before): that still gives half of separations, as published. In all, 412,000 separations in 2015, for 425,000 published for 2011-2014; none of this was fitted to the past tests.
+
+**Noise.** Records are now put in order by five-year age groups before each redraw. In the starting population, one draw moves people alone of a given sex and age by 3,000, instead of some 40,000.
+
+**Error of the simulated change, thousands** (ten draws, observed deaths, births and arrivals; before / now; parents at their own age. One draw varies by 40 to 100, the mean of ten by 15 to 30):
+
+| | 2015-2023 | 2006-2015 |
+|---|---|---|
+| Women alone, 65 and over | +155 / +55 | +199 / +58 |
+| Men alone, 65 and over | +66 / +2 | +119 / +37 |
+| Women alone, 40 to 54 | +102 / +63 | +156 / +145 |
+| Lone mothers, 80 and over | -72 / -30 | -59 / -8 |
+| Women in a couple, 25 to 39 | -130 / -133 | -250 / -58 |
+| Women in a couple, 40 to 54 | +195 / +91 | +304 / +92 |
+| Men in a couple, 40 to 54 | -120 / +20 | -228 / -15 |
+| **Sum of all errors**, by sex, five-year age group and place | 3,260 / 2,262 | 3,560 / 2,406 |
+
+Pure chance alone would give a sum of about 1,100 on these ten draws [calculated from the spread of the draws]. Less good than before: people alone under 25 (about 220,000 too few in 2023, 140,000 before; 115,000 too few in 2015, 24,000 too many before), lone mothers of 40 to 54 (70,000 too few, 30,000 before).
+
+**Beside Insee's projection** (same source as above), 2026 to 2040, mean of four draws, before / now / projection:
+
+| | Before | Now | Projection |
+|---|---|---|---|
+| All households | +8 % | +8 % | +7 % |
+| Alone, 30 or less | +13 % | +10 % | +6 % |
+| Alone, 31 to 60 | +16 % | +18 % | +10 % |
+| Alone, over 60 | +36 % | +29 % | +17 % |
+| Single parents | -8 % | -5 % | +9 % |
+| Couples with a child at home | -16 % | -14 % | -5 % |
+
+At 75 to 84, 29 % of men live alone or as lone parents in 2040, for 31 % before and 23 % in the SDES projection; 49 % of women, unchanged, for 44 %. Nothing here is set on that projection, which has more births and more stable couples.
+
+**What remains.**
+
+- **Households in 2023:** 0.4 million too few with what happened, while 2015 is right (0.03 million too many). Most are people alone under 40, and couples without a child. The census counts 1.6 million people living with others in 2023, for 2.2 in 2015, after a slow fall from 2.36 in 2006.
+  Its form changed in 2018 and its way of finding families in 2021 (Insee, *Information sur les nouveautés du recensement 2021*). We think part of the gap is this change of definition. Not shown. The same change may make the fall in new couples from 2015 to 2023 look a little too fast.
+- **People over 80** in the past tests: some 75,000 to 105,000 too many of each sex in a couple. Those tests use the care homes of 2023, and there were more residents then (known before, [BACKTEST](BACKTEST.md)). It does not concern the years after 2023.
+- **People alone over 60 in 2040:** still more than in Insee's projection (+29 % for +17). We think most of what is left comes from couples, which become rarer here (chosen pace) and not there. Not shown.
+- **Assumed:** constant shares beside the households, people beside like those of their age who live alone, and a parent 20 to 40 years older for those who go back.
+- People hosted have no income in the results: the living standard of their hosts leaves them out.
+- The Atlas's older panel still counts 31.7 million households (`config.N_HOUSEHOLDS`): amounts "per household" there use that figure.
+- Both past periods had been looked at before: this is a mend, not a blind test.
+
+Tests: `tests/test_beside.py`.
 
 ## Care homes, work after 2026, savings
 
@@ -639,7 +695,7 @@ no published figure for 66 or 67 to test this, so the accounts keep their value 
 - Wealth: the national total follows output, its distribution keeps its shape and only each household's place changes. Inheritance tax is not taken off. A large part of what moves wealth between generations is fitted, not explained.
 - **Earnings of the 0.1 % with the highest income: 0.59 M€ for 0.47 in tax data**, since property left their hands. Its test is marked as an expected failure.
 - Pensions received in the base year are 1 to 3 % below the published total, and people over 80 about 5 % too few.
-- About 4 % of people (care homes, student residences, relatives living with a family) are left out of the base year. Later years follow care homes only.
+- About 4 % of people (care homes, student residences, relatives living with a family) are not described as households. They are followed beside them.
 - Retired people under 65 do not work. Migration is a net flow of ordinary households.
 - The very top is a model, not data: no published table describes the top 0.01 % household by household.
 

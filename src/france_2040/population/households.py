@@ -15,7 +15,7 @@ from functools import lru_cache
 import numpy as np
 
 from france_2040.adapters import PublishedTablesAdapter
-from france_2040.config import N_HOUSEHOLDS, START_YEAR
+from france_2040.config import START_YEAR
 from france_2040.panel.generator import (
     _calibrate_rental_income,
     _norm_cdf,
@@ -225,8 +225,8 @@ def living_standard_rank(pop: Population) -> np.ndarray:
 def sort_key(pop: Population) -> np.ndarray:
     """Order that keeps the mix of family types, sexes and ages when a group is redrawn."""
     kind = 10 * pop.has_partner + 2 * np.minimum(pop.n_children, 4) + pop.woman_a
-    band = np.minimum(pop.age_a // 10, 9)
-    return 100.0 * kind + 10.0 * band + 9.0 * rank(pop.income, pop.weight)
+    band = np.minimum(pop.age_a // 5, 19)
+    return 100.0 * kind + 5.0 * band + 4.5 * rank(pop.income, pop.weight)
 
 
 def much_property(pop: Population) -> np.ndarray:
@@ -720,22 +720,33 @@ def _calibrate(w: np.ndarray, x: np.ndarray, goal: np.ndarray) -> np.ndarray:
     raise RuntimeError(f"family tables cannot be matched together (gap {np.max(np.abs(gap)):.3f})")
 
 
-def _adults_by_place(goal: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+def _adults_by_place(
+    goal: dict[str, np.ndarray],
+) -> tuple[dict[str, np.ndarray], dict[str, dict[str, np.ndarray]]]:
     """People by place in the household and age (``T.PLACE_AGES``), brought to the totals of the
-    households described: relatives hosted by a family are left out, one adult "with others" in three."""
+    households described: relatives hosted by a family are left out, one adult "with others" in three.
+    Then those in a couple, alone or single parents, by sex."""
     place = {k: v.copy() for k, v in T.people_by_place_2026().items()}
-    parents = goal["single_father"] + goal["single_mother"]
     band = np.searchsorted([lo for lo, _ in T.AGE_BANDS], T.PLACE_AGES, side="right") - 1
-    for name, total in (
-        ("alone", goal["man_alone"] + goal["woman_alone"]),
-        ("single_parent", parents),
-    ):
-        place[name] *= (total / np.bincount(band, place[name], len(T.AGE_BANDS)))[band]
-    place["couple"] *= 2.0 * goal["couple"].sum() / place["couple"].sum()
+    by_sex = {}
+    for sex, people in T.people_by_sex_and_place_2026().items():
+        alone, parent = ("woman", "mother") if sex == "women" else ("man", "father")
+        own = {"couple": people["couple"] * goal["couple"].sum() / people["couple"].sum()}
+        for name, total in (
+            ("alone", goal[f"{alone}_alone"]),
+            ("single_parent", goal[f"single_{parent}"]),
+        ):
+            now = np.bincount(band, people[name], len(T.AGE_BANDS))
+            own[name] = people[name] * (total / np.maximum(now, 1.0))[band]
+        by_sex[sex] = own
+    for name in ("couple", "alone", "single_parent"):
+        place[name] = by_sex["women"][name] + by_sex["men"][name]
     place["other"] *= 2.0 * goal["several_people_no_family"].sum() / place["other"].sum()
-    return place
+    return place, by_sex
 
 
+# Single parents of each sex are matched by five-year group, wider where they are few
+PARENT_AGES = (18, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80)
 # Partners' diplomas go together: with the full effect of both, it would count twice
 BOTH_PARENTS = 0.8
 
@@ -764,35 +775,39 @@ def _size_by_diploma(fam: dict[str, np.ndarray], sa: np.ndarray, sb: np.ndarray)
 def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
     """Weights that give Insee's households by type and age, children by age, and age pyramid."""
     goal = T.households_2026()
-    scale = N_HOUSEHOLDS / goal["all"].sum()  # 31.97 to 31.7 million
     partner, kids = fam["age_b"] >= 0, fam["children"] >= 0
     any_kid, woman = kids.any(axis=1), fam["woman_a"]
     couple = partner & ~fam["unrelated"]
     alone, parent = ~partner & ~any_kid, ~partner & any_kid
-    band = np.searchsorted([lo for lo, _ in T.AGE_BANDS], fam["age_a"], side="right") - 1
     cols, goals = [], []
 
     def add(mask: np.ndarray, total: float) -> None:
         cols.append(mask)
-        goals.append(total * scale)
+        goals.append(total)
 
-    parents = goal["single_father"] + goal["single_mother"]
-    for b in range(len(T.AGE_BANDS)):
-        add(alone & woman & (band == b), goal["woman_alone"][b])
-        add(alone & ~woman & (band == b), goal["man_alone"][b])
-        add(parent & (band == b), parents[b])
-    add(parent & woman, goal["single_mother"].sum())
-    # Couples by the age of each partner only: Insee's reference person is the older of those who work
-    add(couple, goal["couple"].sum())
-    place = _adults_by_place(goal)
+    # Each sex by five-year age group. Couples by the age of each partner only: Insee's reference person is
+    # the older of those who work
+    place, by_sex = _adults_by_place(goal)
     ends = (*T.PLACE_AGES[1:], 200)
+    for sex, is_a, is_b in (
+        ("women", woman, fam["woman_b"]),
+        ("men", ~woman, partner & ~fam["woman_b"]),
+    ):
+        for lo, hi, in_couple, single in zip(
+            T.PLACE_AGES, ends, by_sex[sex]["couple"], by_sex[sex]["alone"]
+        ):
+            a, b = ((x >= lo) & (x < hi) for x in (fam["age_a"], fam["age_b"]))
+            add(couple & ((is_a & a) | (is_b & b)), in_couple)
+            add(alone & is_a & a, single)
+        first = np.searchsorted(T.PLACE_AGES, PARENT_AGES)
+        parents = np.add.reduceat(by_sex[sex]["single_parent"], first)
+        for lo, hi, total in zip(PARENT_AGES, (*PARENT_AGES[1:], 200), parents):
+            add(parent & is_a & (fam["age_a"] >= lo) & (fam["age_a"] < hi), total)
 
     def adults(who: np.ndarray, lo: int, hi: int) -> np.ndarray:
         """Reference persons and partners of these ages, by household."""
         return who * sum(((x >= lo) & (x < hi)).astype(float) for x in (fam["age_a"], fam["age_b"]))
 
-    for lo, hi, total in zip(T.PLACE_AGES, ends, place["couple"]):
-        add(adults(couple, lo, hi), total)
     # Two adults who are not a couple: wide age groups
     for lo, hi in ((18, 25), (25, 40), (40, 65), (65, 200)):
         m = (T.PLACE_AGES >= lo) & (T.PLACE_AGES < hi)
@@ -839,8 +854,8 @@ def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
         of_age = (fam["children"] >= lo) & (fam["children"] <= hi)
         for g in range(_BIRTH_AGES.size):  # the last follows from the total
             add(np.sum(of_age & (at_birth == g), axis=1), total * share[g])
-    # Adult children again, by finer age
-    for lo, k in ((20, 1), (25, 2)):
+    # Adult children again, by finer age: the others follow from the totals above
+    for lo, k in ((20, 1), (25, 2), (30, 3), (40, 5), (45, 6), (50, 7)):
         add(np.sum((fam["children"] >= lo) & (fam["children"] < lo + 5), axis=1), place["child"][k])
     # Everyone by age. From 80, the published total is split by finer age: Insee's population less
     # people living elsewhere
@@ -870,7 +885,7 @@ def _pool(n_candidates: int, n_common: int, rng: np.random.Generator) -> tuple[n
     common = rest[: min(n_common, rest.size)]  # draws are independent: the first are a sample
     keep = np.concatenate([np.flatnonzero(maybe_rich), common])
     w = np.where(maybe_rich[keep], 1.0, rest.size / common.size)
-    w = w * (N_HOUSEHOLDS / float(np.sum(w)))
+    w = w * (float(T.households_2026()["all"].sum()) / float(np.sum(w)))
     return tuple(np.asarray(x[keep], dtype=np.float64) for x in (sa, sb, la, lb, wn)) + (w,)
 
 

@@ -55,22 +55,35 @@ def _html_rows(path: Path) -> dict[str, list[float]]:
     return out
 
 
-def _lone_parents(path: Path) -> dict[str, list[float]]:
-    """Lone parents by their own age, five-year groups from 15, 80 and over last. The page has three tables:
-    everyone, men, women; the seventh column of figures is that of lone parents."""
+def _place(row: list[float]) -> dict[str, float]:
+    """The nine columns of MEN7: children of a couple, of a new union, of a single parent; adults of a couple
+    without child, with children, in a new union; single parents; others living with someone; people alone."""
+    return {
+        "child": sum(row[0:3]),
+        "couple": sum(row[3:6]),
+        "single_parent": row[6],
+        "other": row[7],
+        "alone": row[8],
+    }
+
+
+def _places_by_sex(path: Path) -> dict[str, dict[str, list[float]]]:
+    """People by place in the household and five-year age group from 15, 80 and over last. The page has three
+    tables: everyone, men, women."""
     tables = re.findall(r"<table.*?</table>", path.read_text(encoding="utf-8"), re.DOTALL)
     out = {}
-    for name, table in zip(("everyone", "men", "women"), tables, strict=True):
-        column = []
+    for name, table in zip(("people", "men", "women"), tables, strict=True):
+        rows = []
         for row in re.findall(r"<tr.*?</tr>", table, re.DOTALL):
             cells = re.findall(r"<t[hd].*?</t[hd]>", row, re.DOTALL)
             cells = [_number(html.unescape(re.sub(r"<[^>]+>", "", c))) for c in cells]
             if re.match(r"(1[5-9]|[2-8]\d) ", str(cells[0])):
-                column.append(cells[7])
-        out[name] = column
-    everyone = out.pop("everyone")
-    if any(abs(a - m - w) > 2 for a, m, w in zip(everyone, out["men"], out["women"], strict=True)):
-        raise ValueError("lone parents: men and women do not add up to everyone")
+                rows.append(_place(cells[1:10]))
+        out[name] = {k: [r[k] for r in rows] for k in rows[0]}
+    for k, everyone in out["people"].items():
+        for a, m, w in zip(everyone, out["men"][k], out["women"][k], strict=True):
+            if abs(a - m - w) > 6:  # rounded figures
+                raise ValueError(f"{k}: men and women do not add up to everyone ({a}, {m}, {w})")
     return out
 
 
@@ -166,9 +179,7 @@ def build(folder: Path) -> dict:
         out[f"death_ratio_by_twentieth_{key}"] = [
             [round(table[a][i] / table[a][1], 3) for a in range(105)] for i, _ in labels
         ]
-    men5, fam1, enf, men7 = (
-        _html_rows(folder / f) for f in ("men5.html", "fam1.html", "enf.html", "men7.html")
-    )
+    men5, fam1, enf = (_html_rows(folder / f) for f in ("men5.html", "fam1.html", "enf.html"))
     single = "Famille principale monoparentale composée"
     out["households_2023_by_age"] = {
         "man_alone": men5["Homme vivant seul"],
@@ -188,20 +199,11 @@ def build(folder: Path) -> dict:
     out["children_at_home_2023_thousands"] = [enf[f"{g} ans"][0] for g in groups] + [
         enf["40 ans ou plus"][0]
     ]
-    # People aged 15 and over by place in the household and five-year age group, 80 and over last. The
-    # nine columns: children of a couple, of a new union, of a single parent; adults of a couple without child, with
-    # children, in a new union; single parents; others living with someone; people alone
-    rows = [men7[f"{a} à {a + 4} ans"] for a in range(15, 80, 5)] + [men7["80 ans ou plus"]]
-    out["people_2023_by_place"] = {
-        "child": [sum(r[0:3]) for r in rows],
-        "couple": [sum(r[3:6]) for r in rows],
-        "single_parent": [r[6] for r in rows],
-        "other": [r[7] for r in rows],
-        "alone": [r[8] for r in rows],
-    }
-    # In MEN5, a working child who lives with a retired parent is the reference person since the census of 2016,
-    # and gives the household its age. MEN7 has the parent's own age
-    out["lone_parents_2023_by_own_age"] = _lone_parents(folder / "men7.html")
+    # People aged 15 and over by place in the household and five-year age group. In MEN5, a working child who
+    # lives with a retired parent is the reference person since the census of 2016, and gives the household
+    # its age; here each person counts at their own age
+    for name, table in _places_by_sex(folder / "men7.html").items():
+        out[f"{name}_2023_by_place"] = table
     out["births_by_mother_age_15_49"] = _births(folder / "T48bis.csv")
     # The same in 2010 and 2015, for the yearly rates of ``living.py``
     for y in (2010, 2015):

@@ -1,92 +1,92 @@
 [
  {
   "case": "Central",
-  "debt_2040": 92.22,
-  "debt_2056": 62.12,
-  "D1": -2.72,
-  "D5": -4.74,
-  "D10": -2.86,
-  "poverty": -0.54
+  "debt_2040": 92.47,
+  "debt_2056": 63.98,
+  "D1": -3.18,
+  "D5": -4.65,
+  "D10": -2.88,
+  "poverty": -0.19
  },
  {
   "case": "Thresholds and benefits follow prices, not pay",
-  "debt_2040": 92.19,
-  "debt_2056": 62.03,
-  "D1": -2.86,
+  "debt_2040": 92.56,
+  "debt_2056": 64.28,
+  "D1": -3.32,
   "D5": -5.19,
-  "D10": -2.65,
-  "poverty": -0.23
+  "D10": -2.7,
+  "poverty": -0.12
  },
  {
   "case": "Productivity reaches pay fast and in full",
-  "debt_2040": 92.03,
-  "debt_2056": 61.62,
-  "D1": -2.7,
-  "D5": -4.7,
-  "D10": -2.81,
-  "poverty": -0.54
+  "debt_2040": 92.28,
+  "debt_2056": 63.48,
+  "D1": -3.17,
+  "D5": -4.61,
+  "D10": -2.84,
+  "poverty": -0.19
  },
  {
   "case": "Productivity reaches pay slowly, half of it",
-  "debt_2040": 92.42,
-  "debt_2056": 62.91,
-  "D1": -2.73,
-  "D5": -4.79,
-  "D10": -2.9,
-  "poverty": -0.54
+  "debt_2040": 92.67,
+  "debt_2056": 64.76,
+  "D1": -3.19,
+  "D5": -4.7,
+  "D10": -2.93,
+  "poverty": -0.19
  },
  {
   "case": "Employers' contributions never reach pay",
-  "debt_2040": 94.0,
-  "debt_2056": 67.95,
-  "D1": -2.75,
-  "D5": -5.1,
-  "D10": -3.38,
-  "poverty": -0.7
- },
- {
-  "case": "No tax comes back from the cut in contributions",
-  "debt_2040": 96.1,
-  "debt_2056": 74.37,
-  "D1": -2.75,
-  "D5": -5.1,
-  "D10": -3.38,
-  "poverty": -0.7
- },
- {
-  "case": "Employers' contributions reach pay in full",
-  "debt_2040": 90.15,
-  "debt_2056": 55.72,
-  "D1": -2.68,
-  "D5": -4.33,
-  "D10": -2.24,
+  "debt_2040": 94.26,
+  "debt_2056": 69.8,
+  "D1": -3.21,
+  "D5": -5.04,
+  "D10": -3.4,
   "poverty": -0.43
  },
  {
+  "case": "No tax comes back from the cut in contributions",
+  "debt_2040": 96.37,
+  "debt_2056": 76.22,
+  "D1": -3.21,
+  "D5": -5.04,
+  "D10": -3.4,
+  "poverty": -0.43
+ },
+ {
+  "case": "Employers' contributions reach pay in full",
+  "debt_2040": 90.4,
+  "debt_2056": 57.64,
+  "D1": -3.15,
+  "D5": -4.21,
+  "D10": -2.27,
+  "poverty": 0.0
+ },
+ {
   "case": "Fewer of those kept from retiring work",
-  "debt_2040": 92.92,
-  "debt_2056": 65.2,
-  "D1": -2.92,
-  "D5": -4.88,
-  "D10": -2.89,
-  "poverty": -0.39
+  "debt_2040": 93.29,
+  "debt_2056": 67.34,
+  "D1": -3.16,
+  "D5": -4.82,
+  "D10": -2.95,
+  "poverty": -0.09
  },
  {
   "case": "More of those kept from retiring work",
-  "debt_2040": 91.95,
-  "debt_2056": 61.05,
-  "D1": -2.73,
-  "D5": -4.75,
-  "D10": -2.84,
-  "poverty": -0.66
+  "debt_2040": 92.19,
+  "debt_2056": 62.84,
+  "D1": -2.95,
+  "D5": -4.55,
+  "D10": -2.87,
+  "poverty": -0.31
  },
  {
   "case": "No more capital income with growth",
-  "debt_2040": 92.58,
-  "debt_2056": 63.38,
-  "D1": -2.81,
-  "D5": -4.81,
-  "D10": -3.32,
-  "poverty": -0.54
+  "debt_2040": 92.82,
+  "debt_2056": 65.23,
+  "D1": -3.27,
+  "D5": -4.71,
+  "D10": -3.34,
+  "poverty": -0.19
  }
 ]

@@ -28,6 +28,7 @@ from .import_backtest import (
     _net_arrivals,
     _rows,
 )
+from .import_insee import _PLACES
 
 START, END, PAST = 2006, 2015, 1999
 SAME = ("00_central.xlsx", "enf.xlsx", "employment.xlsx", "tenure.xlsx", "dr22.xlsx")
@@ -162,6 +163,13 @@ def build(folder: Path) -> dict:
     out["people_2006_by_way_of_living"] = {
         k: [round(sum(men7[c, a] for c in codes)) for a in starts] for k, codes in LIVING.items()
     }
+
+    by_sex = _communes(folder / "BTT_TD_MEN7_2006.zip", "SEXE", "MOCO", "AGEQ80_17")
+    for name, sex in (("women", "2"), ("men", "1")):
+        out[f"{name}_2006_by_place"] = {
+            k: [round(sum(by_sex[sex, c, a] for c in codes)) for a in starts[3:]]
+            for k, codes in _PLACES.items()
+        }
 
     # Children at home: 2007 is the first year published
     first = _rows(_book(folder / "enf.xlsx")["Figure 1"])
