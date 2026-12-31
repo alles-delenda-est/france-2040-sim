@@ -215,9 +215,13 @@ def compute_effects(year: Year, package: Package) -> Effects:
     first_pay = np.where(
         wage > 0.0,
         with_rise(full_year_pay, np.full(wage.size, 12.0)),
-        np.where(benefit > 0.0, former_pay, NEW_JOB_PAY_SMIC * SMIC_GROSS_YEAR_2025 * year.pay),
+        np.where(
+            benefit > 0.0,
+            former_pay,
+            NEW_JOB_PAY_SMIC * SMIC_GROSS_YEAR_2025 * year.pay_at(NEW_JOB_PAY_SMIC),
+        ),
     )
-    first_pay = np.maximum(first_pay, 0.5 * SMIC_GROSS_YEAR_2025 * year.pay)
+    first_pay = np.maximum(first_pay, 0.5 * year.smic)
     more = run(
         salaire_brut=np.where(gain, first_pay, raised),
         mois_travailles=np.where(gain, 12.0, months),
@@ -315,9 +319,7 @@ def _who_starts(year: Year) -> np.ndarray:
     pop = year.law.pop
     wage = pop.salaire_brut.astype(float)
     child = pop.role_men == "enfant"
-    few_weeks = np.where(
-        child, wage < 0.3 * SMIC_GROSS_YEAR_2025 * year.pay, pop.mois_travailles < 6.0
-    )
+    few_weeks = np.where(child, wage < 0.3 * year.smic, pop.mois_travailles < 6.0)
     able = (pop.age >= 18) & (pop.age < 25) & ~pop.handicap_aah & (pop.pension_invalidite <= 0.0)
     return _one_per_household(year, able & ((wage <= 0.0) | few_weeks), wage)
 

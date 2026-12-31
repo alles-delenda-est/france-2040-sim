@@ -27,6 +27,7 @@ from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
 
 from .cases import add_cases, settle
 from .parameters import SMIC_GROSS_YEAR_2025
+from .pay import PayGrowth, follow_minimum_wage, spread_pay
 from .rents import rent_scales, rents_paid
 
 if TYPE_CHECKING:
@@ -85,11 +86,14 @@ class Year:
         social_tenant: np.ndarray,
         moves: Mapping[str, float] | None = None,
         pay: float = 1.0,
+        wage: PayGrowth | None = None,
     ) -> None:
         self.year, self.law = year, law
         # Law without reform this year: ``moves`` holds what does not follow the other thresholds
         self.no_reform_law = NO_REFORM_LAW | dict(moves or {})
         self.pay = pay  # real pay in ``law``'s units, 1 when thresholds follow pay
+        # Growth of pay since 2026 by multiple of the minimum wage, in the same units
+        self.pay_at = wage or (lambda multiple: np.full_like(np.asarray(multiple, float), pay))
         self.smic = SMIC_GROSS_YEAR_2025 * self.no_reform_law.get("smic_growth", 1.0)
         self.social_tenant = social_tenant & ~law.pop.is_owner
         self.private_tenant = ~social_tenant & ~law.pop.is_owner
@@ -266,23 +270,23 @@ def build_years(
             cols = add_cases(cols, growth)
         cols = {k: v / growth if _is_amount(k) else v for k, v in cols.items()}
         law = base if year == START_YEAR else _on(cols, base)
-        euros, pay, moves = growth, 1.0, {}
+        euros, pay, moves, wage = growth, 1.0, {}, None
         if indexation != "pay" and year != START_YEAR:
             law = _on({k: v * euros if _is_amount(k) else v for k, v in cols.items()}, base)
             euros, pay = 1.0, euros
             if indexation == "law":
                 moves = wage_rules(year)
+            wage = follow_minimum_wage(law, growth, moves.get("smic_growth", 1.0))
+            law = copy.copy(law)
+            law.pop = spread_pay(law.pop, wage, growth)
         if with_cases:
             pension = _mean_pension(cols) / _mean_pension(first)
             law = copy.copy(law)
-            law.pop = settle(
-                law.pop,
-                pay,
-                pension * pay,
-                moves.get("smic_growth", 1.0 if indexation == "prices" else pay),
-            )
+            law.pop = settle(law.pop, pay, pension * pay, wage)
         social = cols["social_tenant"].astype(bool)
-        out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026, kept[year], social, moves, pay)
+        out[year] = Year(
+            year, law, euros * SHARED_YIELD_TO_2026, kept[year], social, moves, pay, wage
+        )
     return Future(out, kept, summary)
 
 

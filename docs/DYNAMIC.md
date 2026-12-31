@@ -145,6 +145,16 @@ The no-reform path follows: receipts rise by 0.04 point of GDP a year from 2029 
 figure was found, and its check against 1990–2019, is in `docs/seuils-et-prix.md` of `budget_fr_sim_test`. Benefits that fall behind pay are **not**
 added to the savings: the trend of other spending comes from past data that contain it already.
 
+**Pay near the minimum wage follows it** (since 31 December, at Patrick's request; `dynamic/pay.py`). The minimum wage gains half as much as average pay. If all pay grew at the same pace, people paid at it
+would leave it one by one. So pay follows the minimum wage in full up to 1.1 times its level, by half at 1.45 and not at all from 2: the pattern found a year after a rise by
+[Koubi and Lhommeau (Insee-Dares, 2007)](https://www.insee.fr/fr/statistiques/1373191) and [Goarant and Muller (Insee, 2011)](https://www.insee.fr/fr/statistiques/fichier/1373824/empsal11f.pdf) (read in extracts). All other pay grows a little
+faster, so that average pay is unchanged. Limits:
+
+- the studies measure rises of the minimum wage over a year; we apply them to a lag that lasts thirty years;
+- since the 2000s the minimum wage has gained more than other pay, not less. The gap in pay widens here because no discretionary rise is assumed;
+- people who earn less than a full-year minimum wage are treated as paid at it: their hours are not known;
+- too few people are paid at the minimum wage in the simulated population: 4 % within 5 % of it, against 12.4 % of private-sector employees who gained from the rise of November 2024. The effect is therefore understated.
+
 What the choice changes without reform (`python -m france_2040.dynamic.thresholds`, four draws):
 
 <!-- table:thresholds -->
