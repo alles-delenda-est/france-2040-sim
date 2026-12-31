@@ -225,8 +225,8 @@ def living_standard_rank(pop: Population) -> np.ndarray:
 def sort_key(pop: Population) -> np.ndarray:
     """Order that keeps the mix of family types, sexes and ages when a group is redrawn."""
     kind = 10 * pop.has_partner + 2 * np.minimum(pop.n_children, 4) + pop.woman_a
-    band = np.minimum(pop.age_a // 10, 9)
-    return 100.0 * kind + 10.0 * band + 9.0 * rank(pop.income, pop.weight)
+    band = np.minimum(pop.age_a // 5, 19)
+    return 100.0 * kind + 5.0 * band + 4.5 * rank(pop.income, pop.weight)
 
 
 def much_property(pop: Population) -> np.ndarray:

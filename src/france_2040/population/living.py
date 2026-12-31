@@ -25,8 +25,9 @@ from . import tables as T
 SEPARATE = ((18, 30, 40, 50, 60, 75), np.array([0.083, 0.038, 0.028, 0.025, 0.005, 0.003]))
 # Couples with a child under 18 against others of the same age. Set so that half of separations are
 # theirs, as published: 44 % of separations of unmarried couples, 68 % of divorces, 41 % of civil unions
-# ended, that is 51 % in all, 2011-2014 (Costemalle, 2017, figure 8; the total is our calculation)
-SEPARATE_WITH_MINORS = 1.6
+# ended, that is 51 % in all, 2011-2014 (Costemalle, 2017, figure 8; the total is our calculation). It was 1.6
+# while too many couples separated after 60
+SEPARATE_WITH_MINORS = 0.9
 # People who share a home without being a couple stop doing so this many times as often. Assumed.
 STOP_SHARING = 6.0
 # Chance that a parent without a partner forms a couple, relative to people of the same sex and age who have no

@@ -811,7 +811,7 @@ def start_care_homes(pop: Population, settings: DynamicsSettings = CURRENT_LAW) 
         pop.wealth[alike],
         settings.care_homes,
     )
-    homes.beside = A.start(pop)
+    homes.beside = A.start(pop, START_YEAR)
     return homes
 
 

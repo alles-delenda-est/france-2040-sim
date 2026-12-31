@@ -89,10 +89,10 @@ def _no_home(pop: Population) -> Population:
     return pop
 
 
-def start(pop: Population) -> list[Beside]:
-    """The two groups on 1 January of the first year."""
+def start(pop: Population, census_year: int) -> list[Beside]:
+    """The two groups beside ``pop``, with the shares of ``census_year``, that of the tables."""
     here, single, (sex, group) = _count(pop), _alone(pop), _cell(pop)
-    both = shares(pop.year)
+    both = shares(census_year)
     out = []
     for share, hosted in zip(both, (True, False)):
         goal = here * share / (1.0 - sum(both))

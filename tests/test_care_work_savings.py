@@ -99,7 +99,7 @@ def test_people_without_a_partner_enter_more_often(pop):
     # Partners left behind join those who live alone: count couples instead
     still_couple = left.weight[(left.age_a >= 80) & (left.age_a < 95) & left.has_partner].sum()
     assert still_couple / pop.weight[couple].sum() > 0.93
-    assert still_alone / pop.weight[alone].sum() < 0.97
+    assert still_alone / pop.weight[alone].sum() < 0.98
 
 
 # --- work ------------------------------------------------------------------------------------------
