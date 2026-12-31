@@ -14,7 +14,9 @@ from france_2040.parameters import (  # noqa: F401
 from france_2040.shared_assumptions import shared_reference, shared_value
 
 # Canonical French metropolitan household perimeter (aligned with policyengine-fr 2025/2026)
-N_HOUSEHOLDS: int = 31_700_000
+N_HOUSEHOLDS: int = 31_700_000  # older panel of 40,000 records only
+# Households of the simulated population in 2026 (population/households.py): amounts "per household"
+HOUSEHOLDS_2026: int = 31_980_000
 N_SAMPLE: int = 40_000
 MIN_CELL_RECORDS: int = 30
 

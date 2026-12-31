@@ -7,7 +7,7 @@ const isNumber = (v) => typeof v === 'number'
 /** « 93 % », « moins de 1 % » */
 const share = (v) => `${v > 0 && v < 1 ? 'moins de 1' : fmt(v, 0)}\u00a0%`
 
-export default function KeyPoints({ presetId, band, result, year, refStop, run }) {
+export default function KeyPoints({ presetId, band, result, year, refStop, run, householdsM }) {
   const same = useDataFile(...NO_REFORM).data?.same_effort?.[presetId]
   const stabilised = useDataFile(...UNCERTAINTY).data?.packages?.[presetId]?.chances_pct?.debt_stabilised
   const rules = useDataFile(...THRESHOLDS).data?.rules
@@ -24,6 +24,7 @@ export default function KeyPoints({ presetId, band, result, year, refStop, run }
       : same?.same_effort_rises_after_2040
         ? ', et la dette remonte ensuite'
         : ''
+  const services = effort?.services_md > 0.5 && householdsM > 0 && (effort.services_md * 1000) / householdsM
   const change = (from) => pct(100 * (from / today - 1))
   return (
     <div className="panel-card hh-part hh-key-points">
@@ -40,6 +41,15 @@ export default function KeyPoints({ presetId, band, result, year, refStop, run }
           {pct(100 * (result.median / result.median_ref - 1))}).
           {isNumber(today) &&
             ` Par rapport à 2026, prix déduits : ${change(result.median)} avec ce paquet, ${change(result.median_ref)} sans réforme.`}
+          {services && (
+            <>
+              {' '}
+              <strong>
+                Ce chiffre ne compte pas les {fmt(effort.services_md, 0)}&nbsp;Md€ par an retirés aux services publics, environ{' '}
+                {eur(Math.round(services / 100) * 100)} par ménage.
+              </strong>
+            </>
+          )}
           {isNumber(ifPay?.median_vs_2026_pct) &&
             year > 2026 &&
             ` Sans réforme, si les seuils des impôts et les aides suivaient les salaires au lieu des prix : ${pct(ifPay.median_vs_2026_pct)}${
