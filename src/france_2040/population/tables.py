@@ -237,6 +237,7 @@ PENSIONERS_IN_FRANCE = 16_400_000.0
 PENSIONS_DESCRIBED_MD = 402.0
 PENSIONERS_DESCRIBED = 15_800_000.0  # less some 0.6 million in care homes (DREES, 2023) [calculated]; checked by a test
 SURVIVORS_DESCRIBED = 2_800_000.0  # widowed people among them; checked by a test
+WOMEN_AMONG_SURVIVORS = 0.86  # 3.294 of 3.822 million, end of 2023 (DREES, same edition, sheet 3)
 PENSION_WOMEN_TO_MEN = 1_306.0 / 2_089.0
 
 # Activity rate, unemployment rate (% of the active) at 25-49, by family (Insee, Femmes et hommes 2022,

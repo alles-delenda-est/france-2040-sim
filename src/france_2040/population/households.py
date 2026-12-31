@@ -53,7 +53,9 @@ TOP_FROM = 0.7
 COUPLE_IN_WEALTH = 0.60
 WEALTH_IN_PROPERTY = 0.60
 SKILL_IN_JOB = 0.35
-SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
+# Survivor's pension a year, men and women: 381 and 780 € a month at the end of 2020 for those living in France
+# (DREES, Les retraités et les retraites 2025, sheet 5, table 3), raised by 15 % to 2026 as pensions were
+SURVIVOR_PENSION_EUR = np.array([5_260.0, 10_760.0])
 # Unemployment insurance pays 2.6 million people at any time, half of whom also work (Unédic, third
 # quarter 2025). Paid here: these shares of jobseekers and of others who work part of the year: 1.9 million at
 # any time in the months without work, 4.2 over the year.
@@ -440,7 +442,8 @@ def new_pension(
 
 def pension_mean_eur() -> float:
     """Own pension a year, survivors' part aside."""
-    survivors = T.SURVIVORS_DESCRIBED * SURVIVOR_PENSION_EUR
+    women = T.WOMEN_AMONG_SURVIVORS
+    survivors = T.SURVIVORS_DESCRIBED * float(np.dot([1.0 - women, women], SURVIVOR_PENSION_EUR))
     return (T.PENSIONS_DESCRIBED_MD * 1e9 - survivors) / T.PENSIONERS_DESCRIBED
 
 
@@ -976,7 +979,8 @@ def build_population(
             pension_mean_eur(),
         )
         setattr(pop, f"pension_{s}", np.where(getattr(pop, f"retired_{s}"), own, 0.0))
-    pop.pension_a = pop.pension_a + np.where(pop.widowed, SURVIVOR_PENSION_EUR, 0.0)
+    survivor = SURVIVOR_PENSION_EUR[pop.woman_a.astype(int)]
+    pop.pension_a = pop.pension_a + np.where(pop.widowed, survivor, 0.0)
     _set_wealth(pop, luck_in_wealth, adapter, rng)
     rows, weight = restratify(
         pop.income, pop.weight, sort_key(pop), rng, strata, force=True, apart=much_property(pop)
