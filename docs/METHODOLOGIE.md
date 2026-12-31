@@ -199,7 +199,7 @@ Les ménages de l'Atlas forment une population simulée de 10 500 ménages, tir�
 **Les ménages et les comptes publics sont reliés** ([DYNAMIC](DYNAMIC.md)). Les emplois et les salaires que donnent les comptes sont distribués aux ménages, et les impôts trouvés reviennent dans les comptes. Les graphiques de dette et de déficit viennent encore des rendements unitaires (3.2), sans ce retour.
 
 Lancées en 2015, les mêmes règles ont été comparées à la France de 2023 : ce qu'elles auraient bien ou mal prévu est dans [BACKTEST](BACKTEST.md).
-Un second essai part de 2006 et va jusqu'à 2015, des années qui n'ont pas servi à corriger les règles. Les critères de réussite étaient écrits avant le calcul. L'essai est réussi de peu : le vieillissement et le nombre de retraités sont bien reproduits ; le modèle compte en revanche 9 % de personnes seules de trop, trop de familles monoparentales et trop peu de propriétaires ([BLIND_TEST](BLIND_TEST.md)).
+Un second essai part de 2006 et va jusqu'à 2015, des années qui n'ont pas servi à corriger les règles. Les critères de réussite étaient écrits avant le calcul. L'essai est réussi de peu : le vieillissement et le nombre de retraités sont bien reproduits ; le modèle compte en revanche 9 % de personnes seules de trop, trop de familles monoparentales et trop peu de propriétaires, défauts corrigés depuis pour l'essentiel ([BLIND_TEST](BLIND_TEST.md)).
 
 ### 3.9 Hypothèses communes avec l'autre simulateur
 

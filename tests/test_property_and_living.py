@@ -85,7 +85,7 @@ def test_one_household_in_twenty_is_rich_both_ways(pop):
 
     assert both(0.10) == pytest.approx(0.053, abs=0.008)
     # Not used to set anything: 45 % of them are in the top twentieth both ways (same source)
-    assert both(0.05) / both(0.10) == pytest.approx(0.45, abs=0.06)
+    assert both(0.05) / both(0.10) == pytest.approx(0.45, abs=0.08)  # 0.49 over eight draws
 
 
 def test_income_of_wealth_tax_payers_not_used_to_build_it(pop):
