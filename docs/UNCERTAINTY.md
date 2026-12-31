@@ -30,10 +30,10 @@ Share of 5,000 draws in which each goal is reached.
 | Goal | No reform | Classic consolidation | Supply shock | Lighter package | Full package | Full package, Chile variant |
 |---|---|---|---|---|---|---|
 | Debt stabilised or falling in 2056 | under 1 % | under 1 % | 2 % | 12 % | 43 % | 38 % |
-| Debt never restructured by 2056 | 12 % | 26 % | 42 % | 73 % | 94 % | 78 % |
+| Debt never restructured by 2056 | 12 % | 26 % | 41 % | 73 % | 94 % | 78 % |
 | The same, if markets panic above 150 % of GDP | 2 % | 8 % | 18 % | 49 % | 86 % | 56 % |
 | Debt in 2040 below its end-2025 level | under 1 % | 1 % | 5 % | 24 % | 64 % | 14 % |
-| Deficit of 3 % of GDP or less in 2030 | 1 % | 5 % | 6 % | 13 % | 55 % | under 1 % |
+| Deficit of 3 % of GDP or less in 2030 | 1 % | 5 % | 6 % | 12 % | 55 % | under 1 % |
 | Deficit of 3 % of GDP or less in 2040 | under 1 % | 1 % | 4 % | 22 % | 62 % | 34 % |
 | Deficit of 3 % of GDP or less in 2056 | under 1 % | under 1 % | 2 % | 12 % | 47 % | 40 % |
 | GDP per head in 2040 above no reform | under 1 % | under 1 % | over 99 % | over 99 % | over 99 % | over 99 % |
@@ -114,13 +114,13 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | No reform | 2056 | 210 | restructured | restructured | restructured | restructured |
 | Classic consolidation | 2030 | 118 | 122 | 126 | 131 | 147 |
 | Classic consolidation | 2040 | 126 | 147 | 165 | 184 | 223 |
-| Classic consolidation | 2056 | 167 | 246 | restructured | restructured | restructured |
+| Classic consolidation | 2056 | 166 | 246 | restructured | restructured | restructured |
 | Supply shock | 2030 | 116 | 120 | 123 | 129 | 144 |
 | Supply shock | 2040 | 116 | 136 | 153 | 172 | 209 |
-| Supply shock | 2056 | 135 | 205 | restructured | restructured | restructured |
+| Supply shock | 2056 | 135 | 206 | restructured | restructured | restructured |
 | Lighter package | 2030 | 113 | 117 | 121 | 126 | 141 |
 | Lighter package | 2040 | 97 | 116 | 132 | 151 | 186 |
-| Lighter package | 2056 | 84 | 134 | 186 | 268 | restructured |
+| Lighter package | 2056 | 84 | 134 | 186 | 273 | restructured |
 | Full package | 2030 | 110 | 115 | 118 | 124 | 139 |
 | Full package | 2040 | 75 | 93 | 108 | 124 | 156 |
 | Full package | 2056 | 25 | 70 | 105 | 147 | restructured |
@@ -139,18 +139,18 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | No reform | 2056 | restructured | restructured | restructured | restructured | −11.4 |
 | Classic consolidation | 2030 | −11.3 | −7.1 | −5.6 | −4.5 | −3.1 |
 | Classic consolidation | 2040 | −18.8 | −12.6 | −9.6 | −7.2 | −4.4 |
-| Classic consolidation | 2056 | restructured | restructured | restructured | −17.3 | −7.6 |
+| Classic consolidation | 2056 | restructured | restructured | restructured | −17.2 | −7.6 |
 | Supply shock | 2030 | −10.9 | −6.8 | −5.3 | −4.2 | −2.8 |
-| Supply shock | 2040 | −16.7 | −10.8 | −8.0 | −5.8 | −3.2 |
+| Supply shock | 2040 | −16.7 | −10.8 | −8.1 | −5.8 | −3.2 |
 | Supply shock | 2056 | restructured | restructured | restructured | −12.0 | −5.1 |
 | Lighter package | 2030 | −10.4 | −6.3 | −4.8 | −3.7 | −2.3 |
-| Lighter package | 2040 | −13.1 | −7.8 | −5.3 | −3.2 | −1.0 |
-| Lighter package | 2056 | restructured | −25.9 | −10.6 | −5.5 | −1.0 |
+| Lighter package | 2040 | −13.1 | −7.8 | −5.3 | −3.3 | −1.0 |
+| Lighter package | 2056 | restructured | −28.0 | −10.6 | −5.5 | −1.1 |
 | Full package | 2030 | −8.4 | −4.3 | −2.8 | −1.6 | −0.2 |
 | Full package | 2040 | −9.1 | −4.2 | −2.1 | −0.3 | 1.8 |
 | Full package | 2056 | restructured | −7.4 | −3.4 | −0.5 | 3.0 |
 | Full package, Chile variant | 2030 | −12.8 | −8.6 | −7.0 | −5.7 | −4.1 |
-| Full package, Chile variant | 2040 | −14.0 | −7.5 | −4.5 | −2.3 | 0.2 |
+| Full package, Chile variant | 2040 | −14.1 | −7.5 | −4.5 | −2.3 | 0.2 |
 | Full package, Chile variant | 2056 | restructured | −14.0 | −5.0 | −0.7 | 3.4 |
 <!-- /table:fan-balance -->
 
@@ -167,7 +167,7 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | Supply shock | 2056 | 1.9 | 2.2 | 2.5 | 2.9 | 3.4 |
 | Lighter package | 2030 | 1.7 | 2.1 | 2.4 | 2.7 | 3.2 |
 | Lighter package | 2040 | 3.6 | 4.4 | 5.0 | 5.7 | 6.6 |
-| Lighter package | 2056 | 3.9 | 4.8 | 5.5 | 6.2 | 7.3 |
+| Lighter package | 2056 | 3.9 | 4.8 | 5.5 | 6.3 | 7.3 |
 | Full package | 2030 | −0.8 | −0.2 | 0.2 | 0.6 | 1.0 |
 | Full package | 2040 | 1.5 | 2.1 | 2.5 | 2.9 | 3.5 |
 | Full package | 2056 | 1.9 | 2.6 | 3.0 | 3.5 | 4.3 |
@@ -183,7 +183,7 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 |---|---|---|---|---|
 | No reform | 3 % | 28 % | 65 % | 88 % |
 | Classic consolidation | 2 % | 16 % | 46 % | 74 % |
-| Supply shock | under 1 % | 8 % | 30 % | 58 % |
+| Supply shock | under 1 % | 8 % | 31 % | 59 % |
 | Lighter package | under 1 % | 3 % | 11 % | 27 % |
 | Full package | under 1 % | under 1 % | 2 % | 6 % |
 | Full package, Chile variant | 1 % | 5 % | 12 % | 22 % |
@@ -321,7 +321,7 @@ No package here comes near it by 2040.
 | Full package | Debt stabilised in 2056 | Never restructured | Debt under 115.7 % in 2040 | Deficit 3 % or less in 2040 | Median debt in 2040 |
 |---|---|---|---|---|---|
 | **Main result** | 43 % | 94 % | 64 % | 62 % | 108 |
-| Every effect drawn on its own | 43 % | 94 % | 64 % | 62 % | 107 |
+| Every effect drawn on its own | 43 % | 94 % | 63 % | 62 % | 107 |
 | The same luck for every reform effect | 44 % | 89 % | 59 % | 58 % | 108 |
 <!-- /table:dependence -->
 
@@ -391,7 +391,7 @@ basis). We use 3 to 5 %. The Commission's own stress test is also 1 point, accor
 | Half of the planned savings happen | 38 % | 93 % | 59 % | 57 % | 111 |
 | None of the planned savings happen | 16 % | 81 % | 33 % | 30 % | 126 |
 | Growth slows as the COR expects | 36 % | 92 % | 61 % | 61 % | 109 |
-| Productivity 0.4, 0.7, 1.0 or 1.3 %, equally likely | 52 % | 95 % | 70 % | 66 % | 103 |
+| Productivity 0.4, 0.7, 1.0 or 1.3 %, equally likely | 52 % | 95 % | 69 % | 66 % | 103 |
 | Rate on new debt from 3.75 to 4.4 % only | 43 % | 96 % | 64 % | 62 % | 107 |
 | Rate on new debt one point higher | 23 % | 82 % | 43 % | 40 % | 120 |
 | Rates move one for one with trend growth | 43 % | 95 % | 65 % | 62 % | 107 |
@@ -410,14 +410,14 @@ basis). We use 3 to 5 %. The Commission's own stress test is also 1 point, accor
 | Recessions cost 0.60 a point, as good years bring in | 46 % | 83 % | 16 % | 37 % | 139 |
 | Good years bring in 0.83 a point, as recessions cost | 45 % | 81 % | 18 % | 39 % | 138 |
 | Education spending falls with the number of pupils, as the Commission expects | 48 % | 83 % | 18 % | 42 % | 138 |
-| All the planned savings happen | 59 % | 89 % | 29 % | 54 % | 130 |
-| Half of the planned savings happen | 33 % | 75 % | 10 % | 29 % | 148 |
+| All the planned savings happen | 59 % | 89 % | 29 % | 53 % | 130 |
+| Half of the planned savings happen | 34 % | 75 % | 10 % | 29 % | 148 |
 | None of the planned savings happen | 13 % | 50 % | 3 % | 10 % | 166 |
 | Growth slows as the COR expects | 31 % | 71 % | 11 % | 32 % | 146 |
 | Productivity 0.4, 0.7, 1.0 or 1.3 %, equally likely | 48 % | 82 % | 18 % | 39 % | 137 |
 | Rate on new debt from 3.75 to 4.4 % only | 36 % | 80 % | 10 % | 30 % | 143 |
 | Rate on new debt one point higher | 17 % | 50 % | 5 % | 14 % | 164 |
-| Rates move one for one with trend growth | 37 % | 79 % | 13 % | 33 % | 142 |
+| Rates move one for one with trend growth | 38 % | 79 % | 13 % | 33 % | 142 |
 | No recessions, no good years | 47 % | 84 % | 13 % | 35 % | 138 |
 | Recessions never made up for | 22 % | 60 % | 5 % | 19 % | 159 |
 | No ordinary budget surprises | 41 % | 78 % | 12 % | 33 % | 142 |

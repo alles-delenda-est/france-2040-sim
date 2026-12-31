@@ -534,7 +534,7 @@
     "date": "2026-12-31",
     "sujet": "Salaires proches du SMIC",
     "choix": "Les salaires suivent le SMIC jusqu'à 1,1 fois son niveau, à moitié à 1,45 fois, plus du tout à partir de 2 fois. Les autres montent un peu plus vite, pour que le salaire moyen ne change pas.",
-    "raison": "La loi fait monter le SMIC deux fois moins vite que les salaires. Avec une même hausse pour tous, les salariés au SMIC l'auraient quitté peu à peu. Les seuils viennent de deux études de l'Insee et de la Dares. Depuis les années 2000, le SMIC a pourtant monté plus vite que les autres salaires, grâce à des hausses décidées en plus, que nous ne supposons pas.",
+    "raison": "La loi fait monter le SMIC deux fois moins vite que les salaires. Avec une même hausse pour tous, les salariés au SMIC l'auraient quitté peu à peu. Les seuils viennent d'une étude de l'Insee et de la Dares ; une autre étude de l'Insee trouve un effet plus faible. La perte des bas salaires est donc plutôt surestimée. Depuis les années 2000, le SMIC a pourtant monté plus vite que les autres salaires, grâce à des hausses décidées en plus, que nous ne supposons pas.",
     "doc": "DYNAMIC.md"
   }
 ]
