@@ -135,10 +135,10 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe 2025 (flagship) | −4.1 % / 126.7 % | −6.2 % / 147.1 % |
-| commission | Chile switch (variant) | −7.7 % / 169.3 % | −13.8 % / 242.3 % |
-| officiel | Équinoxe 2025 (flagship) | +0.4 % / 86.3 % | +1.3 % / 42.5 % |
-| officiel | Chile switch (variant) | −1.6 % / 121.1 % | +1.3 % / 75.8 % |
+| commission | Équinoxe 2025 (flagship) | −4.1 % / 126.7 % | −6.2 % / 146.9 % |
+| commission | Chile switch (variant) | −7.7 % / 169.3 % | −13.8 % / 242.0 % |
+| officiel | Équinoxe 2025 (flagship) | +0.4 % / 86.3 % | +1.3 % / 42.3 % |
+| officiel | Chile switch (variant) | −1.6 % / 121.1 % | +1.3 % / 75.6 % |
 <!-- /table:pension-headline -->
 
 **In this case the Chile switch adds 38 to 44 points of GDP of debt by 2040.** In the central band it adds 34 points in 2040 and

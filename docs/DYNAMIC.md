@@ -32,11 +32,11 @@ Since 31 December the Atlas shows the linked figure everywhere (see "One debt fi
 <!-- table:dynamic-results -->
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Consolidation classique | 153.8 (153.8) | restructured | −0.7 | −1.4 | −1.3 | −1.2 | −1.2 | −1.4 | −1.5 | 15.5 → 16.0 | 87 / 0 |
-| Choc d'offre + Réforme de l'État | 142.2 (144.3) | 218.5 (227.1) | −0.5 | −0.8 | 0.0 | +3.2 | −1.3 | −0.6 | −0.8 | 15.5 → 15.9 | 36 / 15 |
-| Paquet allégé | 118.4 (118.6) | 125.8 (129.1) | +2.2 | +1.1 | +3.6 | +6.0 | −1.2 | +3.0 | +1.1 | 15.5 → 15.2 | 20 / 60 |
-| Paquet complet France 2040 | 89.2 (91.3) | 47.7 (54.6) | −3.2 | −5.3 | −2.7 | +4.5 | −7.5 | −3.6 | −5.7 | 15.5 → 17.8 | 92 / 3 |
-| Paquet complet — variante bascule chilienne | 122.9 (125.2) | 80.1 (87.4) | −3.2 | −5.3 | −2.7 | +4.5 | −7.5 | −3.6 | −5.7 | 15.5 → 17.8 | 92 / 3 |
+| Consolidation classique | 153.8 (153.8) | restructured | −0.7 | −1.4 | −1.3 | −1.2 | −1.2 | −1.4 | −1.4 | 15.7 → 16.2 | 86 / 0 |
+| Choc d'offre + Réforme de l'État | 142.3 (144.3) | 218.9 (227.1) | −0.6 | −0.8 | 0.0 | +3.2 | −1.3 | −0.6 | −0.9 | 15.7 → 16.2 | 36 / 15 |
+| Paquet allégé | 118.4 (118.6) | 126.1 (129.1) | +2.2 | +1.2 | +3.6 | +6.0 | −1.2 | +3.0 | +1.1 | 15.7 → 15.5 | 20 / 60 |
+| Paquet complet France 2040 | 89.2 (91.3) | 47.7 (54.6) | −3.2 | −5.2 | −2.7 | +4.5 | −7.5 | −3.6 | −5.8 | 15.7 → 18.0 | 92 / 3 |
+| Paquet complet — variante bascule chilienne | 122.9 (125.2) | 80.0 (87.4) | −3.2 | −5.2 | −2.7 | +4.5 | −7.5 | −3.6 | −5.8 | 15.7 → 18.0 | 92 / 3 |
 <!-- /table:dynamic-results -->
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
@@ -51,11 +51,11 @@ are in place in 2040, before growth and pay react (billions of euros at the GDP 
 <!-- table:dynamic-effort -->
 | Package | Effort | Households | Public services | Companies | Other | Change of income per household, € |
 |---|---|---|---|---|---|---|
-| Consolidation classique | 46.3 | 18.6 | 20.9 | 0.0 | 6.8 | −659 |
-| Choc d'offre + Réforme de l'État | 31.6 | 26.5 | 33.5 | −28.8 | 0.3 | −307 |
-| Paquet allégé | 55.9 | 20.7 | 63.0 | −30.4 | 2.5 | 914 |
-| Paquet complet France 2040 | 167.9 | 96.8 | 84.5 | −34.1 | 20.7 | −2,292 |
-| Paquet complet — variante bascule chilienne | 167.9 | 96.8 | 84.5 | −34.1 | 20.7 | −2,292 |
+| Consolidation classique | 46.3 | 18.6 | 20.9 | 0.0 | 6.8 | −658 |
+| Choc d'offre + Réforme de l'État | 31.5 | 26.5 | 33.5 | −28.8 | 0.2 | −311 |
+| Paquet allégé | 55.6 | 20.6 | 63.0 | −30.4 | 2.5 | 919 |
+| Paquet complet France 2040 | 167.8 | 96.7 | 84.5 | −34.1 | 20.7 | −2,286 |
+| Paquet complet — variante bascule chilienne | 167.8 | 96.7 | 84.5 | −34.1 | 20.7 | −2,286 |
 <!-- /table:dynamic-effort -->
 
 "Companies" is negative because they receive the cuts in contributions and corporate tax. "Other" is VAT paid by
@@ -66,7 +66,7 @@ moves some pensioners to a higher CSG rate and lowers some benefits. The losses 
 anything, overstated for pensioners.
 
 **Against today**, not against the no-reform France: with the full package the median living standard, prices taken out, falls by about 4 % by 2030,
-is back at its 2026 level around 2035, and is about 4 % higher in 2040 (10 % without reform).
+is back at its 2026 level around 2036, and is about 1.5 % higher in 2040 (8 % without reform).
 
 ## What households decide, and what they do not
 
@@ -90,10 +90,10 @@ Billions of euros at the GDP of 2025, in 2040:
 | Package | Growth | Later retirement | Cut in contributions | Unemployment benefit | Already in the accounts | Sent to the accounts |
 |---|---|---|---|---|---|---|
 | Consolidation classique | −5.2 | +1.6 | 0.0 | 0.0 | +3.3 | −0.3 |
-| Choc d'offre + Réforme de l'État | +13.7 | +1.6 | +10.7 | +1.4 | −21.0 | +6.4 |
-| Paquet allégé | +25.4 | +15.7 | +14.1 | +1.4 | −51.5 | +5.1 |
-| Paquet complet France 2040 | +4.5 | +13.4 | +12.5 | +2.0 | −25.5 | +6.9 |
-| Paquet complet — variante bascule chilienne | +4.5 | +13.4 | +12.5 | +2.0 | −25.5 | +6.9 |
+| Choc d'offre + Réforme de l'État | +13.6 | +1.6 | +10.7 | +1.4 | −21.0 | +6.3 |
+| Paquet allégé | +25.2 | +16.0 | +14.1 | +1.4 | −51.5 | +5.1 |
+| Paquet complet France 2040 | +4.5 | +13.6 | +12.5 | +2.0 | −25.5 | +7.1 |
+| Paquet complet — variante bascule chilienne | +4.5 | +13.6 | +12.5 | +2.0 | −25.5 | +7.1 |
 <!-- /table:dynamic-receipts -->
 
 | Risk | Rule |
@@ -147,13 +147,14 @@ added to the savings: the trend of other spending comes from past data that cont
 
 **Pay near the minimum wage follows it** (since 31 December, at Patrick's request; `dynamic/pay.py`). The minimum wage gains half as much as average pay. If all pay grew at the same pace, people paid at it
 would leave it one by one. So pay follows the minimum wage in full up to 1.1 times its level, by half at 1.45 and not at all from 2: the pattern found a year after a rise by
-[Koubi and Lhommeau (Insee-Dares, 2007)](https://www.insee.fr/fr/statistiques/1373191) and [Goarant and Muller (Insee, 2011)](https://www.insee.fr/fr/statistiques/fichier/1373824/empsal11f.pdf) (read in extracts). All other pay grows a little
+[Koubi and Lhommeau (Insee-Dares, 2007)](https://www.insee.fr/fr/statistiques/1373191): 1.2, 0.8, 0.5, 0.4 and 0.5 % for a rise of 1 %, from 1–1.1 to 1.4–1.5 times it, comparing people in the same firm. All other pay grows a little
 faster, so that average pay is unchanged. Limits:
 
+- **this is the upper end of the evidence.** Without that comparison, the same study finds 0.3 to 0.5 at every level. [Goarant and Muller (Insee, 2011)](https://www.insee.fr/fr/statistiques/fichier/1373824/empsal11f.pdf) find only 0.16 after a year between 1 and 1.1 times it, and nothing above;
 - the studies measure rises of the minimum wage over a year; we apply them to a lag that lasts thirty years;
 - since the 2000s the minimum wage has gained more than other pay, not less. The gap in pay widens here because no discretionary rise is assumed;
-- people who earn less than a full-year minimum wage are treated as paid at it: their hours are not known;
-- too few people are paid at the minimum wage in the simulated population: 4 % within 5 % of it, against 12.4 % of private-sector employees who gained from the rise of November 2024. The effect is therefore understated.
+- people who earn less than a full-year minimum wage are treated as paid at it: their hours are not known. That is too many: 31 % of people at work are below 1.1 times it, when only a quarter of part-timers
+  and a tenth of full-timers gained from the rise of November 2024 (Dares). For these reasons, the loss of the low-paid is overstated rather than understated.
 
 What the choice changes without reform (`python -m france_2040.dynamic.thresholds`, four draws):
 
@@ -161,8 +162,8 @@ What the choice changes without reform (`python -m france_2040.dynamic.threshold
 | Without reform | Receipts, points of GDP a year | Debt 2040 | Restructuring | Median 2030 vs 2026, % | Median 2040 vs 2026, % | Median 2056 vs 2026, % | Under the poverty line of 2026, 2030, % | Under the poverty line of 2026, 2040, % | Under the poverty line of 2026, 2056, % |
 |---|---|---|---|---|---|---|---|---|---|
 | All follow pay (rule until 31 December 2026) | 0.00 | 173.4 | 2049 | +2.7 | +10.2 | +20.3 | 13.0 | 9.8 | 7.4 |
-| **The law's own rules (central)** | +0.04 | 169.8 | 2050 | +2.2 | +8.1 | +16.4 | 13.6 | 11.8 | 10.2 |
-| All follow prices | +0.07 | 167.1 | 2051 | +2.2 | +8.2 | +16.4 | 13.6 | 11.8 | 10.1 |
+| **The law's own rules (central)** | +0.04 | 169.8 | 2050 | +2.0 | +7.7 | +15.1 | 13.8 | 12.1 | 10.8 |
+| All follow prices | +0.07 | 167.1 | 2051 | +2.0 | +7.4 | +14.0 | 13.9 | 12.4 | 11.4 |
 <!-- /table:thresholds -->
 
 A government can decide otherwise, and often has: tax cuts in 2015–2017 and 2020, rises in benefits and the minimum wage. The British OBR lets
@@ -176,17 +177,17 @@ The path without reform is the same in every row, the first three included. Full
 <!-- table:dynamic-sensitivity -->
 | Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
-| Central | 89.6 | 48.0 | −3.3 | −5.2 | −2.7 | −0.1 |
+| Central | 89.6 | 47.9 | −3.2 | −5.2 | −2.7 | −0.1 |
 | Thresholds and benefits follow pay | 89.3 | 46.6 | −3.2 | −4.7 | −2.9 | −0.2 |
-| All of them follow prices, the minimum wage and the ceiling too | 89.3 | 46.8 | −3.2 | −5.2 | −2.7 | −0.1 |
-| Productivity reaches pay fast and in full | 89.4 | 47.5 | −3.2 | −5.1 | −2.7 | −0.2 |
-| Productivity reaches pay slowly, half of it | 89.8 | 48.8 | −3.3 | −5.2 | −2.8 | −0.1 |
-| Employers' contributions never reach pay | 91.4 | 54.0 | −3.3 | −5.6 | −3.2 | −0.3 |
-| No tax comes back from the cut in contributions | 93.5 | 60.4 | −3.3 | −5.6 | −3.2 | −0.3 |
-| Employers' contributions reach pay in full | 87.5 | 41.5 | −3.2 | −4.7 | −2.1 | 0.0 |
-| Fewer of those kept from retiring work | 90.4 | 51.4 | −3.2 | −5.3 | −2.8 | 0.0 |
-| More of those kept from retiring work | 89.3 | 46.8 | −3.0 | −5.1 | −2.7 | −0.3 |
-| No more capital income with growth | 90.0 | 49.2 | −3.4 | −5.2 | −3.2 | −0.1 |
+| All of them follow prices, the minimum wage and the ceiling too | 89.3 | 46.5 | −3.3 | −5.3 | −2.7 | −0.4 |
+| Productivity reaches pay fast and in full | 89.4 | 47.4 | −3.2 | −5.1 | −2.6 | −0.1 |
+| Productivity reaches pay slowly, half of it | 89.8 | 48.7 | −3.2 | −5.2 | −2.7 | −0.1 |
+| Employers' contributions never reach pay | 91.4 | 53.9 | −3.2 | −5.5 | −3.2 | −0.2 |
+| No tax comes back from the cut in contributions | 93.5 | 60.3 | −3.2 | −5.5 | −3.2 | −0.2 |
+| Employers' contributions reach pay in full | 87.4 | 41.4 | −3.2 | −4.7 | −2.1 | 0.0 |
+| Fewer of those kept from retiring work | 90.4 | 51.4 | −3.2 | −5.4 | −2.8 | 0.0 |
+| More of those kept from retiring work | 89.3 | 46.7 | −2.9 | −5.1 | −2.7 | −0.2 |
+| No more capital income with growth | 89.9 | 49.2 | −3.3 | −5.2 | −3.1 | −0.1 |
 <!-- /table:dynamic-sensitivity -->
 
 ## One debt figure

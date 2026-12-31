@@ -306,20 +306,54 @@ COLUMNS = {
 }
 
 
+def _markdown(lines: list[list[str]]) -> str:
+    return "\n".join("| " + " | ".join(x) + " |" for x in lines)
+
+
 def table(data: Mapping) -> str:
     lines = [["Package", *COLUMNS.values()], ["---"] * (len(COLUMNS) + 1)]
     for row in data["cases"].values():
         lines.append([row["label"], *(str(row.get(k, "")) for k in COLUMNS)])
-    return "\n".join("| " + " | ".join(x) + " |" for x in lines)
+    return _markdown(lines)
+
+
+# Packages shown draw by draw
+FIRM = (
+    "current",
+    "debt_near_100",
+    "debt_near_108",
+    "pensions_and_vat_unchanged",
+    "moderate",
+    "steady_debt",
+)
+
+
+def firm_table(data: Mapping) -> str:
+    """Rise of the median from one draw of the population to the next, and its gap with no reform."""
+    cases = data["cases"]
+    without = np.array(cases["no_reform"]["median_vs_2026_by_draw"])
+    head = ["Package", "Mean", "Lowest to highest", "Gap with no reform: mean (from draw to draw)"]
+    lines = [head, ["---"] * len(head)]
+    for case in ("no_reform", *FIRM):
+        x = np.array(cases[case]["median_vs_2026_by_draw"])
+        gap = x - without
+        shown = "" if case == "no_reform" else f"{gap.mean():+.1f} (± {gap.std(ddof=1):.1f})"
+        lines.append(
+            [cases[case]["label"], f"{x.mean():.1f}", f"{x.min():.1f} to {x.max():.1f}", shown]
+        )
+    return _markdown(lines)
 
 
 DOCS = Path(__file__).resolve().parents[3] / "docs"
-_START, _END = "<!-- table: goals -->", "<!-- end -->"
+_END = "<!-- end -->"
 
 
 def fill(text: str, data: Mapping) -> str:
-    before, rest = text.split(_START)
-    return f"{before}{_START}\n{table(data)}\n{_END}{rest.split(_END, 1)[1]}"
+    for name, content in (("goals", table(data)), ("firm", firm_table(data))):
+        start = f"<!-- table: {name} -->"
+        before, rest = text.split(start)
+        text = f"{before}{start}\n{content}\n{_END}{rest.split(_END, 1)[1]}"
+    return text
 
 
 def main() -> None:

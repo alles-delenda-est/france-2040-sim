@@ -18,11 +18,11 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Paquet | Central, 2040 | Central, 2056 | Central avec gains de l'IA, 2056 | Très pessimiste, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
 | Statu quo | −10,3 % / 169,8 % | restructurée en 2050 | restructurée en 2053 | restructurée en 2050 | non / non |
-| Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,3 % / 214,4 % | restructurée en 2052 | non / non |
-| Choc d'offre + Réforme de l'État | −6,5 % / 142,2 % | −13,8 % / 218,5 % | −8,4 % / 167,4 % | restructurée en 2053 | non / non |
-| Paquet allégé | −3,4 % / 118,3 % | −4,5 % / 125,9 % | −2,4 % / 97,0 % | −17,6 % / 253,2 % | non / non |
-| Paquet complet France 2040 | +0,1 % / 89,2 % | +1,0 % / 47,7 % | +3,0 % / 19,8 % | −6,2 % / 147,1 % | oui / non |
-| Paquet complet — variante bascule chilienne | −1,8 % / 122,9 % | +1,0 % / 80,1 % | +3,0 % / 50,2 % | −13,8 % / 242,3 % | oui / non |
+| Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,2 % / 214,3 % | restructurée en 2052 | non / non |
+| Choc d'offre + Réforme de l'État | −6,5 % / 142,3 % | −13,8 % / 218,8 % | −8,4 % / 167,7 % | restructurée en 2053 | non / non |
+| Paquet allégé | −3,4 % / 118,4 % | −4,5 % / 126,1 % | −2,4 % / 97,2 % | −17,6 % / 253,1 % | non / non |
+| Paquet complet France 2040 | +0,1 % / 89,2 % | +1,0 % / 47,7 % | +3,0 % / 19,7 % | −6,2 % / 146,9 % | oui / non |
+| Paquet complet — variante bascule chilienne | −1,8 % / 122,9 % | +1,0 % / 80,0 % | +3,0 % / 50,2 % | −13,8 % / 242,0 % | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -79,17 +79,17 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 <!-- table:menages -->
 | Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
 |---|---|---|---|---|---|
-| 1er dixième (le plus modeste) | −3,2 % | −3,4 % | +0,1 % | −0,9 % | +0,9 % |
-| 2e dixième | −4,0 % | −3,6 % | −0,3 % | −0,6 % | +0,4 % |
-| 3e dixième | −4,9 % | −4,3 % | −0,5 % | −0,5 % | +0,4 % |
+| 1er dixième (le plus modeste) | −3,2 % | −3,4 % | +0,1 % | −0,8 % | +0,9 % |
+| 2e dixième | −4,1 % | −3,5 % | −0,3 % | −0,6 % | +0,4 % |
+| 3e dixième | −4,8 % | −4,3 % | −0,4 % | −0,5 % | +0,4 % |
 | 4e dixième | −4,9 % | −4,4 % | −0,5 % | −0,4 % | +0,4 % |
-| 5e dixième | −5,3 % | −4,6 % | −0,7 % | −0,4 % | +0,4 % |
+| 5e dixième | −5,2 % | −4,6 % | −0,6 % | −0,4 % | +0,4 % |
 | 6e dixième | −5,3 % | −4,6 % | −0,9 % | −0,3 % | +0,5 % |
 | 7e dixième | −5,5 % | −4,5 % | −1,2 % | −0,3 % | +0,5 % |
-| 8e dixième | −5,2 % | −4,4 % | −1,2 % | 0,0 % | +0,5 % |
-| 9e dixième | −4,9 % | −4,2 % | −1,2 % | −0,1 % | +0,6 % |
-| 10e dixième (le plus aisé) | −2,7 % | −2,7 % | −0,8 % | 0,0 % | +0,8 % |
-| 1 % les plus aisés | +0,7 % | 0,0 % | −0,5 % | 0,0 % | +1,1 % |
+| 8e dixième | −5,1 % | −4,4 % | −1,2 % | 0,0 % | +0,5 % |
+| 9e dixième | −4,8 % | −4,1 % | −1,2 % | −0,1 % | +0,6 % |
+| 10e dixième (le plus aisé) | −2,7 % | −2,7 % | −0,7 % | 0,0 % | +0,8 % |
+| 1 % les plus aisés | +0,6 % | 0,0 % | −0,5 % | 0,0 % | +1,1 % |
 | 0,1 % les plus aisés | +4,5 % | +3,3 % | −0,2 % | 0,0 % | +1,4 % |
 <!-- /table:menages -->
 
@@ -313,6 +313,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2050, la dette est r
 | 2026-12-31 | **Personnes hébergées, vieux parents, séparations après 60 ans** | Les adultes hébergés par une famille ou logés en résidence, en foyer ou en prison (1,2 million) sont suivis à côté des ménages : ils en sortent et y entrent chaque année. Après 60 ans, un couple sur deux cents se sépare chaque année, puis un sur trois cents après 75 ans. Des adultes de plus de 45 ans retournent vivre avec un parent seul. | La simulation oubliait ces adultes : il manquait des trentenaires neuf ans plus tard. Elle séparait aussi trois fois trop de couples âgés, au vu des divorces publiés par l'Insee, et laissait trop de personnes âgées seules. Sur deux périodes passées, la somme des erreurs baisse d'environ un tiers. La part des séparations de couples non mariés après 60 ans est notre hypothèse. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2026-12-31 | **Seuils des impôts et aides : la règle de la loi** | Chaque montant suit sa règle : les prix pour le barème de l'impôt sur le revenu et les aides ; les prix et la moitié du gain de pouvoir d'achat des salaires pour le SMIC ; les salaires pour le plafond de la sécurité sociale. Sans réforme, les recettes montent donc de 0,04 point de PIB par an à partir de 2029. Le résultat avec des montants qui suivent les salaires est donné à côté. | C'est ce que prévoient la loi et l'usage des budgets. L'ancienne règle rendait la France sans réforme trop belle pour les ménages et trop sombre pour la dette. Le chiffre de 0,04 vient des ménages simulés ; le passé, de 1990 à 2019, donne 0,05. Le retard des aides sur les salaires n'est pas ajouté aux économies : il est déjà dans la tendance des dépenses. | [DYNAMIC](DYNAMIC.md) |
 | 2026-12-31 | **Une seule dette sur tout le site** | La dette et le déficit affichés partout tiennent compte des impôts et des aides des ménages simulés. Avant, une partie du site gardait un calcul sans eux. | Deux chiffres de dette pour le même paquet prêtaient à confusion. Le retour des ménages est mesuré pour chaque fourchette et pour le scénario très pessimiste, sans gains de l'IA ; il est repris tel quel avec l'IA, avec un autre taux d'intérêt et dans les calculs avec imprévus. | [DYNAMIC](DYNAMIC.md) |
+| 2026-12-31 | **Salaires proches du SMIC** | Les salaires suivent le SMIC jusqu'à 1,1 fois son niveau, à moitié à 1,45 fois, plus du tout à partir de 2 fois. Les autres montent un peu plus vite, pour que le salaire moyen ne change pas. | La loi fait monter le SMIC deux fois moins vite que les salaires. Avec une même hausse pour tous, les salariés au SMIC l'auraient quitté peu à peu. Les seuils viennent d'une étude de l'Insee et de la Dares ; une autre étude de l'Insee trouve un effet plus faible. La perte des bas salaires est donc plutôt surestimée. Depuis les années 2000, le SMIC a pourtant monté plus vite que les autres salaires, grâce à des hausses décidées en plus, que nous ne supposons pas. | [DYNAMIC](DYNAMIC.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
