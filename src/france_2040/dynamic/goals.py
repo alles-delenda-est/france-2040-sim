@@ -222,7 +222,7 @@ def services_saved_eur(levers: Mapping, financing: Mapping, band: str) -> int:
     other figure here: neither in living standards nor in the count of losers."""
     request = SimulationRequest(levers=dict(levers), financement=dict(financing), band=band)
     saved = sum(max(v, 0.0) for v in Scenario(request).services.values())
-    return round(saved * 1e9 / HOUSEHOLDS_2026, -1) + 0.0
+    return int(round(saved * 1e9 / HOUSEHOLDS_2026, -1))
 
 
 def debt_goal(out: Outcome) -> dict[str, float]:
