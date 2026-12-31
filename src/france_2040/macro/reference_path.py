@@ -8,7 +8,8 @@ read the warning there before quoting any result.
   file (GDP in current euros, primary balance in % of GDP; decision of 2026-12-24). Deficits follow
   the European Commission's autumn 2026 forecast without new measures (5.5 / 5.4 / 5.7 % of GDP in
   2026–28). After 2028, pensions follow the COR, health and long-term care the Commission's Ageing
-  Report, other spending rises by 0.03 point of GDP a year, and
+  Report, other spending rises by 0.03 point of GDP a year, receipts by 0.04 (most tax thresholds
+  follow prices, not pay; decision of 2026-12-31), and
   fuel and gas taxes bring in less and less (0.50 point of GDP lost by 2050; decision of 2026-12-25).
 * ``"officiel"`` (for comparison only): the government's trajectory, PLF 2027 (Oct 2026), deficit
   5.4 / 5.0 / 3.9 / 2.8 % for 2026–29. **It is a savings PLAN, not a path without measures:** about

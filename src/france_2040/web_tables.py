@@ -51,6 +51,7 @@ CAUSES = {
     "premium_slope": "la prime demandée par les prêteurs quand la dette monte",
     "health_ageing": "le coût de la santé et de la dépendance",
     "other_spending": "la hausse des autres dépenses publiques",
+    "tax_thresholds": "la règle de hausse des seuils des impôts",
     "tax_take": "les impôts tirés de la croissance",
     "multiplier": "le coût passager des économies pour l'activité",
     "recessions": "les récessions",

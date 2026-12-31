@@ -29,9 +29,10 @@ from .results import case_incomes, income_table
 
 LIMITS = (
     (
-        "La loi appliquée est celle de 2025. Les seuils des impôts et les aides suivent ensuite les "
-        "salaires, comme dans la trajectoire sans réforme. S'ils suivaient seulement les prix, les "
-        "aides décrocheraient peu à peu des salaires."
+        "La loi appliquée est celle de 2025. Ensuite, chaque montant suit sa règle : les prix pour le barème de "
+        "l'impôt sur le revenu et les aides, les prix et la moitié du gain de pouvoir d'achat des salaires pour "
+        "le SMIC. Les aides prennent donc du retard sur les salaires. Un gouvernement peut en décider autrement : "
+        "le résultat avec des montants qui suivent les salaires est donné à côté."
     ),
     (
         "La taille des effets sur la croissance ne vient pas de ce calcul. Elle vient d'études publiées "

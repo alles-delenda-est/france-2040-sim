@@ -161,6 +161,11 @@ def test_ordinary_and_bad_luck_change_the_path_without_reform_as_they_should():
     more = changed(other_spending=0.09)
     got = more["solde_primaire_pct"][2040] - usual["solde_primaire_pct"][2040]
     assert got == pytest.approx(-0.72, abs=1e-6)
+    # Thresholds that follow pay: 0.04 point a year less, from 2029 to 2040
+    got = (
+        changed(tax_thresholds=0.0)["solde_primaire_pct"][2040] - usual["solde_primaire_pct"][2040]
+    )
+    assert got == pytest.approx(-0.48, abs=1e-6)
 
 
 @pytest.mark.parametrize(
@@ -196,7 +201,7 @@ def test_every_input_reaches_the_model_in_the_right_direction(item):
         draw.values[item.id] = np.array([value])
         return u.run_draws(levers, FLAGSHIP.financement, draw).debt_pct[0, -1]
 
-    good = item.good or (+1 if item.id in ("productivity", "tax_take") else -1)
+    good = item.good or (+1 if item.id in ("productivity", "tax_take", "tax_thresholds") else -1)
     assert good * (debt(item.low) - debt(item.high)) > 0.05
 
 

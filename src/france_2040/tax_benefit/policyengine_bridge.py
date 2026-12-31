@@ -412,6 +412,32 @@ def _make_pension_allowance_cap_reform(cap_eur: float):
     return PensionAllowanceCapReform
 
 
+def _make_wage_rules_reform(pass_growth: float, smic_growth: float):
+    """Social security ceiling and minimum wage relative to prices, when all other amounts follow prices."""
+    from policyengine_core.periods import period as make_period
+    from policyengine_core.reforms import Reform
+
+    def _modify(parameters):
+        urssaf, smic = parameters.gov.urssaf, parameters.gov.smic
+        for node, growth in (
+            (urssaf.plafond_securite_sociale, pass_growth),
+            (smic.horaire_brut, smic_growth),
+            (urssaf.cotisations_patronales.smic_horaire_reference_taux_reduits, smic_growth),
+        ):
+            before = {y: float(node(f"{y}-01-01")) for y in range(2024, 2036)}
+            for year, value in before.items():
+                node.update(period=make_period(f"year:{year}"), value=value * growth)
+        return parameters
+
+    class WageRulesReform(Reform):
+        name = f"Ceiling x {pass_growth:.3f}, minimum wage x {smic_growth:.3f}"
+
+        def apply(self):
+            self.modify_parameters(_modify)
+
+    return WageRulesReform
+
+
 def _compose_reforms(lever_values: dict[str, float]):
     import policyengine_fr.reforms as pe_reforms
     from policyengine_core.reforms import Reform
@@ -422,6 +448,10 @@ def _compose_reforms(lever_values: dict[str, float]):
     # Part of the path without reform, not a lever: first, so that a removal applies after it
     if "pension_allowance_cap_eur" in lever_values:
         active.append(_make_pension_allowance_cap_reform(lever_values["pension_allowance_cap_eur"]))
+    if "pass_growth" in lever_values:
+        active.append(
+            _make_wage_rules_reform(lever_values["pass_growth"], lever_values["smic_growth"])
+        )
     if lever_values.get("af_deplafonnement", 0.0) >= 0.5:
         active.append(pe_reforms.make_af_deplafonnement_reform())
         covered_levers.append("af_deplafonnement")

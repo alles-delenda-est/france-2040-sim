@@ -132,6 +132,14 @@ WORLD: tuple[Item, ...] = (
         _CATALOGUE + "ref.derive.b_autres (internal estimate on Eurostat data)",
     ),
     Item(
+        "tax_thresholds",
+        "tax_thresholds",
+        *_around(shared_value("ref.derive.recettes"), shared_range("ref.derive.recettes")),
+        0,
+        "point of GDP a year",
+        _CATALOGUE + "ref.derive.recettes (low: thresholds follow pay; high: all follow prices)",
+    ),
+    Item(
         "tax_take",
         "tax_take",
         *_around(shared_value("fisc.eps_offre"), shared_range("fisc.eps_offre")),
@@ -268,6 +276,7 @@ FACTOR_LABELS: dict[str, str] = {
     "premium_slope": "Risk premium slope",
     "health_ageing": "Health and long-term care costs",
     "other_spending": "Drift of other public spending",
+    "tax_thresholds": "Receipts from thresholds that lag behind pay",
     "tax_take": "Tax collected on extra GDP",
     "multiplier": "Short-run cost of savings (multiplier)",
     "unemployment_2040": "Unemployment without reform",
@@ -487,6 +496,7 @@ def world_paths(draws: Draws, k: int) -> dict[str, dict[int, float]]:
     extra_growth = productivity - ITEM_BY_ID["productivity"].central
     health = v["health_ageing"] - ITEM_BY_ID["health_ageing"].central
     other = v["other_spending"] - ITEM_BY_ID["other_spending"].central
+    receipts = v["tax_thresholds"] - ITEM_BY_ID["tax_thresholds"].central
     usual_growth = shared_value("macro.g.potentielle")
     trend = gdp0[START_YEAR]
     gdp, balance = {}, {}
@@ -496,7 +506,7 @@ def world_paths(draws: Draws, k: int) -> dict[str, dict[int, float]]:
             growth = gdp0[year] / gdp0[year - 1] - 1.0
             if year >= 2028:
                 growth += extra_growth / 100.0
-                pct -= (health + other) * (year - 2028)
+                pct -= (health + other - receipts) * (year - 2028)
                 pct -= _cor_pensions_pct(year, productivity) - _cor_pensions_pct(year, 0.7)
                 if draws.setting.education_fall:
                     pct += education_fall_pts(year)

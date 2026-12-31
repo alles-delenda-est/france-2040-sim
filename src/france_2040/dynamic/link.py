@@ -442,7 +442,7 @@ class Households:
                 )
                 got = y.base.income - o.income
             else:
-                o = y.run(tax_reform({lever: setting}))
+                o = y.run(tax_reform(y, {lever: setting}))
                 got = o.receipts - y.base.receipts
             self._yields[key] = y.total(got) / y.law.growth.wages
         return self._yields[key]
