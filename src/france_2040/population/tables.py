@@ -55,8 +55,18 @@ def households_2026() -> dict[str, np.ndarray]:
     ]
     then, now = insee_population(2023), insee_population(2026)
     growth = np.array([now[lo : hi + 1].sum() / then[lo : hi + 1].sum() for lo, hi in bands])
-    counts = INSEE["households_2023_by_age"]
-    return {k: np.asarray(v[: len(bands)]) * growth for k, v in counts.items()}
+    counts = {
+        k: np.asarray(v[: len(bands)])
+        for k, v in INSEE["households_2023_by_age"].items()
+        if k != "all"
+    }
+    # Lone parents by their own age, not that of the working child who lives with them
+    group = np.searchsorted([lo for lo, _ in bands], np.arange(15, 85, 5), side="right") - 1
+    for sex, name in (("women", "single_mother"), ("men", "single_father")):
+        own = np.bincount(group, INSEE["lone_parents_2023_by_own_age"][sex], len(bands))
+        counts[name] = counts[name].sum() * own / own.sum()
+    out = {k: v * growth for k, v in counts.items()}
+    return out | {"all": sum(out.values())}
 
 
 # Children at home by age (0-2, 3-5, 6-17, 18-24, 25-39, 40 and over)
@@ -86,6 +96,16 @@ def people_by_place_2026() -> dict[str, np.ndarray]:
     out["child"][2:5] *= children[4] / out["child"][2:5].sum()
     out["child"][5:] *= children[5] / out["child"][5:].sum()
     return out
+
+
+def births_by_mother_age(year: np.ndarray) -> np.ndarray:
+    """Births of a year by age of the mother, 0 to 105: Insee, 1975 to 2024. The first and the last year known
+    stand for those before and after."""
+    known = INSEE["births_by_mother_age_15_49"]
+    first, last = int(min(known)), int(max(known))
+    table = np.zeros((last - first + 1, OLDEST + 1))
+    table[:, 15:50] = [known[str(y)] for y in range(first, last + 1)]
+    return table[np.clip(year, first, last) - first]
 
 
 # In a couple, share of adults of 85 and over in ordinary households, 2018, and change a year in Insee's

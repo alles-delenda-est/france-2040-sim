@@ -70,7 +70,10 @@ class DynamicsSettings:
 CURRENT_LAW = DynamicsSettings()
 
 # Chances of leaving home, forming a couple, separating and sharing a home: ``living``
-_WITH_MOTHER = 0.75  # children after a separation; provisional
+# Children after a separation: our choice. Insee counts 82 % of the minors of separated parents with their mother (86 %,
+# and half of the 11.5 % who alternate: Insee Première n° 1841, March 2021), but with children whose parents never
+# lived together, nearly all with their mother. With 0.82, the past gives too many lone mothers and too few lone fathers
+_WITH_MOTHER = 0.75
 _LUCK_KEPT, _WORK_KEPT = 0.85, 0.90  # from one year to the next
 _SURVIVOR_SHARE = 0.54  # of the late partner's pension
 _HOME_SHARE_OF_BUYERS = 0.75  # of their wealth; assumed
@@ -324,7 +327,7 @@ def _separations(pop: Population, rng: np.random.Generator) -> tuple[Population,
     n = float(np.sum(pop.weight[rows] * ~pop.unrelated[rows]))
     new = pop.take(rows)
     _partner_to_reference(new, np.arange(new.n))
-    # Children stay together, three times in four with the mother
+    # Children stay together
     mother_leaves = new.woman_a
     go = np.where(rng.random(rows.size) < _WITH_MOTHER, mother_leaves, ~mother_leaves)
     new.children[~go] = NONE

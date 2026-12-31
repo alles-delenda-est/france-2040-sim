@@ -337,7 +337,7 @@ def test_no_bulge_in_the_age_pyramid(pop, run):
 
 
 def test_insee_file_is_complete():
-    assert len(T.INSEE["sources"]) == 8
+    assert len(T.INSEE["sources"]) == 9
     assert all(len(s["sha256"]) == 64 for s in T.INSEE["sources"])
     assert T.insee_population(2026).sum() == pytest.approx(69_081_996, abs=100)
     assert sum(T.INSEE["net_migration"]) == pytest.approx(150_000, abs=50)

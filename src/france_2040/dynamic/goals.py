@@ -246,7 +246,7 @@ def _mean_feedback(found: Sequence[HouseholdFeedback]) -> HouseholdFeedback:
     )
 
 
-def build(seeds: Sequence[int] = (1, 2, 3, 4), n_draws: int = N_DRAWS) -> dict[str, object]:
+def build(seeds: Sequence[int] = tuple(range(1, 11)), n_draws: int = N_DRAWS) -> dict[str, object]:
     found: dict[str, list] = {case: [] for case in CASES}
     for seed in seeds:
         households = Households(build_years(YEARS, seed=seed, with_cases=False))
@@ -260,6 +260,10 @@ def build(seeds: Sequence[int] = (1, 2, 3, 4), n_draws: int = N_DRAWS) -> dict[s
             k: round(float(np.mean([x[k] for x in rows])), 1) + 0.0  # no "-0.0"
             for k in rows[0]
         }
+        # One draw of the population to the next: how firm the mean is
+        out[case]["median_vs_2026_by_draw"] = [
+            round(float(x["median_vs_2026_pct"]), 2) for x in rows
+        ]
         if band == "central" and not values:  # the draws hold the bands and the return already
             feedback = _mean_feedback([f for _, f in found[case]])
             chances = debt_goal(run_draws(levers, financing, draws, households=feedback))
