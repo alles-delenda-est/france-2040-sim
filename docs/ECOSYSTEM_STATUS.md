@@ -1,65 +1,31 @@
-# France 2040 Ecosystem Status
+# The repositories and how they fit together
 
-> Current state of the 7 linked repositories, **as of 2026-12-28**. Update this page when a PR in the table below lands or a new one opens; it records where things stand, not a merge plan.
-> Rule: land changes **upstream** (`LVTShift`, `CapiModel`, `policyengine-fr`) before re-exporting or refitting **downstream** (`budget_fr_sim_test`, `france-2040-sim`).
-> Patrick reviews and merges every PR against `main`.
-
-## Dependency graph
+State on 31 December 2026. Pull requests are not listed here: each repository shows its own.
 
 ```text
-LVTShift ──┬──► policyengine-fr ──┬──► budget_fr_sim_test ──► france-2040-sim (economic assumptions)
-           │                      └──► france-2040-sim
-CapiModel ─┴─────────────────────────► france-2040-sim
-
-weekend-review (standalone audit log & process rules)
+LVTShift ──┬──► policyengine-fr ──┬──► budget_fr_sim_test ──► france-2040-sim (economic values)
+           │        ▲             └──► france-2040-sim (tax and benefit law)
+CapiModel ─┴────────│───────────────► france-2040-sim (Chile variant)
+                    └── household file built by france-2040-sim
+Destinie-test-engine (private) ··· compares the population with Insee's Destinie 2
 ```
 
-## Status by repository
-
-| Repo | Open PRs | Recently landed (Dec 2026) |
+| Repository | What it does | What it gives to others |
 |---|---|---|
-| `LVTShift` | none | `#91` France 2040 integration note (17 Dec); `#92` site claims for the ten new territories. |
-| `weekend-review` | none | `#1` review process, `#2` routine-disabled note, `#3` LVTShift total corrected. |
-| `CapiModel` | none | `#69`–`#71`, `#73`, `#75`, `#76` (18–20 Dec); `#77`–`#79` Équinoxe 2025 total, pension allowance counted once, risk margin on refinanced debt only (24 Dec; the Chile variant here is fitted on `#78`); `#80` « Équinoxe 2025 » everywhere, `#81` the crisis year counts pensions only, `#82` (25 Dec). |
-| `policyengine-fr` | none | `#74`–`#78` (28 Dec): families with the household file of `5a0bb75` and child support by number of children; students living alone; wealth tax by bracket; same law for a later year; housing deduction and isolation increase of the RSA and in-work benefit; `#72`, `#73` (27 Dec): RSA and prime d'activité set on families paid, tests (not pinned here: no effect on the panel used by the Atlas); `#68`–`#71` (27 Dec): flat-tax base, Insee 2024 targets, household population built here, disability and family benefits, tax-return deductions, care homes; `#58`–`#61`, `#63` (18 Dec); `#64`–`#66` (21 Dec); `#67` income-tax response: two errors. This repo pins `ec7c703` (28 Dec, `#78`); the older household table moves by 0.1 point at most. |
-| `budget_fr_sim_test` | none | `#107`, `#108` (27 Dec): effect of measures on poverty hidden, household results from the new population; `#74`–`#80`, `#82`, `#84`, `#85` (18–23 Dec); `#86`–`#97` shared assumptions, common no-reform path and crisis rule, most France 2040 measures; `#100`, `#104`–`#106` (25 Dec), the last with the CSG effect on hours. |
-| `france-2040-sim` | none | See below. |
-| `Destinie-test-engine` (private) | `#1` jobs and pay by family against Destinie 2 | First comparison of the population (26 Dec). |
+| `france-2040-sim` | Simulated households followed year by year, linked with the public accounts; the Atlas | The household file of 2026 (`python -m france_2040.population.export`), copied by `policyengine-fr` |
+| `policyengine-fr` | Tax and benefit law, applied to households | The law. This repository uses the commit pinned in `pyproject.toml` |
+| `budget_fr_sim_test` | Public budget simulator for the public, without households followed over time | Growth effects, yields, no-reform path: `economic-assumptions.json`, copied here at a pinned commit |
+| `LVTShift` | Land value tax by municipality | `yields.json`, read by `policyengine-fr` and `budget_fr_sim_test` |
+| `CapiModel` | Move from pay-as-you-go to funded pensions | Figures to which the Chile variant is fitted |
+| `Destinie-test-engine` | Tests against Insee's model. Its sample is never published; only totals of 100 people or more leave it | Checks only |
 
-## `france-2040-sim`: what landed
+**Changes start upstream.** An economic value is changed in `budget_fr_sim_test`, then copied here. A rule of tax law is changed in `policyengine-fr`, then the pin is moved. Never the other way round.
 
-| PRs | Date | Content |
-|---|---|---|
-| `#1`–`#5` | 18 Dec | Fixes from the external review: demand sign, pensions in the debt path, reference path, pension tax allowance |
-| `#6`, `#7`, `#9`, `#11`, `#12` | 18 Dec | Chile transition calibrated to CapiModel; borrowing, VAT or CSG financing; Équinoxe 2025 flagship; reduced-rate removal |
-| `#10`, `#13` | 18 Dec | Risk premium without cap; base rate 3.75 % |
-| `#8`, `#14`, `#17`–`#20` | 18–20 Dec | CI (including the policyengine-fr tests), pre-alpha banners removed, export refuses to drop the household table, mobile layout |
-| `#15`, `#16` | 19 Dec | Parameter catalogue, 50 % haircut on assumed savings in the severe case, land-tax ceiling reported; couples and children in the household engine |
-| `#21`–`#24` | 23 Dec | Complete household table, realistic top tail, IFI / transfer duties / second-home tax, wage pass-through options |
-| `#25`, `#27` | 23 Dec | Linear minimum-wage relief (about 2.1 bn); AI-capture options |
-| `#30`–`#53` | 25 Dec | Pension cuts and VAT indexation in the household table; net tax yields; common no-reform path, borrowing rate and crisis rule; health savings at their real size; values read from the budget simulator's shared file; phone layout |
-| `#54` | 25 Dec | CSG: full effect on hours, 0.3 % avoidance |
-| `#26`, `#56`, `#59` | 27 Dec | Household panel: capital income 68 Md€, wealth tax by bracket, top wages, gross pay; parameters confirmed by Patrick |
-| `#58`, `#60`–`#62` | 27 Dec | New household population, from Insee's tables; used by `policyengine-fr`, not yet by the Atlas |
-| `#65`–`#67` | 28 Dec | Families: work, pay, diploma and housing by number of children (`policyengine-fr` names commit `5a0bb75`: never rewrite it); population corrections (retirement by career, property, living arrangements, care homes, jobs, savings); households linked with the accounts, Atlas section, backtest, uncertainty study, cost of a crisis |
-| `#68`–`#72` | 28–29 Dec | Backtest corrections, goals for 2040, growth reforms, rents, legal age that follows life expectancy |
-| `#73` | 29 Dec | Homes by income, records for large properties. `policyengine-fr` names commit `b0aca6d`: never rewrite it |
-| `#74` | 29 Dec | One calculation for households: the old table on 40,000 households is no longer published; law of `policyengine-fr` `#79` |
+**Watchers.** `budget_fr_sim_test` checks every day whether `LVTShift` and `policyengine-fr` have moved; `policyengine-fr` does so for `LVTShift`; here, `shared-assumptions-watch.yml` does so for `budget_fr_sim_test`.
 
-Current results are in [`METHODOLOGIE.md`](METHODOLOGIE.md), section 2. They are generated from the export and
-are not repeated here.
+**Still separate.**
 
-Next:
-- No-reform growth after 2034: 1.05 % a year in the accounts, 0.7 then 0.4 % from the simulated population, 0.8 then 0.3 % at the COR (June 2026). Same path in `budget_fr_sim_test`.
-- Goals for 2040: no mix of today's levers reaches all four ([`GOALS.md`](GOALS.md)). Competition in services and work of the under-25s are levers ([`GROWTH_REFORMS_REVIEW.md`](GROWTH_REFORMS_REVIEW.md)); rents are in the household results ([`RENTS.md`](RENTS.md)).
-- Backtest: too few jobs, a top 1 % share that does not rise ([`BACKTEST.md`](BACKTEST.md)). Blind test on 2006-2015 passed narrowly; it shows too many people alone and single parents, and too few owners ([`BLIND_TEST.md`](BLIND_TEST.md)).
-- One budget engine: the budget simulator now covers most levers of the France 2040 packages (`#93`, `#95`–`#97`). Still missing there: housing, dismissal rules, education
-  reallocation, immigration, social-housing sales, the Swedish variant and the land-tax tiers. Once these are in, the packages can link to it.
-- Open calibration questions: [`OPEN_CALIBRATION_ITEMS.md`](OPEN_CALIBRATION_ITEMS.md).
+- `policyengine-fr` holds a copy of the household file, and `budget_fr_sim_test` a snapshot of what `policyengine-fr` finds with it. They follow with a delay: a correction of the population reaches them only when the copies are made again.
+- The Atlas also keeps the older panel of 40,000 households (31.7 million, against 31.98 here), used for the export's tests and a few tables of the Chile variant. No published result of a package depends on it any more.
 
-## Watchers and scheduled jobs
-
-- `budget_fr_sim_test`: daily `lvt-yields-watch.yml` and `microsim-snapshot-watch.yml`.
-- `policyengine-fr`: daily LVTShift `yields.json` watch (`#59`).
-- `france-2040-sim`: CI on every PR and on `main` (`#8`); daily `shared-assumptions-watch.yml` (values of `budget_fr_sim_test`).
-- The 8-hourly France 2040 cloud PR reviewer was switched off on 18 Dec 2026; its tracker issues are closed.
+Current results: [METHODOLOGIE](METHODOLOGIE.md), section 2. Choices left open: [OPEN_CHOICES](OPEN_CHOICES.md). Sources to check: [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md).

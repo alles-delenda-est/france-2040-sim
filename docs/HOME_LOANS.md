@@ -13,10 +13,10 @@ Living standard, as Insee defines it, leaves out both rent and loan payments. Th
 | | Used | Source |
 |---|---|---|
 | Owners who still repay, by age: under 40, 40-49, 50-64, 65 and over | 92 / 78 / 31 / 4 % | Our calculation from Insee, *Revenus et patrimoine des ménages* 2024, sheet 2.8 (as in policyengine-fr) |
-| Payments, share of the income of those who repay | 17.6 % | Insee Première n° 2128, housing survey 2023-2024: search extract |
+| Payments, share of the income of those who repay | 17.6 % | Insee Première n° 2128, housing survey 2023-2024, figure 1 |
 | 1 % more income means more payment by | 0.87 % | Our calculation from housing costs by quarter of income (Insee, 2022): 20 % of income in the poorest quarter of buyers, 17 % in the richest |
-| Years from purchase to the last payment | 11 to 28 | Set so that the shares by age hold later. New loans last 22 years and 8 months (Banque de France, September 2026), and many are repaid early |
-| Part of the price that is borrowed | 83 % | Loans of 191,000 € on average, down payments under 40,000 € (Banque de France, 2026): search extracts |
+| Years from purchase to the last payment | 11 to 28 | Set so that the shares by age hold later. New loans last 22 years and 8 months (Banque de France, July 2026), and many are repaid early |
+| Part of the price that is borrowed | 83 % | Loans of 191,000 € on average, down payments under 40,000 € (Banque de France, 2026). In July 2026, just over 200,000 € and nearly 40,000 €: the same share |
 
 - **The payment is fixed on the day of purchase**, in euros. Inflation then makes it lighter each year.
 - Buyers are those of the simulation ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)), above all tenants with a high income.

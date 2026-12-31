@@ -17,7 +17,10 @@ Unified Python/NumPy policy orchestrator and **Campaign Atlas** static web appli
 | **« Méthode et principaux choix »** on the Atlas page | Short summary: method, decisions and limits, in French |
 | [`docs/METHODOLOGIE.md`](docs/METHODOLOGIE.md) | Full methodology in French: current results, how the calculation works, every decision with its reason, assumptions and known limits |
 | [`docs/REFERENCE_PATH.md`](docs/REFERENCE_PATH.md), [`DECISION_NO_REFORM_PATH.md`](docs/DECISION_NO_REFORM_PATH.md), [`INCOME_TAX_RESPONSE.md`](docs/INCOME_TAX_RESPONSE.md), [`RISK_PREMIUM.md`](docs/RISK_PREMIUM.md), [`PENSION_TRANSITION_CALIBRATION.md`](docs/PENSION_TRANSITION_CALIBRATION.md), [`TRANSITION_TAX_FINANCING.md`](docs/TRANSITION_TAX_FINANCING.md), [`AI_CAPTURE.md`](docs/AI_CAPTURE.md), [`GROWTH_EFFECTS.md`](docs/GROWTH_EFFECTS.md), [`HOUSEHOLD_PENSION_CUTS.md`](docs/HOUSEHOLD_PENSION_CUTS.md), [`CORPORATE_TAX_EFFECT.md`](docs/CORPORATE_TAX_EFFECT.md) | Technical notes: sources, worked examples, sensitivity |
-| [`docs/OPEN_CALIBRATION_ITEMS.md`](docs/OPEN_CALIBRATION_ITEMS.md) | What still has to be verified |
+| [`docs/DYNAMIC.md`](docs/DYNAMIC.md), [`HOUSEHOLD_POPULATION.md`](docs/HOUSEHOLD_POPULATION.md) | The simulated households, and their link with the public accounts |
+| [`docs/GOALS.md`](docs/GOALS.md), [`UNCERTAINTY.md`](docs/UNCERTAINTY.md) | How close packages come to the goals for 2040, and how sure that is |
+| [`docs/OPEN_CHOICES.md`](docs/OPEN_CHOICES.md) | One page: the choices still open, and what each would change |
+| [`docs/OPEN_CALIBRATION_ITEMS.md`](docs/OPEN_CALIBRATION_ITEMS.md), [`ECOSYSTEM_STATUS.md`](docs/ECOSYSTEM_STATUS.md) | What still has to be verified; how the repositories fit together |
 | [`THEORY.MD`](THEORY.MD) | Why the model is built this way |
 | [`docs/SPEC_V1.md`](docs/SPEC_V1.md), [`docs/REVIEW_2026-12-17.md`](docs/REVIEW_2026-12-17.md) | History: original specification and external review |
 
