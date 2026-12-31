@@ -19,7 +19,7 @@ from france_2040.parameters import (
     VAT_HOUSEHOLD_SHARE,
     VAT_PUBLIC_BODIES_SHARE,
 )
-from france_2040.population.households import CHILD_PAY
+from france_2040.population.households import CHILD_PAY_UNDER_25
 from france_2040.population.retirement import UNCHANGED, WORK, legal_age_change
 from france_2040.tax_benefit.household_vat import indexation_rate
 from france_2040.tax_benefit.pension_cuts import pension_losses
@@ -235,10 +235,13 @@ def compute_effects(year: Year, package: Package) -> Effects:
 
     young, jobs_young = after, np.zeros(year.n)
     if package.young_jobs:
-        # Pay of the working children of other households: ``CHILD_PAY`` of the average
+        # Pay of the working children of other households: ``CHILD_PAY_UNDER_25`` of the average
         who = _who_starts(year)
         first_job = (
-            CHILD_PAY * total_pay * 1e9 / float(np.sum((wage > 0) * year.weights[pop.ind_to_hh]))
+            CHILD_PAY_UNDER_25
+            * total_pay
+            * 1e9
+            / float(np.sum((wage > 0) * year.weights[pop.ind_to_hh]))
         )
         young = run(
             salaire_brut=np.where(who, np.maximum(raised, first_job), raised),

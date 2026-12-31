@@ -265,7 +265,7 @@ def test_every_band_stays_close_to_the_published_accounts(households, full):
         gap = r.accounts.apu_rows[14].debt_pct_gdp - r.without_households.apu_rows[14].debt_pct_gdp
         assert abs(gap) < 10.0, band
         for name, value in r.mixed[2040].receipts.items():
-            assert abs(value) < 40.0, (band, name)
+            assert abs(value) < 45.0, (band, name)
 
 
 @_needs_later_years

@@ -20,7 +20,9 @@ period that prompted them. It does not show that they will hold after 2026.
   think part of it is a change of definition ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md#the-remaining-population-gaps-31-december-2026)).
 - **Jobs as a whole:** 0.9 to 1.3 million too few in 2023. Work before 25 was wrong from the start (25 % instead of 34.5 in 2026) and was mended on 28 December. What is
   left at 15-24, 5 points, is the rise that nobody forecast in 2015.
-- **Still not explained:** the rise in the share of income of the richest. It no longer falls in the model, but nothing makes it rise.
+- **The rise in the share of income of the richest is not found again.** About half of it has a known cause that the model is not given: with the flat tax of 2018, dividends declared by
+  households went from 14 to 23 billion € in one year, and a very small number of households receive them ([France Stratégie, 2020](https://www.vie-publique.fr/sites/default/files/rapport/pdf/276598.pdf)).
+  Nine billion is some 0.8 point of taxable income [calculated]; the share of the top 1 % rose by 1.5 points. The rest is not explained.
 - **Jobs owe much to one forecast** that turned out nearly right: the fall in unemployment expected in 2015. Had unemployment stayed at 10 %, the model
   would miss 2.0 million jobs instead of 1.3.
 

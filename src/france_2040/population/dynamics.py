@@ -907,8 +907,8 @@ def jobs_at_a_date(pop: Population) -> float:
     paid = kids > 0
     if not paid.any():
         return pop.total((pop.months_a + pop.months_b) / 12.0)
-    # Three levels of pay (``CHILD_PAY``, ``MINOR_PAY``, ``STUDENT_JOB_PAY``), each times the same factor per
-    # household; the lowest is 0.24 of the highest, the next one 0.4
+    # Four levels of pay (``CHILD_PAY`` and the same under 25, ``MINOR_PAY``, ``STUDENT_JOB_PAY``), each times the
+    # same factor per household; the lowest is 0.24 of the highest, the next one 0.4
     unit = kids / np.exp(0.25 * pop.skill_a)[:, None]
     student = paid & (unit < 0.3 * unit.max())
     at_work = np.where(student, PART_YEAR_WORKED[0], 1.0) * paid

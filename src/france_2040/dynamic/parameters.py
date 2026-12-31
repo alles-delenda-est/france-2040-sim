@@ -32,7 +32,11 @@ SMIC_GROSS_YEAR_2025 = 21_622.0
 # (Koubi and Lhommeau, Insee-Dares 2007, after a year, same firm) [read]; almost nothing above 2. Upper end of
 # the evidence: after a year, Goarant and Muller (Insee 2011) find no effect above 1.1 [read].
 # The rest follows a common pace that keeps average pay unchanged.
-FOLLOWS_MINIMUM_WAGE = ((1.1, 1.0), (1.45, 0.5), (2.0, 0.0))
+# People who earn less than a full-year minimum wage work few hours, but not all at the minimum: among the
+# lowest-paid fifth over the year, 19 % are paid less than 1.05 times the minimum wage by the hour, 48 % from
+# there to 1.3, 22 % to 1.6 and 11 % more (Insee-Dares, Emploi, chômage, revenus du travail 2024, dossier 3,
+# table 1) [read]. With the shares above, that makes 0.75 [calculated]
+FOLLOWS_MINIMUM_WAGE = ((0.9, 0.75), (1.0, 1.0), (1.1, 1.0), (1.45, 0.5), (2.0, 0.0))
 
 # --- New jobs -----------------------------------------------------------------------------------
 # Share of the new jobs that goes to people on unemployment benefit or working part of the year; the
