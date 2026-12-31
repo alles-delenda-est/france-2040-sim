@@ -15,7 +15,7 @@ permissions:
 jobs:
   python:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30  # the tests take about 15 minutes
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
