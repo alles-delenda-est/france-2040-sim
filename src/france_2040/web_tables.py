@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 from typing import Any, get_args
 
-from france_2040.config import GDP_2026_MD, N_HOUSEHOLDS, START_YEAR
+from france_2040.config import GDP_2026_MD, HOUSEHOLDS_2026, START_YEAR
 from france_2040.macro.crisis_cost import KINDS, CrisisSize, profile_pct
 from france_2040.macro.household_feedback import published
 from france_2040.macro.orderly_adjustment import (
@@ -146,7 +146,7 @@ def _beside(preset_id: str) -> dict[str, Any]:
     own_effort = package_effort_pct(run.apu_rows)[COMPARED_IN - START_YEAR] / 100
     after = [r.debt_pct_gdp for r in same if r.year >= COMPARED_IN]
     return {
-        "effort_eur_per_household": round(own_effort * GDP_2026_MD * 1e9 / N_HOUSEHOLDS),
+        "effort_eur_per_household": round(own_effort * GDP_2026_MD * 1e9 / HOUSEHOLDS_2026),
         "package_stabilised": stabilised(run.apu_rows),
         "same_effort_stabilised": stabilised(same),
         "same_effort_debt_2051": round(at[2051].debt_pct_gdp, 1),

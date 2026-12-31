@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from france_2040.config import EPS_DEMAND, GDP_2026_MD, N_HOUSEHOLDS, START_YEAR
+from france_2040.config import EPS_DEMAND, GDP_2026_MD, HOUSEHOLDS_2026, START_YEAR
 from france_2040.macro.apu_e1_e12 import find_restructuring
 from france_2040.macro.household_feedback import published
 from france_2040.macro.orderly_adjustment import (
@@ -277,7 +277,7 @@ def orderly_payload() -> dict[str, Any]:
             "start": start,
             "pct_gdp": round(usual.effort_pct_gdp, 1),
             "md": round(share * GDP_2026_MD, 1),
-            "eur_per_household": round(share * GDP_2026_MD * 1e9 / N_HOUSEHOLDS),
+            "eur_per_household": round(share * GDP_2026_MD * 1e9 / HOUSEHOLDS_2026),
             "peak_debt_pct_gdp": round(usual.peak_debt_pct_gdp, 1),
             "debt_2040": round(usual.debt_2040_pct_gdp, 1),
             "debt_2056": round(usual.debt_2056_pct_gdp, 1),

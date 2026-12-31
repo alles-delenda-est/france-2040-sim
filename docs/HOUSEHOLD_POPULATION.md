@@ -406,7 +406,7 @@ At 75 to 84, 29 % of men live alone or as lone parents in 2040, for 31 % before 
 - **People alone over 60 in 2040:** still more than in Insee's projection (+29 % for +17). We think most of what is left comes from couples, which become rarer here (chosen pace) and not there. Not shown.
 - **Assumed:** constant shares beside the households, people beside like those of their age who live alone, and a parent 20 to 40 years older for those who go back.
 - People hosted have no income in the results: the living standard of their hosts leaves them out.
-- The Atlas's older panel still counts 31.7 million households (`config.N_HOUSEHOLDS`): amounts "per household" there use that figure.
+- The older panel still counts 31.7 million households (`config.N_HOUSEHOLDS`). Amounts "per household" now use the 31.98 million here (`config.HOUSEHOLDS_2026`); Insee counts 31.93 million main homes on 1 January 2026 (Insee Focus n° 388).
 - Both past periods had been looked at before: this is a mend, not a blind test.
 
 Tests: `tests/test_beside.py`.

@@ -99,7 +99,7 @@ function Results({ data, atlas, presetId, onPreset, band, onBand, ai, fixedAge, 
         <p className="hh-note">Cette partie ne suit pas tous vos réglages : {list(ignored)}.</p>
       )}
       {result && !isReference && (
-        <KeyPoints presetId={presetId} band={band} result={result} year={year} refStop={refStop} run={run} />
+        <KeyPoints presetId={presetId} band={band} result={result} year={year} refStop={refStop} run={run} householdsM={data.population?.[0]?.households_m} />
       )}
 
       <Part id="hh-income" title="1. Ce que cela change pour les gens">

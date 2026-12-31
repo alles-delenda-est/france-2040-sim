@@ -82,3 +82,11 @@ def test_debt_goal_needs_debt_low_falling_and_no_crisis_before():
     rest = np.zeros((4, 31))
     out = Outcome(debt, rest, rest, crisis > 2056, crisis, crisis, rest, np.zeros(4))
     assert G.debt_goal(out) == {"debt_falling_chance_pct": 50.0, "debt_goal_chance_pct": 25.0}
+
+
+def test_savings_on_public_services_by_hand():
+    """Administration -15 % 63.0 bn, health -4 % 11.0, education and other State services -5 % 17.5: 91.5 bn,
+    or 2,860 € for each of 31.98 million households. The cost of the under-25s measures is not taken off."""
+    found = G.services_saved_eur(G.SEARCHED["debt_near_108"], {}, "central")
+    assert found == pytest.approx(2_860, abs=10)
+    assert G.services_saved_eur({}, {}, "central") == 0

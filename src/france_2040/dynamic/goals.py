@@ -17,14 +17,14 @@ from pathlib import Path
 
 import numpy as np
 
-from france_2040.config import START_YEAR
+from france_2040.config import HOUSEHOLDS_2026, START_YEAR
 from france_2040.macro.household_feedback import HouseholdFeedback
 from france_2040.presets import PRESET_BY_ID
 from france_2040.simulator import SimulationRequest
 from france_2040.uncertainty import Outcome, make_draws, run_draws
 
 from .law import build_years
-from .link import Households, LinkResult, interpolate, solve
+from .link import Households, LinkResult, Scenario, interpolate, solve
 from .results import income_table, situations
 from .sensitivity import _replaced
 
@@ -217,6 +217,14 @@ def measure(r: LinkResult) -> dict[str, float]:
     }
 
 
+def services_saved_eur(levers: Mapping, financing: Mapping, band: str) -> int:
+    """Savings on public services, euros of 2026 a year for each household. What people lose with them is in no
+    other figure here: neither in living standards nor in the count of losers."""
+    request = SimulationRequest(levers=dict(levers), financement=dict(financing), band=band)
+    saved = sum(max(v, 0.0) for v in Scenario(request).services.values())
+    return int(round(saved * 1e9 / HOUSEHOLDS_2026, -1))
+
+
 def debt_goal(out: Outcome) -> dict[str, float]:
     """Share of the draws, in %."""
     i = YEAR - START_YEAR
@@ -269,6 +277,7 @@ def build(seeds: Sequence[int] = tuple(range(1, 11)), n_draws: int = N_DRAWS) ->
             k: round(float(np.mean([x[k] for x in rows])), 1) + 0.0  # no "-0.0"
             for k in rows[0]
         }
+        out[case]["services_saved_eur"] = services_saved_eur(levers, financing, band)
         # One draw of the population to the next: how firm the mean is
         out[case]["median_vs_2026_by_draw"] = [
             round(float(x["median_vs_2026_pct"]), 2) for x in rows
@@ -282,6 +291,7 @@ def build(seeds: Sequence[int] = tuple(range(1, 11)), n_draws: int = N_DRAWS) ->
 
 COLUMNS = {
     "median_vs_2026_pct": "Median against 2026, %",
+    "services_saved_eur": "Saved on public services, € a year per household (not in the other columns)",
     "median_after_rent_pct": "Median after rent or loan, %",
     "under_40_better_off_pct": "Under 40 better off, %",
     "under_40_better_off_after_rent_pct": "The same after rent or loan, %",
