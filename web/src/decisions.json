@@ -536,5 +536,12 @@
     "choix": "Les salaires suivent le SMIC jusqu'à 1,1 fois son niveau, à moitié à 1,45 fois, plus du tout à partir de 2 fois. Les autres montent un peu plus vite, pour que le salaire moyen ne change pas.",
     "raison": "La loi fait monter le SMIC deux fois moins vite que les salaires. Avec une même hausse pour tous, les salariés au SMIC l'auraient quitté peu à peu. Les seuils viennent d'une étude de l'Insee et de la Dares ; une autre étude de l'Insee trouve un effet plus faible. La perte des bas salaires est donc plutôt surestimée. Depuis les années 2000, le SMIC a pourtant monté plus vite que les autres salaires, grâce à des hausses décidées en plus, que nous ne supposons pas.",
     "doc": "DYNAMIC.md"
+  },
+  {
+    "date": "2026-12-31",
+    "sujet": "Services publics et niveau de vie",
+    "choix": "À côté du niveau de vie médian, l'Atlas indique combien le paquet retire aux services publics, en milliards et par ménage. Les deux montants ne sont pas additionnés.",
+    "raison": "Le niveau de vie ne compte que l'argent reçu. Une économie sur l'administration, la santé ou l'école n'y apparaît donc pas, alors que les ménages y perdent quelque chose. Personne ne sait dire combien pour chacun : un service peut valoir plus ou moins que son coût.",
+    "doc": "GOALS.md"
   }
 ]

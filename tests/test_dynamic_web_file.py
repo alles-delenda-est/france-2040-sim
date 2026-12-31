@@ -79,3 +79,13 @@ def test_the_sentence_on_each_package_covers_all_its_measures():
     for preset in PRESETS:
         missing = [lever for lever in preset.levers if f"levers.{lever} " not in text + " "]
         assert not missing, preset.id
+
+
+def test_one_household_count():
+    """Amounts "per household" use the households of the simulated population."""
+    from france_2040.config import HOUSEHOLDS_2026
+
+    path = Path(__file__).resolve().parents[1] / "web/public/data/dynamic.json"
+    first = json.loads(path.read_text("utf-8"))["population"][0]
+    assert first["year"] == 2026
+    assert round(first["households_m"], 2) == round(HOUSEHOLDS_2026 / 1e6, 2)

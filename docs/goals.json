@@ -32,7 +32,8 @@
     6.97
    ],
    "debt_falling_chance_pct": 1,
-   "debt_goal_chance_pct": 0
+   "debt_goal_chance_pct": 0,
+   "services_saved_eur": 0
   },
   "current": {
    "label": "Full package, as published",
@@ -63,7 +64,8 @@
     1.06
    ],
    "debt_falling_chance_pct": 74,
-   "debt_goal_chance_pct": 34
+   "debt_goal_chance_pct": 34,
+   "services_saved_eur": 2640
   },
   "current_new_levers": {
    "label": "- with competition in services and work of the under-25s",
@@ -94,7 +96,8 @@
     1.48
    ],
    "debt_falling_chance_pct": 75,
-   "debt_goal_chance_pct": 37
+   "debt_goal_chance_pct": 37,
+   "services_saved_eur": 2640
   },
   "debt_near_100": {
    "label": "Searched, debt near 100 %",
@@ -125,7 +128,8 @@
     9.83
    ],
    "debt_falling_chance_pct": 53,
-   "debt_goal_chance_pct": 23
+   "debt_goal_chance_pct": 23,
+   "services_saved_eur": 2860
   },
   "debt_near_108": {
    "label": "Searched, debt near 108 %",
@@ -156,7 +160,8 @@
     12.36
    ],
    "debt_falling_chance_pct": 40,
-   "debt_goal_chance_pct": 14
+   "debt_goal_chance_pct": 14,
+   "services_saved_eur": 2860
   },
   "prudent": {
    "label": "- the same, prudent band",
@@ -185,7 +190,8 @@
     9.68,
     9.98,
     10.3
-   ]
+   ],
+   "services_saved_eur": 2860
   },
   "half_savings": {
    "label": "- half of the public savings",
@@ -216,7 +222,8 @@
     12.37
    ],
    "debt_falling_chance_pct": 25,
-   "debt_goal_chance_pct": 7
+   "debt_goal_chance_pct": 7,
+   "services_saved_eur": 1430
   },
   "no_return": {
    "label": "- no tax comes back from the cut in contributions",
@@ -245,7 +252,8 @@
     10.16,
     10.73,
     11.18
-   ]
+   ],
+   "services_saved_eur": 2860
   },
   "pensions_and_vat_unchanged": {
    "label": "- pensions indexed as today, VAT unchanged",
@@ -276,7 +284,8 @@
     11.74
    ],
    "debt_falling_chance_pct": 40,
-   "debt_goal_chance_pct": 14
+   "debt_goal_chance_pct": 14,
+   "services_saved_eur": 2860
   },
   "capital_taxes_unchanged": {
    "label": "- corporate and flat taxes unchanged",
@@ -307,7 +316,8 @@
     12.5
    ],
    "debt_falling_chance_pct": 35,
-   "debt_goal_chance_pct": 11
+   "debt_goal_chance_pct": 11,
+   "services_saved_eur": 2860
   },
   "moderate": {
    "label": "Less extreme package",
@@ -338,7 +348,8 @@
     8.8
    ],
    "debt_falling_chance_pct": 9,
-   "debt_goal_chance_pct": 1
+   "debt_goal_chance_pct": 1,
+   "services_saved_eur": 1050
   },
   "moderate_prudent": {
    "label": "- the same, prudent band",
@@ -367,7 +378,8 @@
     8.28,
     7.91,
     8.24
-   ]
+   ],
+   "services_saved_eur": 1050
   },
   "moderate_no_return": {
    "label": "- no tax comes back from the cut in contributions",
@@ -396,7 +408,8 @@
     8.42,
     8.1,
     8.25
-   ]
+   ],
+   "services_saved_eur": 1050
   },
   "moderate_half_growth": {
    "label": "- growth levers at half strength",
@@ -427,7 +440,8 @@
     8.73
    ],
    "debt_falling_chance_pct": 7,
-   "debt_goal_chance_pct": 0
+   "debt_goal_chance_pct": 0,
+   "services_saved_eur": 1050
   },
   "steady_debt": {
    "label": "- with retirement at 67, administration -15 % and \u00c9quinoxe 2025 (on the Atlas)",
@@ -458,7 +472,8 @@
     8.27
    ],
    "debt_falling_chance_pct": 31,
-   "debt_goal_chance_pct": 7
+   "debt_goal_chance_pct": 7,
+   "services_saved_eur": 1970
   },
   "steady_debt_vat": {
    "label": "- and VAT +3 points",
@@ -489,7 +504,8 @@
     7.17
    ],
    "debt_falling_chance_pct": 38,
-   "debt_goal_chance_pct": 10
+   "debt_goal_chance_pct": 10,
+   "services_saved_eur": 1970
   }
  }
 }

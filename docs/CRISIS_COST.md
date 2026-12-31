@@ -170,7 +170,7 @@ again and a deficit of 4.8 % in 2056.
 | 2038 | 8.6 | 170 | 166 | 151 | −1.7 | −6.6 |
 <!-- /table -->
 
-- From 2028, that is about <!-- v:effort-billion -->158<!-- /v --> billion euros a year in 2026 money, or <!-- v:effort-household -->5,000 €<!-- /v --> per household on average if households bore it all. **The passing effect on GDP is not the main cost: the lasting loss of
+- From 2028, that is about <!-- v:effort-billion -->158<!-- /v --> billion euros a year in 2026 money, or <!-- v:effort-household -->4,900 €<!-- /v --> per household on average if households bore it all. **The passing effect on GDP is not the main cost: the lasting loss of
   benefits, services or after-tax income is.** Lasting effects of higher taxes on growth are not counted, which flatters the orderly route.
 - The Conseil d'analyse économique (2024) proposed about 4 points (112 billion) over 7 to 12 years, from the 2023 accounts. Ours is higher because the deficit is larger and ageing is counted.
 - **A crisis does not save the effort.** Even if the restructuring cut debt to 120 % of GDP, stable debt at a 4 % rate and 2.9 % growth needs a surplus of 1.3 % of GDP, against a deficit of 4.3 %: a swing of

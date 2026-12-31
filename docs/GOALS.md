@@ -29,27 +29,27 @@
 - **The search now takes the measures for the under-25s:** they raise the median and lower poverty.
 
 <!-- table: goals -->
-| Package | Median against 2026, % | Median after rent or loan, % | Under 40 better off, % | The same after rent or loan, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| No reform | 7.3 | 7.5 | 0.0 | 0.0 | 12.2 | 169.8 | 5.7 | 0 | 1 | 0.0 | 0.0 | 0.0 |
-| Full package, as published | 1.2 | 1.8 | 2.3 | 7.8 | 14.5 | 88.7 | -2.8 | 34 | 74 | 90.5 | 96.0 | 2.3 |
-| - with competition in services and work of the under-25s | 1.7 | 2.4 | 4.5 | 10.1 | 14.2 | 88.1 | -2.8 | 37 | 75 | 88.2 | 95.8 | 3.2 |
-| Searched, debt near 100 % | 9.8 | 11.4 | 70.9 | 81.6 | 12.1 | 99.2 | -1.5 | 23 | 53 | 9.3 | 65.1 | 6.7 |
-| Searched, debt near 108 % | 12.2 | 14.1 | 86.9 | 91.0 | 11.4 | 108.5 | -0.7 | 14 | 40 | 6.3 | 54.7 | 7.5 |
-| - the same, prudent band | 10.5 | 12.0 | 82.7 | 88.5 | 11.9 | 129.1 | 1.1 |  |  | 7.6 | 57.8 | 3.0 |
-| - half of the public savings | 12.2 | 14.2 | 86.9 | 91.0 | 11.4 | 124.6 | 0.9 | 7 | 25 | 6.3 | 54.7 | 7.5 |
-| - no tax comes back from the cut in contributions | 11.1 | 12.8 | 86.1 | 90.3 | 11.4 | 118.7 | 0.3 |  |  | 6.8 | 54.9 | 7.5 |
-| - pensions indexed as today, VAT unchanged | 11.8 | 13.5 | 82.0 | 88.4 | 11.4 | 107.7 | -0.8 | 14 | 40 | 6.4 | 19.9 | 7.1 |
-| - corporate and flat taxes unchanged | 12.4 | 14.3 | 87.4 | 91.3 | 11.3 | 112.4 | -0.4 | 11 | 35 | 6.1 | 52.9 | 7.9 |
-| Less extreme package | 9.0 | 10.1 | 71.6 | 83.6 | 12.0 | 141.2 | 2.5 | 1 | 9 | 5.8 | 19.5 | 3.5 |
-| - the same, prudent band | 8.5 | 9.2 | 62.9 | 77.3 | 12.2 | 151.8 | 3.6 |  |  | 6.5 | 20.3 | 1.7 |
-| - no tax comes back from the cut in contributions | 8.5 | 9.4 | 67.6 | 81.5 | 12.1 | 147.5 | 3.3 |  |  | 6.3 | 19.5 | 3.5 |
-| - growth levers at half strength | 8.9 | 9.7 | 69.3 | 81.6 | 12.1 | 143.6 | 2.8 | 0 | 7 | 5.9 | 19.3 | 3.1 |
-| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 8.5 | 9.8 | 71.5 | 83.1 | 12.0 | 117.7 | 0.0 | 7 | 31 | 7.4 | 53.8 | 4.5 |
-| - and VAT +3 points | 7.2 | 8.2 | 42.6 | 62.9 | 12.5 | 112.6 | -0.5 | 10 | 38 | 11.5 | 68.5 | 4.1 |
+| Package | Median against 2026, % | Saved on public services, € a year per household (not in the other columns) | Median after rent or loan, % | Under 40 better off, % | The same after rent or loan, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| No reform | 7.3 | 0 | 7.5 | 0.0 | 0.0 | 12.2 | 169.8 | 5.7 | 0 | 1 | 0.0 | 0.0 | 0.0 |
+| Full package, as published | 1.2 | 2640 | 1.8 | 2.3 | 7.8 | 14.5 | 88.7 | -2.8 | 34 | 74 | 90.5 | 96.0 | 2.3 |
+| - with competition in services and work of the under-25s | 1.7 | 2640 | 2.4 | 4.5 | 10.1 | 14.2 | 88.1 | -2.8 | 37 | 75 | 88.2 | 95.8 | 3.2 |
+| Searched, debt near 100 % | 9.8 | 2860 | 11.4 | 70.9 | 81.6 | 12.1 | 99.2 | -1.5 | 23 | 53 | 9.3 | 65.1 | 6.7 |
+| Searched, debt near 108 % | 12.2 | 2860 | 14.1 | 86.9 | 91.0 | 11.4 | 108.5 | -0.7 | 14 | 40 | 6.3 | 54.7 | 7.5 |
+| - the same, prudent band | 10.5 | 2860 | 12.0 | 82.7 | 88.5 | 11.9 | 129.1 | 1.1 |  |  | 7.6 | 57.8 | 3.0 |
+| - half of the public savings | 12.2 | 1430 | 14.2 | 86.9 | 91.0 | 11.4 | 124.6 | 0.9 | 7 | 25 | 6.3 | 54.7 | 7.5 |
+| - no tax comes back from the cut in contributions | 11.1 | 2860 | 12.8 | 86.1 | 90.3 | 11.4 | 118.7 | 0.3 |  |  | 6.8 | 54.9 | 7.5 |
+| - pensions indexed as today, VAT unchanged | 11.8 | 2860 | 13.5 | 82.0 | 88.4 | 11.4 | 107.7 | -0.8 | 14 | 40 | 6.4 | 19.9 | 7.1 |
+| - corporate and flat taxes unchanged | 12.4 | 2860 | 14.3 | 87.4 | 91.3 | 11.3 | 112.4 | -0.4 | 11 | 35 | 6.1 | 52.9 | 7.9 |
+| Less extreme package | 9.0 | 1050 | 10.1 | 71.6 | 83.6 | 12.0 | 141.2 | 2.5 | 1 | 9 | 5.8 | 19.5 | 3.5 |
+| - the same, prudent band | 8.5 | 1050 | 9.2 | 62.9 | 77.3 | 12.2 | 151.8 | 3.6 |  |  | 6.5 | 20.3 | 1.7 |
+| - no tax comes back from the cut in contributions | 8.5 | 1050 | 9.4 | 67.6 | 81.5 | 12.1 | 147.5 | 3.3 |  |  | 6.3 | 19.5 | 3.5 |
+| - growth levers at half strength | 8.9 | 1050 | 9.7 | 69.3 | 81.6 | 12.1 | 143.6 | 2.8 | 0 | 7 | 5.9 | 19.3 | 3.1 |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 8.5 | 1970 | 9.8 | 71.5 | 83.1 | 12.0 | 117.7 | 0.0 | 7 | 31 | 7.4 | 53.8 | 4.5 |
+| - and VAT +3 points | 7.2 | 1970 | 8.2 | 42.6 | 62.9 | 12.5 | 112.6 | -0.5 | 10 | 38 | 11.5 | 68.5 | 4.1 |
 <!-- end -->
 
-"Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
+"Saved on public services": administration, health, education and other State services, in euros of 2026, before what the under-25s measures cost. "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
 show 99 % better off. After rent or loan payment: [RENTS](RENTS.md), [HOME_LOANS](HOME_LOANS.md). The rows with a dash change one thing in the mix of the row above them. Chances
 are not given for the prudent band and for the case without tax return: the draws already vary the first.
 
@@ -86,8 +86,8 @@ which changes almost nothing. The search was run again on 31 December: it finds 
 
 **These are the ends of the levers, not advice.** Why to distrust them:
 
-1. **Cuts in public services cost nothing here.** They bring about 38 points of debt, and no goal counts what people lose. With half
-   of them, debt is 16 points higher and still rises.
+1. **Cuts in public services cost nothing here.** They save 91 Md€ a year, about 2,900 € for each household, and no goal counts what people lose with them (first column after the median, in the table). They bring about
+   38 points of debt. With half of them, debt is 16 points higher and still rises. The two amounts should not be added up: a service can be worth more or less to people than it costs.
 2. **Effects are stretched far from where they were measured.** A cut of 30 % in income tax or of 8 points in contributions is given the effect of a small
    one, times its size. In the model these cuts almost pay for themselves. We know of no such experience at this scale.
 3. **Rises in corporate and flat taxes are picked because they look cheap here:** their effect on GDP is small or nil. Without them the median is the same and
