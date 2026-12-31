@@ -51,6 +51,12 @@ NEW_JOBS_FROM_UNEMPLOYMENT = {
 NEW_JOB_PAY_SMIC = (
     1.2  # full-year pay of someone without a recent job, multiple of the minimum wage
 )
+# Mean full-time pay of the months gained by people on benefit or working part of the year, multiple of the
+# minimum wage. From the mean benefit right of September 2025, 1,337 € gross a month (France Travail, quoted by
+# Unédic): with the rule of 40.4 % of daily pay plus 13.18 €, pay of 78 € a day before losing the job
+# [calculated on the mean]. The spread between people stays that of their own pay
+NEW_JOB_PAY_UNEMPLOYED_SMIC = 1.3
+NEW_JOB_PAY_SPREAD = 0.5
 BENEFIT_OF_FORMER_PAY = 0.57  # unemployment benefit, share of former gross pay (rule)
 OUTPUT_OF_NEW_JOBS = shared_value(
     "emploi.productivite_retour"

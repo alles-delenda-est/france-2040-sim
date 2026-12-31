@@ -343,3 +343,20 @@ def test_typical_household_at_the_minimum_wage_stays_there(households):
     smic = [c.id for c in CASES].index("seul_smic")
     who = year.law.pop.ind_to_hh == first + smic
     assert year.law.pop.salaire_brut[who].max() == pytest.approx(year.smic, rel=1e-4)
+
+
+@_needs_later_years
+def test_pay_of_the_months_gained(households):
+    """People on benefit or working part of the year gain months paid 1.3 minimum wages on average."""
+    from france_2040.dynamic import effects as E
+    from france_2040.dynamic.parameters import NEW_JOB_PAY_UNEMPLOYED_SMIC as MEAN
+
+    year = households[0].years[2026]
+    n = year.law.pop.age.size
+    rng = np.random.default_rng(1)
+    own, missing = rng.uniform(5_000.0, 90_000.0, n), rng.uniform(0.1, 1.0, n)
+    gain = rng.random(n) < 0.3
+    pay = own * E._to_mean_new_pay(year, own, missing, gain)
+    w = (missing * year.weights[year.law.pop.ind_to_hh])[gain]
+    assert np.average(pay[gain], weights=w) == pytest.approx(MEAN * year.smic, rel=0.01)
+    assert E._to_mean_new_pay(year, own, missing, np.zeros(n, bool)) == 1.0
