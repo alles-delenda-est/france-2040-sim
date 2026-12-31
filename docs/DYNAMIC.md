@@ -32,11 +32,11 @@ Since 31 December the Atlas shows the linked figure everywhere (see "One debt fi
 <!-- table:dynamic-results -->
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Consolidation classique | 157.3 (157.3) | restructured | −0.7 | −1.4 | −1.3 | −1.2 | −1.2 | −1.3 | −1.5 | 14.4 → 14.9 | 85 / 0 |
-| Choc d'offre + Réforme de l'État | 145.4 (147.8) | restructured | −0.6 | −0.8 | −0.1 | +3.2 | −1.3 | −0.6 | −0.9 | 14.4 → 14.8 | 36 / 14 |
-| Paquet allégé | 121.1 (121.9) | 144.7 (150.5) | +2.2 | +1.3 | +3.4 | +5.9 | −1.3 | +2.8 | +1.2 | 14.4 → 14.0 | 19 / 59 |
-| Paquet complet France 2040 | 92.1 (94.5) | 63.7 (72.1) | −3.1 | −4.9 | −2.9 | +4.4 | −7.5 | −3.7 | −5.5 | 14.4 → 16.9 | 93 / 3 |
-| Paquet complet — variante bascule chilienne | 125.8 (128.4) | 96.4 (105.3) | −3.1 | −4.9 | −2.9 | +4.4 | −7.5 | −3.7 | −5.5 | 14.4 → 16.9 | 93 / 3 |
+| Consolidation classique | 153.8 (153.8) | restructured | −0.7 | −1.4 | −1.3 | −1.2 | −1.2 | −1.4 | −1.5 | 15.5 → 16.0 | 87 / 0 |
+| Choc d'offre + Réforme de l'État | 142.2 (144.3) | 218.5 (227.1) | −0.5 | −0.8 | 0.0 | +3.2 | −1.3 | −0.6 | −0.8 | 15.5 → 15.9 | 36 / 15 |
+| Paquet allégé | 118.4 (118.6) | 125.8 (129.1) | +2.2 | +1.1 | +3.6 | +6.0 | −1.2 | +3.0 | +1.1 | 15.5 → 15.2 | 20 / 60 |
+| Paquet complet France 2040 | 89.2 (91.3) | 47.7 (54.6) | −3.2 | −5.3 | −2.7 | +4.5 | −7.5 | −3.6 | −5.7 | 15.5 → 17.8 | 92 / 3 |
+| Paquet complet — variante bascule chilienne | 122.9 (125.2) | 80.1 (87.4) | −3.2 | −5.3 | −2.7 | +4.5 | −7.5 | −3.6 | −5.7 | 15.5 → 17.8 | 92 / 3 |
 <!-- /table:dynamic-results -->
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
@@ -44,18 +44,18 @@ same line before and after, property taxes taken off. The official measure (a li
 property taxes) moves the other way: with the full package it falls, only because the median falls. Both are in the file.
 
 **How to read the losses.** They are losses against a France whose debt grows without end and is restructured in
-2049 in this model. That France is not on offer: some effort will come anyway (`CRISIS_COST.md`). And they leave out what
+2050 in this model. That France is not on offer: some effort will come anyway (`CRISIS_COST.md`). And they leave out what
 cuts in public services take away, which is not income. The table shows how large each part is, once the measures
 are in place in 2040, before growth and pay react (billions of euros at the GDP of 2026):
 
 <!-- table:dynamic-effort -->
 | Package | Effort | Households | Public services | Companies | Other | Change of income per household, € |
 |---|---|---|---|---|---|---|
-| Consolidation classique | 46.4 | 18.8 | 20.9 | 0.0 | 6.8 | −666 |
-| Choc d'offre + Réforme de l'État | 33.0 | 27.0 | 33.5 | −28.8 | 1.3 | −320 |
-| Paquet allégé | 58.4 | 22.3 | 63.0 | −30.4 | 3.5 | 866 |
-| Paquet complet France 2040 | 169.7 | 98.5 | 84.5 | −34.1 | 20.8 | −2,346 |
-| Paquet complet — variante bascule chilienne | 169.7 | 98.5 | 84.5 | −34.1 | 20.8 | −2,346 |
+| Consolidation classique | 46.3 | 18.6 | 20.9 | 0.0 | 6.8 | −659 |
+| Choc d'offre + Réforme de l'État | 31.6 | 26.5 | 33.5 | −28.8 | 0.3 | −307 |
+| Paquet allégé | 55.9 | 20.7 | 63.0 | −30.4 | 2.5 | 914 |
+| Paquet complet France 2040 | 167.9 | 96.8 | 84.5 | −34.1 | 20.7 | −2,292 |
+| Paquet complet — variante bascule chilienne | 167.9 | 96.8 | 84.5 | −34.1 | 20.7 | −2,292 |
 <!-- /table:dynamic-effort -->
 
 "Companies" is negative because they receive the cuts in contributions and corporate tax. "Other" is VAT paid by
@@ -90,10 +90,10 @@ Billions of euros at the GDP of 2025, in 2040:
 | Package | Growth | Later retirement | Cut in contributions | Unemployment benefit | Already in the accounts | Sent to the accounts |
 |---|---|---|---|---|---|---|
 | Consolidation classique | −5.2 | +1.6 | 0.0 | 0.0 | +3.3 | −0.3 |
-| Choc d'offre + Réforme de l'État | +13.5 | +1.6 | +10.6 | +1.4 | −21.0 | +6.1 |
-| Paquet allégé | +25.0 | +15.5 | +13.9 | +1.4 | −51.4 | +4.5 |
-| Paquet complet France 2040 | +4.4 | +13.3 | +12.4 | +2.0 | −25.5 | +6.6 |
-| Paquet complet — variante bascule chilienne | +4.4 | +13.3 | +12.4 | +2.0 | −25.5 | +6.6 |
+| Choc d'offre + Réforme de l'État | +13.7 | +1.6 | +10.7 | +1.4 | −21.0 | +6.4 |
+| Paquet allégé | +25.4 | +15.7 | +14.1 | +1.4 | −51.5 | +5.1 |
+| Paquet complet France 2040 | +4.5 | +13.4 | +12.5 | +2.0 | −25.5 | +6.9 |
+| Paquet complet — variante bascule chilienne | +4.5 | +13.4 | +12.5 | +2.0 | −25.5 | +6.9 |
 <!-- /table:dynamic-receipts -->
 
 | Risk | Rule |
@@ -148,6 +148,11 @@ added to the savings: the trend of other spending comes from past data that cont
 What the choice changes without reform (`python -m france_2040.dynamic.thresholds`, four draws):
 
 <!-- table:thresholds -->
+| Without reform | Receipts, points of GDP a year | Debt 2040 | Restructuring | Median 2030 vs 2026, % | Median 2040 vs 2026, % | Median 2056 vs 2026, % | Under the poverty line of 2026, 2030, % | Under the poverty line of 2026, 2040, % | Under the poverty line of 2026, 2056, % |
+|---|---|---|---|---|---|---|---|---|---|
+| All follow pay (rule until 31 December 2026) | 0.00 | 173.4 | 2049 | +2.7 | +10.2 | +20.3 | 13.0 | 9.8 | 7.4 |
+| **The law's own rules (central)** | +0.04 | 169.8 | 2050 | +2.2 | +8.1 | +16.4 | 13.6 | 11.8 | 10.2 |
+| All follow prices | +0.07 | 167.1 | 2051 | +2.2 | +8.2 | +16.4 | 13.6 | 11.8 | 10.1 |
 <!-- /table:thresholds -->
 
 A government can decide otherwise, and often has: tax cuts in 2015–2017 and 2020, rises in benefits and the minimum wage. The British OBR lets
@@ -156,21 +161,22 @@ thresholds follow earnings in its long-run projections for that reason
 
 ## How much results move with these values
 
-Full package, one draw of the population, three years calculated: the central line differs a little from the table above.
+The path without reform is the same in every row, the first three included. Full package, one draw of the population, three years calculated: the central line differs a little from the table above.
 
 <!-- table:dynamic-sensitivity -->
 | Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
-| Central | 92.5 | 64.0 | −3.2 | −4.7 | −2.9 | −0.2 |
-| Thresholds and benefits follow prices, not pay | 92.6 | 64.3 | −3.3 | −5.2 | −2.7 | −0.1 |
-| Productivity reaches pay fast and in full | 92.3 | 63.5 | −3.2 | −4.6 | −2.8 | −0.2 |
-| Productivity reaches pay slowly, half of it | 92.7 | 64.8 | −3.2 | −4.7 | −2.9 | −0.2 |
-| Employers' contributions never reach pay | 94.3 | 69.8 | −3.2 | −5.0 | −3.4 | −0.4 |
-| No tax comes back from the cut in contributions | 96.4 | 76.2 | −3.2 | −5.0 | −3.4 | −0.4 |
-| Employers' contributions reach pay in full | 90.4 | 57.6 | −3.1 | −4.2 | −2.3 | 0.0 |
-| Fewer of those kept from retiring work | 93.3 | 67.3 | −3.2 | −4.8 | −3.0 | −0.1 |
-| More of those kept from retiring work | 92.2 | 62.8 | −3.0 | −4.5 | −2.9 | −0.3 |
-| No more capital income with growth | 92.8 | 65.2 | −3.3 | −4.7 | −3.3 | −0.2 |
+| Central | 89.6 | 48.0 | −3.3 | −5.2 | −2.7 | −0.1 |
+| Thresholds and benefits follow pay | 89.3 | 46.6 | −3.2 | −4.7 | −2.9 | −0.2 |
+| All of them follow prices, the minimum wage and the ceiling too | 89.3 | 46.8 | −3.2 | −5.2 | −2.7 | −0.1 |
+| Productivity reaches pay fast and in full | 89.4 | 47.5 | −3.2 | −5.1 | −2.7 | −0.2 |
+| Productivity reaches pay slowly, half of it | 89.8 | 48.8 | −3.3 | −5.2 | −2.8 | −0.1 |
+| Employers' contributions never reach pay | 91.4 | 54.0 | −3.3 | −5.6 | −3.2 | −0.3 |
+| No tax comes back from the cut in contributions | 93.5 | 60.4 | −3.3 | −5.6 | −3.2 | −0.3 |
+| Employers' contributions reach pay in full | 87.5 | 41.5 | −3.2 | −4.7 | −2.1 | 0.0 |
+| Fewer of those kept from retiring work | 90.4 | 51.4 | −3.2 | −5.3 | −2.8 | 0.0 |
+| More of those kept from retiring work | 89.3 | 46.8 | −3.0 | −5.1 | −2.7 | −0.3 |
+| No more capital income with growth | 90.0 | 49.2 | −3.4 | −5.2 | −3.2 | −0.1 |
 <!-- /table:dynamic-sensitivity -->
 
 ## One debt figure
@@ -183,7 +189,9 @@ Three things to know:
 
 - it is measured **without AI gains**, at the central interest rate and with the size of effects of the band. The runs with AI, another rate, another size of the corporate-tax effect, another way
   of paying for the pension transition, no savings at all, or the government's own path reuse it as it is;
-- the 5,000 draws of [UNCERTAINTY](UNCERTAINTY.md) use the central one in every draw. LINKED_CHECK
+- the 5,000 draws of [UNCERTAINTY](UNCERTAINTY.md) use the central one in every draw. Checked on 40 of them with households simulated in
+  each (`tools/linked_draws.py`): debt with the full package in 2040 is 91, 113 and 146 % at the 10th, 50th and 90th percentiles, against 91, 112 and 149. In 2056: 60, 107 and 205 against 62, 112
+  and 209. For the lighter package the gaps are as small. One draw can differ by up to 5 points in 2040 and much more in 2056;
 - the comparison with the other simulator stays on the accounts alone, since that simulator has no households.
 
 ## Typical households

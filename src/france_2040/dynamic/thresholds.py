@@ -60,7 +60,7 @@ def living_standards(year: Year) -> tuple[np.ndarray, np.ndarray]:
 
 
 def one_draw(rule: Indexation, seed: int) -> dict[int, dict[str, float]]:
-    future = build_years(YEARS, seed=seed, with_cases=False, indexation=rule)
+    future = build_years(YEARS, seed=seed, indexation=rule)
     first = _quantile(*living_standards(future.years[START_YEAR]), 0.5)
     out = {}
     for y, year in future.years.items():

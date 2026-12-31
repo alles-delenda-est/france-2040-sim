@@ -18,7 +18,7 @@ from france_2040.shared_assumptions import shared_assumptions
 from france_2040.simulator import SimulationRequest, run_simulation
 
 YEAR = 2056
-PATH_YEARS = (2027, 2031, 2036, 2040, 2049)  # 2049: forced debt restructuring, no figure after
+PATH_YEARS = (2027, 2031, 2036, 2040, 2050)  # 2050: forced debt restructuring, no figure after
 # Largest difference treated as agreement, in points of GDP. It covers rounding, and the reforms'
 # small effect on the GDP that the ratios are divided by.
 TOLERANCE = 0.03

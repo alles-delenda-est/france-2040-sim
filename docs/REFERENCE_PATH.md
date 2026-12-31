@@ -88,9 +88,9 @@ The COR is the national reference, the more recent of the two and the more prude
 | commission deficits 2026–28 | 5.50 / 5.40 / 5.70 | 5.5 / 5.4 / 5.7 |
 | officiel deficits 2026–29 | 5.32 / 4.99 / 4.10 / 3.05 | 5.4 / 5.0 / 3.9 / 2.8 (published with lower interest rates) |
 | commission interest 2026 / 2027 / 2028 / 2029 (Md€) | 77.6 / 91.9 / 105.5 / 119.3 | 79.2 / ~91 / >100 / >100 |
-| commission debt 2036 | 150.7 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
-| commission, forced restructuring | 2049, or 2043 if markets panic | Same years in `budget_fr_sim_test` |
-| officiel, 2056 | deficit 11.9 %, debt 192 % | extrapolation, no published source |
+| commission debt 2036 | 149.2 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
+| commission, forced restructuring | 2050, or 2044 if markets panic | Same years in `budget_fr_sim_test` |
+| officiel, 2056 | deficit 9.0 %, debt 169 % | extrapolation, no published source |
 
 **Like-for-like comparison.** Every scenario is measured against a reference built with the
 same reference path, uncertainty band and AI / floor settings (`reference_request_for()` in

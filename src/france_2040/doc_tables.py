@@ -52,8 +52,8 @@ DOCS: dict[str, tuple[str, ...]] = {
         "dynamic-results",
         "dynamic-effort",
         "dynamic-receipts",
-        "dynamic-sensitivity",
         "thresholds",
+        "dynamic-sensitivity",
     ),
 }
 _BLOCK = re.compile(r"(<!-- table:([\w-]+) -->\n)(.*?)(<!-- /table:\2 -->)", re.DOTALL)

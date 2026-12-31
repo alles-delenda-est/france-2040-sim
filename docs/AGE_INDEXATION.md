@@ -38,29 +38,29 @@ It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* (count
 <!-- table:indexation -->
 | Package | Band | 2040, fixed age | 2040, linked | 2056, fixed age | 2056, linked |
 |---|---|---|---|---|---|
-| Consolidation classique | prudent | −9.3 % / 161.5 % | −9.2 % / 161.0 % | restructured in 2051 | restructured in 2052 |
-| Consolidation classique | central | −8.8 % / 158.1 % | −8.7 % / 157.3 % | restructured in 2052 | restructured in 2053 |
-| Consolidation classique | high | −8.7 % / 156.7 % | −8.4 % / 155.7 % | restructured in 2053 | restructured in 2054 |
-| Choc d'offre + Réforme de l'État | prudent | −8.4 % / 154.4 % | −8.2 % / 153.8 % | restructured in 2053 | restructured in 2054 |
-| Choc d'offre + Réforme de l'État | central | −7.6 % / 148.5 % | −7.4 % / 147.8 % | restructured in 2055 | −18.6 % / 255.6 % |
-| Choc d'offre + Réforme de l'État | high | −6.1 % / 136.7 % | −5.9 % / 135.8 % | −14.1 % / 214.8 % | −12.5 % / 202.8 % |
-| Paquet allégé | prudent | −5.9 % / 137.2 % | −5.9 % / 137.1 % | −13.7 % / 211.4 % | −12.9 % / 206.3 % |
-| Paquet allégé | central | −4.1 % / 122.2 % | −4.0 % / 121.9 % | −8.1 % / 156.5 % | −7.3 % / 150.5 % |
-| Paquet allégé | high | −1.6 % / 99.0 % | −1.5 % / 98.6 % | −3.1 % / 94.0 % | −2.5 % / 88.2 % |
-| Paquet complet France 2040 | prudent | −2.5 % / 111.4 % | −2.5 % / 111.2 % | −4.6 % / 117.9 % | −4.2 % / 114.0 % |
-| Paquet complet France 2040 | central | −0.8 % / 94.8 % | −0.7 % / 94.5 % | −1.9 % / 77.0 % | −1.3 % / 72.1 % |
-| Paquet complet France 2040 | high | +1.2 % / 76.5 % | +1.3 % / 76.1 % | +1.2 % / 31.7 % | +1.9 % / 26.0 % |
-| Paquet complet — variante bascule chilienne | prudent | −5.1 % / 149.5 % | −5.0 % / 149.2 % | −7.9 % / 178.8 % | −7.1 % / 172.2 % |
-| Paquet complet — variante bascule chilienne | central | −2.8 % / 128.8 % | −2.7 % / 128.4 % | −1.9 % / 110.5 % | −1.4 % / 105.3 % |
-| Paquet complet — variante bascule chilienne | high | −0.5 % / 108.2 % | −0.4 % / 107.8 % | +1.3 % / 61.4 % | +1.9 % / 55.5 % |
+| Consolidation classique | prudent | −8.5 % / 157.6 % | −8.4 % / 157.1 % | restructured in 2053 | restructured in 2054 |
+| Consolidation classique | central | −8.1 % / 154.4 % | −8.0 % / 153.8 % | restructured in 2054 | restructured in 2055 |
+| Consolidation classique | high | −8.0 % / 153.1 % | −7.8 % / 152.3 % | restructured in 2055 | restructured in 2055 |
+| Choc d'offre + Réforme de l'État | prudent | −7.2 % / 147.6 % | −7.1 % / 147.1 % | −17.5 % / 248.5 % | −16.2 % / 239.9 % |
+| Choc d'offre + Réforme de l'État | central | −6.6 % / 142.8 % | −6.5 % / 142.2 % | −15.1 % / 227.6 % | −13.8 % / 218.5 % |
+| Choc d'offre + Réforme de l'État | high | −5.5 % / 133.5 % | −5.4 % / 132.9 % | −10.9 % / 189.5 % | −9.7 % / 180.6 % |
+| Paquet allégé | prudent | −4.6 % / 129.0 % | −4.6 % / 128.8 % | −8.1 % / 163.9 % | −7.4 % / 159.1 % |
+| Paquet allégé | central | −3.4 % / 118.6 % | −3.4 % / 118.3 % | −5.1 % / 130.5 % | −4.5 % / 125.9 % |
+| Paquet allégé | high | −1.7 % / 102.1 % | −1.7 % / 101.8 % | −2.1 % / 88.9 % | −1.6 % / 84.9 % |
+| Paquet complet France 2040 | prudent | −1.2 % / 102.3 % | −1.2 % / 102.1 % | −1.5 % / 81.9 % | −1.0 % / 77.7 % |
+| Paquet complet France 2040 | central | +0.1 % / 89.5 % | +0.1 % / 89.2 % | +0.5 % / 51.9 % | +1.0 % / 47.7 % |
+| Paquet complet France 2040 | high | +1.4 % / 76.1 % | +1.5 % / 75.8 % | +2.8 % / 19.0 % | +3.3 % / 15.0 % |
+| Paquet complet — variante bascule chilienne | prudent | −3.5 % / 138.4 % | −3.4 % / 138.2 % | −1.8 % / 119.9 % | −1.2 % / 115.4 % |
+| Paquet complet — variante bascule chilienne | central | −1.9 % / 123.2 % | −1.8 % / 122.9 % | +0.5 % / 84.4 % | +1.0 % / 80.1 % |
+| Paquet complet — variante bascule chilienne | high | −0.3 % / 107.9 % | −0.2 % / 107.5 % | +2.8 % / 48.7 % | +3.3 % / 44.5 % |
 <!-- /table:indexation -->
 
 - **Almost nothing by 2040**: the link has had six years, a quarter of a year for the full package.
 - **More by 2056.** Each year of age reached counts exactly as in the `age_legal` lever: pensions saved at the same price, the same share lost to other
   benefits (20 %), and the same effect on GDP (0.5 % in the central band). No new estimate was needed.
 - In the very pessimistic case it brings savings but no growth.
-- **With households linked to the accounts** (`docs/DYNAMIC.md`), the full package's debt in 2056 goes from 66 to 63 % of GDP. Incomes in 2040 hardly change.
-- **Chance of stabilised debt in 2056**, full package (`docs/UNCERTAINTY.md`): 24 % instead of 19 %.
+- **With households linked to the accounts** (`docs/DYNAMIC.md`), the full package's debt in 2056 goes from 52 to 48 % of GDP (table above). Incomes in 2040 hardly change.
+- **Chance of stabilised debt in 2056**, full package (`docs/UNCERTAINTY.md`): 24 % instead of 19 % when it was measured, on 29 December; 43 % now, not measured again without the link.
 
 ## Who bears it
 

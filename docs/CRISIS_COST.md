@@ -3,11 +3,11 @@
 Code: `src/france_2040/macro/crisis_cost.py` and `orderly_adjustment.py`. Tests: `tests/test_crisis_cost.py`. **Off by default: no published result uses it.**
 
 **In short**
-- Without reform, the model's debt has to be restructured around 2049 (2043 if markets panic). Nothing is shown afterwards, so today households are
+- Without reform, the model's debt has to be restructured around 2050 (2044 if markets panic). Nothing is shown afterwards, so today households are
   compared with a France that never pays for the crisis. That works against the reform packages.
 - In the middle case, GDP is about 3 to 10 % lower three years later, depending on the country (8 % in the middle), jobs 6 to 8 % and real pay 11 %. In a mild case, 3 %.
 - **The severe case (GDP 18 % lower) rests on little:** it is half-way between the middle case and one country, Greece (28 % lower). The half-way rule is our choice, not a finding.
-- **A crisis is not the only alternative to the packages.** An orderly effort of about <!-- v:effort -->6.0<!-- /v --> points of GDP from 2028 also stabilises debt, at a much smaller cost to GDP.
+- **A crisis is not the only alternative to the packages.** An orderly effort of about <!-- v:effort -->5.1<!-- /v --> points of GDP from 2028 also stabilises debt, at a much smaller cost to GDP.
   Comparing a package only with the severe case would be misleading.
 - **On average pensions, the evidence outside Greece shows no fall against France.** That is probably too kind (see "Pensions").
 
@@ -149,7 +149,7 @@ in other ways, so not all of the gap is the effect of acting early. Our severe c
 | Spain | 53 | −9.5 | Large country, euro | Housing and bank crisis; low public debt |
 | Cyprus | 84 | −11.9 | Euro | Tiny; bank crisis, with losses for large depositors |
 | Italy | 119 | +1.1 | **Closest in size and debt** | Already in primary surplus; kept access to markets |
-| **France in the model, 2049** | **250** | **−4.3** | | Far more debt than any of them; a smaller primary deficit than most |
+| **France in the model, 2050** | **250** | **−3.5** | | Far more debt than any of them; a smaller primary deficit than most |
 
 - **Too large to rescue the same way.** The euro area's rescue fund (ESM) can lend about 500 billion euros; France's debt is already near 3,500. At 250 % of GDP, repaying the debt that falls due each
   year would need about 30 % of GDP of new loans (our calculation: 250 ÷ 8.45 years). This points to a worse crisis than the middle case.
@@ -165,19 +165,19 @@ again and a deficit of 4.8 % in 2056.
 <!-- table:orderly -->
 | Effort starts in | Lasting effort, points of GDP | Highest debt, % of GDP | Debt in 2040 | Debt in 2056 | Worst passing effect on GDP, % (model's multiplier, 0.45) | Same, multiplier of 1.5 |
 |---|---|---|---|---|---|---|
-| 2028 | 6.0 | 125 | 111 | 100 | −1.2 | −4.2 |
-| 2033 | 7.3 | 145 | 141 | 124 | −1.4 | −5.4 |
-| 2038 | 9.8 | 173 | 169 | 151 | −1.9 | −7.5 |
+| 2028 | 5.1 | 126 | 116 | 107 | −1.0 | −3.6 |
+| 2033 | 6.4 | 144 | 142 | 127 | −1.3 | −4.7 |
+| 2038 | 8.6 | 170 | 166 | 151 | −1.7 | −6.6 |
 <!-- /table -->
 
-- From 2028, that is about <!-- v:effort-billion -->184<!-- /v --> billion euros a year in 2026 money, or <!-- v:effort-household -->5,800 €<!-- /v --> per household on average if households bore it all. **The passing effect on GDP is not the main cost: the lasting loss of
+- From 2028, that is about <!-- v:effort-billion -->158<!-- /v --> billion euros a year in 2026 money, or <!-- v:effort-household -->5,000 €<!-- /v --> per household on average if households bore it all. **The passing effect on GDP is not the main cost: the lasting loss of
   benefits, services or after-tax income is.** Lasting effects of higher taxes on growth are not counted, which flatters the orderly route.
 - The Conseil d'analyse économique (2024) proposed about 4 points (112 billion) over 7 to 12 years, from the 2023 accounts. Ours is higher because the deficit is larger and ageing is counted.
 - **A crisis does not save the effort.** Even if the restructuring cut debt to 120 % of GDP, stable debt at a 4 % rate and 2.9 % growth needs a surplus of 1.3 % of GDP, against a deficit of 4.3 %: a swing of
   5.6 points, at once instead of over seven years.
-- **If markets panic, waiting costs far more:** starting in 2038, the effort goes from <!-- v:late-effort -->9.8<!-- /v --> to <!-- v:late-effort-panic -->13.6<!-- /v --> points.
+- **If markets panic, waiting costs far more:** starting in 2038, the effort goes from <!-- v:late-effort -->8.6<!-- /v --> to <!-- v:late-effort-panic -->11.4<!-- /v --> points.
 
-- **If education spending falls with the number of pupils**, as the Commission expects, the effort from 2028 is <!-- v:effort-education -->5.5<!-- /v --> points ([REFERENCE_PATH](REFERENCE_PATH.md)).
+- **If education spending falls with the number of pupils**, as the Commission expects, the effort from 2028 is <!-- v:effort-education -->4.6<!-- /v --> points ([REFERENCE_PATH](REFERENCE_PATH.md)).
 
 **The fairest comparison with a package: the same effort, without its effects on growth**
 
@@ -187,14 +187,14 @@ growth effects are worth, interest saved included.
 <!-- table:same-effort -->
 | Package | Its own effort in 2040, points of GDP | Debt in 2040 | Same effort, no effect on growth | Debt in 2056 | Same effort, no effect on growth |
 |---|---|---|---|---|---|
-| Classic consolidation | 1.4 | 157 | 155 | restructured | restructured |
-| Supply shock | 1.1 | 148 | 160 | 256 | restructured |
-| Lighter package | 1.9 | 122 | 152 | 150 | restructured |
-| Full package | 5.3 | 94 | 108 | 72 | 107 |
-| Full package, Chile variant | 4.9 | 128 | 159 | 105 | 203 |
+| Classic consolidation | 1.4 | 154 | 151 | restructured | restructured |
+| Supply shock | 1.3 | 142 | 154 | 218 | restructured |
+| Lighter package | 2.0 | 118 | 149 | 126 | 240 |
+| Full package | 5.4 | 89 | 102 | 48 | 82 |
+| Full package, Chile variant | 5.0 | 123 | 153 | 80 | 165 |
 <!-- /table -->
 
-- **Full package:** an effort of <!-- v:own-effort -->5.3<!-- /v --> points. Debt is <!-- v:package-2040 -->94<!-- /v --> % of GDP in 2040 and <!-- v:package-2056 -->72<!-- /v --> % in 2056. The same effort without growth effects gives <!-- v:same-2040 -->108<!-- /v --> % and <!-- v:same-2056 -->107<!-- /v --> %.
+- **Full package:** an effort of <!-- v:own-effort -->5.4<!-- /v --> points. Debt is <!-- v:package-2040 -->89<!-- /v --> % of GDP in 2040 and <!-- v:package-2056 -->48<!-- /v --> % in 2056. The same effort without growth effects gives <!-- v:same-2040 -->102<!-- /v --> % and <!-- v:same-2056 -->82<!-- /v --> %.
 - **The gap is only as solid as the growth effects.** If the reforms bring no growth, the two are equal. Here they work as in the central case, all planned savings happen and there is no recession.
 - The classic consolidation does worse than the same effort without growth effects: its tax rises cost growth.
 - An orderly effort made of taxes would also cost growth. That is not counted, which flatters it.
@@ -211,7 +211,7 @@ These could replace part of a crisis. They move the cost; they do not remove it.
 
 ## 9. How sure is the date?
 
-**Not very.** Read 2049 as "around then, if nothing changes for 23 years", which itself is unlikely.
+**Not very.** Read 2050 as "around then, if nothing changes for 24 years", which itself is unlikely.
 
 | What decides the date | Effect |
 |---|---|

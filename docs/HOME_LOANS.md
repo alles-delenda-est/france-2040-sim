@@ -75,7 +75,7 @@ Off by default, asked for by Patrick. New loans cost 3.32 % in 2026 (Banque de F
 | Full package | 0 % | 0 % | 0 % | 0 % |
 
 **An upper bound.** Prices do not react here, though dearer loans would lower them: we found no solid figure for France. Fewer people could borrow, since payments
-may not go over 35 % of income: not counted either. The option stops the year before the debt is restructured without reform (2049), when the rate loses its meaning.
+may not go over 35 % of income: not counted either. The option stops the year before the debt is restructured without reform (2050), when the rate loses its meaning.
 
 ## Results
 
