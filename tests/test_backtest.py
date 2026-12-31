@@ -112,7 +112,7 @@ def test_the_saved_results_are_those_of_the_present_rules(draw, saved):
     for item, points in {
         "at_parents_25_34": 2.5,
         "owners": 2.0,
-        "aged_75": 0.6,
+        "aged_75": 0.8,  # six small draws give 9.6 to 10.2
         "job_25_49": 2.5,  # five small draws give 81.8 to 83.7
     }.items():
         got = B.forecast(item, draw["start"][item], draw["known_in_2015"][item])[0]

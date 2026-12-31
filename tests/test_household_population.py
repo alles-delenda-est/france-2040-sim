@@ -337,7 +337,7 @@ def test_no_bulge_in_the_age_pyramid(pop, run):
 
 
 def test_insee_file_is_complete():
-    assert len(T.INSEE["sources"]) == 8
+    assert len(T.INSEE["sources"]) == 9
     assert all(len(s["sha256"]) == 64 for s in T.INSEE["sources"])
     assert T.insee_population(2026).sum() == pytest.approx(69_081_996, abs=100)
     assert sum(T.INSEE["net_migration"]) == pytest.approx(150_000, abs=50)
@@ -381,3 +381,68 @@ def test_law_of_policyengine_fr_on_this_population(pop):
     assert np.all(np.isfinite(result.household_arrays["revenu_disponible"]))
     # The law must read this population, not the file policyengine-fr keeps (it did until 29 December)
     assert result.aggregates_meur["rsa_meur"] > 1.1 * run.aggregates_meur["rsa_meur"]
+
+
+def test_lone_parents_by_their_own_age(pop):
+    """Insee's table of households gives a home the age of the working child who lives with a retired parent:
+    167,000 lone parents of 65 and over. By their own age (table of people) they are 473,000 in 2023."""
+    lone = ~pop.has_partner & (pop.n_children > 0)
+    old = pop.total((lone & (pop.age_a >= 65)).astype(float))
+    assert 430_000 < old < 540_000
+    mothers = pop.total((lone & pop.woman_a.astype(bool)).astype(float))
+    assert mothers / pop.total(lone.astype(float)) == pytest.approx(0.804, abs=0.02)
+
+
+def test_children_were_born_at_the_ages_insee_counts(pop):
+    """Mean age of mothers at birth, in completed years: 29.6 in 2010, 30.8 in 2023. Until 31 December 2026, teenagers had
+    mothers 33 years older than them, and one in six had a mother more than 40 years older."""
+    mother = np.where(
+        pop.woman_a, pop.age_a, np.where(pop.has_partner & pop.woman_b, pop.age_b, -99)
+    )
+    gap = mother[:, None] - pop.children
+    w = np.broadcast_to(pop.weight[:, None], gap.shape)
+    for lo, hi in ((0, 10), (10, 18)):
+        m = (pop.children >= lo) & (pop.children < hi) & (mother > 0)[:, None]
+        assert np.average(gap[m], weights=w[m]) == pytest.approx(30.0, abs=0.8)
+        assert np.average(gap[m] > 40, weights=w[m]) < 0.05
+        assert np.average(gap[m] < 16, weights=w[m]) < 0.01
+
+
+def test_births_file_covers_every_year():
+    births = T.INSEE["births_by_mother_age_15_49"]
+    assert list(births) == [str(y) for y in range(1975, 2025)]
+    assert sum(births["2010"]) == pytest.approx(832_800, rel=0.001)
+    assert np.array_equal(
+        T.births_by_mother_age(np.array([1960])), T.births_by_mother_age(np.array([1975]))
+    )
+
+
+def test_census_files_count_big_cities_once():
+    """The files by town list Paris, Lyon and Marseille twice. Lone parents and people alone of 2015, as on
+    Insee's summary table (3565598)."""
+    place = T.INSEE["people_2015_by_place"]
+    assert sum(place["single_parent"]) == pytest.approx(2_830_900, rel=1e-3)
+    assert sum(place["alone"]) == pytest.approx(10_246_180, rel=1e-3)
+    for name, cells in place.items():
+        by_sex = [T.INSEE[f"{s}_2015_by_place"][name] for s in ("women", "men")]
+        assert np.sum(by_sex, axis=0) == pytest.approx(np.array(cells), abs=2), name
+
+
+def test_drawn_ages_follow_births_before_any_weight():
+    """The draw itself, without the weights that would hide a fault in it."""
+    from france_2040.population.households import _children_ages
+
+    rng = np.random.default_rng(2)
+    mother = rng.integers(25, 60, 40_000)
+    children = _children_ages(mother, np.full(mother.size, 1), rng)[:, 0]
+    gap = mother - children
+    assert gap.min() >= 15 and children.min() >= 0
+    young = children < 18
+    assert (
+        np.mean(gap[young] > 40) < 0.12
+    )  # women of every age in equal numbers: more late births than in life
+    # Women of 45 have teenagers, not babies
+    at_45 = children[mother == 45]
+    assert 12 < np.median(at_45) < 19 and np.mean(at_45 < 5) < 0.06
+    several = _children_ages(mother, np.full(mother.size, 3), rng)
+    assert np.all((several[:, 0] >= several[:, 1]) & (several[:, 1] >= several[:, 2]))

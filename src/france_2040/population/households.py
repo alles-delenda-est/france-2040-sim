@@ -601,27 +601,56 @@ def _draw_ages(share: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarra
     return np.where(band == len(T.AGE_BANDS) - 1, old, lo + u * (hi - lo + 1)).astype(np.int64)
 
 
+def _child_at_home(age: np.ndarray) -> np.ndarray:
+    """Share of people of this age who live with a parent."""
+    place = T.people_by_place_2026()
+    share = place["child"] / sum(place.values())
+    return np.where(age < 18, 1.0, share[np.searchsorted(T.PLACE_AGES[1:], age, side="right")])
+
+
 def _children_ages(
     mother_age: np.ndarray, n_children: np.ndarray, rng: np.random.Generator
 ) -> np.ndarray:
-    out = np.full((mother_age.size, MAX_CHILDREN), NONE, dtype=np.int64)
-    first = np.clip(rng.normal(29.0, 4.8, mother_age.size), 17.0, 42.0)
-    # In middle-aged families the eldest have often left: those at home were born later
-    oldest = np.where(
-        mother_age < 65,
-        np.minimum(mother_age - first, rng.uniform(8.0, 30.0, mother_age.size)),
-        mother_age - first,
-    )
-    # A draw before birth is replaced by any age the mother can have, not by zero: a cap would
-    # pile children up at age 0, and that bulge would then grow old
-    room = np.clip(mother_age - 17.0, 1.0, 6.0)
-    for j in range(MAX_CHILDREN):
-        oldest = np.where(oldest < 0.0, rng.uniform(0.0, room), oldest)
-        has = n_children > j
-        out[has, j] = np.floor(oldest[has]).astype(np.int64)
-        room = np.maximum(oldest, 0.5)
-        oldest = oldest - rng.uniform(1.0, 4.5, mother_age.size)
-    return out
+    """Ages of the children at home. One child of each family is drawn among those that women of the mother's
+    age had, year by year (births by age of the mother), in proportion to those still at home; its brothers and
+    sisters are 1 to 4.5 years apart, on either side."""
+    age = np.arange(0, T.OLDEST + 1)
+    births = T.births_by_mother_age(START_YEAR - 1 - age) * _child_at_home(age)[:, None]
+    oldest_age = int(mother_age.max(initial=0))
+    first = np.zeros(mother_age.size)
+    for m in range(15, oldest_age + 1):
+        rows = np.flatnonzero(mother_age == m)
+        if rows.size:
+            at = m - age  # the mother's age at the birth of a child who is now ``age``
+            p = np.where(at >= 0, births[age, np.maximum(at, 0)], 0.0)
+            if p.sum() <= 0.0:
+                p = (age == 0).astype(float)
+            first[rows] = rng.choice(age, size=rows.size, p=p / p.sum())
+    n = mother_age.size
+    ages = np.full((n, MAX_CHILDREN), -1.0)
+    ages[:, 0] = first
+    older, younger = first.copy(), first.copy()
+    for j in range(1, MAX_CHILDREN):
+        up, down = older + rng.uniform(1.0, 4.5, n), younger - rng.uniform(1.0, 4.5, n)
+        can_up = mother_age - up >= 16.0
+        can_down = (down >= 0.0) & (mother_age - down <= 47.0)
+        take_up = np.where(can_up & can_down, rng.random(n) < 0.5, can_up)
+        # Neither fits: a twin of the last
+        up, down = np.where(can_up, up, older), np.where(can_down, down, younger)
+        ages[:, j] = np.where(take_up, up, down)
+        older, younger = np.where(take_up, up, older), np.where(take_up, younger, down)
+    ages[np.arange(MAX_CHILDREN) >= n_children[:, None]] = -1.0
+    ages = -np.sort(-ages, axis=1)  # the eldest first
+    return np.where(ages < 0.0, NONE, np.floor(ages)).astype(np.int64)
+
+
+# Mother's age at birth: under 25, 25-29, 30-34, 35-39, 40 and over
+_BIRTH_AGES = np.array([25, 30, 35, 40])
+
+
+def _mothers_age(age_a: np.ndarray, age_b: np.ndarray, woman_a: np.ndarray) -> np.ndarray:
+    """Age of the mother; for a father alone, two years less than his."""
+    return np.where(woman_a, age_a, np.where(age_b >= 0, age_b, age_a - 2))
 
 
 def _family_pool(n: int, rng: np.random.Generator) -> dict[str, np.ndarray]:
@@ -659,7 +688,7 @@ def _family_pool(n: int, rng: np.random.Generator) -> dict[str, np.ndarray]:
     for k, name in ((_TYPE_FAMILY, "couple_with_children"), (_TYPE_PARENT, "single_parent")):
         m = kind == k
         n_kids[m] = rng.choice([1, 2, 3, 4], size=int(m.sum()), p=T.mix_of_children(name))
-    mother = np.where(woman_a | (age_b < 0), age, age_b)
+    mother = np.maximum(_mothers_age(age, age_b, woman_a), 15)
     return {
         "age_a": age,
         "age_b": age_b,
@@ -751,8 +780,10 @@ def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
     for b in range(len(T.AGE_BANDS)):
         add(alone & woman & (band == b), goal["woman_alone"][b])
         add(alone & ~woman & (band == b), goal["man_alone"][b])
-        add(couple & (band == b), goal["couple"][b])
         add(parent & (band == b), parents[b])
+    add(parent & woman, goal["single_mother"].sum())
+    # Couples by the age of each partner only: Insee's reference person is the older of those who work
+    add(couple, goal["couple"].sum())
     place = _adults_by_place(goal)
     ends = (*T.PLACE_AGES[1:], 200)
 
@@ -795,6 +826,19 @@ def _match_families(w: np.ndarray, fam: dict[str, np.ndarray]) -> np.ndarray:
         people = T.insee_population(START_YEAR)[ages]
         for a, share in zip(ages, people / people.sum()):
             add(np.sum(fam["children"] == a, axis=1), total * share)
+    # Children by the mother's age at their birth, year of birth by year of birth
+    mother = _mothers_age(fam["age_a"], fam["age_b"], woman)[:, None]
+    at_birth = np.searchsorted(_BIRTH_AGES, mother - fam["children"], side="right")
+    every = np.arange(0, 40)
+    births = T.births_by_mother_age(START_YEAR - 1 - every)
+    by_group = np.add.reduceat(births, [0, *_BIRTH_AGES], axis=1) / births.sum(axis=1)[:, None]
+    people = T.insee_population(START_YEAR)[every] * _child_at_home(every)
+    for (lo, hi), total in zip(T.CHILD_AGES[:-1], children):
+        m = slice(lo, hi + 1)
+        share = people[m] @ by_group[m] / people[m].sum()
+        of_age = (fam["children"] >= lo) & (fam["children"] <= hi)
+        for g in range(_BIRTH_AGES.size):  # the last follows from the total
+            add(np.sum(of_age & (at_birth == g), axis=1), total * share[g])
     # Adult children again, by finer age
     for lo, k in ((20, 1), (25, 2)):
         add(np.sum((fam["children"] >= lo) & (fam["children"] < lo + 5), axis=1), place["child"][k])

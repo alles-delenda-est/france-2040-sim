@@ -219,7 +219,9 @@ def test_against_destinie(runs):
             ]
             got[legal, period] = 100.0 * np.mean(points)
             if legal > 64.0 or period == "2033-37":
-                noise = 0.02  # three runs, three years
+                # Three runs, three years. Far ahead the starting population counts too: in 2053-57, four of them (five
+                # runs each) give -0.095 to -0.137
+                noise = 0.03 if period == "2053-57" else 0.02
                 assert got[legal, period] == pytest.approx(goal, abs=gap + noise), (legal, period)
             else:
                 assert 0.0 < got[legal, period] < goal, (legal, period)

@@ -8,6 +8,7 @@ HTML). Needs openpyxl. The result keeps each file's address and SHA-256.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import html
 import json
@@ -26,6 +27,7 @@ FILES = {
     "fam1.html": _PAGE + "9005622?geo=FE-1",
     "enf.html": _PAGE + "2381504",
     "men7.html": _PAGE + "9005652?geo=FE-1",
+    "T48bis.csv": _FILE + "8582128/T48bis.csv",
     "BTT_TD_MEN7_2010.zip": _FILE + "2053587/BTT_TD_MEN7_2010.zip",
     "BTT_TD_MEN7_2015.zip": _FILE + "3565602/BTT_TD_MEN7_2015.zip",
 }
@@ -51,6 +53,37 @@ def _html_rows(path: Path) -> dict[str, list[float]]:
         if len(cells) > 1 and all(isinstance(c, float) for c in cells[1:]):
             out.setdefault(str(cells[0]).replace("\u2019", "'"), cells[1:])
     return out
+
+
+def _lone_parents(path: Path) -> dict[str, list[float]]:
+    """Lone parents by their own age, five-year groups from 15, 80 and over last. The page has three tables:
+    everyone, men, women; the seventh column of figures is that of lone parents."""
+    tables = re.findall(r"<table.*?</table>", path.read_text(encoding="utf-8"), re.DOTALL)
+    out = {}
+    for name, table in zip(("everyone", "men", "women"), tables, strict=True):
+        column = []
+        for row in re.findall(r"<tr.*?</tr>", table, re.DOTALL):
+            cells = re.findall(r"<t[hd].*?</t[hd]>", row, re.DOTALL)
+            cells = [_number(html.unescape(re.sub(r"<[^>]+>", "", c))) for c in cells]
+            if re.match(r"(1[5-9]|[2-8]\d) ", str(cells[0])):
+                column.append(cells[7])
+        out[name] = column
+    everyone = out.pop("everyone")
+    if any(abs(a - m - w) > 2 for a, m, w in zip(everyone, out["men"], out["women"], strict=True)):
+        raise ValueError("lone parents: men and women do not add up to everyone")
+    return out
+
+
+def _births(path: Path) -> dict[str, list[int]]:
+    """Births by year and by the mother's age, 15 to 49: whole country, or metropolitan France where the ages
+    are not published for the whole country (to 1993, and 1997)."""
+    out = {}
+    with open(path, encoding="latin-1") as f:
+        rows = sorted(csv.DictReader(f, delimiter=";"), key=lambda r: r["CHAMP2"])  # FM, then FR
+    for r in rows:
+        if r["N30"].isdigit():
+            out[r["ANNEE_1975_2024"]] = [int(r[f"N{a}"]) for a in range(15, 50)]
+    return dict(sorted(out.items()))
 
 
 def _by_age(sheet, years: range | tuple[int, ...], first: int, last: int, digits: int):
@@ -80,19 +113,26 @@ _PLACES = {
 }
 
 
+def _data_file(z: zipfile.ZipFile) -> str:
+    """The table of an archive, not the notes that may come with it."""
+    return next(n for n in z.namelist() if n.lower().endswith((".csv", ".txt")))
+
+
 def _people_by_place(path: Path, sexes: str = "12") -> dict[str, list[int]]:
     """People by place in the household and five-year age group from 15, added over all towns.
     ``sexes``: 1 for men, 2 for women."""
     count: Counter = Counter()
-    with zipfile.ZipFile(path) as z, z.open(z.namelist()[0]) as f:
+    with zipfile.ZipFile(path) as z, z.open(_data_file(z)) as f:
         names = [n.removeprefix("C_") for n in f.readline().decode("latin-1").strip().split(";")]
+        level = next(i for i, name in enumerate(names) if name.startswith("NIV"))
         place, age, sex, n = (
             next(i for i, name in enumerate(names) if name.startswith(k))
             for k in ("MOCO", "AGEQ", "SEXE", "NB")
         )
         for line in f:
             cells = line.decode("latin-1").strip().split(";")
-            if cells[sex] in sexes:
+            # Paris, Lyon and Marseille are there twice: as towns and by district ("ARM")
+            if cells[sex] in sexes and cells[level] == "COM":
                 count[cells[place], cells[age]] += float(cells[n].replace(",", "."))
     ages = [f"{a:03d}" for a in range(15, 85, 5)]
     return {k: [round(sum(count[c, a] for c in v)) for a in ages] for k, v in _PLACES.items()}
@@ -159,6 +199,10 @@ def build(folder: Path) -> dict:
         "other": [r[7] for r in rows],
         "alone": [r[8] for r in rows],
     }
+    # In MEN5, a working child who lives with a retired parent is the reference person since the census of 2016,
+    # and gives the household its age. MEN7 has the parent's own age
+    out["lone_parents_2023_by_own_age"] = _lone_parents(folder / "men7.html")
+    out["births_by_mother_age_15_49"] = _births(folder / "T48bis.csv")
     # The same in 2010 and 2015, for the yearly rates of ``living.py``
     for y in (2010, 2015):
         out[f"people_{y}_by_place"] = _people_by_place(folder / f"BTT_TD_MEN7_{y}.zip")

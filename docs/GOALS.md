@@ -1,7 +1,7 @@
 # Goals for 2040, and what the model says can reach them
 
 **Status (30 December 2026).** The searched mixes are not proposals. The less extreme package has limits agreed by Patrick on 30 December. Code: `src/france_2040/dynamic/goals.py` and
-`tools/search_packages.py`. Figures: `docs/goals.json`, four draws of the population, no gains from AI.
+`tools/search_packages.py`. Figures: `docs/goals.json`, ten draws of the population, no gains from AI.
 
 ## The goals
 
@@ -14,13 +14,13 @@
 
 ## Answer
 
-- **15 % is only just within reach, and not with debt under 100 %.** Without reform the median rises by 11 to 12 %, and debt reaches 173 % of GDP. The mix with debt near 108 % brings it to
-  about 16 %. No mix reaches all four goals. **We cannot say on which side of 15 % this mix falls** ([below](#how-firm-is-the-median)).
+- **15 % is most likely missed, by about a point.** Without reform the median rises by 10 %, and debt reaches 173 % of GDP. The mix with debt near 108 % brings it to
+  14 %: 13.1 to 15.1 % in ten draws of the population. With debt under 100 %, 11 %. No mix reaches all four goals ([how firm is this](#how-firm-is-the-median)).
 - **The debt goal is the furthest away.** The best chance is about one in three, with the full package as published and the two new levers. The draws do not assume
   that all the planned savings are made: the central figure hides that.
 - **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it:
   more homes lower rents, and the same gain weighs more once rent is paid.
-- **The less extreme package is popular but does not hold debt.** The median rises by 13 %, two people under 40 out of three gain, few lose. Debt reaches 144 % of GDP and still rises by 3
+- **The less extreme package is popular but does not hold debt.** The median rises by 11 %, seven people under 40 out of ten gain, few lose. Debt reaches 143 % of GDP and still rises by 3
   points a year ([below](#the-less-extreme-package)).
 - **In the searched mixes, people of 65 and over pay for it:** about half of them lose or more, against less than one in ten under 65.
 - **Measures for the under-25s** raise the median and lower poverty, and add about 1.5 points of debt by 2040. The search leaves them out for that reason.
@@ -28,22 +28,22 @@
 <!-- table: goals -->
 | Package | Median against 2026, % | Median after rent or loan, % | Under 40 better off, % | The same after rent or loan, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| No reform | 11.5 | 9.8 | 0.0 | 0.0 | 10.1 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
-| Full package, as published | 5.2 | 4.0 | 2.2 | 7.4 | 12.3 | 91.2 | -2.4 | 31 | 68 | 91.6 | 96.0 | 2.3 |
-| - with competition in services and work of the under-25s | 5.6 | 4.5 | 4.3 | 9.7 | 12.1 | 90.6 | -2.4 | 34 | 70 | 89.5 | 95.7 | 3.2 |
-| Searched, debt near 100 % | 13.4 | 12.8 | 64.6 | 77.1 | 10.1 | 98.9 | -1.4 | 23 | 52 | 10.8 | 66.1 | 6.2 |
-| Searched, debt near 108 % | 15.9 | 15.7 | 84.9 | 89.6 | 9.5 | 108.9 | -0.5 | 13 | 36 | 7.1 | 53.4 | 6.9 |
-| - the same, prudent band | 14.4 | 13.8 | 81.1 | 87.2 | 9.9 | 128.0 | 1.1 |  |  | 8.4 | 56.5 | 2.9 |
-| - half of the public savings | 15.9 | 15.7 | 84.9 | 89.7 | 9.5 | 125.1 | 1.1 | 5 | 22 | 7.1 | 53.4 | 7.0 |
-| - no tax comes back from the cut in contributions | 14.8 | 14.5 | 84.0 | 88.9 | 9.5 | 119.0 | 0.5 |  |  | 7.7 | 53.6 | 6.9 |
-| - with the measures for the under-25s too | 16.2 | 16.1 | 85.5 | 90.0 | 9.3 | 110.3 | -0.4 | 11 | 35 | 7.0 | 53.1 | 7.3 |
-| - corporate and flat taxes unchanged | 16.1 | 15.9 | 85.4 | 90.0 | 9.5 | 112.7 | -0.2 | 9 | 32 | 6.9 | 51.8 | 7.3 |
-| Less extreme package | 13.3 | 12.0 | 68.4 | 82.2 | 9.9 | 143.7 | 3.0 | 0 | 5 | 6.5 | 20.7 | 3.5 |
-| - the same, prudent band | 12.6 | 11.2 | 58.7 | 75.2 | 10.1 | 154.5 | 4.0 |  |  | 7.2 | 21.7 | 1.7 |
-| - no tax comes back from the cut in contributions | 12.7 | 11.4 | 63.4 | 79.8 | 9.9 | 150.0 | 3.7 |  |  | 6.9 | 20.7 | 3.5 |
-| - growth levers at half strength | 13.2 | 11.7 | 66.0 | 79.5 | 9.9 | 146.1 | 3.2 | 0 | 3 | 6.6 | 20.5 | 3.1 |
-| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 12.8 | 11.9 | 68.3 | 81.7 | 9.9 | 120.2 | 0.4 | 4 | 25 | 8.0 | 50.6 | 4.5 |
-| - and VAT +3 points | 11.5 | 10.5 | 38.5 | 59.3 | 10.3 | 115.1 | 0.0 | 7 | 31 | 12.0 | 66.9 | 4.1 |
+| No reform | 9.7 | 10.2 | 0.0 | 0.0 | 10.1 | 173.4 | 6.3 | 0 | 0 | 0.0 | 0.0 | 0.0 |
+| Full package, as published | 3.4 | 4.4 | 2.1 | 7.4 | 12.2 | 90.7 | -2.4 | 32 | 69 | 91.4 | 95.5 | 2.3 |
+| - with competition in services and work of the under-25s | 3.9 | 4.9 | 4.3 | 9.7 | 11.9 | 90.2 | -2.5 | 35 | 71 | 89.2 | 95.3 | 3.2 |
+| Searched, debt near 100 % | 11.4 | 13.2 | 66.5 | 78.9 | 10.2 | 98.2 | -1.5 | 24 | 53 | 10.6 | 65.0 | 6.2 |
+| Searched, debt near 108 % | 13.9 | 16.1 | 86.0 | 90.7 | 9.5 | 108.3 | -0.6 | 13 | 37 | 7.1 | 53.8 | 6.9 |
+| - the same, prudent band | 12.5 | 14.4 | 82.7 | 88.6 | 9.8 | 127.2 | 1.0 |  |  | 8.1 | 56.3 | 2.9 |
+| - half of the public savings | 13.9 | 16.2 | 86.0 | 90.7 | 9.5 | 124.5 | 1.1 | 5 | 23 | 7.1 | 53.8 | 7.0 |
+| - no tax comes back from the cut in contributions | 12.9 | 14.9 | 85.3 | 90.0 | 9.5 | 118.4 | 0.4 |  |  | 7.7 | 54.0 | 6.9 |
+| - with the measures for the under-25s too | 14.2 | 16.5 | 86.6 | 91.0 | 9.3 | 109.7 | -0.4 | 12 | 36 | 7.0 | 53.6 | 7.3 |
+| - corporate and flat taxes unchanged | 14.1 | 16.3 | 86.6 | 91.0 | 9.4 | 112.2 | -0.3 | 9 | 33 | 6.8 | 52.3 | 7.3 |
+| Less extreme package | 11.3 | 12.6 | 70.5 | 83.5 | 10.0 | 143.3 | 3.0 | 0 | 5 | 6.6 | 22.1 | 3.5 |
+| - the same, prudent band | 10.8 | 11.9 | 60.3 | 76.7 | 10.1 | 154.1 | 4.0 |  |  | 7.2 | 23.0 | 1.7 |
+| - no tax comes back from the cut in contributions | 10.8 | 12.0 | 65.6 | 81.2 | 10.0 | 149.6 | 3.7 |  |  | 7.1 | 22.2 | 3.5 |
+| - growth levers at half strength | 11.2 | 12.4 | 67.8 | 81.2 | 10.0 | 145.7 | 3.2 | 0 | 4 | 6.7 | 21.9 | 3.1 |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 10.8 | 12.5 | 70.6 | 83.4 | 10.0 | 119.7 | 0.4 | 5 | 26 | 7.7 | 50.2 | 4.5 |
+| - and VAT +3 points | 9.6 | 11.0 | 39.7 | 60.9 | 10.3 | 114.5 | -0.1 | 7 | 32 | 11.6 | 65.0 | 4.1 |
 <!-- end -->
 
 "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
@@ -52,20 +52,23 @@ are not given for the prudent band and for the case without tax return: the draw
 
 ## How firm is the median
 
-Eleven draws of the population (30 December 2026, after the last corrections), rise of the median by 2040, %. The table above rests on the first four, which are among the higher ones:
+Ten draws of the population, rise of the median by 2040, %:
 
 | | Mean | Lowest to highest | Gap with no reform: mean (from draw to draw) |
 |---|---|---|---|
-| No reform | 10.9 | 9.9 to 12.0 | |
-| Full package, as published | 4.7 | 3.5 to 5.8 | -6.2 (± 0.3) |
-| Searched, debt near 100 % | 12.9 | 11.3 to 13.9 | +2.0 (± 0.3) |
-| Searched, debt near 108 % | 15.3 | 13.6 to 16.6 | +4.4 (± 0.4) |
-| Less extreme package | 12.6 | 11.2 to 13.8 | +1.7 (± 0.2) |
-| - on the Atlas | 12.2 | 11.0 to 13.4 | +1.4 (± 0.2) |
+| No reform | 9.7 | 8.7 to 11.0 | |
+| Full package, as published | 3.4 | 2.7 to 4.8 | -6.2 (± 0.3) |
+| Searched, debt near 100 % | 11.4 | 10.5 to 12.5 | +1.7 (± 0.3) |
+| Searched, debt near 108 % | 13.9 | 13.1 to 15.1 | +4.3 (± 0.3) |
+| Less extreme package | 11.3 | 10.2 to 12.8 | +1.6 (± 0.2) |
+| - on the Atlas | 10.8 | 10.0 to 12.2 | +1.2 (± 0.3) |
 
-**The gap between packages is firm. The level is not:** one draw varies by 0.7 to 0.9 point. All draws also start from the same population of 2026, so this is not the whole error. Adding the eleven typical households of the
-Atlas, which weigh nothing, changes a random draw and moves the figure by half a point: the Atlas says 11.0 % without reform where the table above says 11.5. Read every level within a point. On 30 December, two
-corrections of the population moved it by 1.3 points down, then up: mostly chance.
+**The gap between packages is firm. The level is less so:** one draw varies by 0.7 to 0.9 point, the mean of ten by about 0.3. All draws also start from the same population of 2026, so this is not the whole error.
+
+**It depends on how families change.** On 30 December, eleven draws gave 10.9 % without reform and 15.3 % for the best mix. The corrections of 31 December (couples became rarer faster than we had measured, mothers' ages, lone parents)
+came with a fall of 1.2 to 1.5 points in every package ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). We think the main reason is that more people live alone, and one person alone needs more income for the same
+standard of living. We have not measured each correction apart.
+The earlier figures on this page rested on four draws. Its search for mixes was not run again on this population: a slightly better mix may exist.
 
 ## What the searched mixes contain
 
@@ -127,7 +130,7 @@ Added up, these lines make −37 points; the whole package makes −30. One reas
 | Pensions −3 points instead of −1.5 | −2 |
 
 None is enough alone. With retirement at 67, administration −15 % and Équinoxe 2025, health and education untouched, debt is almost steady at 120 % of GDP in 2040 (it rises
-again later: 146 % in 2056). Adding 3 points of VAT stops it at 115 %, but then only 38 % of people under 40 gain. These two are the last lines of the table above.
+again later: 142 % in 2056). Adding 3 points of VAT stops it at 115 %, but then only 40 % of people under 40 gain. These two are the last lines of the table above.
 
 **On the Atlas** since 30 December (Patrick): the version at 120 %, as « Paquet allégé ». Its weak points: that figure counts every planned saving. When growth, rates, recessions and savings
 vary together, debt is 135 % in 2040 in the middle draw, falls that year in one draw out of four, and is stabilised in 2056 in 3 draws out of 100 ([UNCERTAINTY](UNCERTAINTY.md)).

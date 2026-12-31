@@ -58,6 +58,8 @@ def chances(
     ratio ``r`` between people without and with a partner. Each gap is that observed, not one on top of the
     other: people alone are also poorer."""
     deaths = np.sum(w * rate)
+    if deaths <= 0.0:
+        return np.zeros_like(rate)
     # Relative to everyone, with the mean share of couples of the group: deaths of the group are Insee's
     # exactly, those of each age within it nearly
     paired = np.average(~single, weights=w)

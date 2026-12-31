@@ -38,11 +38,11 @@ PARENTS_UNION = {"mothers": 0.75, "fathers": 0.94}
 SHARERS_DESCRIBED = 0.67
 
 # How these chances move with time. Multiples of leaving home and of forming a couple that turn each census into
-# the next, same method: 2006 to 2010, 1.10 and 1.05; 2010 to 2015, 1 and 1; 2015 to 2023, 0.91 and 0.94. That is
-# a fall of 1.7 and 1.0 % a year (checked by a test).
+# the next, same method: 2006 to 2010, 1.08 and 1.08; 2010 to 2015, 1 and 1; 2015 to 2023, 0.93 and 0.90. That is
+# a fall of 1.35 and 1.6 % a year (checked by a test).
 MIDDLE_YEAR = 2012.5  # of the censuses that give the level
-LEAVE_FALL, LEAVE_FALL_UNTIL = 0.017, 2019.0  # then constant: nothing says how it goes on
-UNION_FALL, LAST_CENSUS = 0.010, 2023.0
+LEAVE_FALL, LEAVE_FALL_UNTIL = 0.0135, 2019.0  # then constant: nothing says how it goes on
+UNION_FALL, LAST_CENSUS = 0.016, 2023.0
 # After the last census, couples go on forming less and less often, more slowly than before: decided by
 # Patrick on 30 December 2026. Half the pace is our reading of it. Share of the past pace:
 UNION_PATHS = {"central": 0.5, "constant": 0.0, "past_pace": 1.0}
