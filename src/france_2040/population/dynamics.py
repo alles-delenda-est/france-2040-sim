@@ -72,7 +72,7 @@ CURRENT_LAW = DynamicsSettings()
 # Chances of leaving home, forming a couple, separating and sharing a home: ``living``
 # Children after a separation: our choice. Insee counts 82 % of the minors of separated parents with their mother (86 %,
 # and half of the 11.5 % who alternate: Insee Première n° 1841, March 2021), but with children whose parents never
-# lived together, nearly all with their mother. With 0.82, the past gives too many lone mothers and too few lone fathers
+# lived together, nearly all with their mother. With 0.82, the past gives fewer lone fathers still than the censuses
 _WITH_MOTHER = 0.75
 _LUCK_KEPT, _WORK_KEPT = 0.85, 0.90  # from one year to the next
 _SURVIVOR_SHARE = 0.54  # of the late partner's pension

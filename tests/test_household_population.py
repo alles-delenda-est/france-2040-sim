@@ -381,3 +381,37 @@ def test_law_of_policyengine_fr_on_this_population(pop):
     assert np.all(np.isfinite(result.household_arrays["revenu_disponible"]))
     # The law must read this population, not the file policyengine-fr keeps (it did until 29 December)
     assert result.aggregates_meur["rsa_meur"] > 1.1 * run.aggregates_meur["rsa_meur"]
+
+
+def test_lone_parents_by_their_own_age(pop):
+    """Insee's table of households gives a home the age of the working child who lives with a retired parent:
+    167,000 lone parents of 65 and over. By their own age (table of people) they are 473,000 in 2023."""
+    lone = ~pop.has_partner & (pop.n_children > 0)
+    old = pop.total((lone & (pop.age_a >= 65)).astype(float))
+    assert 430_000 < old < 540_000
+    mothers = pop.total((lone & pop.woman_a.astype(bool)).astype(float))
+    assert mothers / pop.total(lone.astype(float)) == pytest.approx(0.804, abs=0.02)
+
+
+def test_children_were_born_at_the_ages_insee_counts(pop):
+    """Mean age of mothers at birth: 30.1 in 2010, 31.3 in 2023. Until 31 December 2026, teenagers had mothers 33 years older
+    than them, and one in six was born to a mother over 40 (3.6 % of the births of 2010)."""
+    mother = np.where(
+        pop.woman_a, pop.age_a, np.where(pop.has_partner & pop.woman_b, pop.age_b, -99)
+    )
+    gap = mother[:, None] - pop.children
+    w = np.broadcast_to(pop.weight[:, None], gap.shape)
+    for lo, hi in ((0, 10), (10, 18)):
+        m = (pop.children >= lo) & (pop.children < hi) & (mother > 0)[:, None]
+        assert np.average(gap[m], weights=w[m]) == pytest.approx(30.0, abs=0.8)
+        assert np.average(gap[m] > 40, weights=w[m]) < 0.05
+        assert np.average(gap[m] < 16, weights=w[m]) < 0.01
+
+
+def test_births_file_covers_every_year():
+    births = T.INSEE["births_by_mother_age_15_49"]
+    assert list(births) == [str(y) for y in range(1975, 2025)]
+    assert sum(births["2010"]) == pytest.approx(832_800, rel=0.001)
+    assert np.array_equal(
+        T.births_by_mother_age(np.array([1960])), T.births_by_mother_age(np.array([1975]))
+    )

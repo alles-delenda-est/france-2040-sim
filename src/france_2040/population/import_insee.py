@@ -124,13 +124,15 @@ def _people_by_place(path: Path, sexes: str = "12") -> dict[str, list[int]]:
     count: Counter = Counter()
     with zipfile.ZipFile(path) as z, z.open(_data_file(z)) as f:
         names = [n.removeprefix("C_") for n in f.readline().decode("latin-1").strip().split(";")]
+        level = next(i for i, name in enumerate(names) if name.startswith("NIV"))
         place, age, sex, n = (
             next(i for i, name in enumerate(names) if name.startswith(k))
             for k in ("MOCO", "AGEQ", "SEXE", "NB")
         )
         for line in f:
             cells = line.decode("latin-1").strip().split(";")
-            if cells[sex] in sexes:
+            # Paris, Lyon and Marseille are there twice: as towns and by district ("ARM")
+            if cells[sex] in sexes and cells[level] == "COM":
                 count[cells[place], cells[age]] += float(cells[n].replace(",", "."))
     ages = [f"{a:03d}" for a in range(15, 85, 5)]
     return {k: [round(sum(count[c, a] for c in v)) for a in ages] for k, v in _PLACES.items()}
