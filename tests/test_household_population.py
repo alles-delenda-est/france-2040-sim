@@ -415,3 +415,14 @@ def test_births_file_covers_every_year():
     assert np.array_equal(
         T.births_by_mother_age(np.array([1960])), T.births_by_mother_age(np.array([1975]))
     )
+
+
+def test_census_files_count_big_cities_once():
+    """The files by town list Paris, Lyon and Marseille twice. Lone parents and people alone of 2015, as on
+    Insee's summary table (3565598)."""
+    place = T.INSEE["people_2015_by_place"]
+    assert sum(place["single_parent"]) == pytest.approx(2_830_900, rel=1e-3)
+    assert sum(place["alone"]) == pytest.approx(10_246_180, rel=1e-3)
+    for name, cells in place.items():
+        by_sex = [T.INSEE[f"{s}_2015_by_place"][name] for s in ("women", "men")]
+        assert np.sum(by_sex, axis=0) == pytest.approx(np.array(cells), abs=2), name

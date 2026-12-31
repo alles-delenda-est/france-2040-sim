@@ -4,13 +4,15 @@ The goals were chosen on 28 December 2026. ``SEARCHED`` holds the packages that 
 for two debt targets: the best mix of every reform within the range of the levers. They show what the
 model allows. They are not proposals.
 
-``python -m france_2040.dynamic.goals`` measures them and writes docs/goals.json (about fifteen minutes)."""
+``python -m france_2040.dynamic.goals`` measures them and writes docs/goals.json (ten draws, about an hour)."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 from collections.abc import Mapping, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -246,13 +248,19 @@ def _mean_feedback(found: Sequence[HouseholdFeedback]) -> HouseholdFeedback:
     )
 
 
+def _one_seed(seed: int) -> dict[str, tuple[dict[str, float], HouseholdFeedback]]:
+    households = Households(build_years(YEARS, seed=seed, with_cases=False))
+    out = {case: run_case(households, case) for case in CASES}
+    print(f"seed {seed} done", flush=True)
+    return out
+
+
 def build(seeds: Sequence[int] = tuple(range(1, 11)), n_draws: int = N_DRAWS) -> dict[str, object]:
-    found: dict[str, list] = {case: [] for case in CASES}
-    for seed in seeds:
-        households = Households(build_years(YEARS, seed=seed, with_cases=False))
-        for case in CASES:
-            found[case].append(run_case(households, case))
-        print(f"seed {seed} done", flush=True)
+    # One process for each draw: a draw takes up to 4 GB, kept until its process ends
+    context = multiprocessing.get_context("spawn")
+    with ProcessPoolExecutor(1, mp_context=context, max_tasks_per_child=1) as pool:
+        by_seed = list(pool.map(_one_seed, seeds))
+    found = {case: [x[case] for x in by_seed] for case in CASES}
     draws, out = make_draws(n_draws), {}
     for case, (label, levers, financing, band, values) in CASES.items():
         rows = [x for x, _ in found[case]]

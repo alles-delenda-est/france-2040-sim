@@ -250,22 +250,22 @@ The blind test ([BLIND_TEST.md](BLIND_TEST.md)) found too few couples, too many 
 
 | | 2006 to 2010 | 2010 to 2015 | 2015 to 2023 | A year |
 |---|---|---|---|---|
-| Leaving home | 1.10 | 1 | 0.91 | -1.7 %, then constant from 2019: nothing says how it goes on |
-| Forming a couple | 1.05 | 1 | 0.94 | -1.0 % to 2023 |
+| Leaving home | 1.08 | 1 | 0.93 | -1.35 %, then constant from 2019: nothing says how it goes on |
+| Forming a couple | 1.08 | 1 | 0.90 | -1.6 % to 2023 |
 
-**After 2023, couples go on becoming rarer, more slowly than before.** Patrick decided this on 30 December 2026. *Half* the past pace, 0.5 % a year, is our reading of it. The two other paths are a variant (`DynamicsSettings.couples`):
+**After 2023, couples go on becoming rarer, more slowly than before.** Patrick decided this on 30 December 2026. *Half* the past pace, 0.8 % a year, is our reading of it, which he confirmed. (The past pace was first measured at 1.0 %: a fault in the files, [below](#lone-parents-and-the-ages-of-children-31-december-2026).) The two other paths are a variant (`DynamicsSettings.couples`):
 
 | Mean of three draws, millions | 2026 | 2040: constant / **central** / past pace | 2056: constant / **central** / past pace |
 |---|---|---|---|
-| Households | 31.7 | 33.9 / **34.1** / 34.2 | 34.0 / **34.6** / 35.2 |
-| People living alone | 12.5 | 14.7 / **14.9** / 15.1 | 15.1 / **16.2** / 17.1 |
-| Single parents | 3.2 | 2.8 / **3.0** / 3.0 | 2.6 / **2.8** / 3.0 |
-| Couples without a child at home | 8.1 | 9.6 / **9.3** / 9.4 | 9.9 / **9.3** / 9.0 |
-| Couples with a child at home | 7.4 | 6.3 / **6.3** / 6.0 | 5.7 / **5.6** / 5.5 |
-| Home owners, % of households | 58.0 | 59.3 / **58.8** / 58.6 | 61.0 / **59.9** / 59.4 |
+| Households | 31.7 | 34.1 / **34.4** / 34.7 | 34.0 / **34.9** / 35.8 |
+| People living alone | 12.5 | 15.0 / **15.6** / 16.0 | 15.3 / **16.8** / 18.3 |
+| Single parents | 3.2 | 2.9 / **3.0** / 3.1 | 2.7 / **3.0** / 3.2 |
+| Couples without a child at home | 8.1 | 9.4 / **8.9** / 8.9 | 9.7 / **8.8** / 8.2 |
+| Couples with a child at home | 7.4 | 6.3 / **6.3** / 6.0 | 5.6 / **5.5** / 5.2 |
+| Home owners, % of households | 58.9 | 59.9 / **59.2** / 58.5 | 61.6 / **60.2** / 59.1 |
 
-**Beside Insee's projection** (test 2 above), 2026 to 2040: all households +8 % for +7; alone at 30 or less +12 for +6; at 31 to 60 +8 for +10; over 60 +30 for +17 (+33 before the next section); single parents -7 for +9;
-couples with a child -15 for -5. These figures and the table include the corrections of the next section.
+**Beside Insee's projection** (test 2 above), 2026 to 2040: all households +8 % for +7; alone at 30 or less +13 for +6; at 31 to 60 +15 for +10; over 60 +37 for +17; single parents -7 for +9;
+couples with a child -16 for -5. **People alone over 60 are the largest gap,** wider since the past fall in couples was measured again (+30 before). These figures and the table include the corrections of the next two sections.
 
 **Limits.** Separations stay constant, with a panel that starts in 2014. The census of 2006 is the first of the new kind: its comparison with 2010 is fragile. Couples of the same sex are not described.
 Tests: `tests/test_property_and_living.py`.
@@ -278,7 +278,7 @@ People alone over 60 grew twice as fast here as in Insee's projection. By age, n
 |---|---|
 | A death depended on sex, age and living standard, not on having a partner | People without a partner die more often from 40 on (`population/partner_deaths.py`, table below) |
 | Women and men had the same chance of forming a couple at each age | One chance each, by the same calculation on the women and the men of the censuses of 2010 and 2015. After 60, men's is three times women's |
-| Adult children who leave home were half daughters, half sons at every age | Daughters leave earlier, as in the census: at 30-34 in 2015, 81,000 daughters and 191,000 sons still lived with a parent |
+| Adult children who leave home were half daughters, half sons at every age | Daughters leave earlier, as in the census: at 30-34 in 2015, 75,000 daughters and 182,000 sons still lived with a parent |
 
 Lone parents: their lower chance of forming a couple was one figure for both sexes. It is now 0.75 of that of other women for mothers, 0.94 of that of other men for fathers (Insee, *Femmes et hommes, l'égalité en
 question*, 2017, sheet 1.2, from the Épic survey: six years after separating at 35-49, 30 % of mothers and 36 % of other women are in a couple again; 50 and 52 % of men).
@@ -307,16 +307,50 @@ For women of 80 and over, the calculation gives *fewer* deaths without a partner
 | Women, the same | 609 / 495 | 562 / 437 |
 
 Men are clearly better; women of 65 and over slightly worse, within the noise. With the deaths and arrivals *known in 2015*, people alone over 65 do not improve ([BACKTEST](BACKTEST.md)). Both periods had been seen
-before: this is a mend, not a blind test.
+before: this is a mend, not a blind test. *Measured before the corrections of the next section.*
 
 **What remains.**
 
 - **Beside Insee's projection for 2040**, by age (one-adult households, SDES simulator, with the overseas departments): equal in 2030 (8.5 million people of 55 and over in both), then 9.9 million here for 9.5. Men of 75 to 84: 32 % here, 23 % there.
   That projection goes from 27 % of men at 55-74 in 2030 to 24 % at 75-84 in 2050: it extends the trend of each age, not of each generation. We think this explains part of the gap. Not shown.
-- **Women of 40 to 54:** about 130,000 to 180,000 too many alone and as many lone mothers too few, in both periods. Separations are at the published level (220,000 couples with a minor a year). Not explained.
+- **Women of 40 to 54:** too many alone and too few lone mothers. Explained in part on 31 December: next section.
 - Couples of the same sex are not described. Before 40, deaths do not depend on having a partner.
 
 Tests: `tests/test_partner_deaths.py`, `tests/test_property_and_living.py`.
+
+## Lone parents and the ages of children: 31 December 2026
+
+The simulation had too few lone mothers of 40 to 54 and too many of 55 to 64, in both tests on the past. Three faults:
+
+| Fault | Effect | Now |
+|---|---|---|
+| **Mothers too old.** Ages of children were drawn from a rule of ours | Teenagers had mothers 33 years older than them; one in six was born to a mother over 40 | Drawn from, then fitted to, Insee's births by age of the mother, for each year since 1975 (table T48bis): 30 years, and 3 to 4 % |
+| **Lone parents by the wrong age.** Since the census of 2016, a working child who lives with a retired parent is the "reference person" and gives the household its age (Insee, 4172214) | 167,000 lone parents of 65 and over in the starting population, for 473,000 in the census of 2023 | The parent's own age, from the table of people (MEN7) |
+| **Three cities counted twice.** The files by town of 2010 and 2015 list Paris, Lyon and Marseille as towns and by district | Too many people alone in both years. The chances of leaving home and of forming a couple, and above all their past fall, were wrong | Counted once. Couples became rarer by 1.6 % a year, not 1.0 %; leaving home by 1.35 %, not 1.7 % |
+
+Couples are no longer fitted to the age of the reference person either, for the same reason: only to the age of each partner.
+
+**Lone parents, error of the simulated change by age, thousands** (ten draws, observed deaths, births and arrivals; before / now; parent's own age):
+
+| | 2015-2023 | 2006-2015 |
+|---|---|---|
+| Lone mothers of 40 to 54 | -194 / -29 | -170 / -24 |
+| Lone mothers of 55 to 64 | +109 / -20 | +136 / +21 |
+| Lone mothers, sum of the errors of seven age groups | 430 / 207 | 410 / 160 |
+| Lone fathers, the same | 131 / 163 | 67 / 104 |
+| Women alone, the same | 495 / 571 | 437 / 495 |
+| Men alone, the same | 238 / 157 | 312 / 290 |
+
+**Children after a separation: 75 % go with the mother, kept.** Insee counts 82 % of the minors of separated parents with her (86 %, and half of the 11.5 % who alternate; Insee Première n° 1841, 2021).
+We tried it: it leaves still fewer lone fathers than the censuses. That figure also covers children whose parents never lived together, nearly all with their mother.
+
+**What remains.**
+
+- **Lone parents:** 0.24 million too few in 2023 (3.27 million), half of them over 65. As many women too many live alone at that age. The model has no adult child who comes back to live with a parent; we think this is the cause. Not shown.
+- **Women of 40 to 54:** still 100,000 to 160,000 too many alone. Not explained.
+- **Births by age** are those of the whole country. Children born abroad, whose mothers were often younger, are counted like the others.
+
+Tests: `test_lone_parents_by_their_own_age`, `test_children_were_born_at_the_ages_insee_counts`, `test_births_file_covers_every_year`, `test_census_files_count_big_cities_once`.
 
 ## Care homes, work after 2026, savings
 

@@ -350,7 +350,7 @@ def test_daughters_leave_earlier():
     rng = np.random.default_rng(1)
     leave = {a: L.is_daughter(np.full(20_000, a), rng, leaves=True).mean() for a in (19, 24, 32)}
     assert leave[19] > 0.52 > leave[24] > leave[32]
-    # At 30-34, 81,000 daughters and 191,000 sons lived with a parent in 2015 (census)
+    # At 30-34, 75,000 daughters and 182,000 sons lived with a parent in 2015 (census)
     assert L.is_daughter(np.full(20_000, 32), rng, leaves=False).mean() == pytest.approx(
         0.3, abs=0.04
     )
