@@ -184,8 +184,7 @@ function Results({ data, atlas, presetId, onPreset, band, onBand, ai, fixedAge, 
       )}
       <p className="muted-note">
         Règles d&apos;impôts et d&apos;aides : loi de {meta.law_year}. Calcul du{' '}
-        {new Date(`${meta.built}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })}. {drawsText(meta.draws)}{' '}
-        Les tableaux et graphiques plus bas sur la dette et le déficit utilisent encore l&apos;ancien calcul.
+        {new Date(`${meta.built}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })}. {drawsText(meta.draws)}
       </p>
     </>
   )

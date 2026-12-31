@@ -26,7 +26,7 @@ from france_2040.tax_benefit.pension_cuts import pension_losses
 from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
 
 from .cases import published_equinoxe_cut
-from .law import NO_REFORM_LAW, Outcome, Year
+from .law import Outcome, Year
 from .parameters import (
     BENEFIT_OF_FORMER_PAY,
     NEW_JOB_PAY_SMIC,
@@ -96,10 +96,10 @@ class Effects:
         return self.year.base
 
 
-def tax_reform(levers: Mapping[str, float], csg_points: float = 0.0):
+def tax_reform(year: Year, levers: Mapping[str, float], csg_points: float = 0.0):
     kept = {k: v for k, v in levers.items() if k not in _ON_INPUTS and k != "tva_normal"}
     kept["csg_activite_delta"] = kept.get("csg_activite_delta", 0.0) + csg_points
-    return _compose_reforms(NO_REFORM_LAW | kept)[0]
+    return _compose_reforms(year.no_reform_law | kept)[0]
 
 
 def vat_per_point(year: Year) -> np.ndarray:
@@ -107,7 +107,7 @@ def vat_per_point(year: Year) -> np.ndarray:
 
     ``Year.vat_scale`` sets the total on what the accounts expect from households."""
     if year.vat_per_point is None:
-        reform = _compose_reforms(NO_REFORM_LAW | {"tva_normal": 1.0})[0]
+        reform = _compose_reforms(year.no_reform_law | {"tva_normal": 1.0})[0]
         year.vat_per_point = year.run(reform).vat - year.base.vat
     return year.vat_scale * year.vat_per_point
 
@@ -122,7 +122,7 @@ def household_vat_scale(first: Year) -> float:
 def compute_effects(year: Year, package: Package) -> Effects:
     pop, base = year.law.pop, year.base
     levers = package.levers
-    reform = tax_reform(levers, package.csg_financing_points)
+    reform = tax_reform(year, levers, package.csg_financing_points)
     adult = np.isin(pop.role_men, ("personne_de_reference", "conjoint"))
 
     # Pay: part of a cut in employers' contributions, nothing at the minimum wage. ``pay_rise_md`` is
@@ -133,7 +133,7 @@ def compute_effects(year: Year, package: Package) -> Effects:
     total_pay = max(year.total(year.by_household(wage)), 1e-9)
 
     def with_rise(pay: np.ndarray, months: np.ndarray) -> np.ndarray:
-        times_minimum = pay * 12.0 / np.maximum(months, 1.0) / SMIC_GROSS_YEAR_2025
+        times_minimum = pay * 12.0 / np.maximum(months, 1.0) / year.smic
         above = np.clip((times_minimum - 1.0) / (PASS_THROUGH_FULL_FROM_SMIC - 1.0), 0.0, 1.0)
         return pay * (1.0 + package.pay_rise_md / total_pay * above)
 
@@ -215,9 +215,9 @@ def compute_effects(year: Year, package: Package) -> Effects:
     first_pay = np.where(
         wage > 0.0,
         with_rise(full_year_pay, np.full(wage.size, 12.0)),
-        np.where(benefit > 0.0, former_pay, NEW_JOB_PAY_SMIC * SMIC_GROSS_YEAR_2025),
+        np.where(benefit > 0.0, former_pay, NEW_JOB_PAY_SMIC * SMIC_GROSS_YEAR_2025 * year.pay),
     )
-    first_pay = np.maximum(first_pay, 0.5 * SMIC_GROSS_YEAR_2025)
+    first_pay = np.maximum(first_pay, 0.5 * SMIC_GROSS_YEAR_2025 * year.pay)
     more = run(
         salaire_brut=np.where(gain, first_pay, raised),
         mois_travailles=np.where(gain, 12.0, months),
@@ -315,7 +315,9 @@ def _who_starts(year: Year) -> np.ndarray:
     pop = year.law.pop
     wage = pop.salaire_brut.astype(float)
     child = pop.role_men == "enfant"
-    few_weeks = np.where(child, wage < 0.3 * SMIC_GROSS_YEAR_2025, pop.mois_travailles < 6.0)
+    few_weeks = np.where(
+        child, wage < 0.3 * SMIC_GROSS_YEAR_2025 * year.pay, pop.mois_travailles < 6.0
+    )
     able = (pop.age >= 18) & (pop.age < 25) & ~pop.handicap_aah & (pop.pension_invalidite <= 0.0)
     return _one_per_household(year, able & ((wage <= 0.0) | few_weeks), wage)
 

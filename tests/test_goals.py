@@ -64,7 +64,7 @@ def test_the_less_extreme_package_does_what_the_document_says(saved):
     assert row["poverty_line_2026_pct"] < row["poverty_line_2026_now_pct"]
     assert row["debt_pct"] > 140.0
     assert row["debt_change_pts"] > 2.0
-    assert row["debt_goal_chance_pct"] < 1.0
+    assert row["debt_goal_chance_pct"] <= 2.0  # "practically every draw"
     assert abs(steady["debt_change_pts"]) < 0.6
 
 

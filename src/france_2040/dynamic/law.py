@@ -1,8 +1,9 @@
 """The law of policyengine-fr on the simulated population of any year to 2056.
 
-Amounts are taken net of the growth of average pay, because thresholds and benefits are assumed to
-follow pay in the long run (as the no-reform path does, where taxes keep their share of GDP). They are
-turned back into 2026 euros at the end (``Year.euros``)."""
+Amounts are in 2026 euros and most thresholds and benefits stay as they are, since the law raises them with
+prices; ``wage_rules`` gives the exceptions. Two other rules can be chosen (``build_years``). When everything
+follows pay, amounts are taken net of the growth of pay and turned back into 2026 euros at the end
+(``Year.euros``)."""
 
 from __future__ import annotations
 
@@ -25,6 +26,7 @@ from france_2040.population.loans import SHARE_OF_INCOME as SHARE_REPAID
 from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
 
 from .cases import add_cases, settle
+from .parameters import SMIC_GROSS_YEAR_2025
 from .rents import rent_scales, rents_paid
 
 if TYPE_CHECKING:
@@ -81,8 +83,14 @@ class Year:
         euros: float,
         people: Population,
         social_tenant: np.ndarray,
+        moves: Mapping[str, float] | None = None,
+        pay: float = 1.0,
     ) -> None:
         self.year, self.law = year, law
+        # Law without reform this year: ``moves`` holds what does not follow the other thresholds
+        self.no_reform_law = NO_REFORM_LAW | dict(moves or {})
+        self.pay = pay  # real pay in ``law``'s units, 1 when thresholds follow pay
+        self.smic = SMIC_GROSS_YEAR_2025 * self.no_reform_law.get("smic_growth", 1.0)
         self.social_tenant = social_tenant & ~law.pop.is_owner
         self.private_tenant = ~social_tenant & ~law.pop.is_owner
         self.rent_scales: tuple[float, float] | None = None  # those of the base year
@@ -136,7 +144,7 @@ class Year:
 
     @cached_property
     def base(self) -> Outcome:
-        return self.run(_compose_reforms(NO_REFORM_LAW)[0])
+        return self.run(_compose_reforms(self.no_reform_law)[0])
 
     @cached_property
     def workers(self) -> np.ndarray:
@@ -218,7 +226,15 @@ def _is_amount(column: str) -> bool:
     return column.startswith(_AMOUNTS)
 
 
-Indexation = Literal["pay", "prices"]
+def wage_rules(year: int) -> dict[str, float]:
+    """What grows faster than prices by law, relative to prices: the social security ceiling follows average
+    pay; the minimum wage gets at least half of the gain in workers' real hourly pay (Insee, definition of the
+    SMIC). Discretionary rises ("coups de pouce") are left out."""
+    real, years = CURRENT_LAW.real_wage_growth, year - START_YEAR
+    return {"pass_growth": (1.0 + real) ** years, "smic_growth": (1.0 + 0.5 * real) ** years}
+
+
+Indexation = Literal["pay", "prices", "law"]
 
 
 def build_years(
@@ -226,14 +242,14 @@ def build_years(
     *,
     seed: int = 1,
     with_cases: bool = True,
-    indexation: Indexation = "pay",
+    indexation: Indexation = "law",
 ) -> Future:
     """The population of each year under the law.
 
     ``with_cases``: add the typical households (``cases.py``).
-    ``indexation``: what tax thresholds and benefits follow until 2056. "pay" (default) keeps taxes
-    at their share of GDP, as the no-reform path does; "prices" is the law as written for most of them:
-    benefits then fall behind pay every year."""
+    ``indexation``: what tax thresholds and benefits follow until 2056. "law" (default) gives each its own
+    rule: prices, but pay for the social security ceiling and prices plus half of real pay for the minimum
+    wage. "pay" keeps taxes at their share of GDP; "prices" moves everything with prices."""
     start: Population = build_population(SEED)
     summary, kept = simulate(
         start, max(years), CURRENT_LAW, seed=seed, keep_years=range(START_YEAR, max(years) + 1)
@@ -250,16 +266,23 @@ def build_years(
             cols = add_cases(cols, growth)
         cols = {k: v / growth if _is_amount(k) else v for k, v in cols.items()}
         law = base if year == START_YEAR else _on(cols, base)
-        euros, pay = growth, 1.0
-        if indexation == "prices" and year != START_YEAR:
+        euros, pay, moves = growth, 1.0, {}
+        if indexation != "pay" and year != START_YEAR:
             law = _on({k: v * euros if _is_amount(k) else v for k, v in cols.items()}, base)
             euros, pay = 1.0, euros
+            if indexation == "law":
+                moves = wage_rules(year)
         if with_cases:
             pension = _mean_pension(cols) / _mean_pension(first)
             law = copy.copy(law)
-            law.pop = settle(law.pop, pay, pension * pay)
+            law.pop = settle(
+                law.pop,
+                pay,
+                pension * pay,
+                moves.get("smic_growth", 1.0 if indexation == "prices" else pay),
+            )
         social = cols["social_tenant"].astype(bool)
-        out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026, kept[year], social)
+        out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026, kept[year], social, moves, pay)
     return Future(out, kept, summary)
 
 

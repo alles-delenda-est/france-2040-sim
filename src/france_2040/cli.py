@@ -17,6 +17,7 @@ from france_2040.macro.ai_productivity import (
     compute_capture_rate_phi,
 )
 from france_2040.macro.growth_effects import CORPORATE_EFFECT_LABELS, GAIN_SIZE
+from france_2040.macro.household_feedback import published
 from france_2040.macro.land_prices import swap_prices
 from france_2040.macro.reference_path import DEFAULT_REFERENCE_VARIANT, REFERENCE_VARIANTS
 from france_2040.macro.risk_premium import (
@@ -88,7 +89,10 @@ def build_atlas_payload() -> dict[str, object]:
                 levers=preset.levers, financement=preset.financement, band=band, **settings
             )
             res = run_simulation(
-                req, panel=panel, reference_result=None if is_ref else ref_for(req)
+                req,
+                panel=panel,
+                reference_result=None if is_ref else ref_for(req),
+                households=published(preset.id, band),
             )
             lived = [r for r in res.apu_rows if not _after_restructuring(res, r.year)]
             beyond = [r.year for r in lived if r.debt_beyond_empirical_range]
@@ -118,7 +122,10 @@ def build_atlas_payload() -> dict[str, object]:
                 ai_capture=option,
             )
             res = run_simulation(
-                req, panel=panel, reference_result=None if is_ref else ref_for(req)
+                req,
+                panel=panel,
+                reference_result=None if is_ref else ref_for(req),
+                households=published(preset.id, band),
             )
             return {
                 **_headline(res),
@@ -145,7 +152,12 @@ def build_atlas_payload() -> dict[str, object]:
                 band=band,
                 corporate_effect=size,
             )
-            res = run_simulation(req, panel=panel, reference_result=ref_for(req))
+            res = run_simulation(
+                req,
+                panel=panel,
+                reference_result=ref_for(req),
+                households=published(preset.id, band),
+            )
             return {
                 **_headline(res),
                 "gdp_effect_2040_pct": res.gdp_channels_2040_pct["corporate_capital_is"],
@@ -180,25 +192,38 @@ def build_atlas_payload() -> dict[str, object]:
                     age_indexation=age_indexation,
                 )
                 ref = None if is_ref else ref_for(req)
-                res = run_simulation(req, panel=panel, reference_result=ref)
+                res = run_simulation(
+                    req,
+                    panel=panel,
+                    reference_result=ref,
+                    households=published(preset.id, band, indexed=indexed),
+                )
                 out[band] = _serialize_result(res, ref)
             return out
 
         floor_by_reference = {}
+        floor_link = published(preset.id, floor=True, indexed=indexed)
         for v in REFERENCE_VARIANTS:
             freq = floor_request(preset, v, transition_fin, age_indexation=age_indexation)
             floor_by_reference[v] = _headline(
                 run_simulation(
-                    freq, panel=panel, reference_result=None if is_ref else ref_for(freq)
+                    freq,
+                    panel=panel,
+                    reference_result=None if is_ref else ref_for(freq),
+                    households=floor_link,
                 )
             )
         usual = (preset, DEFAULT_REFERENCE_VARIANT, transition_fin)
         freq = floor_request(*usual, age_indexation=age_indexation)
         floor_ref = None if is_ref else ref_for(freq)
-        floor_res = run_simulation(freq, panel=panel, reference_result=floor_ref)
+        floor_res = run_simulation(
+            freq, panel=panel, reference_result=floor_ref, households=floor_link
+        )
         sreq = floor_request(*usual, tier3_haircut=0.0, age_indexation=age_indexation)
         stress_ref = None if is_ref else ref_for(sreq)
-        stress_res = run_simulation(sreq, panel=panel, reference_result=stress_ref)
+        stress_res = run_simulation(
+            sreq, panel=panel, reference_result=stress_ref, households=floor_link
+        )
         return {
             "bands": run_bands(ai=False),
             # Same package, with the productivity gains expected from AI: an option of the site

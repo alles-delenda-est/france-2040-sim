@@ -45,8 +45,8 @@ export default function MethodSummary({ parameters, flagship }) {
             </li>
             <li>
               <strong>Ménages :</strong> des ménages fictifs, calés sur les statistiques publiques, vieillissent
-              d&apos;année en année. Leurs impôts reviennent dans les comptes publics. Les parties sur la dette et le déficit
-              gardent l&apos;ancien calcul, sans ce retour.
+              d&apos;année en année. Leurs impôts reviennent dans les comptes publics : la dette et le déficit de tout le site en tiennent
+              compte. Ce retour est mesuré sans les gains de l&apos;IA, et ajouté tel quel quand on les active.
             </li>
             <li>
               <strong>Test sévère :</strong> chaque résultat est aussi donné dans un « scénario très pessimiste » :

@@ -20,6 +20,7 @@ import numpy as np
 
 from france_2040.config import EPS_DEMAND, GDP_2026_MD, N_HOUSEHOLDS, START_YEAR
 from france_2040.macro.apu_e1_e12 import find_restructuring
+from france_2040.macro.household_feedback import published
 from france_2040.macro.orderly_adjustment import (
     orderly_adjustment,
     package_effort_pct,
@@ -135,7 +136,7 @@ SENSITIVITY: dict[str, tuple[str, Setting]] = {
 def _published(preset_id: str, out: Outcome) -> dict[str, Any]:
     """The published central run, and the share of the draws that do better than it on debt."""
     p = PRESET_BY_ID[preset_id]
-    one = run_draws(p.levers, p.financement, central_draw())
+    one = run_draws(p.levers, p.financement, central_draw(), households=published(p.id))
 
     def debt(year: int) -> dict[str, float | None]:
         t = year - START_YEAR
@@ -236,7 +237,7 @@ def _low_to_high(main: Study, n: int) -> list[dict[str, Any]]:
                 chances.append(_share(out.stabilised[around_percentile(series, percent)]))
             else:
                 held = with_factor_at(draws, factor, end)
-                held_out = run_draws(p.levers, p.financement, held)
+                held_out = run_draws(p.levers, p.financement, held, households=published(p.id))
                 chances.append(round(max(0.0, _share(held_out.stabilised) + luck), 1))
         rows.append({"input": factor, "p10_pct": chances[0], "p90_pct": chances[1]})
     return sorted(rows, key=lambda r: -abs(r["p90_pct"] - r["p10_pct"]))
@@ -287,7 +288,11 @@ def orderly_payload() -> dict[str, Any]:
 
     def beside(preset_id: str) -> dict[str, Any]:
         p = PRESET_BY_ID[preset_id]
-        run = run_simulation(SimulationRequest(p.levers, p.financement), age_panel=False)
+        run = run_simulation(
+            SimulationRequest(p.levers, p.financement),
+            households=published(p.id),
+            age_panel=False,
+        )
 
         def debt(rows: Any, year: int) -> float | None:
             crisis = find_restructuring(list(rows))
@@ -337,9 +342,8 @@ def check_draws(n: int = N_CHECK) -> list[float]:
     """Debt in 2040 of the full package for the first draws of the main study."""
     p = PRESET_BY_ID[FLAGSHIP]
     first = make_draws(N_DRAWS, SEED, MAIN).head(n)
-    return [
-        round(float(x), 2) for x in run_draws(p.levers, p.financement, first).debt_pct[:, Y2040]
-    ]
+    out = run_draws(p.levers, p.financement, first, households=published(p.id))
+    return [round(float(x), 2) for x in out.debt_pct[:, Y2040]]
 
 
 def build_payload(
@@ -395,7 +399,12 @@ def build_payload(
     for name, (_, setting) in SENSITIVITY.items():
         draws = make_draws(n, setting=setting).head(n_sensitivity)
         runs = {
-            pid: run_draws(PRESET_BY_ID[pid].levers, PRESET_BY_ID[pid].financement, draws)
+            pid: run_draws(
+                PRESET_BY_ID[pid].levers,
+                PRESET_BY_ID[pid].financement,
+                draws,
+                households=published(pid),
+            )
             for pid in (FLAGSHIP, CHILE)
         }
         for pid in runs:

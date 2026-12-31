@@ -143,10 +143,14 @@ def test_export_shows_every_band_and_option():
         # The central option is the scenario shown when the reader counts AI gains
         shown = sc["bands_with_ai"][band]["apu_rows"][-1]
         assert options["centrale"]["years"][-1]["debt_pct_gdp"] == shown["debt_pct_gdp"]
-    # docs/AI_CAPTURE.md: no conclusion depends on this assumption
-    for scenario in payload["scenarios"].values():
-        for options in scenario["ai_capture_sensitivity"].values():
-            assert len({o["is_solvent_2056"] for o in options.values()}) == 1
+    # docs/AI_CAPTURE.md: one conclusion depends on this assumption
+    moved = [
+        (name, band)
+        for name, scenario in payload["scenarios"].items()
+        for band, options in scenario["ai_capture_sensitivity"].items()
+        if len({o["is_solvent_2056"] for o in options.values()}) > 1
+    ]
+    assert moved == [("choc_offre_etat", "ambitieux")]
 
 
 def test_ai_gains_are_an_option_on_both_sides(panel):

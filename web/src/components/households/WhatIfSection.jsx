@@ -166,8 +166,8 @@ function Results({ study, scenarios, presetId, onPreset, isReference }) {
           des calculs donnent moins de dette que le calcul central.
         </p>
         <p className="muted-note">
-          Cette étude utilise l&apos;ancien calcul, sans les ménages un par un : sa dette peut différer de celle affichée
-          plus haut.
+          Les impôts rendus par les ménages sont ceux du calcul central dans tous les calculs : ils ne varient pas avec
+          les imprévus.
         </p>
         <DebtFan study={study} result={result} isReference={isReference} />
         <p>

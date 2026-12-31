@@ -25,20 +25,21 @@ _PAY_SLOW = ((0, 0.0), (5, 0.0), (10, 0.4), (20, 0.5))
 
 # (label, values replaced, thresholds and benefits)
 CASES = (
-    ("Central", {}, "pay"),
-    ("Thresholds and benefits follow prices, not pay", {}, "prices"),
-    ("Productivity reaches pay fast and in full", {"PAY_AFTER_PRODUCTIVITY": _PAY_FAST}, "pay"),
-    ("Productivity reaches pay slowly, half of it", {"PAY_AFTER_PRODUCTIVITY": _PAY_SLOW}, "pay"),
-    ("Employers' contributions never reach pay", {"pass_through": lambda _: 0.0}, "pay"),
+    ("Central", {}, "law"),
+    ("Thresholds and benefits follow pay", {}, "pay"),
+    ("All of them follow prices, the minimum wage and the ceiling too", {}, "prices"),
+    ("Productivity reaches pay fast and in full", {"PAY_AFTER_PRODUCTIVITY": _PAY_FAST}, "law"),
+    ("Productivity reaches pay slowly, half of it", {"PAY_AFTER_PRODUCTIVITY": _PAY_SLOW}, "law"),
+    ("Employers' contributions never reach pay", {"pass_through": lambda _: 0.0}, "law"),
     (
         "No tax comes back from the cut in contributions",
         {"pass_through": lambda _: 0.0, "PROFIT_TAX_RATE": 0.0},
-        "pay",
+        "law",
     ),
-    ("Employers' contributions reach pay in full", {"pass_through": lambda _: 1.0}, "pay"),
-    ("Fewer of those kept from retiring work", {"HELD_BACK_CASE": "low"}, "pay"),
-    ("More of those kept from retiring work", {"HELD_BACK_CASE": "high"}, "pay"),
-    ("No more capital income with growth", {"CAPITAL_PER_GDP": 0.0}, "pay"),
+    ("Employers' contributions reach pay in full", {"pass_through": lambda _: 1.0}, "law"),
+    ("Fewer of those kept from retiring work", {"HELD_BACK_CASE": "low"}, "law"),
+    ("More of those kept from retiring work", {"HELD_BACK_CASE": "high"}, "law"),
+    ("No more capital income with growth", {"CAPITAL_PER_GDP": 0.0}, "law"),
 )
 
 
