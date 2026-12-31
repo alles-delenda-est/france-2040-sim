@@ -437,4 +437,5 @@ En anglais, avec sources et exemples chiffrés :
 | [SPEC_V1](SPEC_V1.md) | Spécification d'origine (17 décembre 2026) |
 | [REVIEW_2026-12-17](REVIEW_2026-12-17.md) | Revue externe et corrections |
 | [ROADMAP_ACCURACY_2026-12-31](ROADMAP_ACCURACY_2026-12-31.md) | Feuille de route précision et qualité inter-dépôts (revue Claude) |
+| [ROADMAP_ACCURACY_2026-12-31_CLAUDE_REVIEW](ROADMAP_ACCURACY_2026-12-31_CLAUDE_REVIEW.md) | Réponse de Claude à cette feuille de route : ce qui existe déjà, ce qui manque, ordre proposé |
 | [ECOSYSTEM_STATUS](ECOSYSTEM_STATUS.md) | État des dépôts liés |
