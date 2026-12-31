@@ -299,7 +299,6 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
     L.yearly_chances("women"), L.yearly_chances("men"), L.yearly_chances(), L._daughters()
     flows = _flows(variant)
     census = {k: np.asarray(v[:-1], float) for k, v in DATA["households_2015_by_age"].items()}
-    n_households = float(census["all"].sum())
     pay, pensions = _amounts()
     retired, _, _ = retired_share_2015()
     job = np.array(EUROSTAT_2015) + EUROSTAT_REVISION * np.array([1, 1, 1, 0, 0])
@@ -332,6 +331,10 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
         "households_2026": lambda: census,
         "children_at_home_2026": _children_2015,
         "people_by_place_2026": lambda: _place(T.INSEE["people_2015_by_place"], _children_2015()),
+        "people_by_sex_and_place_2026": lambda: {
+            sex: {k: np.asarray(v, float) for k, v in T.INSEE[f"{sex}_2015_by_place"].items()}
+            for sex in ("women", "men")
+        },
         # Published for 2018, with its change a year
         "COUPLES_FROM_85": 0.321 - 3 * 0.0023,
         "FAMILIES_WITH_MINOR": families,
@@ -346,7 +349,6 @@ def world_of_2015(variant: str) -> Iterator[dict[str, list[float]]]:
     }
     in_households = {
         "START_YEAR": START,
-        "N_HOUSEHOLDS": n_households,
         "PublishedTablesAdapter": _adapter(pay),
         "SURVIVOR_PENSION_EUR": H.SURVIVOR_PENSION_EUR * pensions,
         # In proportion to jobseekers at 25-49

@@ -63,7 +63,7 @@ def households_2026() -> dict[str, np.ndarray]:
     # Lone parents by their own age, not that of the working child who lives with them
     group = np.searchsorted([lo for lo, _ in bands], np.arange(15, 85, 5), side="right") - 1
     for sex, name in (("women", "single_mother"), ("men", "single_father")):
-        own = np.bincount(group, INSEE["lone_parents_2023_by_own_age"][sex], len(bands))
+        own = np.bincount(group, INSEE[f"{sex}_2023_by_place"]["single_parent"], len(bands))
         counts[name] = counts[name].sum() * own / own.sum()
     out = {k: v * growth for k, v in counts.items()}
     return out | {"all": sum(out.values())}
@@ -98,13 +98,27 @@ def people_by_place_2026() -> dict[str, np.ndarray]:
     return out
 
 
+def people_by_sex_and_place_2026() -> dict[str, dict[str, np.ndarray]]:
+    """Adults of each sex by place and age, as ``people_by_place_2026``. Children at home: relative size only."""
+    first = [15, *PLACE_AGES[1:]]
+    out = {}
+    for sex in ("women", "men"):
+        then, now = (insee_population(y, sex == "women") for y in (2023, 2026))
+        growth = np.add.reduceat(now, first) / np.add.reduceat(then, first)
+        out[sex] = {k: np.asarray(v) * growth for k, v in INSEE[f"{sex}_2023_by_place"].items()}
+    return out
+
+
 def births_by_mother_age(year: np.ndarray) -> np.ndarray:
-    """Births of a year by age of the mother, 0 to 105: Insee, 1975 to 2024. The first and the last year known
-    stand for those before and after."""
+    """Births of a year by the difference between the mother's age and the child's on 1 January, 0 to 105:
+    Insee, 1975 to 2024. Insee counts the mother's completed years at the birth; half of the mothers have a
+    birthday between the birth and the next 1 January, and are one year further from their child. The
+    first and the last year known stand for those before and after."""
     known = INSEE["births_by_mother_age_15_49"]
     first, last = int(min(known)), int(max(known))
     table = np.zeros((last - first + 1, OLDEST + 1))
     table[:, 15:50] = [known[str(y)] for y in range(first, last + 1)]
+    table = 0.5 * (table + np.roll(table, 1, axis=1))
     return table[np.clip(year, first, last) - first]
 
 

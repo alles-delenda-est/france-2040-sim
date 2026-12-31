@@ -16,6 +16,7 @@ import numpy as np
 
 from france_2040.config import START_YEAR
 
+from . import beside as A
 from . import care_homes as C
 from . import homes as O
 from . import living as L
@@ -74,6 +75,9 @@ CURRENT_LAW = DynamicsSettings()
 # and half of the 11.5 % who alternate: Insee Première n° 1841, March 2021), but with children whose parents never
 # lived together, nearly all with their mother. With 0.82, the past gives fewer lone fathers still than the censuses
 _WITH_MOTHER = 0.75
+BACK_FROM = (
+    45  # age from which adults go back to live with a parent: first age of the last leaving group
+)
 _LUCK_KEPT, _WORK_KEPT = 0.85, 0.90  # from one year to the next
 _SURVIVOR_SHARE = 0.54  # of the late partner's pension
 _HOME_SHARE_OF_BUYERS = 0.75  # of their wealth; assumed
@@ -213,12 +217,8 @@ def _care_home_deaths(
     return left
 
 
-def _enter_care_homes(
-    pop: Population, homes: C.CareHomes, rng: np.random.Generator
-) -> tuple[Population, float]:
-    """People of 65 and over who leave their household for a care home. Those without a partner go
-    more often. A partner who stays receives a survivor's pension at once, a little early; someone
-    who lived alone takes their savings along, and passes them on at death."""
+def _care_home_chances(pop: Population, homes: C.CareHomes) -> np.ndarray:
+    """Chance of entering a care home in the year: reference persons, then partners."""
     partner = pop.has_partner & ~pop.unrelated.astype(bool)
     chance = {}
     for s in ("a", "b"):
@@ -241,6 +241,18 @@ def _enter_care_homes(
             m = (woman == women) & (age >= lo) & ((age < lo + 5) | (lo == 95))
             if m.any():
                 p[m] *= ratio[m] * np.sum(w[m] * p[m]) / np.sum(w[m] * p[m] * ratio[m])
+    return p
+
+
+def _enter_care_homes(
+    pop: Population, homes: C.CareHomes, rng: np.random.Generator
+) -> tuple[Population, float]:
+    """People of 65 and over who leave their household for a care home. Those without a partner go
+    more often. A partner who stays receives a survivor's pension at once, a little early; someone
+    who lived alone takes their savings along, and passes them on at death."""
+    partner = pop.has_partner & ~pop.unrelated.astype(bool)
+    p = _care_home_chances(pop, homes)
+    w = np.concatenate([pop.weight, pop.weight])
     # Couples in which both enter count twice
     p = p / np.where(np.concatenate([partner, partner]), 1.0 + C.BOTH_ENTER, 1.0)
     enters = _happens(p, w, rng)
@@ -275,12 +287,21 @@ def _blank_side_b(pop: Population) -> None:
     _remove_partner(pop, np.arange(pop.n))
 
 
-def _children_leave(pop: Population, rng: np.random.Generator) -> Population:
-    leave = by_age(pop.children, L.LEAVE_AGES, L.yearly_chances()["leave"])
-    p = np.where(pop.children >= 18, leave * L.leave_trend(pop.year), 0.0)
+def _homes_that_end(pop: Population, homes: C.CareHomes) -> np.ndarray:
+    """Chance that the only parent at home dies or enters a care home in the year."""
+    woman = pop.woman_a.astype(bool)
+    age = np.minimum(pop.age_a, 110)
+    dies = np.where(woman, *(death_rates(x, pop.year - 1)[age] for x in (True, False)))
+    dies = dies * np.where(woman, *(M.ratio(x, age) for x in (True, False)))
+    enters = _care_home_chances(pop, homes)[: pop.n]
+    return np.where(pop.has_partner, 0.0, np.minimum(dies + enters, 1.0))
+
+
+def _on_their_own(
+    pop: Population, p: np.ndarray, rng: np.random.Generator
+) -> tuple[Population, Population]:
+    """Children who leave their parents, with chance ``p``: the households they leave, and theirs."""
     rows, cols = np.nonzero(_happens(p, pop.weight, rng))
-    if rows.size == 0:
-        return pop
     new = pop.take(rows)
     new.age_a = pop.children[rows, cols].copy()
     pop.children[rows, cols] = NONE
@@ -303,21 +324,100 @@ def _children_leave(pop: Population, rng: np.random.Generator) -> Population:
     new.widowed = np.zeros(k, bool)
     _blank_side_b(new)
     K.clear(new, np.ones(k, bool))
-    return concat([pop, new])
+    return pop, new
+
+
+def _come_back(
+    pop: Population, wanted: float, rng: np.random.Generator
+) -> tuple[Population, float]:
+    """``wanted`` people of 45 to 69 who live alone move in with a parent who lives alone, 20 to 40 years older."""
+    alone = ~pop.has_partner & (pop.n_children == 0)
+    movers = alone & (pop.age_a >= BACK_FROM) & (pop.age_a < 70)
+    mass = pop.total(movers)
+    if wanted <= 0.0 or mass <= 0.0:
+        return pop, 0.0
+    child = np.flatnonzero(
+        _happens(np.where(movers, min(wanted / mass, 0.5), 0.0), pop.weight, rng)
+    )
+    old = np.flatnonzero(alone & (pop.age_a >= BACK_FROM + 20))
+    if child.size == 0 or old.size == 0:
+        return pop, 0.0
+    w = pop.weight.copy()
+    homes = []
+    for c in child[np.argsort(-pop.age_a[child])]:  # the oldest have the fewest possible parents
+        gap = pop.age_a[old] - pop.age_a[c]
+        fits = w[old] * ((gap >= 20) & (gap <= 40)) * np.where(pop.woman_a[old], 1.0, 0.5)
+        fits[old == c] = 0.0
+        if fits.sum() <= 0.0:
+            continue
+        parent = old[rng.choice(old.size, p=fits / fits.sum())]
+        size = min(w[c], w[parent])
+        if size <= 0.0:
+            continue
+        w[c] -= size
+        w[parent] -= size
+        home = pop.take(np.array([parent]), np.array([size]))
+        home.children[0, 0] = pop.age_a[c]
+        total = (
+            home.wealth + pop.wealth[c]
+        )  # what the child owns joins the savings of the household
+        home.property_share = home.property_share * home.wealth / total
+        home.rent_yield = home.rent_yield * home.wealth / total
+        home.wealth = total
+        homes.append(home)
+    if not homes:
+        return pop, 0.0
+    left = np.flatnonzero(w > 1e-9 * pop.weight)
+    back = float(sum(h.weight[0] for h in homes))
+    return concat([pop.take(left, w[left]), *homes]), back
+
+
+def _children_leave(
+    pop: Population, homes: C.CareHomes, rng: np.random.Generator
+) -> tuple[Population, float]:
+    """The census chances hold every way of no longer living with a parent. Those who lose their last parent
+    already do so elsewhere (``_adult_child_takes_over``): they are taken off, by age group. Until 31 December
+    2026 they counted twice, and adult children living with an old parent were too few. From 45, more
+    lose their last parent than the census chances say: the difference is made of people who come back
+    to live with a parent. Returns the population and their number."""
+    chance = L.yearly_chances()["leave"] * L.leave_trend(pop.year)
+    adult = pop.children >= 18
+    group = np.searchsorted(L.LEAVE_AGES, pop.children[adult], side="right") - 1
+    w = np.broadcast_to(pop.weight[:, None], adult.shape)[adult]
+    ends = np.broadcast_to(_homes_that_end(pop, homes)[:, None], adult.shape)[adult]
+    size = chance.size
+    lost = np.bincount(group, w * ends, size) / np.maximum(np.bincount(group, w, size), 1e-9)
+    p = np.zeros(adult.shape)
+    p[adult] = np.maximum(chance - lost, 0.0)[group]
+    pop, new = _on_their_own(pop, p, rng)
+    late = np.array(L.LEAVE_AGES) >= BACK_FROM
+    people = np.bincount(group, w, size)
+    wanted = float(np.sum((np.maximum(lost - chance, 0.0) * people)[late]))
+    pop, back = _come_back(pop, wanted, rng)
+    return concat([pop, new]), back
 
 
 def _separation_chances(pop: Population) -> np.ndarray:
-    """Published chance at each age, more often in couples with a child under 18 than in others."""
-    base = by_age(pop.age_a, *L.SEPARATE)
+    """Published chance at each age, for each of the two partners, more often in couples with a child under 18
+    than in others. Until 31 December 2026 only the age of the older partner counted."""
     couple = pop.has_partner & ~pop.unrelated
     minor = np.any((pop.children >= 0) & (pop.children < 18), axis=1)
     ratio = np.where(minor, L.SEPARATE_WITH_MINORS, 1.0)
-    group = np.searchsorted(L.SEPARATE[0], pop.age_a, side="right")
-    size = L.SEPARATE[1].size + 1
-    mass = np.bincount(group, pop.weight * couple, size)
-    shifted = np.bincount(group, pop.weight * couple * ratio, size)
-    level = mass / np.maximum(shifted, 1e-9)  # so that the chance at each age does not move
-    chance = np.where(couple, base * ratio * level[group], base * L.STOP_SHARING)
+    size = L.SEPARATE[1].size
+    group = [by_age(x, L.SEPARATE[0], np.arange(size)) for x in (pop.age_a, pop.age_b)]
+    rate = [L.SEPARATE[1][g] for g in group]
+    w = pop.weight * couple
+
+    def people(x: np.ndarray) -> np.ndarray:
+        return sum(np.bincount(g, w * x, size) for g in group)
+
+    # Two people, one chance: brought to the published number of people who separate in each age group
+    goal = sum(np.bincount(g, w * r, size) for g, r in zip(group, rate))
+    chance = 0.5 * (rate[0] + rate[1]) * ratio
+    for _ in range(30):
+        factor = np.sqrt(goal / np.maximum(people(chance), 1e-9))
+        chance = chance * factor[group[0]] * factor[group[1]]
+    chance = np.where(couple, chance, 0.5 * (rate[0] + rate[1]) * L.STOP_SHARING)
     return np.minimum(chance, 0.9) * pop.has_partner
 
 
@@ -433,12 +533,14 @@ def _share_homes(pop: Population, rng: np.random.Generator) -> Population:
 _MOTHER_AGES = (15, 25, 30, 35, 40)  # up to 50
 
 
-def _expected_births(pop: Population) -> np.ndarray:
-    """Births by age group of the mother: Insee's rates times the women of the population."""
+def _expected_births(pop: Population, beside: Sequence[A.Beside] = ()) -> np.ndarray:
+    """Births by age group of the mother: Insee's rates times the women of the population, those who live
+    beside the households included. All children go to the households."""
     rates = (
         np.asarray(T.INSEE["births_per_10000_women_15_50"][str(min(pop.year - 1, 2070))]) / 10_000
     )
-    ages, women, w = pop.ages_and_weights()
+    everyone = [x.ages_and_weights() for x in (pop, *(g.people for g in beside))]
+    ages, women, w = (np.concatenate(x) for x in zip(*everyone))
     fertile = (ages >= 15) & (ages <= 50)
     # Half of the young adults living with their parents are women
     women = np.where(np.isnan(women), 0.5, women)[fertile]
@@ -456,12 +558,12 @@ _SPACING = np.array([0.15, 0.8, 1.2, 1.1, 0.85, 0.6, 0.45, 0.35, 0.25, 0.10])
 _BIRTH_ALONE = 0.18  # chance for a woman without a partner relative to a couple; provisional
 
 
-def _birth_chances(pop: Population, scale: float) -> np.ndarray:
+def _birth_chances(pop: Population, scale: float, beside: Sequence[A.Beside] = ()) -> np.ndarray:
     """Chance of a birth in each household: Insee's births by age of the mother and by rank together.
     Rank is read from the children at home."""
     mother = np.where(pop.woman_a, pop.age_a, np.where(pop.woman_b, pop.age_b, NONE))
     couple = pop.has_partner & ~pop.unrelated
-    ages = _expected_births(pop) * scale
+    ages = _expected_births(pop, beside) * scale
     ranks = BIRTHS_BY_RANK * ages.sum()
     n_children = pop.n_children
     rank = np.minimum(n_children, 3)
@@ -480,8 +582,10 @@ def _birth_chances(pop: Population, scale: float) -> np.ndarray:
     return np.minimum(chance * factor.ravel()[cell], 0.6)
 
 
-def _births(pop: Population, scale: float, rng: np.random.Generator) -> float:
-    rows = np.flatnonzero(_happens(_birth_chances(pop, scale), pop.weight, rng))
+def _births(
+    pop: Population, scale: float, rng: np.random.Generator, beside: Sequence[A.Beside] = ()
+) -> float:
+    rows = np.flatnonzero(_happens(_birth_chances(pop, scale, beside), pop.weight, rng))
     slot = np.argmin(pop.children[rows], axis=1)
     pop.children[rows, slot] = 0
     # Half of the couples marry or register their union around a birth
@@ -554,9 +658,10 @@ def _arrivals(pop: Population, scale: float, rng: np.random.Generator) -> Popula
     return concat([pop, new])
 
 
-def _retire(pop: Population, s: DynamicsSettings) -> None:
+def _retire(pop: Population, s: DynamicsSettings, *, even_out: bool = True) -> None:
     """Everyone whose age of retirement is reached leaves (``retirement``)."""
-    R.even_out_careers(pop, np.array([R.FIRST_EXIT]))
+    if even_out:
+        R.even_out_careers(pop, np.array([R.FIRST_EXIT]))
     mean = R.new_pension_mean(pop.year, s.real_wage_growth, s.new_pension_follows_wages)
     for side in ("a", "b"):
         now = R.situation(pop, side, s.legal_age, s.long_careers_move, s.ramp_generations)
@@ -691,21 +796,45 @@ def _wealth(pop: Population, growth: float, base: Anchors, rng: np.random.Genera
 
 
 def start_care_homes(pop: Population, settings: DynamicsSettings = CURRENT_LAW) -> C.CareHomes:
-    """Residents beside this population. Pensions and savings: those of people of 80 and over who
-    live alone, for want of a survey."""
+    """Residents, and other adults who live beside this population (``beside``). Pensions and savings of
+    residents: those of people of 80 and over who live alone, for want of a survey."""
     alike = np.flatnonzero(~pop.has_partner & (pop.age_a >= 80))
     if alike.size == 0:
         alike = np.arange(pop.n)
     # One line for each equal number of people
     cum = np.cumsum(pop.weight[alike])
     alike = alike[np.searchsorted(cum, (np.arange(500) + 0.5) / 500 * cum[-1])]
-    return C.CareHomes.start(
+    homes = C.CareHomes.start(
         pop.year,
         _people_by_sex_and_age(pop),
         pop.pension_a[alike],
         pop.wealth[alike],
         settings.care_homes,
     )
+    homes.beside = A.start(pop)
+    return homes
+
+
+def _beside(
+    pop: Population, homes: C.CareHomes, settings: DynamicsSettings, rng: np.random.Generator
+) -> tuple[Population, float]:
+    """People who live beside the households: deaths, retirement, and those who set up home. Returns the
+    households and the number of deaths."""
+    deaths = 0.0
+    for group in homes.beside:
+        people = A.one_year_older(group.people, pop.year)
+        dead = np.zeros(people.n, bool)
+        for women in (True, False):
+            everyone = death_rates(women, pop.year - 1)
+            rates = C.death_rates_apart(everyone, women, pop.year, homes.trend)[0]
+            m = people.woman_a.astype(bool) == women
+            dead[m] = _happens(rates[np.minimum(people.age_a[m], 110)], people.weight[m], rng)
+        deaths += float(people.weight[dead].sum())
+        group.people = people.take(np.flatnonzero(~dead))
+        _traits(group.people, rng)
+        _retire(group.people, settings, even_out=False)
+    pop = A.set_up_home(pop, homes.beside, rng)
+    return pop, deaths
 
 
 def step_year(
@@ -732,11 +861,13 @@ def step_year(
     events["deces_ehpa"] = float(residents[0].sum())
     estates = tuple(np.concatenate(x) for x in zip(estates, residents))
     pop, events["entrees_ehpa"] = _enter_care_homes(pop, homes, rng)
-    pop = _children_leave(pop, rng)
+    pop, events["retours_chez_un_parent"] = _children_leave(pop, homes, rng)
     pop, events["separations"] = _separations(pop, rng)
+    pop, events["deces_hors_menages"] = _beside(pop, homes, settings, rng)
     pop, events["unions"] = _unions(pop, rng, settings.couples)
     pop = _share_homes(pop, rng)
-    events["naissances"] = _births(pop, settings.births, rng)
+    pop = A.join(pop, homes.beside, rng, lambda x, p: _on_their_own(x, p, rng))
+    events["naissances"] = _births(pop, settings.births, rng, homes.beside)
     pop, events["departs"] = _departures(pop, settings.migration, rng)
     pop = _arrivals(pop, settings.migration, rng)
     pop, passed_on = _pass_on(pop, estates, rng)

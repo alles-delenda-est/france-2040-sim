@@ -9,7 +9,7 @@ Sources and checks: docs/HOUSEHOLD_POPULATION.md, "Care homes".
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -136,6 +136,8 @@ class CareHomes:
     pension: np.ndarray  # EUR a year
     savings: np.ndarray  # EUR, passed on at death
     trend: str = "central"
+    # Adults hosted by a family, and those in institutions under 65 (``beside``)
+    beside: list = field(default_factory=list)
 
     @classmethod
     def start(
@@ -177,4 +179,5 @@ class CareHomes:
             "residents_ehpa": float(self.weight.sum()) + UNDER_65,
             "residents_ehpa_85_plus": float(self.weight[self.age >= 85].sum()),
             "pensions_residents_eur": float(np.sum(self.weight * self.pension)),
+            "adultes_hors_menages": float(sum(x.people.weight.sum() for x in self.beside)),
         }
