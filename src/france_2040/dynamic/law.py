@@ -275,7 +275,12 @@ def build_years(
         if with_cases:
             pension = _mean_pension(cols) / _mean_pension(first)
             law = copy.copy(law)
-            law.pop = settle(law.pop, pay, pension * pay, moves.get("smic_growth", pay))
+            law.pop = settle(
+                law.pop,
+                pay,
+                pension * pay,
+                moves.get("smic_growth", 1.0 if indexation == "prices" else pay),
+            )
         social = cols["social_tenant"].astype(bool)
         out[year] = Year(year, law, euros * SHARED_YIELD_TO_2026, kept[year], social, moves, pay)
     return Future(out, kept, summary)

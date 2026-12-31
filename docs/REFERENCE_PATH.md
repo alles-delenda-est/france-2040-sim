@@ -58,6 +58,7 @@ debt (4.7 %): 16.5 %. Average rate: 83.5 % × 2.242 % + 16.5 % × 4.0 % = 2.53 %
 | Pensions | COR June 2026, central scenario: balance from −0.2 % of GDP (2025) to −2.4 % (2070) | Read in `budget_fr_sim_test` |
 | Health and long-term care | EC 2024 Ageing Report, France: +0.030 point a year | Same |
 | Other public spending | +0.03 point a year | Our estimate from Eurostat data; range 0 to 0.09. The Commission has no such rise |
+| Receipts | +0.04 point a year from 2029 | Most tax thresholds follow prices, not pay ([DYNAMIC](DYNAMIC.md)); range 0 to 0.07 |
 | Fuel and gas taxes that fade | +0.10 in 2031, 0.22 in 2036, 0.31 in 2040, 0.50 in 2050 | `budget_fr_sim_test`, since 25 December 2026: 34.0 Md€ of excise duties in 2025 (1.14 % of GDP), on a tax base that shrinks with electric cars and heating. Range 32.3 to 34.0 |
 
 **Education is not in it.** Until 27 December 2026 this table said "less education". That was wrong: the path never counted it. The Commission expects France to

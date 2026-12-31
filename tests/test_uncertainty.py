@@ -156,7 +156,8 @@ def test_ordinary_and_bad_luck_change_the_path_without_reform_as_they_should():
     assert slow["pib_md"][2040] / usual["pib_md"][2040] == pytest.approx(1 - 0.0372, abs=2e-4)
     # The COR's own variant: pensions at 14.20 % of GDP in 2040 instead of 14.04
     got = slow["solde_primaire_pct"][2040] - usual["solde_primaire_pct"][2040]
-    assert got == pytest.approx(-0.16, abs=1e-6)
+    # and thresholds that lag less: 0.04 x (1 - 0.4 / 0.7) point a year for 12 years
+    assert got == pytest.approx(-0.16 - 0.04 * 3 / 7 * 12, abs=1e-6)
     # Other spending rising by 0.09 instead of 0.03 point a year, from 2029 to 2040: 0.72 point
     more = changed(other_spending=0.09)
     got = more["solde_primaire_pct"][2040] - usual["solde_primaire_pct"][2040]

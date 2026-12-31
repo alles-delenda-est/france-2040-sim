@@ -26,8 +26,8 @@ figures are the mean of several draws, and `change_spread` gives the largest gap
 
 ## Results
 
-Central band, no gains from AI. Debt in % of GDP; in brackets, the accounts without households, as published
-until now. Changes of income in 2040 in %, against the France without reform, after taxes, benefits and VAT.
+Central band, no gains from AI. Debt in % of GDP; in brackets, the accounts without households.
+Since 31 December the Atlas shows the linked figure everywhere (see "One debt figure" below). Changes of income in 2040 in %, against the France without reform, after taxes, benefits and VAT.
 
 <!-- table:dynamic-results -->
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
@@ -107,9 +107,8 @@ Billions of euros at the GDP of 2025, in 2040:
 | Pay catches up with productivity over 20 years | What pay has not received yet is taxed as profits |
 
 **The return on the cut in contributions is the largest item, and it favours the packages.** It follows from the arithmetic (pay
-is taxed, profits are taxed), but the published accounts do not have it, and the budget simulator uses a smaller
-return for the same measure. Without any return, debt with the full package is about 4 points higher in 2040 and 12 in 2056: slightly
-above the published accounts instead of below them (table of sensitivities). **To be confirmed by Patrick.**
+is taxed, profits are taxed), but the budget simulator uses a smaller
+return for the same measure. Without any return, debt with the full package is about 4 points higher in 2040 and 12 in 2056 (table of sensitivities).
 
 ## Values used
 
@@ -130,14 +129,30 @@ above the published accounts instead of below them (table of sensitivities). **T
 | Later legal age after the generation of 1969 | two thirds of the gain in life expectancy at 60 | 0 to 1 | A policy rule, in every reform, that can be switched off: [AGE_INDEXATION](AGE_INDEXATION.md) |
 | Share of the VAT yield paid by households | 75.8 % | | DG Trésor (September 2025), as in the other household table. Recorded spending alone gives 62 %, so one factor (about 1.2) is applied to all |
 
-## Thresholds and benefits: pay or prices?
+## Thresholds and benefits: each follows its own rule
 
-French law raises most benefits and tax thresholds with prices. Over thirty years benefits would then lose about
-a fifth against pay, and taxes would take a growing share of income. The no-reform path of the accounts keeps
-taxes at a constant share of GDP, so prices would contradict it. The central case therefore moves them with
-**pay**, as the British OBR does for its long-run projections
-([July 2026](https://assets.publishing.service.gov.uk/media/6a4cb4c74889d85e75ab40e0/E03599617_OBR_FRS_2026_Accessible.pdf)).
-The other case is in the table below. **To be decided by Patrick.** Pensions follow prices in both.
+Decided by Patrick on 31 December 2026. Until then all of them followed pay, so that taxes kept their share of GDP.
+
+| Amount | Follows | Basis |
+|---|---|---|
+| Levy on high incomes, wealth tax, a few others | prices here; **frozen in euros by law** | Simplification: receipts slightly too low |
+| Income-tax scale and its ceilings | prices | Practice of nearly every yearly budget; no standing law ([IPP](https://www.ipp.eu/baremes-ipp/)) |
+| Benefits, basic pensions, CSG thresholds | prices | Social security code (L161-25 for benefits) |
+| Minimum wage, and the relief thresholds set in minimum wages | prices and half of the real gain in workers' hourly pay | Labour code ([Insee](https://www.insee.fr/fr/metadonnees/definition/c1006)); discretionary rises left out |
+| Social security ceiling | pay | Social security code; not read again here |
+
+The no-reform path follows: receipts rise by 0.04 point of GDP a year from 2029 (`ref.derive.recettes` in the shared file, 0 to 0.07). How that
+figure was found, and its check against 1990–2019, is in `docs/seuils-et-prix.md` of `budget_fr_sim_test`. Benefits that fall behind pay are **not**
+added to the savings: the trend of other spending comes from past data that contain it already.
+
+What the choice changes without reform (`python -m france_2040.dynamic.thresholds`, four draws):
+
+<!-- table:thresholds -->
+<!-- /table:thresholds -->
+
+A government can decide otherwise, and often has: tax cuts in 2015–2017 and 2020, rises in benefits and the minimum wage. The British OBR lets
+thresholds follow earnings in its long-run projections for that reason
+([July 2026](https://assets.publishing.service.gov.uk/media/6a4cb4c74889d85e75ab40e0/E03599617_OBR_FRS_2026_Accessible.pdf)). The path says what happens if nobody decides anything.
 
 ## How much results move with these values
 
@@ -157,6 +172,19 @@ Full package, one draw of the population, three years calculated: the central li
 | More of those kept from retiring work | 92.2 | 62.8 | −3.0 | −4.5 | −2.9 | −0.3 |
 | No more capital income with growth | 92.8 | 65.2 | −3.3 | −4.7 | −3.3 | −0.2 |
 <!-- /table:dynamic-sensitivity -->
+
+## One debt figure
+
+Until 31 December the Atlas had two debts for one package: the accounts alone (charts, very pessimistic case, chances) and the accounts with households.
+Now `python -m france_2040.dynamic.cli --merge` also writes what households send back, year by year, to `src/france_2040/data/household-feedback.json`:
+for each package, the three bands and the very pessimistic case, with a legal age that follows life expectancy or not. Every published run reads it.
+
+Three things to know:
+
+- it is measured **without AI gains**, at the central interest rate and with the size of effects of the band. The runs with AI, another rate, another size of the corporate-tax effect, another way
+  of paying for the pension transition, no savings at all, or the government's own path reuse it as it is;
+- the 5,000 draws of [UNCERTAINTY](UNCERTAINTY.md) use the central one in every draw. LINKED_CHECK
+- the comparison with the other simulator stays on the accounts alone, since that simulator has no households.
 
 ## Typical households
 

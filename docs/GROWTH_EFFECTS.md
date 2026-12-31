@@ -27,7 +27,7 @@ unlikely: it is a stress test, not a cautious forecast.
 | Employer contributions, per point | 0.11 / 0.18 / 0.29 | 0.22 | `budget_fr_sim_test`, `docs/sigma-fiscal.md`: labour-supply elasticity 0.25 (0.15–0.40), Elminejad et al. (2023) |
 | CSG, per point | 0.20 / 0.34 / 0.54 | 0, then 0.24 | Same method. Since 2026-12-25 it counts the full point a worker loses (see below) |
 | Standard VAT rate, per point | 0.07 / 0.12 / 0.19 | 0 | Same method |
-| Income tax, per % of the schedule | 0.015 / 0.038 / 0.069 | 0 | Same engine, response by tax bracket. No published package uses this lever |
+| Income tax, per % of the schedule | 0.015 / 0.038 / 0.069 | 0 | Same engine, response by tax bracket. The lighter package (« Paquet allégé ») uses it: −10 % |
 | Corporate and production taxes, per point | 0.04 / **0.10** / 0.20 | 0.20 | [CORPORATE_TAX_EFFECT](CORPORATE_TAX_EFFECT.md). Production taxes alone: 0.02–0.19 |
 | Unemployment insurance, per % | 0.017 / 0.032 / 0.049 | 0.03 | Banque de France, Bulletin 264/1 (2026), converted by the same engine |
 | Legal age, per year | 0.30 / 0.50 / 0.70 | 0.38 | DG Trésor simulations for the COR (March 2026), 64 to 65: +0.5 % after 5 years, +0.7 % after 18 |
@@ -222,7 +222,7 @@ changes a conclusion.
 
 - **Income tax: avoidance is 10 % of the yield (range 3 to 20 %), the same in `budget_fr_sim_test`.** Confirmed by Patrick on 24 December 2026, after a
   review of the studies: [INCOME_TAX_RESPONSE](INCOME_TAX_RESPONSE.md). It was 20 % until 23 December, by confusion with the share of avoided tax that
-  other taxes recover, then 11 %. No published package uses this lever.
+  other taxes recover, then 11 %. The lighter package uses this lever.
 - **The tax that finances the Chile transition** has the same coefficients, but its cost follows its rate year by year
   (`macro/tax_financing.py`) and has its own line in the Atlas. It also takes the high value in the prudent band and the very pessimistic case.
 - **Tax rises assumed to cost no growth:** the land tax (26.6 Md€ in the full package: the supply of land is fixed) and the

@@ -53,10 +53,11 @@ _COMMON = {
     "energie_deregulation": 1.0,
     "immigration_selection": 1.0,
     "services_concurrence": 1.0,
+    "emploi_jeunes": 1.0,
 }
 SEARCHED: dict[str, dict[str, float]] = {
-    "debt_near_100": _COMMON | {"tva_normal": 3.0},
-    "debt_near_108": _COMMON | {"tva_normal": -3.0},
+    "debt_near_100": _COMMON | {"tva_normal": 2.5},
+    "debt_near_108": _COMMON | {"tva_normal": -3.0, "smic_rgdu_slope": 1.0},
 }
 _BEST = SEARCHED["debt_near_108"]
 
@@ -122,9 +123,9 @@ CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
         "central",
         _NO_RETURN,
     ),
-    "under_25s": (
-        "- with the measures for the under-25s too",
-        _BEST | {"emploi_jeunes": 1.0},
+    "pensions_and_vat_unchanged": (
+        "- pensions indexed as today, VAT unchanged",
+        {k: v for k, v in _BEST.items() if k not in ("indexation_pensions", "tva_normal")},
         {},
         "central",
         {},

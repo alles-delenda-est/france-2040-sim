@@ -48,7 +48,13 @@ DOCS: dict[str, tuple[str, ...]] = {
     "TRANSITION_TAX_FINANCING.md": ("transition",),
     "PENSION_TRANSITION_CALIBRATION.md": ("pension-headline",),
     "AGE_INDEXATION.md": ("indexation",),
-    "DYNAMIC.md": ("dynamic-results", "dynamic-effort", "dynamic-receipts", "dynamic-sensitivity"),
+    "DYNAMIC.md": (
+        "dynamic-results",
+        "dynamic-effort",
+        "dynamic-receipts",
+        "dynamic-sensitivity",
+        "thresholds",
+    ),
 }
 _BLOCK = re.compile(r"(<!-- table:([\w-]+) -->\n)(.*?)(<!-- /table:\2 -->)", re.DOTALL)
 
@@ -405,6 +411,35 @@ def _dynamic_sensitivity(root: Path) -> str:
     )
 
 
+_RULES = {
+    "pay": "All follow pay (rule until 31 December 2026)",
+    "law": "**The law's own rules (central)**",
+    "prices": "All follow prices",
+}
+
+
+def _thresholds(root: Path) -> str:
+    rules = json.loads((root / "web/public/data/thresholds.json").read_text("utf-8"))["rules"]
+    years = ("2030", "2040", "2056")
+    head = ["Without reform", "Receipts, points of GDP a year", "Debt 2040", "Restructuring"]
+    head += [f"Median {y} vs 2026, %" for y in years]
+    head += [f"Under the poverty line of 2026, {y}, %" for y in years]
+    rows = []
+    for rule, label in _RULES.items():
+        r = rules[rule]
+        rows.append(
+            [
+                label,
+                _num(r["receipts_pts_of_gdp_a_year"], 2, sign=True),
+                _num(r["debt_pct_gdp"]["2040"]),
+                str(r["restructuring_year"]),
+                *(_num(r["years"][y]["median_vs_2026_pct"], sign=True) for y in years),
+                *(_num(r["years"][y]["poverty_line_2026_pct"]) for y in years),
+            ]
+        )
+    return _table(head, rows)
+
+
 def render_tables(root: Path = ROOT) -> dict[str, str]:
     export = json.loads((root / "web/public/data/atlas-export.json").read_text("utf-8"))
     decisions = json.loads((root / "web/src/decisions.json").read_text("utf-8"))
@@ -425,6 +460,7 @@ def render_tables(root: Path = ROOT) -> dict[str, str]:
         "indexation": _indexation(export),
         **_dynamic(households),
         "dynamic-sensitivity": _dynamic_sensitivity(root),
+        "thresholds": _thresholds(root),
     }
 
 

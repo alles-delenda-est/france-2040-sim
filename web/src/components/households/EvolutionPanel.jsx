@@ -82,14 +82,14 @@ export default function EvolutionPanel({ scenario, run, reference, year, isRefer
           : [
               {
                 id: 'reform',
-                label: 'Nouveau calcul',
+                label: 'Avec ce paquet',
                 color: COLORS.reform,
                 points: pathPoints(run.path, c.field, last),
                 stopYear: stopOf(run),
               },
               {
                 id: 'older',
-                label: 'Ancien calcul',
+                label: 'Sans le retour des ménages',
                 color: COLORS.older,
                 dash: '7 4',
                 points: pathPoints(older, c.field),
@@ -135,14 +135,14 @@ export default function EvolutionPanel({ scenario, run, reference, year, isRefer
       {!isReference && (
         <>
           <details className="hh-details">
-            <summary>Nouveau calcul, ancien calcul : quelle différence ?</summary>
+            <summary>Que change le retour des ménages ?</summary>
             <p className="muted-note">
-              Le nouveau calcul suit {fmt(households, 0)} ménages simulés : leurs impôts et leurs aides changent chaque
-              année et reviennent dans les comptes publics. L&apos;ancien gardait le rendement de chaque impôt à une part
-              fixe du PIB et partageait la croissance également entre tous. Il ne donnait ni les emplois ni les salaires.
+              Le calcul suit {fmt(households, 0)} ménages simulés : leurs impôts et leurs aides changent chaque année et
+              reviennent dans les comptes publics. La courbe en pointillé montre le résultat sans eux : chaque impôt garde
+              alors une part fixe du PIB et la croissance est partagée également entre tous.
               {now &&
                 then &&
-                ` En ${year}, la dette est de ${fmt(now.debt_pct_gdp, 0)}\u00a0% du PIB avec le nouveau, de ${fmt(then.debt_pct_gdp, 0)}\u00a0% avec l’ancien.`}
+                ` En ${year}, la dette est de ${fmt(now.debt_pct_gdp, 0)}\u00a0% du PIB avec eux, de ${fmt(then.debt_pct_gdp, 0)}\u00a0% sans eux.`}
             </p>
           </details>
           <p className="muted-note">

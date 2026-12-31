@@ -16,7 +16,8 @@ from pathlib import Path
 import numpy as np
 
 from france_2040.config import BANDS, GDP_2026_MD, START_YEAR
-from france_2040.parameters import SHARED_YIELD_TO_2026
+from france_2040.macro.household_feedback import FEEDBACK_FILE, feedback_key
+from france_2040.parameters import FLOOR_TIER3_HAIRCUT, SHARED_YIELD_TO_2026
 from france_2040.population.retirement import legal_age_change
 from france_2040.presets import PRESETS
 from france_2040.simulator import SimulationRequest, SimulationResult
@@ -46,7 +47,7 @@ LIMITS = (
     ),
     (
         "Une baisse des cotisations fait monter les salaires et les bénéfices, qui paient des impôts. Le "
-        "nouveau calcul compte ce retour, pas les chiffres publiés ailleurs sur ce site. Il explique, pour "
+        "calcul compte ce retour. Il explique, pour "
         "le paquet complet, environ 4 points de dette en moins en 2040 et 12 en 2056."
     ),
     (
@@ -200,9 +201,40 @@ def package_result(r: LinkResult, people) -> dict[str, object]:
     }
 
 
+def feedback_of(r: LinkResult) -> dict[str, object]:
+    """What this run sends back to the accounts, year by year."""
+    return {
+        "yield_ratio": {k: [round(float(x), 6) for x in v] for k, v in r.yield_ratios.items()},
+        "growth_receipts_md": [round(float(x), 4) for x in interpolate(r.receipts_md)],
+    }
+
+
+def _other_cases(preset, households: Households) -> dict[str, dict]:
+    """Feedback for the runs of the export that the household tables do not show: the very pessimistic
+    case, and every case with a legal age that stops moving."""
+    out = {}
+    for indexed in (True, False):
+        for band, floor in (*((b, False) for b in BANDS), ("prudent", True)):
+            if indexed and not floor:
+                continue  # already calculated
+            request = SimulationRequest(
+                levers=preset.levers,
+                financement=preset.financement,
+                band=band,
+                ai_enabled=False,
+                sigma_zero_floor=floor,
+                tier3_haircut=FLOOR_TIER3_HAIRCUT if floor else 1.0,
+                age_indexation=None if indexed else 0.0,
+            )
+            key = feedback_key(preset.id, band, floor=floor, indexed=indexed)
+            out[key] = feedback_of(solve(request, households))
+    return out
+
+
 def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=BANDS) -> dict:
     future = build_years(tuple(years), seed=seed)
     scenarios: dict[str, dict] = {}
+    feedback: dict[str, dict] = {}
     cases = [
         {"id": c.id, "label": c.label, "description": c.description, "by_scenario": {}}
         for c in CASES
@@ -221,10 +253,14 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
                 households,
             )
             done[band] = package_result(r, households.people)
+            if preset.levers:
+                feedback[feedback_key(preset.id, band)] = feedback_of(r)
             if band == "central":
                 by_case = [case_incomes(r.effects[y], r.mixed[y]) for y in years]
                 for i, case in enumerate(cases):
                     case["by_scenario"][preset.id] = [rows[i] for rows in by_case]
+        if preset.levers:
+            feedback |= _other_cases(preset, households)
         households.forget()  # the next package shares nothing but the population
         scenarios[preset.id] = {"label": preset.label, "tagline": preset.tagline, "bands": done}
         print(f"seed {seed}: {preset.id}", flush=True)
@@ -245,6 +281,7 @@ def build(seed: int, years: Sequence[int] = EVAL_YEARS, presets=PRESETS, bands=B
         "population": population_path(future.summary),
         "scenarios": scenarios,
         "cases": cases,
+        "feedback": feedback,
     }
 
 
@@ -292,6 +329,17 @@ def merge(parts: list[dict]) -> dict:
     return out
 
 
+def write_feedback(parts: list[dict], path: Path = FEEDBACK_FILE) -> None:
+    """Mean of the draws, read by the accounts of the Atlas (``macro/household_feedback.py``)."""
+    out = {
+        "source": "python -m france_2040.dynamic.cli --merge",
+        "draws": len(parts),
+        "levers": {p.id: p.levers for p in PRESETS if p.levers},
+        "packages": _average(parts),
+    }
+    path.write_text(json.dumps(out, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=1)
@@ -299,7 +347,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.merge:
-        data = merge([json.loads(p.read_text("utf-8")) for p in args.merge])
+        parts = [json.loads(p.read_text("utf-8")) for p in args.merge]
+        write_feedback([p.pop("feedback") for p in parts])
+        data = merge(parts)
     else:
         data = build(args.seed)  # merge one file or more to obtain the published format
     args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -6,6 +6,9 @@ Current figures are in [METHODOLOGIE](METHODOLOGIE.md), section 2. The rest of t
 **Since 25 December, the path also counts the slow loss of fuel and gas taxes** (decided for the budget simulator, `#103`): debt without reform is 150.7 % of GDP in 2036 and
 173.4 % in 2040, and the restructuring comes in 2049, or 2043 if markets panic ([REFERENCE_PATH](REFERENCE_PATH.md)). The figures below date from the day before.
 
+**Since 31 December, receipts also rise by 0.04 point of GDP a year from 2029,** because the law raises the income-tax scale and most thresholds with prices, not pay
+(Patrick, 31 December; [DYNAMIC](DYNAMIC.md)): debt without reform is 149.2 % of GDP in 2036 and 169.8 % in 2040, and the restructuring comes in 2050, or 2044 if markets panic.
+
 **What differed from the test runs below, once it was built:**
 
 | | Test runs | **Built** | Why |
