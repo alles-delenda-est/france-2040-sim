@@ -19,7 +19,7 @@ from . import tables as T
 # complementary figure 1: panel 2014-2020, Île-de-France, 2.7 % overall). For France as a whole:
 # 425,000 separations a year in 2011-2014 (Costemalle, Insee, France portrait social 2017), 2.6 %.
 # From 60 that panel gives 1.4 then 1.0 %, seven times the divorces: in 2014, 8,606 women and 13,677 men of 60 and
-# over (Insee, T28), 0.2 % of the 10.4 million who lived with a partner. Couples who are not married, some 7 % at
+# over (Insee, T28), 0.2 % of the 9.6 million who lived with a partner. Couples who are not married, some 7 % at
 # that age, are assumed to separate at 4 % a year: 0.5 % in all, less at 75 and over [calculated]. In a panel of
 # tax returns, a partner who goes into a care home also counts as a separation; here care homes are apart
 SEPARATE = ((18, 30, 40, 50, 60, 75), np.array([0.083, 0.038, 0.028, 0.025, 0.005, 0.003]))
@@ -28,8 +28,9 @@ SEPARATE = ((18, 30, 40, 50, 60, 75), np.array([0.083, 0.038, 0.028, 0.025, 0.00
 # ended, that is 51 % in all, 2011-2014 (Costemalle, 2017, figure 8; the total is our calculation). It was 1.6
 # while too many couples separated after 60
 SEPARATE_WITH_MINORS = 0.9
-# People who share a home without being a couple stop doing so this many times as often. Assumed.
-STOP_SHARING = 6.0
+# People who share a home without being a couple, or are hosted by a family, stop doing so in the year, by age
+# (those of ``SEPARATE``). Assumed: six times the panel's separations, as it gives them after 60 too
+STOP_SHARING = 6.0 * np.array([0.083, 0.038, 0.028, 0.025, 0.014, 0.010])
 # Chance that a parent without a partner forms a couple, relative to people of the same sex and age who have no
 # child at home. In a couple again after separating at 35-49: six years later 30 % of mothers for 36 % of other
 # women, 50 % of fathers for 52 % of other men; eight years later 33 % of mothers for 43 % (Insee, Femmes et
@@ -54,8 +55,8 @@ UNION_PATHS = {"central": 0.5, "constant": 0.0, "past_pace": 1.0}
 # People of 70 and over who form a couple, relative to those of 60 to 69: at 70-79, then later. The censuses
 # used above stop at 69. Among people without a partner, women of 70 do so nearly five times less often than
 # those of 50, and men more than twice less often (Solaz, Population & Sociétés n° 586, Ined, 2021, tax data of
-# 2017). At a constant pace that is 0.45 and 0.67 in ten years [calculated], and later half of that again
-UNION_LATE = {"women": (0.45, 0.22), "men": (0.67, 0.45)}
+# 2017). At a constant pace that is 0.45 and 0.67 in ten years, and the square of it in twenty [calculated]
+UNION_LATE = {"women": (0.45, 0.20), "men": (0.67, 0.45)}
 
 LEAVE_AGES = (18, 20, 25, 30, 35, 45)
 UNION_AGES = (18, 25, 30, 35, 40, 50, 60)
@@ -132,7 +133,7 @@ def _next_year(
     gone = child * leave[_group(age, LEAVE_AGES)] * adult
     apart = SEPARATE[1][_group(age, SEPARATE[0])]
     lost = couple * np.minimum(apart + _widowed(age, couple, people), 1.0) * adult
-    stop = other * np.minimum(STOP_SHARING * apart, 0.9) * adult
+    stop = other * np.minimum(STOP_SHARING[_group(age, SEPARATE[0])], 0.9) * adult
     free = single + gone + lost + stop
     new_couple = free * union[_group(age, UNION_AGES)] * adult
     new_share = (free - new_couple) * share[_group(age, SHARE_AGES)] * adult

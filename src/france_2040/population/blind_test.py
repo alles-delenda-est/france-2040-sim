@@ -360,6 +360,7 @@ def run(pop: H.Population, variant: str, seed: int) -> dict[str, float]:
             pop, events = D.step_year(pop, base, rng, homes=homes)
             flows["births"] += events["naissances"]
             flows["deaths"] += events["deces"] + events["deces_ehpa"]
+            flows["deaths"] += events["deces_hors_menages"]
         return B.measure(pop) | flows
 
 

@@ -1,9 +1,10 @@
 """Adults who live neither in a household described here nor in a care home.
 
-Two groups, 1.4 million adults in all, many of them under 30:
+Two groups, 1.2 million adults in all, many of them under 30:
 
 - people hosted by a family, one in three of those whom the census finds living with others;
-- residents of institutions under 65 (student residences, workers' hostels, prisons, barracks).
+- residents of institutions under 65 (student residences, workers' hostels, prisons, barracks), the 16,000
+  younger residents of care homes included.
 
 Until 31 December 2026 they were left out of the starting population and never came back, so their generation
 stayed too small: people in their thirties were missing nine years later. They are now kept beside the
@@ -26,7 +27,7 @@ from . import tables as T
 from .draws import happens
 from .households import Population, by_age, concat
 
-FIRST = 18  # younger people in institutions are few and are left out
+FIRST = 18  # younger ones are left out: the census has one figure for 15 to 19, spread evenly here
 OLD = 65  # from this age, institutions are care homes, counted in ``care_homes``
 _COPIES = 8  # records of each sex and age group at the start
 
@@ -124,7 +125,7 @@ def set_up_home(pop: Population, groups: list[Beside], rng: np.random.Generator)
         above = -_missing(pop, groups, x) / np.maximum(_count(people), 1.0)
         chance = above[_cell(people)]
         if x.hosted:
-            chance = np.maximum(chance, L.STOP_SHARING * by_age(people.age_a, *L.SEPARATE))
+            chance = np.maximum(chance, by_age(people.age_a, L.SEPARATE[0], L.STOP_SHARING))
         out = happens(np.clip(chance, 0.0, 0.9), people.weight, rng)
         new.append(people.take(np.flatnonzero(out)))
         x.people = people.take(np.flatnonzero(~out))

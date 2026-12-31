@@ -64,6 +64,18 @@ def test_people_beside_are_those_the_census_finds():
     assert 0.5e6 < np.sum(institutions * everyone) < 1.2e6
 
 
+def test_estates_of_people_beside_are_passed_on(pop):
+    pop = _copy(pop)
+    homes = D.start_care_homes(pop)
+    pop.year += 1
+    owned = sum(g.people.total(g.people.wealth) for g in homes.beside)
+    before = pop.total(pop.wealth) + owned
+    pop, deaths, (w, wealth) = D._beside(pop, homes, D.CURRENT_LAW, np.random.default_rng(4))
+    assert deaths == pytest.approx(w.sum()) and deaths > 0.0
+    owned = sum(g.people.total(g.people.wealth) for g in homes.beside)
+    assert pop.total(pop.wealth) + owned + np.sum(w * wealth) == pytest.approx(before)
+
+
 def test_nobody_is_lost_between_households_and_people_beside(pop):
     pop, rng = _copy(pop), np.random.default_rng(1)
     groups = A.start(pop, 2026)
@@ -95,26 +107,40 @@ def test_shares_beside_stay_those_of_the_census(pop):
         assert A._count(g.people).sum() == pytest.approx(goal.sum(), rel=0.10)
 
 
-def test_children_who_lose_their_last_parent_count_once(pop):
-    """Leaving home and losing the last parent add up to the census chance under 45."""
+def test_homes_that_end_are_those_of_the_simulation(pop):
+    """The chance used to correct departures, against deaths and entries as they are drawn."""
     pop = _copy(pop)
     pop.year += 1
     homes = D.start_care_homes(pop)
-    ends = D._homes_that_end(pop, homes)
-    assert not ends[pop.has_partner].any()
-    kids = (pop.children >= 35) & (pop.children < 45)
-    w = pop.weight[:, None] * kids
-    lost = np.sum(w * ends[:, None]) / w.sum()
-    said = L.yearly_chances()["leave"][4] * L.leave_trend(pop.year)
-    assert 0.0 < lost < said
-    left = []
+    parent = ~pop.has_partner & (pop.children.max(axis=1) >= 18)
+    rng, seen = np.random.default_rng(2), []
+    for _ in range(60):
+        dead = D._who_dies(pop, rng, homes.trend)[0]
+        enters = D._happens(D._care_home_chances(pop, homes), np.tile(pop.weight, 2), rng)[: pop.n]
+        seen.append(pop.total(parent & (dead | enters)))
+    assert pop.total(D._homes_that_end(pop, homes) * parent) == pytest.approx(
+        np.mean(seen), rel=0.08
+    )
+
+
+def test_children_who_lose_their_last_parent_count_once(pop):
+    """Those who leave and those whose last parent is gone add up to the census chance under 45."""
+    said, left, lost, stock = L.yearly_chances()["leave"][4], [], [], 0.0
     for seed in range(20):
-        new = _copy(pop)
-        new, _ = D._children_leave(new, homes, np.random.default_rng(seed))
-        gone = new.take(np.arange(pop.n - 0, new.n))
-        old = (gone.age_a >= 35) & (gone.age_a < 45) & (gone.n_children == 0)
-        left.append(gone.weight[old].sum())
-    assert np.mean(left) / w.sum() == pytest.approx(said - lost, rel=0.35)
+        new, rng = _copy(pop), np.random.default_rng(seed)
+        new.year += 1
+        homes = D.start_care_homes(new)
+        kids = (new.children >= 35) & (new.children < 45)
+        stock = np.sum(new.weight[:, None] * kids)
+        before = new.weight[(new.age_a >= 35) & (new.age_a < 45)].sum()
+        dead = D._who_dies(new, rng, homes.trend)[0] & ~new.has_partner
+        eldest = new.children.max(axis=1)
+        lost.append(new.total(dead & (eldest >= 35) & (eldest < 45)))
+        after, _ = D._children_leave(new, homes, rng)
+        own = after.weight[(after.age_a >= 35) & (after.age_a < 45)].sum()
+        left.append(own - before)
+    both = (np.mean(left) + np.mean(lost)) / stock
+    assert both == pytest.approx(said * L.leave_trend(2027), rel=0.15)
 
 
 def test_adults_who_go_back_to_a_parent(pop):

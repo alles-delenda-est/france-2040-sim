@@ -641,6 +641,7 @@ def run(pop: H.Population, variant: str, seed: int) -> tuple[H.Population, dict[
             )
             flows["births"] += events["naissances"]
             flows["deaths"] += events["deces"] + events["deces_ehpa"]
+            flows["deaths"] += events["deces_hors_menages"]
         return pop, flows
 
 

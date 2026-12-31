@@ -99,13 +99,11 @@ def _death_ratios(women: bool) -> np.ndarray:
 _DEATH_GROUPS = (0, 20, 40, 60, 70, 80, 90)
 
 
-def _who_dies(
-    pop: Population, rng: np.random.Generator, homes_trend: str = "central"
-) -> tuple[np.ndarray, ...]:
-    """Reference persons, partners and children who die between 1 January of last year and of this
+def _death_chances(pop: Population, homes_trend: str = "central") -> tuple[np.ndarray, np.ndarray]:
+    """Chance, for reference persons, partners then children, of dying between 1 January of last year and of this
     one: Insee gives rates by age reached during the year, which is the age on this date. The poor
     die earlier and so do, from 40, those without a partner (``partner_deaths``); within each sex and
-    age group the number of deaths is Insee's, less those of care homes."""
+    age group the number of deaths is Insee's, less those of care homes. Second result: weights."""
     twentieth = np.minimum((20.0 * living_standard_rank(pop)).astype(int), 19)
     children = pop.children.ravel()
     age = np.concatenate([pop.age_a, pop.age_b, children]).astype(int)
@@ -129,7 +127,14 @@ def _who_dies(
                 continue
             by_income = _death_ratios(women)[g[m], np.minimum(a[m], 104)]
             p[m] = M.chances(rates[a[m]], by_income, w[m], single[m], g[m], M.ratio(women, a[m]))
-    dead = _happens(p, w, rng)
+    return p, w
+
+
+def _who_dies(
+    pop: Population, rng: np.random.Generator, homes_trend: str = "central"
+) -> tuple[np.ndarray, ...]:
+    """Reference persons, partners and children who die in the year."""
+    dead = _happens(*_death_chances(pop, homes_trend), rng)
     n = pop.n
     return dead[:n], dead[n : 2 * n], dead[2 * n :].reshape(pop.children.shape)
 
@@ -289,10 +294,7 @@ def _blank_side_b(pop: Population) -> None:
 
 def _homes_that_end(pop: Population, homes: C.CareHomes) -> np.ndarray:
     """Chance that the only parent at home dies or enters a care home in the year."""
-    woman = pop.woman_a.astype(bool)
-    age = np.minimum(pop.age_a, 110)
-    dies = np.where(woman, *(death_rates(x, pop.year - 1)[age] for x in (True, False)))
-    dies = dies * np.where(woman, *(M.ratio(x, age) for x in (True, False)))
+    dies = _death_chances(pop, homes.trend)[0][: pop.n]
     enters = _care_home_chances(pop, homes)[: pop.n]
     return np.where(pop.has_partner, 0.0, np.minimum(dies + enters, 1.0))
 
@@ -384,7 +386,10 @@ def _children_leave(
     adult = pop.children >= 18
     group = np.searchsorted(L.LEAVE_AGES, pop.children[adult], side="right") - 1
     w = np.broadcast_to(pop.weight[:, None], adult.shape)[adult]
-    ends = np.broadcast_to(_homes_that_end(pop, homes)[:, None], adult.shape)[adult]
+    # The eldest takes over the home; brothers and sisters stay with them
+    eldest = np.zeros(adult.shape, bool)
+    eldest[np.arange(pop.n), np.argmax(pop.children, axis=1)] = True
+    ends = (_homes_that_end(pop, homes)[:, None] * eldest)[adult]
     size = chance.size
     lost = np.bincount(group, w * ends, size) / np.maximum(np.bincount(group, w, size), 1e-9)
     p = np.zeros(adult.shape)
@@ -398,8 +403,8 @@ def _children_leave(
 
 
 def _separation_chances(pop: Population) -> np.ndarray:
-    """Published chance at each age, for each of the two partners, more often in couples with a child under 18
-    than in others. Until 31 December 2026 only the age of the older partner counted."""
+    """Published chance at each age, for each of the two partners, with a slight difference for couples with a
+    child under 18. Until 31 December 2026 only the age of the older partner counted."""
     couple = pop.has_partner & ~pop.unrelated
     minor = np.any((pop.children >= 0) & (pop.children < 18), axis=1)
     ratio = np.where(minor, L.SEPARATE_WITH_MINORS, 1.0)
@@ -417,7 +422,7 @@ def _separation_chances(pop: Population) -> np.ndarray:
     for _ in range(30):
         factor = np.sqrt(goal / np.maximum(people(chance), 1e-9))
         chance = chance * factor[group[0]] * factor[group[1]]
-    chance = np.where(couple, chance, 0.5 * (rate[0] + rate[1]) * L.STOP_SHARING)
+    chance = np.where(couple, chance, 0.5 * (L.STOP_SHARING[group[0]] + L.STOP_SHARING[group[1]]))
     return np.minimum(chance, 0.9) * pop.has_partner
 
 
@@ -817,9 +822,10 @@ def start_care_homes(pop: Population, settings: DynamicsSettings = CURRENT_LAW) 
 
 def _beside(
     pop: Population, homes: C.CareHomes, settings: DynamicsSettings, rng: np.random.Generator
-) -> tuple[Population, float]:
+) -> tuple[Population, float, tuple[np.ndarray, np.ndarray]]:
     """People who live beside the households: deaths, retirement, and those who set up home. Returns the
-    households and the number of deaths."""
+    households, the number of deaths, and the estates."""
+    estates = [], []
     deaths = 0.0
     for group in homes.beside:
         people = A.one_year_older(group.people, pop.year)
@@ -830,11 +836,13 @@ def _beside(
             m = people.woman_a.astype(bool) == women
             dead[m] = _happens(rates[np.minimum(people.age_a[m], 110)], people.weight[m], rng)
         deaths += float(people.weight[dead].sum())
+        estates[0].append(people.weight[dead])
+        estates[1].append(people.wealth[dead])
         group.people = people.take(np.flatnonzero(~dead))
         _traits(group.people, rng)
         _retire(group.people, settings, even_out=False)
     pop = A.set_up_home(pop, homes.beside, rng)
-    return pop, deaths
+    return pop, deaths, tuple(np.concatenate(x) for x in estates)
 
 
 def step_year(
@@ -863,7 +871,8 @@ def step_year(
     pop, events["entrees_ehpa"] = _enter_care_homes(pop, homes, rng)
     pop, events["retours_chez_un_parent"] = _children_leave(pop, homes, rng)
     pop, events["separations"] = _separations(pop, rng)
-    pop, events["deces_hors_menages"] = _beside(pop, homes, settings, rng)
+    pop, events["deces_hors_menages"], others = _beside(pop, homes, settings, rng)
+    estates = tuple(np.concatenate(x) for x in zip(estates, others))
     pop, events["unions"] = _unions(pop, rng, settings.couples)
     pop = _share_homes(pop, rng)
     pop = A.join(pop, homes.beside, rng, lambda x, p: _on_their_own(x, p, rng))
