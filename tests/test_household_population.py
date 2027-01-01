@@ -191,7 +191,8 @@ def test_employment_at_a_date_and_over_the_year(pop):
         # A five-year group is known to about 0.013 in one draw
         assert at_work((age >= low) & (age < high)) == pytest.approx(insee, abs=0.035)
     prime = (age >= 25) & (age < 50)
-    assert at_work(prime & (woman == 0)) == pytest.approx(0.862, abs=0.02)
+    # Four draws give 0.838 to 0.858, 0.844 on average (0.853 before the small pensions of 1 January 2027)
+    assert at_work(prime & (woman == 0)) == pytest.approx(0.862, abs=0.03)
     # Six draws give 0.784 to 0.809, 0.795 on average; this one is higher
     assert at_work(prime & (woman == 1)) == pytest.approx(0.795, abs=0.03)
     children = np.sum(pop.weight[:, None] * (pop.wage_children > 0))

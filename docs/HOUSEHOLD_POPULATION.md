@@ -206,7 +206,8 @@ excess on large pensions was tried: small ones are then right, but 7 % of women 
 | ASPA, Md€ (4.9 paid) | 0.7 | 1.5 | |
 
 Too few people of 65 and over were poor; now too many are, by about as much. The Gini is further away. We keep the change because pensions themselves are closer to DREES's figures, and because a reform of small pensions or of the ASPA
-could not be read before. Measured by policyengine-fr, whose weights differ, the same file gives 16.3 and 7.1 % at 65 and over, and 15.4 % for everyone.
+could not be read before. Two other gaps grow: men of 25 to 49 at work at a given date, 84.4 % (85.3 before, Insee 86.2), and lone mothers of two children, 81 % (78 before, Insee 70, about 80 records a draw). The weights that restore
+income by tenth are the likely cause [not measured apart]. Measured by policyengine-fr, whose weights differ, the same file gives 16.3 and 7.1 % at 65 and over, and 15.4 % for everyone.
 
 ## Poverty and number of people at work: Insee's tables for 2023
 

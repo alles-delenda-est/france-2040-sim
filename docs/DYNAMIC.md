@@ -66,7 +66,7 @@ moves some pensioners to a higher CSG rate and lowers some benefits. The losses 
 anything, overstated for pensioners.
 
 **Against today**, not against the no-reform France: with the full package the median living standard, prices taken out, falls by about 4 % by 2030,
-and is back at its 2026 level only between 2035 and 2040 (6 to 7 % higher without reform: 6.5 in these four draws, 6.9 in the ten of [GOALS](GOALS.md)).
+and is back at its 2026 level only between 2035 and 2040 (7 to 8 % higher without reform: 7.8 in these four draws, 7.0 in the ten of [GOALS](GOALS.md)).
 
 ## What households decide, and what they do not
 

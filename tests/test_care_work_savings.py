@@ -189,6 +189,8 @@ def test_income_from_wealth_is_a_rule_that_gives_back_the_base_year(pop):
 
 def test_estates_reach_their_heirs_whole(pop):
     """Nothing is lost, nobody is lost, and a large estate goes to a few people."""
+    # Nobody starts close to 25 million: a small inheritance would take them over it
+    pop = replace(pop, wealth=np.minimum(pop.wealth, 20e6))
     weight, amount = np.array([300_000.0, 20.0]), np.array([100_000.0, 50e6])
     after = savings.receive(replace(pop), weight, amount, savings.HEIRS, np.random.default_rng(0))
     assert after.weight.sum() == pytest.approx(pop.weight.sum())
