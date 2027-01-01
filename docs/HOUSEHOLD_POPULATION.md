@@ -91,6 +91,32 @@ People alone, childless couples and people of 65 and over are closer to Insee. F
 **What remains.** Living standards spread too much among people alone, too little among large families: many of them are poor here, but not enough. Of the
 people alone without any work in the year, three quarters are poor here. Insee does not publish the same group. We have not found a published figure that would settle it.
 
+## Parents without a job: 1 January 2027
+
+Too few families had no parent at work: 9 % of children under 18, for 12 % published. Two partners were out of work together hardly more often than by chance, and
+too many lone parents worked. Both are now set on Insee's figures. **Poverty is still not fitted.**
+
+| Children under 18 whose parents have no job, % | Before | Now | Aim for 2025 | Published, 2019 |
+|---|---|---|---|---|
+| All | 9.4 | 11.5 | 11.3 | 12.2 |
+| With a couple | 3.8 | 5.2 | 5.0 | 6.2 |
+| With one parent | 28.3 | 33.0 | 33 | 35.4 |
+| One / two / three children or more at home | 9.7 / 7.6 / 11.5 | 11.8 / 7.3 / 16.6 | 11.4 / 7.7 / 16.5 | 12.3 / 8.3 / 17.8 |
+
+Source: Insee, *France, portrait social* 2020, [Un enfant sur huit n'a aucun parent en emploi](https://www.insee.fr/fr/statistiques/4797654). The aim moves the figure of 2019 as it moved with employment between 2015 and 2019 [calculated]. Mean of three draws before, six now.
+
+**Poor people by type of household, %** (law of 2025, base year, mean of four draws):
+
+| | Before | Now | Insee, 2024 |
+|---|---|---|---|
+| Lone parents, under 65 | 28.1 | 29.8 | 34.0 |
+| Couples with children | 11.0 | 11.5 | 14.3 |
+| - three children or more | 18.0 | 19.2 | 25.5 |
+| Couples without a child, under 65 | 11.5 | 11.6 | 6.9 |
+| Alone, under 65 | 24.5 | 24.5 | 20.2 |
+| **Everyone** | 14.4 | 14.8 | 15.4 |
+
+**What remains.** Still too few poor among lone parents and large families, too many among childless couples and people alone. The link between partners is set for parents only: no figure read for the others.
 
 ## Families: work, pay, diploma and housing by number of children
 

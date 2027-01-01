@@ -550,5 +550,12 @@
     "choix": "Le salaire selon l'âge et les pensions de réversion suivent maintenant les chiffres publiés de l'Insee et de la Drees. Plus de personnes travaillent une partie de l'année seulement, sans aller jusqu'au chiffre publié pour les salariés du privé. Le modèle n'est pas calé sur la pauvreté : elle sert à vérifier.",
     "raison": "Le modèle comptait trop de pauvres parmi les personnes seules et les couples sans enfant, pas assez parmi les familles. Les premiers se rapprochent nettement de l'Insee ; pour les familles, presque rien ne change. Le taux d'ensemble reste plus bas que celui de l'Insee (14,4 % contre 15,4). L'écart reste de 4 à 7 points pour les personnes seules, les couples sans enfant et les parents seuls.",
     "doc": "HOUSEHOLD_POPULATION.md"
+  },
+  {
+    "date": "2027-01-01",
+    "sujet": "Parents sans emploi",
+    "choix": "Davantage d'enfants vivent avec des parents sans emploi : 11,5 % au lieu de 9,4 %. L'Insee en comptait 12,2 % en 2019.",
+    "raison": "Dans le modèle, les deux parents d'un couple étaient trop rarement sans emploi en même temps, et trop de parents seuls travaillaient. Le taux de pauvreté, qui n'est pas calé, passe de 14,4 à 14,8 % (15,4 % selon l'Insee).",
+    "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]
