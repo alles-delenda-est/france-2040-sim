@@ -12,19 +12,19 @@ period that prompted them. It does not show that they will hold after 2026.
 
 ## In short
 
-- **Better:** the error fell on 18 items of 27 and rose on 8 (known in 2015). The model now beats "nothing changes" on
-  20 items of 28, against 16 before, and the plain trend on 10 of 21, against 8 of 20.
-- **Mended:** leaving home, single parents, couples over 80, homes shared, people alone from 40 to 64, the number of people over 80 (mostly), home owners (0.4 to 0.6 point too many).
+- **Better:** the error fell on 18 items of 27 and rose on 7 (known in 2015). The model now beats "nothing changes" on
+  21 items of 28, against 16 before, and the plain trend on 10 of 21, against 8 of 20.
+- **Mended:** leaving home, single parents, couples over 80, homes shared, people alone from 40 to 64, the number of people over 80 (mostly), home owners (0.3 to 0.6 point too many).
 - **People alone, by age:** from 40 on, within 0.06 million at every age since 31 December (0.15 too many at 80 and over before).
-- **Still too few:** households (0.6 million, 0.5 with what happened) and people alone under 40 (0.5, 0.3 with what happened). The clean test of 2006 to 2015 does not show it ([BLIND_TEST](BLIND_TEST.md)). The census changed its form in 2018: we
+- **Still too few:** households (0.7 million, 0.4 with what happened) and people alone under 40 (0.4, 0.25 with what happened). The clean test of 2006 to 2015 does not show it ([BLIND_TEST](BLIND_TEST.md)). The census changed its form in 2018: we
   think part of it is a change of definition ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md#the-remaining-population-gaps-31-december-2026)).
-- **Jobs as a whole:** 0.9 to 1.3 million too few in 2023. Work before 25 was wrong from the start (25 % instead of 34.5 in 2026) and was mended on 28 December. What is
+- **Jobs as a whole:** 0.9 to 1.2 million too few in 2023. Work before 25 was wrong from the start (25 % instead of 34.5 in 2026) and was mended on 28 December. What is
   left at 15-24, 5 points, is the rise that nobody forecast in 2015.
 - **The rise in the share of income of the richest is not found again.** Up to half of it has a known cause that the model is not given: with the flat tax of 2018, dividends declared by
   households went from 14 to 23 billion € in one year, and a very small number of households receive them ([France Stratégie, 2020](https://www.vie-publique.fr/sites/default/files/rapport/pdf/276598.pdf)).
   Nine billion is some 0.8 point of taxable income [calculated, as if all of it went to the top 1 %]; their share rose by 1.5 points. The rest is not explained.
 - **Jobs owe much to one forecast** that turned out nearly right: the fall in unemployment expected in 2015. Had unemployment stayed at 10 %, the model
-  would miss 2.0 million jobs instead of 1.3.
+  would miss about 2 million jobs instead of 1.2.
 
 ## Which rules knew the future
 
@@ -87,39 +87,39 @@ top pay (2022-2024). Real pay grows by 0.7 % a year, the model's present setting
 
 <!-- table: known_in_2015 -->
 Before: against no change, better on 16, same on 2, worse on 9 of 27; against the trend, better on 8, same on 2, worse on 10 of 20.  
-Now: against no change, better on 20, same on 4, worse on 4 of 28; against the trend, better on 10, same on 2, worse on 9 of 21.  
-The error fell on 18 items and rose on 8.
+Now: against no change, better on 21, same on 3, worse on 4 of 28; against the trend, better on 10, same on 1, worse on 10 of 21.  
+The error fell on 18 items and rose on 7.
 
 |  | 2015 | Before | Now | Observed 2023 | Error now (± one draw) | Error: no change | Error: trend | Better than no change / trend? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| People in households (million) | 64.71 | 67.43 | 67.09 | 66.68 | +0.40 (± 0.12) | -1.97 | +0.56 | yes / yes |
-| Households (million) | 29.01 | 31.51 | 30.66 | 31.27 | -0.62 (± 0.08) | -2.26 | -0.30 | yes / **no** |
+| People in households (million) | 64.71 | 67.43 | 67.17 | 66.68 | +0.48 (± 0.09) | -1.97 | +0.56 | yes / yes |
+| Households (million) | 29.01 | 31.51 | 30.61 | 31.27 | -0.67 (± 0.06) | -2.26 | -0.30 | yes / **no** |
 | People per household | 2.23 | 2.14 | 2.19 | 2.13 | +0.06 (± 0.00) | +0.10 | +0.03 | yes / **no** |
-| Aged under 20 (%) | 24.7 | 24.2 | 24.7 | 23.4 | +1.3 (± 0.3) | +1.3 | +1.1 | same / **no** |
+| Aged under 20 (%) | 24.7 | 24.2 | 24.7 | 23.4 | +1.4 (± 0.2) | +1.3 | +1.1 | same / **no** |
 | Aged 65 and over (%) | 18.0 | 21.4 | 20.9 | 20.7 | +0.2 (± 0.1) | -2.8 | -0.6 | yes / yes |
-| Aged 75 and over (%) | 8.5 | 10.2 | 9.7 | 9.5 | +0.2 (± 0.2) | -1.0 | -1.3 | yes / yes |
-| Aged 80 and over (%) | 5.2 | 6.1 | 5.7 | 5.4 | +0.2 (± 0.1) | -0.2 | -0.2 | same / same |
-| People living alone (million) | 10.25 | 12.33 | 11.83 | 12.22 | -0.40 (± 0.08) | -1.98 | -0.62 | yes / yes |
-| - under 40 (million) | 2.74 | 3.47 | 2.88 | 3.34 | -0.46 (± 0.08) | -0.60 | - | yes / - |
-| - 40 to 64 (million) | 3.62 | 3.48 | 4.16 | 4.12 | +0.04 (± 0.09) | -0.49 | - | yes / - |
-| - 65 to 79 (million) | 2.24 | 3.19 | 3.05 | 3.02 | +0.03 (± 0.08) | -0.78 | - | yes / - |
-| - 80 and over (million) | 1.65 | 2.20 | 1.75 | 1.75 | -0.00 (± 0.08) | -0.10 | - | yes / - |
-| Couples without a child at home (million) | 7.69 | 8.62 | 7.62 | 8.05 | -0.43 (± 0.07) | -0.36 | +0.00 | **no** / **no** |
-| Couples with a child at home (million) | 7.65 | 7.53 | 7.66 | 7.37 | +0.29 (± 0.09) | +0.28 | +0.20 | same / **no** |
-| Single parents (million) | 2.83 | 2.96 | 3.15 | 3.27 | -0.12 (± 0.08) | -0.44 | +0.10 | yes / same |
-| Households of people who are not a family (million) | 0.74 | 0.22 | 0.56 | 0.54 | +0.02 (± 0.06) | +0.21 | +0.22 | yes / yes |
-| Living with their parents, 20-24 (%) | 47.0 | 38.5 | 49.7 | 49.6 | +0.1 (± 1.9) | -2.6 | - | yes / - |
-| Living with their parents, 25-34 (%) | 11.6 | 8.7 | 12.0 | 13.6 | -1.6 (± 1.2) | -2.0 | - | same / - |
-| People in work (million) | 26.69 | 26.94 | 27.62 | 28.87 | -1.25 (± 0.13) | -2.18 | -1.91 | yes / yes |
-| Employment rate, 15-24 (%) | 28.3 | - | 30.0 | 34.9 | -4.9 (± 2.1) | -6.6 | -9.3 | yes / yes |
-| Employment rate, 25-49 (%) | 79.9 | 80.3 | 82.1 | 82.4 | -0.3 (± 0.6) | -2.5 | -5.9 | yes / yes |
-| Employment rate, 50-64 (%) | 60.6 | 64.7 | 64.8 | 66.8 | -2.0 (± 0.9) | -6.2 | +2.8 | yes / yes |
-| Employment rate, 60-64 (%) | 28.8 | 41.4 | 37.7 | 38.9 | -1.2 (± 1.4) | -10.1 | +5.9 | yes / yes |
-| People aged 60 and over with a pension (million) | 14.38 | 16.59 | 16.15 | 15.84 | +0.31 (± 0.10) | -1.45 | +0.13 | yes / **no** |
-| Home owners (%) | 57.6 | 56.4 | 58.1 | 57.5 | +0.6 (± 0.2) | +0.1 | -0.1 | **no** / **no** |
-| Median yearly pay, 2023 euros | 21,608 | 22,964 | 22,762 | 22,270 | +492 (± 156) | -662 | - | yes / - |
-| Pay: ninth decile / median (set) | 2.02 | 2.02 | 2.04 | 2.00 | +0.04 (± 0.02) | +0.02 | - | **no** / - |
-| Pay: median / first decile (set) | 7.44 | 7.66 | 7.32 | 6.42 | +0.90 (± 0.29) | +1.02 | - | same / - |
+| Aged 75 and over (%) | 8.5 | 10.2 | 9.8 | 9.5 | +0.3 (± 0.1) | -1.0 | -1.3 | yes / yes |
+| Aged 80 and over (%) | 5.2 | 6.1 | 5.7 | 5.4 | +0.3 (± 0.1) | -0.2 | -0.2 | same / **no** |
+| People living alone (million) | 10.25 | 12.33 | 11.72 | 12.22 | -0.50 (± 0.09) | -1.98 | -0.62 | yes / yes |
+| - under 40 (million) | 2.74 | 3.47 | 2.90 | 3.34 | -0.44 (± 0.04) | -0.60 | - | yes / - |
+| - 40 to 64 (million) | 3.62 | 3.48 | 4.08 | 4.12 | -0.04 (± 0.09) | -0.49 | - | yes / - |
+| - 65 to 79 (million) | 2.24 | 3.19 | 2.99 | 3.02 | -0.03 (± 0.09) | -0.78 | - | yes / - |
+| - 80 and over (million) | 1.65 | 2.20 | 1.76 | 1.75 | +0.01 (± 0.05) | -0.10 | - | yes / - |
+| Couples without a child at home (million) | 7.69 | 8.62 | 7.62 | 8.05 | -0.42 (± 0.07) | -0.36 | +0.00 | **no** / **no** |
+| Couples with a child at home (million) | 7.65 | 7.53 | 7.70 | 7.37 | +0.33 (± 0.11) | +0.28 | +0.20 | same / **no** |
+| Single parents (million) | 2.83 | 2.96 | 3.13 | 3.27 | -0.13 (± 0.09) | -0.44 | +0.10 | yes / same |
+| Households of people who are not a family (million) | 0.74 | 0.22 | 0.59 | 0.54 | +0.05 (± 0.06) | +0.21 | +0.22 | yes / yes |
+| Living with their parents, 20-24 (%) | 47.0 | 38.5 | 50.3 | 49.6 | +0.8 (± 1.5) | -2.6 | - | yes / - |
+| Living with their parents, 25-34 (%) | 11.6 | 8.7 | 12.2 | 13.6 | -1.4 (± 0.7) | -2.0 | - | yes / - |
+| People in work (million) | 26.69 | 26.94 | 27.67 | 28.87 | -1.20 (± 0.18) | -2.18 | -1.91 | yes / yes |
+| Employment rate, 15-24 (%) | 28.3 | - | 29.6 | 34.9 | -5.3 (± 1.5) | -6.6 | -9.3 | yes / yes |
+| Employment rate, 25-49 (%) | 79.9 | 80.3 | 82.0 | 82.4 | -0.4 (± 0.5) | -2.5 | -5.9 | yes / yes |
+| Employment rate, 50-64 (%) | 60.6 | 64.7 | 65.0 | 66.8 | -1.8 (± 0.7) | -6.2 | +2.8 | yes / yes |
+| Employment rate, 60-64 (%) | 28.8 | 41.4 | 38.1 | 38.9 | -0.8 (± 2.4) | -10.1 | +5.9 | yes / yes |
+| People aged 60 and over with a pension (million) | 14.38 | 16.59 | 16.10 | 15.84 | +0.27 (± 0.15) | -1.45 | +0.13 | yes / **no** |
+| Home owners (%) | 57.6 | 56.4 | 58.1 | 57.5 | +0.6 (± 0.3) | +0.1 | -0.1 | **no** / **no** |
+| Median yearly pay, 2023 euros | 21,608 | 22,964 | 22,818 | 22,270 | +548 (± 155) | -662 | - | yes / - |
+| Pay: ninth decile / median (set) | 2.02 | 2.02 | 2.03 | 2.00 | +0.03 (± 0.03) | +0.02 | - | same / - |
+| Pay: median / first decile (set) | 7.44 | 7.66 | 7.37 | 6.42 | +0.95 (± 0.35) | +1.02 | - | same / - |
 | Share of taxable income, top 10 % (%) | 30.1 | 29.5 | 29.4 | 31.5 | -2.1 (± 0.1) | -1.4 | -1.1 | **no** / **no** |
 | Share of taxable income, top 1 % (%) | 8.7 | 8.7 | 8.6 | 10.2 | -1.6 (± 0.1) | -1.5 | -1.3 | **no** / **no** |
 <!-- end -->
@@ -128,64 +128,64 @@ The error fell on 18 items and rose on 8.
 
 <!-- table: observed_flows -->
 Before: against no change, better on 15, same on 2, worse on 10 of 27; against the trend, better on 10, same on 1, worse on 9 of 20.  
-Now: against no change, better on 24, same on 1, worse on 3 of 28; against the trend, better on 11, same on 2, worse on 8 of 21.  
-The error fell on 17 items and rose on 7.
+Now: against no change, better on 23, same on 2, worse on 3 of 28; against the trend, better on 11, same on 3, worse on 7 of 21.  
+The error fell on 18 items and rose on 6.
 
 |  | 2015 | Before | Now | Observed 2023 | Error now (± one draw) | Error: no change | Error: trend | Better than no change / trend? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| People in households (million) | 64.71 | 67.46 | 66.93 | 66.68 | +0.25 (± 0.08) | -1.97 | +0.56 | yes / yes |
-| Households (million) | 29.01 | 31.64 | 30.77 | 31.27 | -0.50 (± 0.08) | -2.26 | -0.30 | yes / **no** |
-| People per household | 2.23 | 2.13 | 2.18 | 2.13 | +0.04 (± 0.00) | +0.10 | +0.03 | yes / **no** |
-| Aged under 20 (%) | 24.7 | 23.9 | 24.1 | 23.4 | +0.8 (± 0.3) | +1.3 | +1.1 | yes / yes |
-| Aged 65 and over (%) | 18.0 | 21.2 | 20.7 | 20.7 | -0.0 (± 0.2) | -2.8 | -0.6 | yes / yes |
-| Aged 75 and over (%) | 8.5 | 10.1 | 9.6 | 9.5 | +0.1 (± 0.2) | -1.0 | -1.3 | yes / yes |
-| Aged 80 and over (%) | 5.2 | 6.1 | 5.6 | 5.4 | +0.1 (± 0.2) | -0.2 | -0.2 | same / same |
-| People living alone (million) | 10.25 | 12.39 | 11.90 | 12.22 | -0.33 (± 0.09) | -1.98 | -0.62 | yes / yes |
-| - under 40 (million) | 2.74 | 3.63 | 3.03 | 3.34 | -0.31 (± 0.07) | -0.60 | - | yes / - |
-| - 40 to 64 (million) | 3.62 | 3.46 | 4.13 | 4.12 | +0.01 (± 0.08) | -0.49 | - | yes / - |
-| - 65 to 79 (million) | 2.24 | 3.16 | 3.01 | 3.02 | -0.00 (± 0.06) | -0.78 | - | yes / - |
-| - 80 and over (million) | 1.65 | 2.14 | 1.72 | 1.75 | -0.03 (± 0.06) | -0.10 | - | yes / - |
-| Couples without a child at home (million) | 7.69 | 8.76 | 7.82 | 8.05 | -0.22 (± 0.09) | -0.36 | +0.00 | yes / **no** |
-| Couples with a child at home (million) | 7.65 | 7.48 | 7.57 | 7.37 | +0.20 (± 0.08) | +0.28 | +0.20 | yes / same |
-| Single parents (million) | 2.83 | 2.94 | 3.08 | 3.27 | -0.19 (± 0.06) | -0.44 | +0.10 | yes / **no** |
-| Households of people who are not a family (million) | 0.74 | 0.22 | 0.56 | 0.54 | +0.02 (± 0.05) | +0.21 | +0.22 | yes / yes |
-| Living with their parents, 20-24 (%) | 47.0 | 39.0 | 49.9 | 49.6 | +0.4 (± 1.6) | -2.6 | - | yes / - |
-| Living with their parents, 25-34 (%) | 11.6 | 8.2 | 12.0 | 13.6 | -1.6 (± 0.6) | -2.0 | - | yes / - |
-| People in work (million) | 26.69 | 27.24 | 27.93 | 28.87 | -0.94 (± 0.13) | -2.18 | -1.91 | yes / yes |
-| Employment rate, 15-24 (%) | 28.3 | - | 30.3 | 34.9 | -4.6 (± 1.4) | -6.6 | -9.3 | yes / yes |
-| Employment rate, 25-49 (%) | 79.9 | 80.1 | 81.8 | 82.4 | -0.6 (± 0.6) | -2.5 | -5.9 | yes / yes |
-| Employment rate, 50-64 (%) | 60.6 | 64.9 | 64.7 | 66.8 | -2.1 (± 0.8) | -6.2 | +2.8 | yes / yes |
-| Employment rate, 60-64 (%) | 28.8 | 41.4 | 36.7 | 38.9 | -2.2 (± 1.5) | -10.1 | +5.9 | yes / yes |
-| People aged 60 and over with a pension (million) | 14.38 | 16.40 | 16.03 | 15.84 | +0.19 (± 0.09) | -1.45 | +0.13 | yes / **no** |
-| Home owners (%) | 57.6 | 56.1 | 57.9 | 57.5 | +0.4 (± 0.2) | +0.1 | -0.1 | **no** / **no** |
-| Median yearly pay, 2023 euros | 21,608 | 22,962 | 22,704 | 22,270 | +434 (± 173) | -662 | - | yes / - |
-| Pay: ninth decile / median (set) | 2.02 | 2.02 | 2.05 | 2.00 | +0.04 (± 0.03) | +0.02 | - | **no** / - |
-| Pay: median / first decile (set) | 7.44 | 7.71 | 7.27 | 6.42 | +0.85 (± 0.24) | +1.02 | - | yes / - |
-| Share of taxable income, top 10 % (%) | 30.1 | 29.5 | 29.3 | 31.5 | -2.2 (± 0.2) | -1.4 | -1.1 | **no** / **no** |
-| Share of taxable income, top 1 % (%) | 8.7 | 8.7 | 8.5 | 10.2 | -1.7 (± 0.1) | -1.5 | -1.3 | **no** / **no** |
+| People in households (million) | 64.71 | 67.46 | 66.99 | 66.68 | +0.31 (± 0.07) | -1.97 | +0.56 | yes / yes |
+| Households (million) | 29.01 | 31.64 | 30.84 | 31.27 | -0.44 (± 0.06) | -2.26 | -0.30 | yes / **no** |
+| People per household | 2.23 | 2.13 | 2.17 | 2.13 | +0.04 (± 0.00) | +0.10 | +0.03 | yes / **no** |
+| Aged under 20 (%) | 24.7 | 23.9 | 24.2 | 23.4 | +0.8 (± 0.3) | +1.3 | +1.1 | yes / yes |
+| Aged 65 and over (%) | 18.0 | 21.2 | 20.7 | 20.7 | -0.0 (± 0.1) | -2.8 | -0.6 | yes / yes |
+| Aged 75 and over (%) | 8.5 | 10.1 | 9.7 | 9.5 | +0.2 (± 0.1) | -1.0 | -1.3 | yes / yes |
+| Aged 80 and over (%) | 5.2 | 6.1 | 5.6 | 5.4 | +0.2 (± 0.1) | -0.2 | -0.2 | same / same |
+| People living alone (million) | 10.25 | 12.39 | 11.97 | 12.22 | -0.25 (± 0.12) | -1.98 | -0.62 | yes / yes |
+| - under 40 (million) | 2.74 | 3.63 | 3.09 | 3.34 | -0.25 (± 0.06) | -0.60 | - | yes / - |
+| - 40 to 64 (million) | 3.62 | 3.46 | 4.12 | 4.12 | +0.00 (± 0.11) | -0.49 | - | yes / - |
+| - 65 to 79 (million) | 2.24 | 3.16 | 3.04 | 3.02 | +0.02 (± 0.07) | -0.78 | - | yes / - |
+| - 80 and over (million) | 1.65 | 2.14 | 1.72 | 1.75 | -0.02 (± 0.06) | -0.10 | - | yes / - |
+| Couples without a child at home (million) | 7.69 | 8.76 | 7.83 | 8.05 | -0.22 (± 0.14) | -0.36 | +0.00 | yes / **no** |
+| Couples with a child at home (million) | 7.65 | 7.48 | 7.54 | 7.37 | +0.17 (± 0.09) | +0.28 | +0.20 | yes / same |
+| Single parents (million) | 2.83 | 2.94 | 3.07 | 3.27 | -0.20 (± 0.10) | -0.44 | +0.10 | yes / **no** |
+| Households of people who are not a family (million) | 0.74 | 0.22 | 0.58 | 0.54 | +0.04 (± 0.06) | +0.21 | +0.22 | yes / yes |
+| Living with their parents, 20-24 (%) | 47.0 | 39.0 | 50.2 | 49.6 | +0.7 (± 1.6) | -2.6 | - | yes / - |
+| Living with their parents, 25-34 (%) | 11.6 | 8.2 | 12.2 | 13.6 | -1.4 (± 0.6) | -2.0 | - | yes / - |
+| People in work (million) | 26.69 | 27.24 | 28.02 | 28.87 | -0.85 (± 0.19) | -2.18 | -1.91 | yes / yes |
+| Employment rate, 15-24 (%) | 28.3 | - | 29.6 | 34.9 | -5.3 (± 1.3) | -6.6 | -9.3 | yes / yes |
+| Employment rate, 25-49 (%) | 79.9 | 80.1 | 82.0 | 82.4 | -0.4 (± 0.4) | -2.5 | -5.9 | yes / yes |
+| Employment rate, 50-64 (%) | 60.6 | 64.9 | 65.5 | 66.8 | -1.3 (± 1.1) | -6.2 | +2.8 | yes / yes |
+| Employment rate, 60-64 (%) | 28.8 | 41.4 | 38.4 | 38.9 | -0.5 (± 2.0) | -10.1 | +5.9 | yes / yes |
+| People aged 60 and over with a pension (million) | 14.38 | 16.40 | 15.97 | 15.84 | +0.14 (± 0.13) | -1.45 | +0.13 | yes / same |
+| Home owners (%) | 57.6 | 56.1 | 57.8 | 57.5 | +0.3 (± 0.4) | +0.1 | -0.1 | **no** / **no** |
+| Median yearly pay, 2023 euros | 21,608 | 22,962 | 22,814 | 22,270 | +544 (± 190) | -662 | - | same / - |
+| Pay: ninth decile / median (set) | 2.02 | 2.02 | 2.03 | 2.00 | +0.03 (± 0.03) | +0.02 | - | same / - |
+| Pay: median / first decile (set) | 7.44 | 7.71 | 7.27 | 6.42 | +0.86 (± 0.30) | +1.02 | - | same / - |
+| Share of taxable income, top 10 % (%) | 30.1 | 29.5 | 29.4 | 31.5 | -2.2 (± 0.1) | -1.4 | -1.1 | **no** / **no** |
+| Share of taxable income, top 1 % (%) | 8.7 | 8.7 | 8.6 | 10.2 | -1.7 (± 0.1) | -1.5 | -1.3 | **no** / **no** |
 <!-- end -->
 
 ## What is still wrong, by order of importance
 
 The order is ours: size of the error, and weight in the public accounts.
 
-1. **Jobs.** Still 0.9 to 1.3 million too few. Employment at 25-49 is right, but only if unemployment falls as forecast in 2015. The rise at 15-24 (from
+1. **Jobs.** Still 0.9 to 1.2 million too few. Employment at 25-49 is right, but only if unemployment falls as forecast in 2015. The rise at 15-24 (from
    28.3 to 34.9 %) was not expected: the labour force of these ages was projected flat. Read results after 2026 with the low and high cases side by side.
 2. **Concentration of income.** The share of the top 1 % rose from 8.7 to 10.2 %; here it stays near 8.6 %. It used to fall, because high incomes and large
    portfolios drifted apart in the simulation: the top 1 % now keep their share of income from capital. Up to
    half of the rise may come from the flat tax of 2018 (see above).
-3. **Home owners.** 0.4 to 0.6 point too many. Each age and type of household buys until it has its share again (`population/homes.py`). Until 28 December one assumed rate of purchase stood for all ages, and the start
+3. **Home owners.** 0.3 to 0.6 point too many. Each age and type of household buys until it has its share again (`population/homes.py`). Until 28 December one assumed rate of purchase stood for all ages, and the start
    had a jump at 65 (59 % of owners at 60-64, 83 % at 65-69).
-4. **Work at 60-64.** One to two points too low (37 to 38 for 38.9 %; one draw moves by about three points). People who wait longer for their pension than at the start
+4. **Work at 60-64.** Right within the noise (38 for 38.9 %; one draw moves by about three points). People who wait longer for their pension than at the start
    work less than the others: 66 % instead of 77 %, the figure already used for a later legal age.
 5. **Leaving home at 20-24.** Now right within the noise, against 5 points too few at their parents' before 30 December. The chance now falls with time, as in the censuses.
 6. **People over 80.** Those living alone are now right, after too few by 0.2 million. Their total is slightly
    too high. Until 30 December they formed new couples as often as people of 60.
-7. **Children.** People under 20 are too many by about one point, 1.3 as known in 2015. Fertility fell from 2.00 to 1.78 children per woman, which
+7. **Children.** People under 20 are too many by about one point, 1.4 as known in 2015. Fertility fell from 2.00 to 1.78 children per woman, which
    nobody had to foresee; but 0.8 remains with the observed births.
 8. **Low pay.** The first decile came closer to the median (7.4 to 6.4 times below). The shape of pay is fixed.
 
-Households are 0.5 million too few with the observed flows, and people alone under 40, 0.3 million too few.
+Households are 0.4 million too few with the observed flows, and people alone under 40, 0.25 million too few.
 
 ## Where the simulated 2015 differs from the published one
 
@@ -195,14 +195,13 @@ correction, simulated 2023 less published 2023.
 <!-- table: start -->
 |  | Published 2015 | Simulated 2015 | Uncorrected error 2023, known in 2015 | same, observed flows |
 | --- | --- | --- | --- | --- |
-| Single parents (million) | 2.83 | 2.75 | -0.20 | -0.27 |
-| Households of people who are not a family (million) | 0.74 | 0.76 | +0.03 | +0.03 |
-| Living with their parents, 20-24 (%) | 47.0 | 49.2 | +2.3 | +2.6 |
-| Employment rate, 15-24 (%) | 28.3 | 30.0 | -3.2 | -2.9 |
-| Employment rate, 25-49 (%) | 79.9 | 78.8 | -1.4 | -1.7 |
-| People aged 60 and over with a pension (million) | 14.38 | 13.58 | -0.59 | -0.70 |
-| Pay: ninth decile / median | 2.02 | 2.15 | +0.17 | +0.17 |
-| Pay: median / first decile | 7.44 | 7.07 | +0.53 | +0.48 |
+| Single parents (million) | 2.83 | 2.76 | -0.22 | -0.28 |
+| Living with their parents, 20-24 (%) | 47.0 | 48.7 | +2.5 | +2.4 |
+| Employment rate, 15-24 (%) | 28.3 | 30.4 | -3.2 | -3.2 |
+| Employment rate, 25-49 (%) | 79.9 | 78.6 | -1.7 | -1.7 |
+| People aged 60 and over with a pension (million) | 14.38 | 13.65 | -0.55 | -0.68 |
+| Pay: ninth decile / median | 2.02 | 2.16 | +0.17 | +0.16 |
+| Pay: median / first decile | 7.44 | 7.04 | +0.56 | +0.46 |
 <!-- end -->
 
 - **Pensioners:** the published figure counts care homes, the simulation does not.

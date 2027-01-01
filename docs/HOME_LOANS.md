@@ -83,14 +83,14 @@ Four draws, central band, against no reform, after rent or loan payment. In brac
 
 | | Price of homes | Median | Those who bought since 2027 | Under 40 better off by more than 1 % |
 |---|---|---|---|---|
-| Supply shock and State reform, 2040 | −7.8 % | −0.3 % (0.0) | +1.4 % (+2.8) | 55 % (57) |
-| the same, 2045 | −8.9 % | +0.4 % (+1.0) | +1.5 % (+3.8) | 61 % (66) |
-| Full package, 2040 | −8.3 % | −5.3 % (−4.9) | −3.2 % (−1.3) | 8 % (16) |
-| the same, 2045 | −9.8 % | −4.5 % (−3.6) | −3.0 % (+0.4) | 11 % (25) |
+| Supply shock and State reform, 2040 | −7.8 % | +0.1 % (+0.3) | +1.4 % (+2.6) | 56 % (58) |
+| the same, 2045 | −8.9 % | 0.0 % (+0.7) | +1.6 % (+3.9) | 61 % (65) |
+| Full package, 2040 | −8.3 % | −5.2 % (−4.8) | −3.5 % (−1.6) | 8 % (15) |
+| the same, 2045 | −9.8 % | −5.0 % (−4.0) | −2.7 % (+0.5) | 10 % (25) |
 
 - With building alone counted, 50 and 7 % of people under 40 were better off in 2040; with rents alone, 42 and 7 %. Part of the rise from rents to loans is
   arithmetic: the same gain is a larger share of what is left once the loan is paid.
-- **The other side:** homes owned by households lose 503 Md€ of value in 2040 with the first package, 536 with the second. Later buyers save about 6 Md€ a year with each.
+- **The other side:** homes owned by households lose 510 Md€ of value in 2040 with the first package, 543 with the second. Later buyers save about 6 Md€ a year with each.
 
 ## Not counted
 

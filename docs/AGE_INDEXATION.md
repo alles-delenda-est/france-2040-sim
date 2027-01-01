@@ -38,21 +38,21 @@ It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* (count
 <!-- table:indexation -->
 | Package | Band | 2040, fixed age | 2040, linked | 2056, fixed age | 2056, linked |
 |---|---|---|---|---|---|
-| Consolidation classique | prudent | −8.6 % / 157.7 % | −8.4 % / 157.1 % | restructured in 2053 | restructured in 2054 |
+| Consolidation classique | prudent | −8.6 % / 157.7 % | −8.4 % / 157.2 % | restructured in 2053 | restructured in 2054 |
 | Consolidation classique | central | −8.2 % / 154.5 % | −8.0 % / 153.8 % | restructured in 2054 | restructured in 2055 |
 | Consolidation classique | high | −8.0 % / 153.1 % | −7.8 % / 152.3 % | restructured in 2055 | restructured in 2055 |
-| Choc d'offre + Réforme de l'État | prudent | −7.2 % / 147.4 % | −7.1 % / 146.9 % | −17.4 % / 247.9 % | −16.1 % / 238.8 % |
-| Choc d'offre + Réforme de l'État | central | −6.6 % / 142.6 % | −6.5 % / 141.9 % | −15.0 % / 226.8 % | −13.7 % / 217.3 % |
-| Choc d'offre + Réforme de l'État | high | −5.5 % / 133.2 % | −5.3 % / 132.5 % | −10.8 % / 188.5 % | −9.6 % / 179.2 % |
-| Paquet allégé | prudent | −4.6 % / 128.6 % | −4.5 % / 128.4 % | −8.0 % / 162.6 % | −7.3 % / 157.7 % |
-| Paquet allégé | central | −3.4 % / 118.1 % | −3.3 % / 117.9 % | −5.0 % / 129.4 % | −4.4 % / 124.7 % |
-| Paquet allégé | high | −1.6 % / 101.5 % | −1.6 % / 101.3 % | −2.0 % / 87.8 % | −1.6 % / 83.6 % |
-| Paquet complet France 2040 | prudent | −1.2 % / 102.1 % | −1.1 % / 101.9 % | −1.4 % / 81.5 % | −0.9 % / 77.3 % |
-| Paquet complet France 2040 | central | +0.1 % / 89.1 % | +0.2 % / 88.8 % | +0.6 % / 50.8 % | +1.1 % / 46.6 % |
-| Paquet complet France 2040 | high | +1.5 % / 75.5 % | +1.6 % / 75.2 % | +2.9 % / 17.6 % | +3.3 % / 13.6 % |
-| Paquet complet — variante bascule chilienne | prudent | −3.4 % / 138.2 % | −3.3 % / 138.0 % | −1.7 % / 119.4 % | −1.2 % / 114.9 % |
-| Paquet complet — variante bascule chilienne | central | −1.8 % / 122.8 % | −1.7 % / 122.5 % | +0.6 % / 83.3 % | +1.1 % / 79.0 % |
-| Paquet complet — variante bascule chilienne | high | −0.2 % / 107.3 % | −0.2 % / 107.0 % | +2.9 % / 47.2 % | +3.4 % / 43.0 % |
+| Choc d'offre + Réforme de l'État | prudent | −7.2 % / 147.4 % | −7.1 % / 146.8 % | −17.4 % / 247.4 % | −16.1 % / 238.7 % |
+| Choc d'offre + Réforme de l'État | central | −6.6 % / 142.5 % | −6.5 % / 141.9 % | −14.9 % / 226.3 % | −13.7 % / 217.1 % |
+| Choc d'offre + Réforme de l'État | high | −5.4 % / 133.0 % | −5.3 % / 132.3 % | −10.7 % / 187.8 % | −9.6 % / 178.9 % |
+| Paquet allégé | prudent | −4.6 % / 128.7 % | −4.5 % / 128.5 % | −8.0 % / 162.4 % | −7.3 % / 157.8 % |
+| Paquet allégé | central | −3.4 % / 118.2 % | −3.3 % / 117.9 % | −5.0 % / 129.0 % | −4.4 % / 124.5 % |
+| Paquet allégé | high | −1.6 % / 101.4 % | −1.6 % / 101.2 % | −2.0 % / 87.1 % | −1.5 % / 83.1 % |
+| Paquet complet France 2040 | prudent | −1.2 % / 102.1 % | −1.1 % / 101.9 % | −1.4 % / 81.1 % | −0.9 % / 77.0 % |
+| Paquet complet France 2040 | central | +0.1 % / 89.0 % | +0.2 % / 88.8 % | +0.6 % / 50.3 % | +1.1 % / 46.1 % |
+| Paquet complet France 2040 | high | +1.5 % / 75.4 % | +1.6 % / 75.1 % | +2.9 % / 16.8 % | +3.4 % / 12.8 % |
+| Paquet complet — variante bascule chilienne | prudent | −3.4 % / 138.2 % | −3.3 % / 138.0 % | −1.7 % / 119.0 % | −1.2 % / 114.5 % |
+| Paquet complet — variante bascule chilienne | central | −1.8 % / 122.7 % | −1.7 % / 122.4 % | +0.6 % / 82.8 % | +1.1 % / 78.4 % |
+| Paquet complet — variante bascule chilienne | high | −0.2 % / 107.1 % | −0.1 % / 106.8 % | +3.0 % / 46.5 % | +3.4 % / 42.2 % |
 <!-- /table:indexation -->
 
 - **Almost nothing by 2040**: the link has had six years, a quarter of a year for the full package.
