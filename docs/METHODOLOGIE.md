@@ -20,9 +20,9 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Statu quo | −10,3 % / 169,8 % | restructurée en 2050 | restructurée en 2053 | restructurée en 2050 | non / non |
 | Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,3 % / 214,6 % | restructurée en 2052 | non / non |
 | Choc d'offre + Réforme de l'État | −6,5 % / 141,9 % | −13,7 % / 217,3 % | −8,3 % / 166,4 % | restructurée en 2053 | non / non |
-| Paquet allégé | −3,3 % / 118,0 % | −4,4 % / 124,7 % | −2,3 % / 96,0 % | −17,5 % / 252,2 % | non / non |
-| Paquet complet France 2040 | +0,2 % / 88,8 % | +1,1 % / 46,2 % | +3,1 % / 18,3 % | −6,2 % / 146,5 % | oui / non |
-| Paquet complet — variante bascule chilienne | −1,8 % / 122,5 % | +1,1 % / 78,5 % | +3,1 % / 48,8 % | −13,7 % / 241,5 % | oui / non |
+| Paquet allégé | −3,3 % / 118,0 % | −4,4 % / 124,6 % | −2,3 % / 95,9 % | −17,5 % / 252,2 % | non / non |
+| Paquet complet France 2040 | +0,2 % / 88,8 % | +1,1 % / 46,2 % | +3,1 % / 18,3 % | −6,2 % / 146,6 % | oui / non |
+| Paquet complet — variante bascule chilienne | −1,8 % / 122,4 % | +1,1 % / 78,5 % | +3,1 % / 48,7 % | −13,7 % / 241,5 % | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -79,17 +79,17 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 <!-- table:menages -->
 | Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
 |---|---|---|---|---|---|
-| 1er dixième (le plus modeste) | −3,7 % | −3,8 % | +0,2 % | −0,8 % | +0,7 % |
-| 2e dixième | −4,0 % | −3,7 % | −0,2 % | −0,6 % | +0,5 % |
-| 3e dixième | −4,7 % | −4,4 % | −0,2 % | −0,4 % | +0,4 % |
+| 1er dixième (le plus modeste) | −3,5 % | −3,7 % | +0,2 % | −0,8 % | +0,7 % |
+| 2e dixième | −3,9 % | −3,6 % | −0,2 % | −0,6 % | +0,5 % |
+| 3e dixième | −4,6 % | −4,4 % | −0,2 % | −0,4 % | +0,4 % |
 | 4e dixième | −4,7 % | −4,4 % | −0,3 % | −0,4 % | +0,4 % |
-| 5e dixième | −5,2 % | −4,5 % | −0,7 % | −0,4 % | +0,5 % |
+| 5e dixième | −5,2 % | −4,6 % | −0,7 % | −0,4 % | +0,5 % |
 | 6e dixième | −5,4 % | −4,5 % | −1,0 % | −0,4 % | +0,5 % |
-| 7e dixième | −5,2 % | −4,4 % | −1,1 % | −0,2 % | +0,5 % |
-| 8e dixième | −5,3 % | −4,3 % | −1,4 % | −0,2 % | +0,5 % |
-| 9e dixième | −4,7 % | −4,0 % | −1,1 % | −0,1 % | +0,6 % |
-| 10e dixième (le plus aisé) | −2,6 % | −2,7 % | −0,7 % | −0,1 % | +0,8 % |
-| 1 % les plus aisés | +0,4 % | −0,2 % | −0,4 % | 0,0 % | +1,1 % |
+| 7e dixième | −5,2 % | −4,5 % | −1,1 % | −0,2 % | +0,5 % |
+| 8e dixième | −5,4 % | −4,3 % | −1,4 % | −0,2 % | +0,5 % |
+| 9e dixième | −4,7 % | −4,1 % | −1,1 % | −0,1 % | +0,6 % |
+| 10e dixième (le plus aisé) | −2,6 % | −2,7 % | −0,6 % | −0,1 % | +0,8 % |
+| 1 % les plus aisés | +0,5 % | −0,2 % | −0,4 % | 0,0 % | +1,1 % |
 | 0,1 % les plus aisés | +3,4 % | +2,2 % | −0,2 % | 0,0 % | +1,4 % |
 <!-- /table:menages -->
 
@@ -317,7 +317,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2050, la dette est r
 | 2026-12-31 | **Services publics et niveau de vie** | À côté du niveau de vie médian, l'Atlas indique combien le paquet retire aux services publics, en milliards et par ménage. Les deux montants ne sont pas additionnés. | Le niveau de vie ne compte que l'argent reçu. Une économie sur l'administration, la santé ou l'école n'y apparaît donc pas, alors que les ménages y perdent quelque chose. Personne ne sait dire combien pour chacun : un service peut valoir plus ou moins que son coût. | [GOALS](GOALS.md) |
 | 2026-12-31 | **Bas salaires et pauvreté selon la famille** | Le salaire selon l'âge et les pensions de réversion suivent maintenant les chiffres publiés de l'Insee et de la Drees. Plus de personnes travaillent une partie de l'année seulement, sans aller jusqu'au chiffre publié pour les salariés du privé. Le modèle n'est pas calé sur la pauvreté : elle sert à vérifier. | Le modèle comptait trop de pauvres parmi les personnes seules et les couples sans enfant, pas assez parmi les familles. Les premiers se rapprochent nettement de l'Insee ; pour les familles, presque rien ne change. Le taux d'ensemble reste plus bas que celui de l'Insee (14,4 % contre 15,4). L'écart reste de 4 à 7 points pour les personnes seules, les couples sans enfant et les parents seuls. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2027-01-01 | **Parents sans emploi** | La part des enfants dont aucun parent n'a d'emploi est calée sur l'Insee : 11,5 % au lieu de 9,4 %. L'Insee en comptait 12,2 % en 2019 ; l'emploi a augmenté depuis, d'où un objectif de 11,3 %. | Dans le modèle, les deux parents d'un couple étaient trop rarement sans emploi en même temps, et trop de parents seuls travaillaient. Le taux de pauvreté, qui n'est pas calé, passe de 14,4 à 14,8 % (15,4 % selon l'Insee). | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
-| 2027-01-01 | **Poids des ménages** | Les poids des ménages ne déplacent plus les familles vers des revenus plus élevés. Chaque type de ménage, les enfants et les personnes en emploi gardent leur nombre dans chacun des neuf premiers dixièmes de niveau de vie. | Le modèle donne un peu trop d'impôt sur le revenu. Les poids corrigeaient cet écart en remplaçant des familles pauvres par des personnes seules pauvres : 18 % d'enfants pauvres au lieu de 23 % dans la population de départ (22,4 % selon l'Insee). Elle est maintenant de 22 %. Le taux de pauvreté de l'ensemble passe de 14,6 à 15,1 % (15,4 % selon l'Insee). La pauvreté des 65 ans et plus et les inégalités s'éloignent un peu des chiffres publiés. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
+| 2027-01-01 | **Poids des ménages** | Les poids des ménages ne déplacent plus les familles vers des revenus plus élevés. Chaque type de ménage, les enfants, les personnes en emploi, les propriétaires et les ménages sans revenu gardent leur nombre dans chacun des neuf premiers dixièmes de niveau de vie. | Le modèle donne un peu trop d'impôt sur le revenu. Les poids corrigeaient cet écart en remplaçant des familles pauvres par des personnes seules pauvres : 18 % d'enfants pauvres au lieu de 23 % dans la population de départ (22,4 % selon l'Insee). Elle est maintenant de 22 %. Le taux de pauvreté de l'ensemble passe de 14,6 à 15,2 % (15,4 % selon l'Insee). La pauvreté des 65 ans et plus et les inégalités s'éloignent un peu des chiffres publiés. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier

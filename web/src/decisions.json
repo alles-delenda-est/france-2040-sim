@@ -561,8 +561,8 @@
   {
     "date": "2027-01-01",
     "sujet": "Poids des ménages",
-    "choix": "Les poids des ménages ne déplacent plus les familles vers des revenus plus élevés. Chaque type de ménage, les enfants et les personnes en emploi gardent leur nombre dans chacun des neuf premiers dixièmes de niveau de vie.",
-    "raison": "Le modèle donne un peu trop d'impôt sur le revenu. Les poids corrigeaient cet écart en remplaçant des familles pauvres par des personnes seules pauvres : 18 % d'enfants pauvres au lieu de 23 % dans la population de départ (22,4 % selon l'Insee). Elle est maintenant de 22 %. Le taux de pauvreté de l'ensemble passe de 14,6 à 15,1 % (15,4 % selon l'Insee). La pauvreté des 65 ans et plus et les inégalités s'éloignent un peu des chiffres publiés.",
+    "choix": "Les poids des ménages ne déplacent plus les familles vers des revenus plus élevés. Chaque type de ménage, les enfants, les personnes en emploi, les propriétaires et les ménages sans revenu gardent leur nombre dans chacun des neuf premiers dixièmes de niveau de vie.",
+    "raison": "Le modèle donne un peu trop d'impôt sur le revenu. Les poids corrigeaient cet écart en remplaçant des familles pauvres par des personnes seules pauvres : 18 % d'enfants pauvres au lieu de 23 % dans la population de départ (22,4 % selon l'Insee). Elle est maintenant de 22 %. Le taux de pauvreté de l'ensemble passe de 14,6 à 15,2 % (15,4 % selon l'Insee). La pauvreté des 65 ans et plus et les inégalités s'éloignent un peu des chiffres publiés.",
     "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]

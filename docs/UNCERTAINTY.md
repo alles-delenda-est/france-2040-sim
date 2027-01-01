@@ -87,7 +87,7 @@ Share of 5,000 draws in which each goal is reached.
 | Supply shock | 142 | 153 | 34 % |
 | Lighter package | 118 | 132 | 28 % |
 | Full package | 89 | 107 | 20 % |
-| Full package, Chile variant | 122 | 143 | 22 % |
+| Full package, Chile variant | 122 | 142 | 22 % |
 <!-- /table:published -->
 
 "Draws with lower debt": how often the draws do better than the published run. For the full package, three things explain the gap:
@@ -125,7 +125,7 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | Full package | 2040 | 74 | 92 | 107 | 124 | 156 |
 | Full package | 2056 | 24 | 68 | 103 | 145 | 261 |
 | Full package, Chile variant | 2030 | 136 | 140 | 144 | 150 | 166 |
-| Full package, Chile variant | 2040 | 104 | 125 | 143 | 164 | 206 |
+| Full package, Chile variant | 2040 | 104 | 125 | 142 | 164 | 206 |
 | Full package, Chile variant | 2056 | 48 | 99 | 145 | 230 | restructured |
 <!-- /table:fan-debt -->
 
@@ -145,7 +145,7 @@ Each line gives the values below which 5, 25, 50, 75 and 95 % of the draws fall.
 | Supply shock | 2056 | restructured | restructured | restructured | −11.9 | −5.1 |
 | Lighter package | 2030 | −10.3 | −6.2 | −4.8 | −3.7 | −2.3 |
 | Lighter package | 2040 | −13.0 | −7.8 | −5.2 | −3.2 | −1.0 |
-| Lighter package | 2056 | restructured | −23.1 | −10.5 | −5.4 | −1.0 |
+| Lighter package | 2056 | restructured | −23.0 | −10.4 | −5.4 | −1.0 |
 | Full package | 2030 | −8.3 | −4.3 | −2.7 | −1.6 | −0.2 |
 | Full package | 2040 | −9.0 | −4.1 | −2.0 | −0.2 | 1.8 |
 | Full package | 2056 | −23.3 | −7.3 | −3.3 | −0.4 | 3.1 |
@@ -407,7 +407,7 @@ basis). We use 3 to 5 %. The Commission's own stress test is also 1 point, accor
 <!-- table:sensitivity-chile -->
 | Full package, Chile variant | Debt stabilised in 2056 | Never restructured | Debt under 115.7 % in 2040 | Deficit 3 % or less in 2040 | Median debt in 2040 |
 |---|---|---|---|---|---|
-| **Main result** | 39 % | 79 % | 14 % | 34 % | 143 |
+| **Main result** | 39 % | 79 % | 14 % | 34 % | 142 |
 | Recessions cost 0.60 a point, as good years bring in | 47 % | 84 % | 16 % | 38 % | 138 |
 | Good years bring in 0.83 a point, as recessions cost | 46 % | 82 % | 18 % | 40 % | 138 |
 | Education spending falls with the number of pupils, as the Commission expects | 48 % | 83 % | 19 % | 44 % | 138 |
@@ -415,12 +415,12 @@ basis). We use 3 to 5 %. The Commission's own stress test is also 1 point, accor
 | Half of the planned savings happen | 34 % | 76 % | 10 % | 30 % | 147 |
 | None of the planned savings happen | 14 % | 50 % | 3 % | 10 % | 166 |
 | Growth slows as the COR expects | 31 % | 72 % | 12 % | 33 % | 145 |
-| Productivity 0.4, 0.7, 1.0 or 1.3 %, equally likely | 49 % | 83 % | 19 % | 40 % | 137 |
+| Productivity 0.4, 0.7, 1.0 or 1.3 %, equally likely | 49 % | 83 % | 19 % | 40 % | 136 |
 | Rate on new debt from 3.75 to 4.4 % only | 37 % | 81 % | 11 % | 31 % | 142 |
 | Rate on new debt one point higher | 17 % | 50 % | 5 % | 15 % | 163 |
 | Rates move one for one with trend growth | 38 % | 80 % | 14 % | 34 % | 142 |
-| No recessions, no good years | 47 % | 85 % | 13 % | 36 % | 137 |
-| Recessions never made up for | 22 % | 60 % | 6 % | 20 % | 159 |
+| No recessions, no good years | 47 % | 85 % | 14 % | 36 % | 137 |
+| Recessions never made up for | 22 % | 61 % | 6 % | 20 % | 159 |
 | No ordinary budget surprises | 42 % | 79 % | 12 % | 34 % | 141 |
 | A quarter of each recession is never made up | 24 % | 64 % | 10 % | 26 % | 149 |
 <!-- /table:sensitivity-chile -->

@@ -124,23 +124,23 @@ Lone parents of three or more: the change (17 points less than the first table b
 
 policyengine-fr adjusts the weight of each household so that taxes and pay meet their published totals. The population gives 7.5 % too much income
 tax, and the weights absorbed it by moving families up the income scale and people alone down. **In this file 23 % of children are poor; after the
-weights, 18 % were, and 22 % are now.** Since policyengine-fr #86 the weights hold each type of household, children and people at work in each of the nine lower tenths (its `docs/ASSUMPTIONS.md` §4.24).
+weights, 18 % were, and 22 % are now.** Since policyengine-fr #86 and #87 the weights hold each type of household, children, people at work, owners and households without income in each of the nine lower tenths (its `docs/ASSUMPTIONS.md` §4.24).
 
 **Poor people by type of household, %** (law of 2025, base year, mean of the same four draws; they are not the draws of the section above, so "Before" differs a little from "Now" there):
 
 | | Before | Now | Insee, 2024 |
 |---|---|---|---|
-| Alone, under 65 | 24.2 | 19.2 | 20.2 |
+| Alone, under 65 | 24.2 | 19.3 | 20.2 |
 | - at work or paid unemployment benefit | 16.8 | 12.8 | 13 (2021) |
-| Lone parents, under 65 | 29.7 | 30.1 | 34.0 |
+| Lone parents, under 65 | 29.7 | 30.4 | 34.0 |
 | Couples with children | 11.6 | 14.9 | 14.3 |
-| - one / two / three children or more | 7.9 / 9.6 / 19.6 | 9.1 / 11.6 / 27.3 | 7.6 / 9.0 / 25.5 |
-| Couples without a child, under 65 | 10.5 | 10.7 | 6.9 |
-| 65 and over: no partner / couples | 18.0 / 6.1 | 14.0 / 5.5 | 17.0 / 6.7 |
-| **Everyone** | 14.6 | 15.1 | 15.4 |
+| - one / two / three children or more | 7.9 / 9.6 / 19.6 | 9.3 / 11.7 / 27.4 | 7.6 / 9.0 / 25.5 |
+| Couples without a child, under 65 | 10.5 | 10.8 | 6.9 |
+| 65 and over: no partner / couples | 18.0 / 6.1 | 14.1 / 5.5 | 17.0 / 6.7 |
+| **Everyone** | 14.6 | 15.2 | 15.4 |
 | Gini | 0.303 | 0.309 | 0.302 |
 
-Worse: people of 65 and over, couples with one or two children, the Gini, and housing benefit (14.5 Md€ instead of 15.3, for 16.4 paid). Poverty now mostly tests this file, no longer the weights.
+Worse: people of 65 and over, couples with one or two children, the Gini, and housing benefit (15.1 Md€ instead of 15.3, for 16.4 paid). Poverty now mostly tests this file, no longer the weights.
 
 **Children by work of the parents** (same four draws; the work of part-year workers counted by month), beside [Insee, 2021](https://www.insee.fr/fr/statistiques/7941395):
 
@@ -149,8 +149,8 @@ Worse: people of 65 and over, couples with one or two children, the Gini, and ho
 | Couple, both at work | 53 | 52 | **8.3** | 4.3 |
 | Couple, one at work | 21 | 21 | 34 | 32 |
 | Couple, none | 4 | 5 | 69 | 70 |
-| Lone parent at work | 16 | 13 | 22 | 21 |
-| Lone parent without work | 7 | 6 | **66** | 80 |
+| Lone parent at work | 16 | 13 | 21 | 21 |
+| Lone parent without work | 7 | 6 | **67** | 80 |
 
 Insee leaves out 4 % of children, in other households. The split by work is close, with somewhat too many children of lone parents. Poverty is close in three groups of five.
 **Too many children of two working parents are poor here,** and too few of those whose lone parent has no work. Working couples are poor here when one of them earns very little: 6 % of people who work
@@ -258,7 +258,7 @@ settings, on the figures marked **set**. Mean incomes here are before tax and be
 | Private tenants and people housed for free: DREES | 36 % | 29 % | 19 % | test |
 | with the close link / now | 36 / 32 % | 30 / 22 % | 13 / 15 % | |
 
-- **Housing benefit**, set nowhere: 16.1 Md€ when this was written (15.6 to 16.4 in four other draws), 14.5 since 1 January 2027; 16.4 paid in 2025.
+- **Housing benefit**, set nowhere: 16.1 Md€ when this was written (15.6 to 16.4 in four other draws), 15.1 since 1 January 2027; 16.4 paid in 2025.
 - **The top is as good or better:** 5.2 % of households in the top tenth both ways (5.3 published); about 4,700 tax units in the top 0.1 % both by income and by property (6,900); 15 % of the
   property wealth tax paid by the top 0.1 % by income (15). Payers' incomes: 72, 100, 137 and 236 thousand € (62, 98, 146 and 257), closer than before and not used to set anything.
 - **Couples** lead in the order of wealth by 0.60 standard deviation instead of 0.35. The closer link at the top had cut their share of the top 0.1 % of incomes from 80 to 75 % (Insee: 82 %); it is 79 % again.

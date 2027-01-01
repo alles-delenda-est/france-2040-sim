@@ -135,7 +135,7 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe 2025 (flagship) | −4.0 % / 126.6 % | −6.2 % / 146.5 % |
+| commission | Équinoxe 2025 (flagship) | −4.1 % / 126.6 % | −6.2 % / 146.6 % |
 | commission | Chile switch (variant) | −7.7 % / 169.2 % | −13.7 % / 241.5 % |
 | officiel | Équinoxe 2025 (flagship) | +0.4 % / 86.2 % | +1.3 % / 42.1 % |
 | officiel | Chile switch (variant) | −1.6 % / 121.0 % | +1.3 % / 75.4 % |

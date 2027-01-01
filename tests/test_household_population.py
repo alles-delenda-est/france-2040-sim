@@ -374,8 +374,8 @@ def test_law_of_policyengine_fr_on_this_population(pop):
     assert got["gini"] == pytest.approx(0.302, abs=0.01)  # Insee 2024
     assert got["poverty_rate_60pct"] == pytest.approx(0.154, abs=0.02)  # Insee 2024
     # Housing benefit, set nowhere: 16.4 billion paid in 2025. It was 19.6 with too many poor
-    # tenants, and is 14.3 since the weights no longer add poor people alone (policyengine-fr, §4.24)
-    assert run.aggregates_meur["apl_meur"] == pytest.approx(16_400.0, rel=0.15)
+    # tenants, and is 14.8 since the weights no longer add poor people alone (policyengine-fr, §4.24)
+    assert run.aggregates_meur["apl_meur"] == pytest.approx(16_400.0, rel=0.12)
     # More people without any income must not break the law's formulas
     out_of_work = np.arange(pop.n) % 20 == 0
     poor = replace(
@@ -387,7 +387,8 @@ def test_law_of_policyengine_fr_on_this_population(pop):
     result = worse.evaluate()
     assert np.all(np.isfinite(result.household_arrays["revenu_disponible"]))
     # The law must read this population, not the file policyengine-fr keeps (it did until 29 December)
-    assert result.aggregates_meur["rsa_meur"] > 1.1 * run.aggregates_meur["rsa_meur"]
+    # 10 % more, 13 % without the 2.2 billion paid to people outside these homes
+    assert result.aggregates_meur["rsa_meur"] > 1.07 * run.aggregates_meur["rsa_meur"]
 
 
 def test_lone_parents_by_their_own_age(pop):
