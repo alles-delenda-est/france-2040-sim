@@ -460,29 +460,27 @@ def new_pension(
 
 
 # Pensions in payment at the end of 2020, people living in France, gross euros a month (DREES, Les retraités et
-# les retraites 2025, sheet 5): share under 1,000. Under 500, DREES's open data count people living abroad too
-# (24.4 % of women, 9.8 % of men): 21 and 4 % without them [calculated, provisional: 1.1 million abroad, two
-# thirds of them men, three quarters under 500]. Held here in euros of 2026: legal rises since then
-SMALL_PENSIONS = {"man": (0.04, 0.15), "woman": (0.21, 0.49)}
+# les retraites 2025, sheet 5): share under 1,000 and over 3,000. Under 500, DREES's open data count people living
+# abroad too (24.4 % of women, 9.8 % of men): 21 and 4 % without them [calculated, provisional: 1.1 million
+# abroad, two thirds of them men, three quarters under 500].
+# The shape is kept and raised to the national total of pensions, which gives about a tenth more a head than
+# DREES's mean with the legal rises since 2020. So 42 % of women and 13 % of men are under those 1,000 euros here.
+# and 19 and 5 % over the 3,000. Putting the whole excess on large pensions was tried: the small ones are then
+# right, 7 % of women are over 3,000, and mean income by tenth moves away from tax returns
+SMALL_PENSIONS = {"man": (0.04, 0.15, 0.14), "woman": (0.21, 0.49, 0.03)}
 PENSION_RISES_SINCE_2020 = 1.004 * 1.011 * 1.040 * 1.008 * 1.053 * 1.022 * 1.009
 
 
 @lru_cache(maxsize=2)
-def _pension_curve(woman: bool, mean_eur: float) -> tuple[float, float, float]:
-    """Place (in standard deviations) of 1,000 euros of 2020, slopes of log pension below and above. The
-    second one gives that sex's mean, ``mean_eur`` a month."""
+def _pension_curve(woman: bool) -> tuple[float, float, float, float]:
+    """Place (in standard deviations) of 1,000 euros, slopes of log pension below and above, mean."""
     inverse = NormalDist().inv_cdf
-    under_500, under_1000 = SMALL_PENSIONS["woman" if woman else "man"]
+    under_500, under_1000, over_3000 = SMALL_PENSIONS["woman" if woman else "man"]
     z = inverse(under_1000)
     low = np.log(2.0) / (z - inverse(under_500))
+    high = np.log(3.0) / (inverse(1.0 - over_3000) - z)
     place = _norm_ppf((np.arange(20_000) + 0.5) / 20_000) - z
-    goal = mean_eur / (1_000.0 * PENSION_RISES_SINCE_2020)
-    down, up = 0.0, 2.0
-    for _ in range(40):
-        high = 0.5 * (down + up)
-        mean = np.mean(np.exp(np.where(place < 0.0, low, high) * place))
-        down, up = (high, up) if mean < goal else (down, high)
-    return z, low, high
+    return z, low, high, float(np.mean(np.exp(np.where(place < 0.0, low, high) * place)))
 
 
 # Divorced and single against married: 1,550 and 1,330 euros a month for women, 1,650 and 2,160 for men (IPP,
@@ -518,11 +516,9 @@ def pension_in_payment(pop: Population, side: str, mean_eur: float) -> np.ndarra
             p = short.copy()
             p[long] = under + (1.0 - under) * rank(score[long], w[long])
         mean = float(new_pension(np.array([sex]), np.zeros(1), np.zeros(1), mean_eur, 0.0)[0])
-        at, low, high = _pension_curve(sex, round(mean / 12.0, 2))
+        at, low, high, average = _pension_curve(sex)
         place = _norm_ppf(p) - at
-        out[m] = (
-            12_000.0 * PENSION_RISES_SINCE_2020 * np.exp(np.where(place < 0.0, low, high) * place)
-        )
+        out[m] = mean * np.exp(np.where(place < 0.0, low, high) * place) / average
     return out
 
 

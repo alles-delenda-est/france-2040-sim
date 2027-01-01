@@ -229,21 +229,35 @@ def _own_pensions(pop) -> dict[bool, tuple[np.ndarray, ...]]:
     }
 
 
-def test_small_pensions_are_as_many_as_drees_counts(pop):
-    """Share under 500 and 1,000 euros at the end of 2020, in euros of that year; then the means of people alone
-    and never widowed against those with a partner (IPP: 0.76 for men, 1.17 for women)."""
-    for sex, pension in _own_pensions(pop).items():
-        pay, w, partner, alone = pension
-        under_500, under_1000 = H.SMALL_PENSIONS["woman" if sex else "man"]
+def test_pension_curve_gives_drees_figures_it_was_not_set_on():
+    """Set on three shares by sex. DREES, end of 2020, people living in France: mean 1,532 euros, women 40 % below
+    men, 3.3 % of men over 4,500, 1 % of all over 5,150."""
+    z = H._norm_ppf((np.arange(50_000) + 0.5) / 50_000)
+    men, women = (
+        1_000.0 * np.exp(np.where(z < at, low, high) * (z - at))
+        for at, low, high, _ in (H._pension_curve(False), H._pension_curve(True))
+    )
+    assert 0.53 * women.mean() + 0.47 * men.mean() == pytest.approx(1_532.0, rel=0.02)
+    assert women.mean() / men.mean() == pytest.approx(0.60, abs=0.02)
+    assert np.mean(men > 4_500.0) == pytest.approx(0.033, abs=0.003)
+    over = 0.53 * np.mean(women > 5_150.0) + 0.47 * np.mean(men > 5_150.0)
+    assert over == pytest.approx(0.01, abs=0.002)
+
+
+def test_small_pensions_in_the_population(pop):
+    """Share under 500 and 1,000 euros of 2020, raised by the legal rises since. Fewer than DREES counts (21 and
+    49 % of women, 4 and 15 % of men), because the national total of pensions gives a higher mean. Then the means
+    of people alone and never widowed against those with a partner (IPP: 0.76 for men, 1.17 for women)."""
+    here = {False: (0.035, 0.13, 0.19), True: (0.17, 0.42, 0.05)}
+    for sex, (pay, w, partner, alone) in _own_pensions(pop).items():
+        under_500, under_1000, over_3000 = here[sex]
         assert np.average(pay < 500.0, weights=w) == pytest.approx(under_500, abs=0.02)
         assert np.average(pay < 1_000.0, weights=w) == pytest.approx(under_1000, abs=0.03)
+        assert np.average(pay > 3_000.0, weights=w) == pytest.approx(over_3000, abs=0.02)
         ratio = np.average(pay[alone], weights=w[alone]) / np.average(
             pay[partner], weights=w[partner]
         )
         assert ratio == pytest.approx(1.17 if sex else 0.76, abs=0.07)
-        # Known excess: 14 and 3 % are over 3,000 (DREES). The national total of pensions gives the mean
-        over = np.average(pay > 3_000.0, weights=w)
-        assert (0.05 if sex else 0.16) < over < (0.10 if sex else 0.22)
 
 
 def test_small_pensions_go_with_large_ones_in_couples(pop):
