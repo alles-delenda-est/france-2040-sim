@@ -67,11 +67,9 @@ RGDU_SMIC_NET_MONTHLY_2023_EUR: float = 1_383.08  # SMIC net from 1 May 2023
 RGDU_RELIEF_ENVELOPE_MD: float = 75.0
 YIELD_DMTO_MD_PER_PT: float = 0.138
 YIELD_IS_IMPOTS_PROD_MD_PER_PT: float = shared_value("rend.is")
-# Removal of the 10 % pension allowance: 5.0 Md EUR (CGI art. 158-5-a, Voies et moyens). The path
-# without reform already holds 1.2 to 1.4 of it: the draft 2027 budget capped the allowance at
-# 3,000 EUR per household, and the Commission's forecast counts that measure (press figures).
-PENSION_ALLOWANCE_IN_REFERENCE_MD: float = 1.3
-PENSION_ALLOWANCE_REMOVAL_MD: float = 5.0 - PENSION_ALLOWANCE_IN_REFERENCE_MD
+# Removal of the 10 % pension allowance (CGI art. 158-5-a): what is left after the cap of 1,000 EUR
+# per tax household in the 2027 budget law (decision of 1 January 2027).
+PENSION_ALLOWANCE_REMOVAL_MD: float = shared_value("rend.abattement_pensions")
 
 # ---------------------------------------------------------------------------------------------
 # 2. Pension & age parameters (2026 EUR Md/yr)
@@ -370,15 +368,15 @@ PARAMETER_CATALOGUE: tuple[ParameterEntry, ...] = (
         value=PENSION_ALLOWANCE_REMOVAL_MD,
         unit="Md€",
         epistemic_status="sourced",
-        bounds=(3.2, 4.1),
+        bounds=shared_range("rend.abattement_pensions"),
         source=(
-            "DGFiP Voies et moyens Tome II (~4,96 Md€ 2025, ~5,3 Md€ 2026), moins 1,3 Md€ déjà dans "
-            "la trajectoire sans réforme"
+            "policyengine-fr : la suppression rapporte 5,9 Md€, dont 4,0 déjà pris par le plafond de "
+            "1 000 € de la loi de finances pour 2027 (budget_fr_sim_test)"
         ),
         notes=(
-            "Le projet de budget 2027 plafonnait l'abattement à 3 000 € par foyer. La prévision de la "
-            "Commission en tient compte : 1,2 à 1,4 Md€ par an, selon la presse. La loi adoptée "
-            "retient 1 000 € : à revoir avec la prochaine prévision."
+            "La trajectoire sans réforme est la prévision de la Commission, fondée sur le projet de "
+            "budget (plafond de 3 000 €). Environ 3 Md€ par an ne sont comptés ni dans la "
+            "trajectoire ni dans cette mesure, jusqu'à la prévision de printemps."
         ),
     ),
     ParameterEntry(

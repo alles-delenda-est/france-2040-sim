@@ -220,7 +220,7 @@ def test_a_restructured_debt_is_never_called_stabilised(monkeypatch, panel):
 
 def test_legal_age_and_pension_allowance_worked_example():
     """Legal age, one more year: 4.95 Md in 2025 euros x 1.0286 = 5.09 in 2026 euros.
-    Pension allowance: 5.0 Md, of which 1.3 is already in the path without reform = 3.7."""
+    Pension allowance: what is left after the cap of the 2027 budget law."""
     assert AGE_LEGAL_SAVINGS_MD_PER_YEAR_UP * SHARED_YIELD_TO_2026 == pytest.approx(5.09, abs=0.01)
     one_year = project_pension_module(
         pension_mode=0,
@@ -233,7 +233,7 @@ def test_legal_age_and_pension_allowance_worked_example():
     yields = simulator._estimate_lever_impacts_2026_md(
         {"ir_abattement_pensions": 1.0}, {}, "central", sigma_zero_floor=False, cap_rate=1.0
     )[0]
-    assert yields["ir_abattement_pensions"] == pytest.approx(3.7)
+    assert yields["ir_abattement_pensions"] == pytest.approx(1.9)
 
 
 def test_household_table_uses_the_same_euros_for_a_tax_cut_and_the_tax_that_pays_for_it(
