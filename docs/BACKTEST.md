@@ -20,9 +20,9 @@ period that prompted them. It does not show that they will hold after 2026.
   think part of it is a change of definition ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md#the-remaining-population-gaps-31-december-2026)).
 - **Jobs as a whole:** 0.9 to 1.3 million too few in 2023. Work before 25 was wrong from the start (25 % instead of 34.5 in 2026) and was mended on 28 December. What is
   left at 15-24, 5 points, is the rise that nobody forecast in 2015.
-- **The rise in the share of income of the richest is not found again.** About half of it has a known cause that the model is not given: with the flat tax of 2018, dividends declared by
+- **The rise in the share of income of the richest is not found again.** Up to half of it has a known cause that the model is not given: with the flat tax of 2018, dividends declared by
   households went from 14 to 23 billion € in one year, and a very small number of households receive them ([France Stratégie, 2020](https://www.vie-publique.fr/sites/default/files/rapport/pdf/276598.pdf)).
-  Nine billion is some 0.8 point of taxable income [calculated]; the share of the top 1 % rose by 1.5 points. The rest is not explained.
+  Nine billion is some 0.8 point of taxable income [calculated, as if all of it went to the top 1 %]; their share rose by 1.5 points. The rest is not explained.
 - **Jobs owe much to one forecast** that turned out nearly right: the fall in unemployment expected in 2015. Had unemployment stayed at 10 %, the model
   would miss 2.0 million jobs instead of 1.3.
 
@@ -172,8 +172,8 @@ The order is ours: size of the error, and weight in the public accounts.
 1. **Jobs.** Still 0.9 to 1.3 million too few. Employment at 25-49 is right, but only if unemployment falls as forecast in 2015. The rise at 15-24 (from
    28.3 to 34.9 %) was not expected: the labour force of these ages was projected flat. Read results after 2026 with the low and high cases side by side.
 2. **Concentration of income.** The share of the top 1 % rose from 8.7 to 10.2 %; here it stays near 8.6 %. It used to fall, because high incomes and large
-   portfolios drifted apart in the simulation: the top 1 % now keep their share of income from capital. Part of the
-   rise may come from the flat tax of 2018: not measured.
+   portfolios drifted apart in the simulation: the top 1 % now keep their share of income from capital. Up to
+   half of the rise may come from the flat tax of 2018 (see above).
 3. **Home owners.** 0.4 to 0.6 point too many. Each age and type of household buys until it has its share again (`population/homes.py`). Until 28 December one assumed rate of purchase stood for all ages, and the start
    had a jump at 65 (59 % of owners at 60-64, 83 % at 65-69).
 4. **Work at 60-64.** One to two points too low (37 to 38 for 38.9 %; one draw moves by about three points). People who wait longer for their pension than at the start

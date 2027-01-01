@@ -547,8 +547,8 @@
   {
     "date": "2026-12-31",
     "sujet": "Bas salaires et pauvreté selon la famille",
-    "choix": "Le salaire selon l'âge, le travail sur une partie de l'année et les pensions de réversion suivent maintenant des chiffres publiés de l'Insee, de la Dares et de la Drees. La pauvreté n'est pas réglée : elle sert à vérifier.",
-    "raison": "Le modèle comptait trop de pauvres parmi les personnes seules et les couples sans enfant, pas assez parmi les familles. Chaque type de ménage se rapproche de l'Insee. L'écart reste de 4 à 7 points pour les personnes seules, les couples sans enfant et les parents seuls.",
+    "choix": "Le salaire selon l'âge et les pensions de réversion suivent maintenant les chiffres publiés de l'Insee et de la Drees. Plus de personnes travaillent une partie de l'année seulement, sans aller jusqu'au chiffre publié pour les salariés du privé. Le modèle n'est pas calé sur la pauvreté : elle sert à vérifier.",
+    "raison": "Le modèle comptait trop de pauvres parmi les personnes seules et les couples sans enfant, pas assez parmi les familles. Les premiers se rapprochent nettement de l'Insee ; pour les familles, presque rien ne change. Le taux d'ensemble reste plus bas que celui de l'Insee (14,4 % contre 15,4). L'écart reste de 4 à 7 points pour les personnes seules, les couples sans enfant et les parents seuls.",
     "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]

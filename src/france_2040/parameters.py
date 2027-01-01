@@ -168,8 +168,8 @@ GROWTH_EFFECT_RANGES: dict[str, tuple[float, float, float]] = {
 }
 # Work of the under-25s: jobs build up steadily until 2040, the year for which the effect was set
 YOUTH_BUILD_UP_YEARS: float = 14.0
-# Output of a young person's new job relative to the average job: their pay at 20 to 24 at their parents',
-# half the average here (population/households.py) [assumption]
+# Output and pay of a young person's new job relative to the average job [assumption]. A full-year job pays more than
+# the 0.41 that Insee finds for all who work before 25, many of them for part of the year
 YOUTH_JOB_OUTPUT: float = 0.5
 # Public cost of the measures at full intensity, billions of 2026 euros a year: about 250,000 net jobs (0.4 % of GDP
 # at half the average output) at 28,000 EUR each. Between about 23,000 (guarantee scheme:

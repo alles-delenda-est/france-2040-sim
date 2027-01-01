@@ -61,7 +61,7 @@ far too low.
 
 ## Low pay and poverty by type of household: 31 December 2026
 
-Too many people alone and couples without a child were poor here, too few families. Five causes, each corrected from a published figure. **Poverty is not fitted: it is the test.**
+Too many people alone and couples without a child were poor here, too few families. Five causes, each corrected with a published figure, in part only for work during part of the year. **Poverty is not fitted: it is the test.**
 
 | | Before | Now | Published |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Sources: Insee, *Revenu salarial*, 2023 (8733097); Insee-Dares, *Emploi, chômag
 | 65 and over, couples | 5.4 | 6.6 | 6.7 |
 | **Everyone** | 14.7 | 14.4 | 15.4 |
 
-Every group is closer to Insee. The total is a little further: two errors that offset each other were not the same size.
+People alone, childless couples and people of 65 and over are closer to Insee. Families hardly move: less than one draw varies. The total is a little further: two errors that offset each other were not the same size.
 
 **What remains.** Living standards spread too much among people alone, too little among large families: many of them are poor here, but not enough. Of the
 people alone without any work in the year, three quarters are poor here. Insee does not publish the same group. We have not found a published figure that would settle it.
