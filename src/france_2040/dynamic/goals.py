@@ -17,14 +17,14 @@ from pathlib import Path
 
 import numpy as np
 
-from france_2040.config import START_YEAR
+from france_2040.config import HOUSEHOLDS_2026, START_YEAR
 from france_2040.macro.household_feedback import HouseholdFeedback
 from france_2040.presets import PRESET_BY_ID
 from france_2040.simulator import SimulationRequest
 from france_2040.uncertainty import Outcome, make_draws, run_draws
 
 from .law import build_years
-from .link import Households, LinkResult, interpolate, solve
+from .link import Households, LinkResult, Scenario, interpolate, solve
 from .results import income_table, situations
 from .sensitivity import _replaced
 
@@ -53,10 +53,11 @@ _COMMON = {
     "energie_deregulation": 1.0,
     "immigration_selection": 1.0,
     "services_concurrence": 1.0,
+    "emploi_jeunes": 1.0,
 }
 SEARCHED: dict[str, dict[str, float]] = {
-    "debt_near_100": _COMMON | {"tva_normal": 3.0},
-    "debt_near_108": _COMMON | {"tva_normal": -3.0},
+    "debt_near_100": _COMMON | {"tva_normal": 2.5},
+    "debt_near_108": _COMMON | {"tva_normal": -3.0, "smic_rgdu_slope": 1.0},
 }
 _BEST = SEARCHED["debt_near_108"]
 
@@ -122,9 +123,9 @@ CASES: dict[str, tuple[str, Mapping, Mapping, str, Mapping]] = {
         "central",
         _NO_RETURN,
     ),
-    "under_25s": (
-        "- with the measures for the under-25s too",
-        _BEST | {"emploi_jeunes": 1.0},
+    "pensions_and_vat_unchanged": (
+        "- pensions indexed as today, VAT unchanged",
+        {k: v for k, v in _BEST.items() if k not in ("indexation_pensions", "tva_normal")},
         {},
         "central",
         {},
@@ -216,6 +217,14 @@ def measure(r: LinkResult) -> dict[str, float]:
     }
 
 
+def services_saved_eur(levers: Mapping, financing: Mapping, band: str) -> int:
+    """Savings on public services, euros of 2026 a year for each household. What people lose with them is in no
+    other figure here: neither in living standards nor in the count of losers."""
+    request = SimulationRequest(levers=dict(levers), financement=dict(financing), band=band)
+    saved = sum(max(v, 0.0) for v in Scenario(request).services.values())
+    return int(round(saved * 1e9 / HOUSEHOLDS_2026, -1))
+
+
 def debt_goal(out: Outcome) -> dict[str, float]:
     """Share of the draws, in %."""
     i = YEAR - START_YEAR
@@ -268,6 +277,7 @@ def build(seeds: Sequence[int] = tuple(range(1, 11)), n_draws: int = N_DRAWS) ->
             k: round(float(np.mean([x[k] for x in rows])), 1) + 0.0  # no "-0.0"
             for k in rows[0]
         }
+        out[case]["services_saved_eur"] = services_saved_eur(levers, financing, band)
         # One draw of the population to the next: how firm the mean is
         out[case]["median_vs_2026_by_draw"] = [
             round(float(x["median_vs_2026_pct"]), 2) for x in rows
@@ -281,6 +291,7 @@ def build(seeds: Sequence[int] = tuple(range(1, 11)), n_draws: int = N_DRAWS) ->
 
 COLUMNS = {
     "median_vs_2026_pct": "Median against 2026, %",
+    "services_saved_eur": "Saved on public services, € a year per household (not in the other columns)",
     "median_after_rent_pct": "Median after rent or loan, %",
     "under_40_better_off_pct": "Under 40 better off, %",
     "under_40_better_off_after_rent_pct": "The same after rent or loan, %",
@@ -295,20 +306,54 @@ COLUMNS = {
 }
 
 
+def _markdown(lines: list[list[str]]) -> str:
+    return "\n".join("| " + " | ".join(x) + " |" for x in lines)
+
+
 def table(data: Mapping) -> str:
     lines = [["Package", *COLUMNS.values()], ["---"] * (len(COLUMNS) + 1)]
     for row in data["cases"].values():
         lines.append([row["label"], *(str(row.get(k, "")) for k in COLUMNS)])
-    return "\n".join("| " + " | ".join(x) + " |" for x in lines)
+    return _markdown(lines)
+
+
+# Packages shown draw by draw
+FIRM = (
+    "current",
+    "debt_near_100",
+    "debt_near_108",
+    "pensions_and_vat_unchanged",
+    "moderate",
+    "steady_debt",
+)
+
+
+def firm_table(data: Mapping) -> str:
+    """Rise of the median from one draw of the population to the next, and its gap with no reform."""
+    cases = data["cases"]
+    without = np.array(cases["no_reform"]["median_vs_2026_by_draw"])
+    head = ["Package", "Mean", "Lowest to highest", "Gap with no reform: mean (from draw to draw)"]
+    lines = [head, ["---"] * len(head)]
+    for case in ("no_reform", *FIRM):
+        x = np.array(cases[case]["median_vs_2026_by_draw"])
+        gap = x - without
+        shown = "" if case == "no_reform" else f"{gap.mean():+.1f} (± {gap.std(ddof=1):.1f})"
+        lines.append(
+            [cases[case]["label"], f"{x.mean():.1f}", f"{x.min():.1f} to {x.max():.1f}", shown]
+        )
+    return _markdown(lines)
 
 
 DOCS = Path(__file__).resolve().parents[3] / "docs"
-_START, _END = "<!-- table: goals -->", "<!-- end -->"
+_END = "<!-- end -->"
 
 
 def fill(text: str, data: Mapping) -> str:
-    before, rest = text.split(_START)
-    return f"{before}{_START}\n{table(data)}\n{_END}{rest.split(_END, 1)[1]}"
+    for name, content in (("goals", table(data)), ("firm", firm_table(data))):
+        start = f"<!-- table: {name} -->"
+        before, rest = text.split(start)
+        text = f"{before}{start}\n{content}\n{_END}{rest.split(_END, 1)[1]}"
+    return text
 
 
 def main() -> None:

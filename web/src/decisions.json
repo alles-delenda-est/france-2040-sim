@@ -379,21 +379,21 @@
   {
     "date": "2026-12-27",
     "sujet": "Ménages reliés aux comptes publics",
-    "choix": "Une nouvelle section montre ce que les réformes changent pour des ménages simulés jusqu'en 2056. Leurs impôts reviennent dans les comptes. Ces résultats s'ajoutent aux chiffres publiés, sans les remplacer.",
+    "choix": "Une nouvelle section montre ce que les réformes changent pour des ménages simulés jusqu'en 2056. Leurs impôts reviennent dans les comptes. Ces résultats s'ajoutaient aux chiffres publiés ; depuis le 31 décembre, ils les remplacent.",
     "raison": "L'ancien tableau était la photographie d'une année et n'alimentait pas les comptes. La taille des effets sur la croissance ne change pas : les ménages décident seulement de qui gagne, de qui perd et de ce que cela rapporte.",
     "doc": "DYNAMIC.md"
   },
   {
     "date": "2026-12-27",
     "sujet": "Baisse des cotisations : impôts qui reviennent",
-    "choix": "Dans le nouveau calcul seulement, la part de la baisse qui va aux salaires paie des impôts, et le reste paie l'impôt sur les sociétés. Choix provisoire.",
-    "raison": "Des relecteurs ont montré que ce retour manquait. Il avantage les paquets. Les chiffres publiés jusqu'ici ne le comptent pas.",
+    "choix": "La part de la baisse qui va aux salaires paie des impôts, et le reste paie l'impôt sur les sociétés. Choix provisoire.",
+    "raison": "Des relecteurs ont montré que ce retour manquait. Il avantage les paquets.",
     "doc": "DYNAMIC.md"
   },
   {
     "date": "2026-12-27",
     "sujet": "Seuils des impôts et aides après 2026",
-    "choix": "Dans le nouveau calcul, ils suivent les salaires, avec et sans réforme. Choix provisoire.",
+    "choix": "Ils suivaient les salaires, avec et sans réforme. Choix provisoire, remplacé le 31 décembre.",
     "raison": "La loi les fait plutôt suivre les prix, mais la trajectoire sans réforme garde des impôts stables en part du PIB. L'autre choix est chiffré dans la note.",
     "doc": "DYNAMIC.md"
   },
@@ -515,5 +515,33 @@
     "choix": "Les adultes hébergés par une famille ou logés en résidence, en foyer ou en prison (1,2 million) sont suivis à côté des ménages : ils en sortent et y entrent chaque année. Après 60 ans, un couple sur deux cents se sépare chaque année, puis un sur trois cents après 75 ans. Des adultes de plus de 45 ans retournent vivre avec un parent seul.",
     "raison": "La simulation oubliait ces adultes : il manquait des trentenaires neuf ans plus tard. Elle séparait aussi trois fois trop de couples âgés, au vu des divorces publiés par l'Insee, et laissait trop de personnes âgées seules. Sur deux périodes passées, la somme des erreurs baisse d'environ un tiers. La part des séparations de couples non mariés après 60 ans est notre hypothèse.",
     "doc": "HOUSEHOLD_POPULATION.md"
+  },
+  {
+    "date": "2026-12-31",
+    "sujet": "Seuils des impôts et aides : la règle de la loi",
+    "choix": "Chaque montant suit sa règle : les prix pour le barème de l'impôt sur le revenu et les aides ; les prix et la moitié du gain de pouvoir d'achat des salaires pour le SMIC ; les salaires pour le plafond de la sécurité sociale. Sans réforme, les recettes montent donc de 0,04 point de PIB par an à partir de 2029. Le résultat avec des montants qui suivent les salaires est donné à côté.",
+    "raison": "C'est ce que prévoient la loi et l'usage des budgets. L'ancienne règle rendait la France sans réforme trop belle pour les ménages et trop sombre pour la dette. Le chiffre de 0,04 vient des ménages simulés ; le passé, de 1990 à 2019, donne 0,05. Le retard des aides sur les salaires n'est pas ajouté aux économies : il est déjà dans la tendance des dépenses.",
+    "doc": "DYNAMIC.md"
+  },
+  {
+    "date": "2026-12-31",
+    "sujet": "Une seule dette sur tout le site",
+    "choix": "La dette et le déficit affichés partout tiennent compte des impôts et des aides des ménages simulés. Avant, une partie du site gardait un calcul sans eux.",
+    "raison": "Deux chiffres de dette pour le même paquet prêtaient à confusion. Le retour des ménages est mesuré pour chaque fourchette et pour le scénario très pessimiste, sans gains de l'IA ; il est repris tel quel avec l'IA, avec un autre taux d'intérêt et dans les calculs avec imprévus.",
+    "doc": "DYNAMIC.md"
+  },
+  {
+    "date": "2026-12-31",
+    "sujet": "Salaires proches du SMIC",
+    "choix": "Les salaires suivent le SMIC jusqu'à 1,1 fois son niveau, à moitié à 1,45 fois, plus du tout à partir de 2 fois. Les autres montent un peu plus vite, pour que le salaire moyen ne change pas.",
+    "raison": "La loi fait monter le SMIC deux fois moins vite que les salaires. Avec une même hausse pour tous, les salariés au SMIC l'auraient quitté peu à peu. Les seuils viennent d'une étude de l'Insee et de la Dares ; une autre étude de l'Insee trouve un effet plus faible. La perte des bas salaires est donc plutôt surestimée. Depuis les années 2000, le SMIC a pourtant monté plus vite que les autres salaires, grâce à des hausses décidées en plus, que nous ne supposons pas.",
+    "doc": "DYNAMIC.md"
+  },
+  {
+    "date": "2026-12-31",
+    "sujet": "Services publics et niveau de vie",
+    "choix": "À côté du niveau de vie médian, l'Atlas indique combien le paquet retire aux services publics, en milliards et par ménage. Les deux montants ne sont pas additionnés.",
+    "raison": "Le niveau de vie ne compte que l'argent reçu. Une économie sur l'administration, la santé ou l'école n'y apparaît donc pas, alors que les ménages y perdent quelque chose. Personne ne sait dire combien pour chacun : un service peut valoir plus ou moins que son coût.",
+    "doc": "GOALS.md"
   }
 ]

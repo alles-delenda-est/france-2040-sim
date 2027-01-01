@@ -30,7 +30,7 @@ from france_2040.macro import (
     risk_premium,
     tax_financing,
 )
-from france_2040.macro.household_feedback import NO_FEEDBACK, HouseholdFeedback
+from france_2040.macro.household_feedback import NO_FEEDBACK, HouseholdFeedback, published
 from france_2040.parameters import GROWTH_EFFECT_RANGES, JOBS_EFFECT_RANGES
 from france_2040.population.tables import insee_population
 from france_2040.presets import PRESETS
@@ -130,6 +130,14 @@ WORLD: tuple[Item, ...] = (
         0,
         "point of GDP a year",
         _CATALOGUE + "ref.derive.b_autres (internal estimate on Eurostat data)",
+    ),
+    Item(
+        "tax_thresholds",
+        "tax_thresholds",
+        *_around(shared_value("ref.derive.recettes"), shared_range("ref.derive.recettes")),
+        0,
+        "point of GDP a year",
+        _CATALOGUE + "ref.derive.recettes (low: thresholds follow pay; high: all follow prices)",
     ),
     Item(
         "tax_take",
@@ -268,6 +276,7 @@ FACTOR_LABELS: dict[str, str] = {
     "premium_slope": "Risk premium slope",
     "health_ageing": "Health and long-term care costs",
     "other_spending": "Drift of other public spending",
+    "tax_thresholds": "Receipts from thresholds that lag behind pay",
     "tax_take": "Tax collected on extra GDP",
     "multiplier": "Short-run cost of savings (multiplier)",
     "unemployment_2040": "Unemployment without reform",
@@ -487,6 +496,9 @@ def world_paths(draws: Draws, k: int) -> dict[str, dict[int, float]]:
     extra_growth = productivity - ITEM_BY_ID["productivity"].central
     health = v["health_ageing"] - ITEM_BY_ID["health_ageing"].central
     other = v["other_spending"] - ITEM_BY_ID["other_spending"].central
+    # Thresholds lag behind real pay: no lag without growth in productivity
+    faster = productivity / ITEM_BY_ID["productivity"].central
+    receipts = v["tax_thresholds"] * faster - ITEM_BY_ID["tax_thresholds"].central
     usual_growth = shared_value("macro.g.potentielle")
     trend = gdp0[START_YEAR]
     gdp, balance = {}, {}
@@ -496,7 +508,7 @@ def world_paths(draws: Draws, k: int) -> dict[str, dict[int, float]]:
             growth = gdp0[year] / gdp0[year - 1] - 1.0
             if year >= 2028:
                 growth += extra_growth / 100.0
-                pct -= (health + other) * (year - 2028)
+                pct -= (health + other - receipts) * (year - 2028)
                 pct -= _cor_pensions_pct(year, productivity) - _cor_pensions_pct(year, 0.7)
                 if draws.setting.education_fall:
                     pct += education_fall_pts(year)
@@ -941,11 +953,11 @@ def run_study(
     households: Mapping[str, HouseholdFeedback] | None = None,
     presets: Sequence[str] | None = None,
 ) -> Study:
-    """``households``: feedback of the household loop, by package (none for the others).
+    """``households``: feedback of the household loop, by package; the published one by default.
     ``presets``: only these packages; no reform is always included.
     ``out_of``: take the first ``n`` of that many draws, to compare draw by draw with a larger study."""
     draws = make_draws(out_of or n, seed, setting).head(n)
-    feedback = households or {}
+    feedback = {p.id: published(p.id) for p in PRESETS} if households is None else households
     return Study(
         draws,
         {

@@ -221,15 +221,15 @@ def test_the_population_ages(households):
 
 @_needs_later_years
 def test_typical_households_stay_the_same_household(households):
-    """Without reform, only average pay moves: each case keeps its place relative to it."""
+    """Without reform, only average pay moves."""
     from france_2040.dynamic.cases import CASES
 
     n = len(CASES)
     start, later = (households[0].years[y] for y in (2026, 2040))
     ratio = later.base.income[-n:] / start.base.income[-n:]
-    assert ratio == pytest.approx(np.ones(n), abs=0.08)  # pensions fall behind pay
-    at_work = later.law.pop.age[later.n - n : later.n] < 65
-    assert ratio[at_work] == pytest.approx(np.ones(at_work.sum()), abs=0.02)
+    # Benefits keep their value, pay rises, and pensions fall in between
+    assert ratio.min() > 0.97
+    assert ratio.max() < 1.01 * later.pay
 
 
 @_needs_later_years
@@ -298,3 +298,48 @@ def test_measures_for_the_under_25s_go_to_them(households):
     assert table["poverty_fixed_pct"] < table["poverty_fixed_ref_pct"]
     # They pay little tax: households send back less than the accounts expect from such growth
     assert sum(m.receipts.values()) / y.law.growth.wages < r.already_counted[2040]
+
+
+@_needs_later_years
+def test_each_threshold_follows_its_own_rule(households):
+    """Prices for the income-tax scale, prices and half of real pay for the minimum wage, pay for the ceiling."""
+    from policyengine_fr import CountryTaxBenefitSystem
+
+    from france_2040.dynamic.law import wage_rules
+    from france_2040.population.dynamics import CURRENT_LAW
+
+    real = (1.0 + CURRENT_LAW.real_wage_growth) ** 14
+    rules = wage_rules(2040)
+    assert rules["pass_growth"] == pytest.approx(real)
+    assert 1.0 < rules["smic_growth"] < rules["pass_growth"]
+    assert households[0].years[2026].no_reform_law.keys().isdisjoint(rules)
+    year = households[0].years[2040]
+    assert year.pay == pytest.approx(real)
+
+    from france_2040.tax_benefit.policyengine_bridge import _compose_reforms
+
+    usual = CountryTaxBenefitSystem().parameters
+    moved = _compose_reforms(year.no_reform_law)[0](CountryTaxBenefitSystem()).parameters
+
+    def growth(path: str) -> float:
+        got = []
+        for node in (moved, usual):
+            for name in path.split("."):
+                node = getattr(node, name)
+            got.append(node("2025-01-01"))
+        return got[0] / got[1]
+
+    assert growth("gov.urssaf.plafond_securite_sociale") == pytest.approx(rules["pass_growth"])
+    assert growth("gov.smic.horaire_brut") == pytest.approx(rules["smic_growth"])
+    assert growth("gov.dgfip.ir.plafond_quotient_familial.general") == pytest.approx(1.0)
+
+
+@_needs_later_years
+def test_typical_household_at_the_minimum_wage_stays_there(households):
+    year = households[0].years[2040]
+    from france_2040.dynamic.cases import CASES
+
+    first = year.n - len(CASES)
+    smic = [c.id for c in CASES].index("seul_smic")
+    who = year.law.pop.ind_to_hh == first + smic
+    assert year.law.pop.salaire_brut[who].max() == pytest.approx(year.smic, rel=1e-4)

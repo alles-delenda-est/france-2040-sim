@@ -99,7 +99,7 @@ function Results({ data, atlas, presetId, onPreset, band, onBand, ai, fixedAge, 
         <p className="hh-note">Cette partie ne suit pas tous vos réglages : {list(ignored)}.</p>
       )}
       {result && !isReference && (
-        <KeyPoints presetId={presetId} band={band} result={result} year={year} refStop={refStop} run={run} />
+        <KeyPoints presetId={presetId} band={band} result={result} year={year} refStop={refStop} run={run} householdsM={data.population?.[0]?.households_m} />
       )}
 
       <Part id="hh-income" title="1. Ce que cela change pour les gens">
@@ -184,8 +184,7 @@ function Results({ data, atlas, presetId, onPreset, band, onBand, ai, fixedAge, 
       )}
       <p className="muted-note">
         Règles d&apos;impôts et d&apos;aides : loi de {meta.law_year}. Calcul du{' '}
-        {new Date(`${meta.built}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })}. {drawsText(meta.draws)}{' '}
-        Les tableaux et graphiques plus bas sur la dette et le déficit utilisent encore l&apos;ancien calcul.
+        {new Date(`${meta.built}T12:00:00`).toLocaleDateString('fr-FR', { dateStyle: 'long' })}. {drawsText(meta.draws)}
       </p>
     </>
   )

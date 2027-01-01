@@ -360,9 +360,8 @@ def _come_back(
         w[parent] -= size
         home = pop.take(np.array([parent]), np.array([size]))
         home.children[0, 0] = pop.age_a[c]
-        total = (
-            home.wealth + pop.wealth[c]
-        )  # what the child owns joins the savings of the household
+        # What the child owns joins the savings of the household
+        total = np.maximum(home.wealth + pop.wealth[c], 1.0)
         home.property_share = home.property_share * home.wealth / total
         home.rent_yield = home.rent_yield * home.wealth / total
         home.wealth = total

@@ -33,7 +33,7 @@ all homes, and 2.65 million in 2056.
 | Fall in private rents for 1 % more homes | 1.0 % | **1.5 %** | 2.0 % |
 | Private rents in 2040, full strength | −2.4 % | **−3.7 %** | −4.9 % |
 
-- Friggit (2015) finds that 1 % more homes in France goes with prices 1 to 2 % lower.
+- Friggit (CGEDD, 2021), from several studies: 1 % more homes in France goes with prices 1 to 2 % lower.
 - Mense (2025, Germany) gives two values for how demand reacts to rents, 0.44 and 0.79: 1 % more homes then lowers rents by 1.3 to 2.3 %.
 - Auckland saw a larger fall (21 to 23 %) after allowing denser building on three quarters of its land. One city, disputed: not used.
 - Social rents are set by rule and do not move. No fall is counted in the very pessimistic case.
@@ -77,7 +77,10 @@ first year had as many low-income owners as it should ([HOUSEHOLD_POPULATION](HO
 - Where homes are built: one fall for the whole country, when scarce areas would see most of it.
 - The land value tax's own effect on rents, which stays in the accounts (`macro/lvt_housing.py`).
 
-## Sources read in search extracts only
+## Sources read only in part
 
-Friggit (quoted by the Haut comité pour le logement and by Fonciers en débat), Mense (JPE Macroeconomics), UNPI (April 2025), number of homes
-(Cour des comptes, October 2026), turnover (Insee and SDES, 2026), housing accounts of 2025 (press; the report could not be opened).
+- **Mense (JPE Macroeconomics, 2025):** abstract and introduction. It measures 0.19 % off rents for 1 % more homes *built in a year*. The values used here, for 1 % more homes in all, come from its model.
+- **Turnover (Insee and SDES, 2026), housing accounts of 2025:** search extracts.
+- Read since, on 31 December 2026: Friggit (CGEDD, 2021), number of homes (Insee Focus n° 359), housing costs by income (Insee, 8242367).
+- **To correct:** the 76 % of private homes let that belong to people. UNPI's report counts companies apart, and most of these are family companies (SCI). The housing ministry's statistics office finds
+  [95 % of these homes in the hands of private individuals](https://www.statistiques.developpement-durable.gouv.fr/residences-principales-en-france-quelles-sont-les-caracteristiques-des-logements-et-de-leurs).

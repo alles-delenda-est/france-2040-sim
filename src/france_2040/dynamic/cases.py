@@ -1,12 +1,13 @@
 """Typical households, the same type every year, added to the population with a weight close to zero.
 
-Their pay follows average pay and their pension the average pension. They keep their job, home and family, claim all they are entitled to,
+Their pay follows average pay, or the minimum wage when it is near it (``pay.py``), and their pension the average pension. They keep their job, home and family, claim all they are entitled to,
 and take no part in the random draws of the population (disability, alimony, tax deductions): what
 changes is the law, prices and pay, not the chance of finding or losing a job."""
 
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -190,12 +191,13 @@ def add_cases(cols: dict[str, np.ndarray], growth: float) -> dict[str, np.ndarra
     return out
 
 
-def settle(pop, pay: float = 1.0, pension: float = 1.0):
+def settle(pop, pay: float = 1.0, pension: float = 1.0, wage: Callable | None = None):
     """Give the typical households exactly what their description says, and no random draw.
 
     ``pop``: the persons, tax units and families of policyengine-fr, cases last. ``pay``: average pay
     of the year relative to what the thresholds of the law follow. ``pension``: mean pension relative
-    to 2026, on the same footing."""
+    to 2026, on the same footing. ``wage``: growth of pay by multiple of the minimum
+    wage, on the same footing (``pay`` for all if None)."""
     first = pop.prior_weights.size - len(CASES)
     persons, units = pop.ind_to_hh >= first, pop.ff_to_hh >= first
     families = pop.fam_to_hh >= first
@@ -211,8 +213,12 @@ def settle(pop, pay: float = 1.0, pension: float = 1.0):
         for i in np.flatnonzero(persons & (pop.role_men != "enfant")):
             case = CASES[pop.ind_to_hh[i] - first]
             letter = "a" if pop.role_men[i] == "personne_de_reference" else "b"
-            follows = pension if key == "pension" else pay
-            out[i] = follows * case.values.get(f"{key}_{letter}", 0.0)
+            amount = case.values.get(f"{key}_{letter}", 0.0)
+            if key == "pension":
+                follows = pension
+            else:
+                follows = pay if wage is None else float(wage(amount / SMIC))
+            out[i] = follows * amount
         return out
 
     capital = fixed("revenus_capital", persons, 0.0)

@@ -1,6 +1,6 @@
 """Look for the packages that come closest to the goals of docs/GOALS.md.
 
-1. Each lever alone, at both ends of its range: change of the median living standard and of debt in 2040.
+1. Each lever, added to the land value tax, at both ends of its range: change of the median living standard and of debt in 2040.
 2. A linear programme picks the mix with the highest median for a given debt, as if effects added up.
 3. The full model runs that mix; the debt asked for is moved until the full model gives the target.
 
@@ -63,31 +63,35 @@ def pick(effects, base, debt: float) -> dict[str, float] | None:
 
 def main(targets: list[float]) -> None:
     households = Households(build_years(YEARS, seed=1, with_cases=False))
-    base, effects = run(households, {}), {}
+    # Every package has a legal age that follows life expectancy: effects are counted against one that has it too
+    base, effects = run(households, FIXED), {}
     for lever in LEVERS:
         if lever.id in LEFT_OUT:
             continue
         for end in ends(lever):
-            got = run(households, {lever.id: end})
+            got = run(households, FIXED | {lever.id: end})
             effects[lever.id, end] = tuple(
                 got[k] - base[k] for k in ("median_vs_2026_pct", "debt_pct")
             )
             print(f"{lever.id} = {end:g}: median %+.2f, debt %+.1f" % effects[lever.id, end])
     for target in targets:
-        asked, got = target - 7.0, None
-        for _ in range(6):
+        asked, got, best = target - 7.0, None, None
+        for _ in range(8):
             levers = pick(effects, base, asked)
             if levers is None:  # nothing goes that low: ask for less
-                got = None
                 asked += 5.0
                 continue
             got = run(households, levers)
-            if abs(got["debt_pct"] - target) < CLOSE_ENOUGH:
+            far = got["debt_pct"] - target
+            if best is None or abs(far) < abs(best[1]["debt_pct"] - target):
+                best = levers, got
+            if abs(far) < CLOSE_ENOUGH:
                 break
-            asked += target - got["debt_pct"]
-        if got is None:
+            asked -= 0.7 * far  # less than the whole gap: levers move by steps
+        if best is None:
             print(f"\nDebt {target:g} %: no mix found")
             continue
+        levers, got = best
         print(f"\nDebt {target:g} %:", levers, {k: round(v, 1) for k, v in got.items()}, sep="\n")
 
 

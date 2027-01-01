@@ -58,6 +58,7 @@ debt (4.7 %): 16.5 %. Average rate: 83.5 % × 2.242 % + 16.5 % × 4.0 % = 2.53 %
 | Pensions | COR June 2026, central scenario: balance from −0.2 % of GDP (2025) to −2.4 % (2070) | Read in `budget_fr_sim_test` |
 | Health and long-term care | EC 2024 Ageing Report, France: +0.030 point a year | Same |
 | Other public spending | +0.03 point a year | Our estimate from Eurostat data; range 0 to 0.09. The Commission has no such rise |
+| Receipts | +0.04 point a year from 2029 | Most tax thresholds follow prices, not pay ([DYNAMIC](DYNAMIC.md)); range 0 to 0.07 |
 | Fuel and gas taxes that fade | +0.10 in 2031, 0.22 in 2036, 0.31 in 2040, 0.50 in 2050 | `budget_fr_sim_test`, since 25 December 2026: 34.0 Md€ of excise duties in 2025 (1.14 % of GDP), on a tax base that shrinks with electric cars and heating. Range 32.3 to 34.0 |
 
 **Education is not in it.** Until 27 December 2026 this table said "less education". That was wrong: the path never counted it. The Commission expects France to
@@ -87,9 +88,9 @@ The COR is the national reference, the more recent of the two and the more prude
 | commission deficits 2026–28 | 5.50 / 5.40 / 5.70 | 5.5 / 5.4 / 5.7 |
 | officiel deficits 2026–29 | 5.32 / 4.99 / 4.10 / 3.05 | 5.4 / 5.0 / 3.9 / 2.8 (published with lower interest rates) |
 | commission interest 2026 / 2027 / 2028 / 2029 (Md€) | 77.6 / 91.9 / 105.5 / 119.3 | 79.2 / ~91 / >100 / >100 |
-| commission debt 2036 | 150.7 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
-| commission, forced restructuring | 2049, or 2043 if markets panic | Same years in `budget_fr_sim_test` |
-| officiel, 2056 | deficit 11.9 %, debt 192 % | extrapolation, no published source |
+| commission debt 2036 | 149.2 % | 144 % (EC Debt Sustainability Monitor 2025, autumn-2025 base) |
+| commission, forced restructuring | 2050, or 2044 if markets panic | Same years in `budget_fr_sim_test` |
+| officiel, 2056 | deficit 9.0 %, debt 169 % | extrapolation, no published source |
 
 **Like-for-like comparison.** Every scenario is measured against a reference built with the
 same reference path, uncertainty band and AI / floor settings (`reference_request_for()` in

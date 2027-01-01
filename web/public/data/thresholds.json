@@ -1,0 +1,89 @@
+{
+ "draws": 4,
+ "rules": {
+  "pay": {
+   "receipts_pts_of_gdp_a_year": 0.0,
+   "debt_pct_gdp": {
+    "2026": 118.0,
+    "2030": 127.5,
+    "2040": 173.4,
+    "2056": null
+   },
+   "restructuring_year": 2049,
+   "years": {
+    "2026": {
+     "median_vs_2026_pct": 0.0,
+     "poverty_line_2026_pct": 14.3
+    },
+    "2030": {
+     "median_vs_2026_pct": 2.7,
+     "poverty_line_2026_pct": 13.0
+    },
+    "2040": {
+     "median_vs_2026_pct": 10.2,
+     "poverty_line_2026_pct": 9.8
+    },
+    "2056": {
+     "median_vs_2026_pct": 20.3,
+     "poverty_line_2026_pct": 7.4
+    }
+   }
+  },
+  "prices": {
+   "receipts_pts_of_gdp_a_year": 0.07,
+   "debt_pct_gdp": {
+    "2026": 118.0,
+    "2030": 127.3,
+    "2040": 167.1,
+    "2056": null
+   },
+   "restructuring_year": 2051,
+   "years": {
+    "2026": {
+     "median_vs_2026_pct": 0.0,
+     "poverty_line_2026_pct": 14.3
+    },
+    "2030": {
+     "median_vs_2026_pct": 2.0,
+     "poverty_line_2026_pct": 13.9
+    },
+    "2040": {
+     "median_vs_2026_pct": 7.4,
+     "poverty_line_2026_pct": 12.4
+    },
+    "2056": {
+     "median_vs_2026_pct": 14.0,
+     "poverty_line_2026_pct": 11.4
+    }
+   }
+  },
+  "law": {
+   "receipts_pts_of_gdp_a_year": 0.04,
+   "debt_pct_gdp": {
+    "2026": 118.0,
+    "2030": 127.4,
+    "2040": 169.8,
+    "2056": null
+   },
+   "restructuring_year": 2050,
+   "years": {
+    "2026": {
+     "median_vs_2026_pct": 0.0,
+     "poverty_line_2026_pct": 14.3
+    },
+    "2030": {
+     "median_vs_2026_pct": 2.0,
+     "poverty_line_2026_pct": 13.8
+    },
+    "2040": {
+     "median_vs_2026_pct": 7.7,
+     "poverty_line_2026_pct": 12.1
+    },
+    "2056": {
+     "median_vs_2026_pct": 15.1,
+     "poverty_line_2026_pct": 10.8
+    }
+   }
+  }
+ }
+}

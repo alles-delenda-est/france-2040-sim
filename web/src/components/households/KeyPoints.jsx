@@ -1,15 +1,17 @@
 // What a reader should not miss, said first: who loses, what is left, who pays, why, and how sure it is.
 
 import { fmt } from '../../format.js'
-import { eur, groupLabel, hidden, NO_REFORM, pct, UNCERTAINTY, useDataFile } from './data.js'
+import { eur, groupLabel, hidden, NO_REFORM, pct, THRESHOLDS, UNCERTAINTY, useDataFile } from './data.js'
 
 const isNumber = (v) => typeof v === 'number'
 /** « 93 % », « moins de 1 % » */
 const share = (v) => `${v > 0 && v < 1 ? 'moins de 1' : fmt(v, 0)}\u00a0%`
 
-export default function KeyPoints({ presetId, band, result, year, refStop, run }) {
+export default function KeyPoints({ presetId, band, result, year, refStop, run, householdsM }) {
   const same = useDataFile(...NO_REFORM).data?.same_effort?.[presetId]
   const stabilised = useDataFile(...UNCERTAINTY).data?.packages?.[presetId]?.chances_pct?.debt_stabilised
+  const rules = useDataFile(...THRESHOLDS).data?.rules
+  const ifPay = rules?.pay?.years?.[year]
   const top = result.by_tenth.find((r) => r.id === 'top_0_1')
   const debt = run.path.find((r) => r.year === year)?.debt_pct_gdp
   const today = run.households?.['2026']?.median_ref
@@ -22,6 +24,7 @@ export default function KeyPoints({ presetId, band, result, year, refStop, run }
       : same?.same_effort_rises_after_2040
         ? ', et la dette remonte ensuite'
         : ''
+  const services = effort?.services_md > 0.5 && householdsM > 0 && (effort.services_md * 1000) / householdsM
   const change = (from) => pct(100 * (from / today - 1))
   return (
     <div className="panel-card hh-part hh-key-points">
@@ -38,6 +41,22 @@ export default function KeyPoints({ presetId, band, result, year, refStop, run }
           {pct(100 * (result.median / result.median_ref - 1))}).
           {isNumber(today) &&
             ` Par rapport à 2026, prix déduits : ${change(result.median)} avec ce paquet, ${change(result.median_ref)} sans réforme.`}
+          {services && (
+            <>
+              {' '}
+              <strong>
+                Ce chiffre ne compte pas les {fmt(effort.services_md, 0)}&nbsp;Md€ par an retirés aux services publics, environ{' '}
+                {eur(Math.round(services / 100) * 100)} par ménage.
+              </strong>
+            </>
+          )}
+          {isNumber(ifPay?.median_vs_2026_pct) &&
+            year > 2026 &&
+            ` Sans réforme, si les seuils des impôts et les aides suivaient les salaires au lieu des prix : ${pct(ifPay.median_vs_2026_pct)}${
+              isNumber(rules.pay.debt_pct_gdp[year]) && isNumber(rules.law.debt_pct_gdp[year])
+                ? `, avec une dette de ${fmt(rules.pay.debt_pct_gdp[year], 0)}\u00a0% du PIB au lieu de ${fmt(rules.law.debt_pct_gdp[year], 0)}\u00a0%`
+                : ''
+            }.`}
         </li>
         <li>
           {effort && (
@@ -75,7 +94,7 @@ export default function KeyPoints({ presetId, band, result, year, refStop, run }
           {isNumber(stabilised) &&
             ` Sur 100 calculs avec récessions et imprévus, ${stabilised < 1 ? 'moins d’un stabilise' : `${fmt(stabilised, 0)} stabilisent`} la dette en 2056.`}
           {isNumber(same?.same_effort_debt['2040']) &&
-            ` Sans les effets supposés sur la croissance, l’ancien calcul${band === 'central' ? '' : ' (fourchette centrale)'} donne ${fmt(same.same_effort_debt['2040'], 0)}\u00a0% au lieu de ${fmt(same.package_debt['2040'], 0)}\u00a0% en 2040${later}.`}{' '}
+            ` Sans les effets supposés sur la croissance, la dette serait${band === 'central' ? '' : ' (fourchette centrale)'} de ${fmt(same.same_effort_debt['2040'], 0)}\u00a0% au lieu de ${fmt(same.package_debt['2040'], 0)}\u00a0% en 2040${later}.`}{' '}
           <a href="#et-si">Voir les cas moins favorables</a>
         </li>
       </ul>

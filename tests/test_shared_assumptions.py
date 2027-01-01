@@ -221,7 +221,7 @@ def test_check_reports_a_change_without_writing(monkeypatch, capsys):
 
 def test_the_path_without_reform_is_the_same_in_both_models():
     rows = compare_reference_paths()
-    assert [r.year for r in rows] == [2027, 2031, 2036, 2040, 2049]
+    assert [r.year for r in rows] == [2027, 2031, 2036, 2040, 2050]
     for r in rows:
         assert r.debt_here == pytest.approx(r.debt_there, abs=0.006)  # rows are rounded
         assert r.balance_here == pytest.approx(r.balance_there, abs=0.001)

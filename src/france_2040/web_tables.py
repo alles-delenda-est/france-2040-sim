@@ -15,8 +15,9 @@ import json
 from pathlib import Path
 from typing import Any, get_args
 
-from france_2040.config import GDP_2026_MD, N_HOUSEHOLDS, START_YEAR
+from france_2040.config import GDP_2026_MD, HOUSEHOLDS_2026, START_YEAR
 from france_2040.macro.crisis_cost import KINDS, CrisisSize, profile_pct
+from france_2040.macro.household_feedback import published
 from france_2040.macro.orderly_adjustment import (
     PHASE_IN_YEARS,
     package_effort_pct,
@@ -51,6 +52,7 @@ CAUSES = {
     "premium_slope": "la prime demandée par les prêteurs quand la dette monte",
     "health_ageing": "le coût de la santé et de la dépendance",
     "other_spending": "la hausse des autres dépenses publiques",
+    "tax_thresholds": "la règle de hausse des seuils des impôts",
     "tax_take": "les impôts tirés de la croissance",
     "multiplier": "le coût passager des économies pour l'activité",
     "recessions": "les récessions",
@@ -134,13 +136,17 @@ def uncertainty_payload() -> dict[str, Any]:
 def _beside(preset_id: str) -> dict[str, Any]:
     """More on a package and on its own effort without growth effects, central band."""
     p = PRESET_BY_ID[preset_id]
-    run = run_simulation(SimulationRequest(p.levers, p.financement), age_panel=False)
+    run = run_simulation(
+        SimulationRequest(p.levers, p.financement),
+        households=published(p.id),
+        age_panel=False,
+    )
     same = same_effort(run.apu_rows)
     at = {r.year: r for r in same}
     own_effort = package_effort_pct(run.apu_rows)[COMPARED_IN - START_YEAR] / 100
     after = [r.debt_pct_gdp for r in same if r.year >= COMPARED_IN]
     return {
-        "effort_eur_per_household": round(own_effort * GDP_2026_MD * 1e9 / N_HOUSEHOLDS),
+        "effort_eur_per_household": round(own_effort * GDP_2026_MD * 1e9 / HOUSEHOLDS_2026),
         "package_stabilised": stabilised(run.apu_rows),
         "same_effort_stabilised": stabilised(same),
         "same_effort_debt_2051": round(at[2051].debt_pct_gdp, 1),

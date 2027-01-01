@@ -109,8 +109,8 @@ def test_no_figure_that_depends_on_debt_after_a_forced_restructuring(payload):
 def test_without_reform_the_export_shows_the_shared_path_and_crisis_years(payload):
     shared = shared_assumptions()
     run = payload["scenarios"]["statu_quo"]["bands"]["central"]
-    assert run["restructuring_year"] == shared["restructuration"]["calme"] == 2049
-    assert run["restructuring_year_if_panic"] == shared["restructuration"]["panique"] == 2043
+    assert run["restructuring_year"] == shared["restructuration"]["calme"] == 2050
+    assert run["restructuring_year_if_panic"] == shared["restructuration"]["panique"] == 2044
     for here, there in zip(run["apu_rows"], shared["reference"], strict=True):
         assert here["year"] == there["annee"]
         if there["dette_pct"] is None:
