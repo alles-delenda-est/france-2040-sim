@@ -22,15 +22,16 @@ projection (2026), those the simulated population uses.
 
 ## Why two thirds
 
-It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* (country notes for Italy and Norway, read as search extracts):
+It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* ([note on Norway](https://www.oecd.org/en/publications/pensions-at-a-glance-2025-country-notes_8a53ef12-en/norway_27c024f4-en.html), read on 1 January 2027):
 
 | Share of the gain | Countries |
 |---|---|
 | Two thirds | Finland, Netherlands, Portugal, Sweden; Norway is legislating it |
 | All of it | Denmark, Estonia, Greece, Italy, Slovak Republic |
 
-- The Netherlands moved from the whole gain to two thirds in 2019, before the link was first used. In 2026 its governing parties proposed to go back
-  to the whole gain from 2033 (NOS, search extract). Denmark is discussing the opposite move after 2040. The rule is not settled anywhere.
+- The Netherlands moved from the whole gain to two thirds in 2019, before the link was first used. In January 2026 its
+  governing parties proposed to go back to the whole gain from 2033; on 26 May the government dropped the bill after an ultimatum from the unions
+  ([letter to the Senate](https://www.eerstekamer.nl/brief_in/20260526/brief_reactie_ultimatum/f=/vmxvaq4pupje.pdf)). Two thirds therefore still holds. Denmark is discussing the opposite move after 2040. The rule is not settled anywhere.
 - The Dutch age is announced five years ahead, from a forecast, and never comes down once set. Here the forecast is Insee's.
 
 ## What it changes
@@ -41,18 +42,18 @@ It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* (count
 | Consolidation classique | prudent | −8.6 % / 157.7 % | −8.4 % / 157.2 % | restructured in 2053 | restructured in 2054 |
 | Consolidation classique | central | −8.2 % / 154.5 % | −8.0 % / 153.8 % | restructured in 2054 | restructured in 2055 |
 | Consolidation classique | high | −8.0 % / 153.1 % | −7.8 % / 152.3 % | restructured in 2055 | restructured in 2055 |
-| Choc d'offre + Réforme de l'État | prudent | −7.2 % / 147.4 % | −7.1 % / 146.8 % | −17.4 % / 247.5 % | −16.1 % / 238.9 % |
-| Choc d'offre + Réforme de l'État | central | −6.6 % / 142.5 % | −6.5 % / 141.9 % | −14.9 % / 226.4 % | −13.7 % / 217.3 % |
-| Choc d'offre + Réforme de l'État | high | −5.4 % / 133.1 % | −5.3 % / 132.4 % | −10.8 % / 188.0 % | −9.6 % / 179.1 % |
-| Paquet allégé | prudent | −4.6 % / 128.7 % | −4.5 % / 128.5 % | −8.0 % / 162.6 % | −7.3 % / 157.9 % |
-| Paquet allégé | central | −3.4 % / 118.2 % | −3.3 % / 118.0 % | −5.0 % / 129.2 % | −4.4 % / 124.6 % |
-| Paquet allégé | high | −1.6 % / 101.5 % | −1.6 % / 101.2 % | −2.0 % / 87.3 % | −1.5 % / 83.3 % |
-| Paquet complet France 2040 | prudent | −1.2 % / 102.1 % | −1.1 % / 101.9 % | −1.4 % / 81.2 % | −0.9 % / 77.0 % |
-| Paquet complet France 2040 | central | +0.1 % / 89.0 % | +0.2 % / 88.8 % | +0.6 % / 50.4 % | +1.1 % / 46.2 % |
-| Paquet complet France 2040 | high | +1.5 % / 75.4 % | +1.6 % / 75.1 % | +2.9 % / 17.0 % | +3.4 % / 13.0 % |
-| Paquet complet — variante bascule chilienne | prudent | −3.4 % / 138.3 % | −3.3 % / 138.0 % | −1.7 % / 119.1 % | −1.2 % / 114.6 % |
-| Paquet complet — variante bascule chilienne | central | −1.8 % / 122.8 % | −1.8 % / 122.4 % | +0.6 % / 82.9 % | +1.1 % / 78.5 % |
-| Paquet complet — variante bascule chilienne | high | −0.2 % / 107.2 % | −0.2 % / 106.8 % | +3.0 % / 46.6 % | +3.4 % / 42.4 % |
+| Choc d'offre + Réforme de l'État | prudent | −7.2 % / 147.1 % | −7.0 % / 146.6 % | −17.1 % / 245.3 % | −15.8 % / 236.7 % |
+| Choc d'offre + Réforme de l'État | central | −6.6 % / 142.2 % | −6.4 % / 141.6 % | −14.7 % / 224.3 % | −13.4 % / 215.2 % |
+| Choc d'offre + Réforme de l'État | high | −5.4 % / 132.8 % | −5.3 % / 132.1 % | −10.5 % / 186.1 % | −9.4 % / 177.2 % |
+| Paquet allégé | prudent | −4.5 % / 128.5 % | −4.5 % / 128.3 % | −7.8 % / 160.9 % | −7.1 % / 156.2 % |
+| Paquet allégé | central | −3.4 % / 118.0 % | −3.3 % / 117.8 % | −4.8 % / 127.7 % | −4.2 % / 123.2 % |
+| Paquet allégé | high | −1.6 % / 101.3 % | −1.5 % / 101.0 % | −1.9 % / 86.1 % | −1.4 % / 82.1 % |
+| Paquet complet France 2040 | prudent | −1.2 % / 102.7 % | −1.2 % / 102.5 % | −1.5 % / 82.2 % | −1.0 % / 78.0 % |
+| Paquet complet France 2040 | central | +0.1 % / 89.6 % | +0.2 % / 89.3 % | +0.6 % / 51.3 % | +1.1 % / 47.1 % |
+| Paquet complet France 2040 | high | +1.5 % / 75.9 % | +1.6 % / 75.7 % | +2.9 % / 17.9 % | +3.3 % / 13.8 % |
+| Paquet complet — variante bascule chilienne | prudent | −3.5 % / 138.9 % | −3.4 % / 138.6 % | −1.8 % / 120.3 % | −1.2 % / 115.7 % |
+| Paquet complet — variante bascule chilienne | central | −1.9 % / 123.3 % | −1.8 % / 123.0 % | +0.6 % / 83.9 % | +1.1 % / 79.5 % |
+| Paquet complet — variante bascule chilienne | high | −0.3 % / 107.7 % | −0.2 % / 107.4 % | +2.9 % / 47.6 % | +3.4 % / 43.3 % |
 <!-- /table:indexation -->
 
 - **Almost nothing by 2040**: the link has had six years, a quarter of a year for the full package.

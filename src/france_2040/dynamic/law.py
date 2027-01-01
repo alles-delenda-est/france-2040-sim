@@ -34,8 +34,8 @@ if TYPE_CHECKING:
     from policyengine_fr.population import SyntheticFrancePopulation
 
 LAW_YEAR = 2025  # last year whose law is complete in policyengine-fr
-# The path without reform already counts this measure of the draft 2027 budget (parameters.py)
-NO_REFORM_LAW = {"pension_allowance_cap_eur": 3_000.0 / SHARED_YIELD_TO_2026}
+# Cap in the 2027 budget law, from incomes of 2026 (the no-reform deficits count the draft's 3,000)
+NO_REFORM_LAW = {"pension_allowance_cap_eur": 1_000.0 / SHARED_YIELD_TO_2026}
 _AMOUNTS = (
     *("wage", "pension", "jobless", "child_wage", "child_pension"),
     *("property", "land", "financial_wealth", "capital_income", "rents"),

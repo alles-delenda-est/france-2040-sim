@@ -33,7 +33,7 @@ REFERENCE_VARIANTS: tuple[str, ...] = ("commission", "officiel")  # default firs
 DEFAULT_REFERENCE_VARIANT: ReferenceVariant = "commission"
 
 # PLF 2027, % of GDP: primary −2.8 (2026), −2.1 (2027) as published; 2028–29 = PLF deficits
-# 3.9 / 2.8 (single secondary source, to spot-check) minus interest of 3.0 / 3.2 % of GDP.
+# 3.9 / 2.8 (RESF 2027, table 21) minus interest of 3.0 / 3.2 % of GDP.
 OFFICIAL_PRIMARY_BALANCE_PCT: dict[int, float] = {2026: -2.8, 2027: -2.1, 2028: -0.9, 2029: 0.4}
 
 # Cost of ageing for the pension system, COR June 2026 central scenario, % GDP relative to 2025

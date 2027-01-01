@@ -143,7 +143,7 @@ brings the rate under 4.0 %, so the full package ends at 56 % of GDP in 2056 ins
 - **The Commission's figures predate the final budget.** They include the draft budget's measures (partial freeze of pensions, allowance
   capped at 3,000 €). The budget adopted on 18 December raises pensions by 1.8 % and caps the allowance at 1,000 €. The government still
   aims for 5.0 % in 2027. The next Commission forecast, in spring, will settle it: the path should then be updated in one place.
-- **Ending the pension allowance (5 Md€ here) overlaps the draft budget** by 1.2 to 1.4 Md€ a year, according to the press. To correct at the same time.
+- **Ending the pension allowance (5 Md€ here) overlaps the draft budget** by 1.2 to 1.4 Md€ a year, according to the press. To correct at the same time. The final cap takes more: since 1 January 2027 this lever counts 1.9 Md€ (item 14 of [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md)).
 - **The 4.2 % is my calculation:** 3-month bills 2.8 % (October), 5 years 4.06 %, 10 years about 4.5 %, weighted as in the budget simulator. The
   December rates come from secondary sources.
 - **Rate columns:** the primary balance is the one that gives the Commission's deficits at 4.0 %. Only the rate moves.

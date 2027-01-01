@@ -107,18 +107,22 @@ and is never netted as negative debt.
 - **Debt in 2036 is about 7 points above the Commission's projection** (144 %), which dates from its autumn 2025 forecast.
 - **The Commission's forecast predates the final budget**, adopted on 18 December. Its next forecast, in spring, should replace it, in one place:
   the shared file.
-- Figures to spot-check before public use:
-  - the PLF 2027 deficits for 2028–29 (3.9 / 2.8) come from one secondary source;
-  - the HCFP finding that government growth forecasts for 2004–2023 exceeded outcomes by about
-    1 point a year (study note 2024-2, quoted in the Coquerel report) was not checked against
-    the note itself, so it is left off the Atlas warning.
+- **Checked on 1 January 2027:**
+  - the plan's deficits for 2028–29 (3.9 / 2.8 %) are in the
+    [RESF 2027](https://www.economie.gouv.fr/files/files/directions_services/dgtresor/Publications/Rapports/PLF_2027_RESF.pdf) (table 21, page 134), with
+    2.4 % in 2030 and a debt of 122.4, 121.9 and 120.9 % of GDP in 2028–30. The HCFP quotes the same path;
+  - the government's growth forecasts for the next year were too high by **0.4 point on average** over 2004–2024, and by 0.3 since 2014, without the
+    crisis years 2009, 2020 and 2021 (HCFP, quoted by the
+    [Cour des comptes, April 2025](https://www.ccomptes.fr/sites/default/files/2025-04/20250416-conf-presse-RBDE-Certification-comptes-Etat-discours-PP.pdf)).
+    The "1 point" written here before is the average with the crisis years.
+- **Other forecasts of December 2026:** Banque de France, deficit of 5.5 % in 2026 and 5.4 % in 2027, as in the default path, growth of 0.2 and 0.5 %
+  ([18 December](https://www.banque-france.fr/en/publications-and-statistics/publications/macroeconomic-projections-december-2026); 2027 deficit read in the press).
 - After the last anchor (2029 for officiel, 2028 for commission), every value is a model
   extrapolation.
 - The path explodes because r > g and the premium rises with debt. That is what "no policy change" means; it is not
   a forecast. The Atlas stops the lines at the restructuring year.
-- For honesty: since the HCFP was created in 2013, next-year forecasts have been roughly
-  unbiased, and the 2025 deficit came in 0.3 point better than forecast (HCFP opinion on the
-  PLRG 2025). The optimism is concentrated in multi-year targets.
+- For honesty: the 2025 deficit came in 0.3 point better than forecast (HCFP opinion on the PLRG 2025). The optimism is smaller for the next year
+  (above) than in multi-year targets.
 
 ## Sources
 
