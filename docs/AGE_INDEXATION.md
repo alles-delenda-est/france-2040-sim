@@ -60,7 +60,7 @@ It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* (count
   benefits (20 %), and the same effect on GDP (0.5 % in the central band). No new estimate was needed.
 - In the very pessimistic case it brings savings but no growth.
 - **With households linked to the accounts** (`docs/DYNAMIC.md`), the full package's debt in 2056 goes from 52 to 48 % of GDP (table above). Incomes in 2040 hardly change.
-- **Chance of stabilised debt in 2056**, full package (`docs/UNCERTAINTY.md`): 24 % instead of 19 % when it was measured, on 29 December; 43 % now, not measured again without the link.
+- **Chance of stabilised debt in 2056**, full package (`docs/UNCERTAINTY.md`): 24 % instead of 19 % when it was measured, on 29 December; 44 % now, not measured again without the link.
 
 ## Who bears it
 

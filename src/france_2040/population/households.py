@@ -341,8 +341,8 @@ def _family_cell(pop: Population) -> np.ndarray:
     return np.where(n > 0, 2 * (n - 1) + ~small, -1)
 
 
-# Link between the work of two parents of children under 18 (correlation), and fewer lone parents at work than
-# the table by family says (it covers 25-49 only, in 2020, and mixes two children with three or more). Both set on
+# Link between the work of two parents of children under 18, both 25 to 59 (correlation), and change in the work of lone
+# parents of children under 25 against what the table by family says (it covers 25-49 only, in 2020, and mixes two children with three or more). Both set on
 # children whose parents have no job (Insee, France portrait social 2020, labour force survey): 6.2 % of those who live
 # with a couple in 2019, 35.4 % of those who live with one parent. Taken to 2025 as the share moved with employment from 2015 to
 # 2019: 5.0 and 33 % [calculated]. By number of children, 12.3, 8.3 and 17.8 % in 2019: taken to 2025 in proportion, 11.4,

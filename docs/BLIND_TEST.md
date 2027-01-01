@@ -129,7 +129,7 @@ With the deaths, births, arrivals and unemployment observed, and the law of 2010
 
 ## After the test: rules corrected
 
-On 30 December, after this first run, we corrected how couples form, and made two chances fall with time; then deaths by having a partner or not, couples by sex and the ages of children; on 31 December, adults living beside the households, old parents and separations after 60 ([HOUSEHOLD_POPULATION.md](HOUSEHOLD_POPULATION.md)). The fall was measured on censuses that include 2006 to 2015.
+On 30 December, after this first run, we corrected how couples form, and made two chances fall with time; then deaths by having a partner or not, couples by sex and the ages of children; on 31 December, adults living beside the households, old parents and separations after 60; on 1 January 2027, children whose parents have no job, set on 2019 ([HOUSEHOLD_POPULATION.md](HOUSEHOLD_POPULATION.md)). The fall was measured on censuses that include 2006 to 2015.
 **So this second table is no longer blind,** and the verdict above does not move. `docs/blind-test-after.json`, run "What happened":
 
 <!-- table: after -->

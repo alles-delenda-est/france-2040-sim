@@ -1,6 +1,6 @@
 # Goals for 2040, and what the model says can reach them
 
-**Status (1 January 2027; new search on 31 December 2026: new search, on the corrected population, with tax thresholds that follow prices and low pay that follows the minimum wage).** The searched mixes are not proposals. The less extreme package has limits agreed by Patrick on 30 December. Code: `src/france_2040/dynamic/goals.py` and
+**Status (1 January 2027; new search on 31 December 2026, on the corrected population of that day, with tax thresholds that follow prices and low pay that follows the minimum wage).** The searched mixes are not proposals. The less extreme package has limits agreed by Patrick on 30 December. Code: `src/france_2040/dynamic/goals.py` and
 `tools/search_packages.py`. Figures: `docs/goals.json`, ten draws of the population, no gains from AI.
 
 ## The goals
@@ -9,7 +9,7 @@
 |---|---|
 | Median living standard, prices taken out | 15 % above 2026 |
 | People under 40 | Most are better off than without reform |
-| Poverty | No more people than today (14.5 %) under today's line, prices taken out |
+| Poverty | No more people than today (15.0 %) under today's line, prices taken out |
 | Debt | Under 100 % of GDP and falling, in two draws out of three ([UNCERTAINTY](UNCERTAINTY.md)) |
 
 ## Answer

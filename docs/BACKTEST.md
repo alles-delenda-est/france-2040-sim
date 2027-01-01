@@ -46,6 +46,7 @@ period that prompted them. It does not show that they will hold after 2026.
 | Home owners by age and type of household | Held at the level of the start; surveys of 2013 and 2024 | **No,** in part |
 | Who receives income from capital | Share of the top 1 % held at the level of the start | Yes |
 | Work of people who wait longer for their pension | People born in 1954, the year before they left (DREES, 2026) | **No** |
+| Parents without a job (1 January 2027) | Children whose parents have no job, 2019, moved to 2025 | **No** |
 | **The choice of what to correct** | The gaps with 2023 | **No, for all of them** |
 
 Of the big gains, only those on families and on jobs rest on data of the time. That on people over 80 and part of that on
@@ -78,7 +79,7 @@ mean a gap of more than two standard errors; "same" is in between. "± one draw"
 draws: the noise of a single run.
 
 **Other hindsight in the start:** pensioners by age (2022, moved back so as to give the published total of 2014), work and pay by
-number of children (2020 and 2022), housing by type of household (2024), deaths by income (2020-2024), wealth and
+number of children (2020 and 2022), children whose parents have no job (2019), housing by type of household (2024), deaths by income (2020-2024), wealth and
 top pay (2022-2024). Real pay grows by 0.7 % a year, the model's present setting, not a forecast of 2015.
 
 ## Known in 2015

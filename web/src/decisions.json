@@ -554,7 +554,7 @@
   {
     "date": "2027-01-01",
     "sujet": "Parents sans emploi",
-    "choix": "Davantage d'enfants vivent avec des parents sans emploi : 11,5 % au lieu de 9,4 %. L'Insee en comptait 12,2 % en 2019.",
+    "choix": "La part des enfants dont aucun parent n'a d'emploi est calée sur l'Insee : 11,5 % au lieu de 9,4 %. L'Insee en comptait 12,2 % en 2019 ; l'emploi a augmenté depuis, d'où un objectif de 11,3 %.",
     "raison": "Dans le modèle, les deux parents d'un couple étaient trop rarement sans emploi en même temps, et trop de parents seuls travaillaient. Le taux de pauvreté, qui n'est pas calé, passe de 14,4 à 14,8 % (15,4 % selon l'Insee).",
     "doc": "HOUSEHOLD_POPULATION.md"
   }

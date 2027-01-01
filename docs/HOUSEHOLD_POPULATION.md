@@ -116,6 +116,8 @@ Source: Insee, *France, portrait social* 2020, [Un enfant sur huit n'a aucun par
 | Alone, under 65 | 24.5 | 24.5 | 20.2 |
 | **Everyone** | 14.4 | 14.8 | 15.4 |
 
+Lone parents of three or more: the change (17 points less than the first table by family) was set on the children's figures. Together, mothers alone with two or more children are at work about as often as Insee says (72 for 70 %).
+
 **What remains.** Still too few poor among lone parents and large families, too many among childless couples and people alone. The link between partners is set for parents only: no figure read for the others.
 
 ## Families: work, pay, diploma and housing by number of children
@@ -123,18 +125,19 @@ Source: Insee, *France, portrait social* 2020, [Un enfant sur huit n'a aucun par
 Corrected on 27 December 2026. Poverty hardly depended on the number of children here; in France it rises
 steeply. Nothing below is fitted to poverty.
 
-"Now": mean of three random draws (`python -m france_2040.population.family_table`). One draw is not enough for the smallest groups.
+"Now" (1 January 2027): mean of three random draws (`python -m france_2040.population.family_table`). One draw is not enough for the smallest groups.
 
 | | Before | Now | Published |
 |---|---|---|---|
-| Mothers in a couple at work, 25-49: 2 children, none under 3 | 80 % | 87 % | 86 % (Insee, 2020) |
-| 3 or more, none under 3 / one under 3 | 85 / 68 % | 70 / 48 % | 69 / 42 % |
-| Mothers without a partner, 2 children, none under 3 / one under 3 | 76 % / too few | 76 / 33 % | 70 / 31 % (2 or more) |
-| Yearly pay of mothers below fathers': 0, 1, 2, 3 or more children | 14, 20, 23, 15 % | 14, 23, 30, 43 % | 14, 22, 30, 42 % (calculated from Insee) |
-| Couples with a child under 18: 1 / 2 / 3 or more at home | 43 / 38 / 19 % | 33 / 45 / 23 % | 33 / 45 / 23 % (Insee, 2020) |
-| Single parents with a child under 18, thousands | 2,460 | 1,876 | 1,985 in 2022, fewer children since |
-| Single parents who own their home / in social housing | 45 / 22 % | 38 / 36 % | 37 / 36 % (Insee, 2024) |
-| Couples with 3 children or more: same | 66 / 17 % | 57 / 27 % | 56 / 29 % |
+| Mothers in a couple at work, 25-49: 2 children, none under 3 | 80 % | 89 % | 86 % (Insee, 2020) |
+| 3 or more, none under 3 / one under 3 | 85 / 68 % | 72 / 39 % | 69 / 42 % |
+| Mothers without a partner, 2 or more children, none under 3 / one under 3 | not measured | 72 / 36 % (the second on about 80 people a draw) | 70 / 31 % |
+| - 2 children / 3 or more, none under 3 | 76 % / not measured | 78 / 59 % | not read separately |
+| Yearly pay of mothers below fathers': 0, 1, 2, 3 or more children | 14, 20, 23, 15 % | 15, 22, 30, 45 % | 14, 22, 30, 42 % (calculated from Insee) |
+| Couples with a child under 18: 1 / 2 / 3 or more at home | 43 / 38 / 19 % | 32 / 45 / 23 % | 33 / 45 / 23 % (Insee, 2020) |
+| Single parents with a child under 18, thousands | 2,460 | 1,920 | 1,985 in 2022, fewer children since |
+| Single parents who own their home / in social housing | 45 / 22 % | 37 / 38 % | 37 / 36 % (Insee, 2024) |
+| Couples with 3 children or more: same | 66 / 17 % | 58 / 27 % | 56 / 29 % |
 
 - **Work.** Insee's activity and unemployment rates by sex, partner, number and age of children (2020) move people
   around the 2025 averages by age and sex, which do not change. The source has one line for single mothers of two
