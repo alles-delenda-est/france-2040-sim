@@ -65,7 +65,7 @@ How to read it:
 Other incomes:
 
 - **Pensions:** about 18 / 35 / 48 / 54 % at the 11 / 30 / 41 / 45 % rates (CSG and similar at 9.1 %, of which 5.9 % deductible **[memory]**; CEHR in the last figure).
-- **Dividends:** flat tax of 31.4 % in 2026 (12.8 % IR and 18.6 % social levies **[abstract]**, secondary sources). With 25 % corporate tax first, 49 %; with the CEHR, 51.5 %. This lever does not touch the flat tax.
+- **Dividends:** flat tax of 31.4 % in 2026 (12.8 % IR and 18.6 % social levies, [Service Public](https://entreprendre.service-public.gouv.fr/actualites/A18796), checked on 1 January 2027). With 25 % corporate tax first, 49 %; with the CEHR, 51.5 %. This lever does not touch the flat tax.
 - **Self-employed:** I did not compute a wedge, because I did not check the reformed contribution base.
 - **CDHR (20 % minimum tax on high incomes):** for those who pay it, a higher IR is partly offset by a lower CDHR. It covers about 14,000 households and 0.62 bn €, so the effect on a proportional change is small.
 
@@ -238,7 +238,7 @@ The avoidance range moves the result by 1.7 bn. The growth and jobs range moves 
 
 - Guillot's full paper on the 75 % tax, and Sicsic's full paper.
 - The latest version of the dividend study (I read the October 2023 one).
-- Current official pages for the 31.4 % flat tax, and the pension CSG rates. The complementary-pension rates come from search results.
+- Current official pages for the pension CSG rates. The complementary-pension rates come from search results.
 - UK evidence on the Scottish 48 % rate. A search summary says about 85 % of the top-rate yield is lost, but the IFS page refused access.
 - A US study reporting that tax rises weigh more than cuts help: abstract only.
 - The Mésange figure of 57 %.
