@@ -70,13 +70,13 @@ year. In normal markets the 250 % limit comes first, in 2050.
 <!-- table:risk-premium -->
 | Rate before the premium, and premium | No reform: debt 2040 · crisis | Flagship (Équinoxe 2025): debt 2040 · 2056 · crisis | Chile variant: debt 2040 · 2056 · crisis |
 |---|---|---|---|
-| 4 % and `centrale` (default) | 170 % · 2050 / 2044 | 89 % · 46 % · none | 122 % · 78 % · none |
-| 3.75 % and `centrale` | 166 % · 2051 / 2045 | 86 % · 41 % · none | 119 % · 70 % · none |
-| 4.4 % and `centrale` | 177 % · 2048 / 2042 | 93 % · 56 % · none | 129 % · 94 % · none |
-| 4 % and `aucune` | 164 % · 2056 / 2044 | 89 % · 46 % · none | 118 % · 72 % · none |
-| 4 % and `faible` | 168 % · 2051 / 2044 | 89 % · 46 % · none | 121 % · 77 % · none |
-| 4 % and `elevee` | 177 % · 2047 / 2044 | 89 % · 46 % · none | 128 % · 86 % · none |
-| 4 % and `panique` | 171 % · 2044 / 2044 | 89 % · 46 % · none | 122 % · 78 % · none |
+| 4 % and `centrale` (default) | 170 % · 2050 / 2044 | 89 % · 44 % · none | 123 % · 76 % · none |
+| 3.75 % and `centrale` | 166 % · 2051 / 2045 | 86 % · 38 % · none | 119 % · 67 % · none |
+| 4.4 % and `centrale` | 177 % · 2048 / 2042 | 93 % · 53 % · none | 130 % · 92 % · none |
+| 4 % and `aucune` | 164 % · 2056 / 2044 | 89 % · 43 % · none | 118 % · 69 % · none |
+| 4 % and `faible` | 168 % · 2051 / 2044 | 89 % · 44 % · none | 121 % · 74 % · none |
+| 4 % and `elevee` | 177 % · 2047 / 2044 | 89 % · 44 % · none | 128 % · 84 % · none |
+| 4 % and `panique` | 171 % · 2044 / 2044 | 89 % · 44 % · none | 123 % · 76 % · none |
 <!-- /table:risk-premium -->
 
 Debt in % of GDP. "Crisis" is the restructuring year, then the year if markets panic. The Chile variant is the preset `paquet_complet_variante_chili`.

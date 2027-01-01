@@ -158,10 +158,10 @@ Balance / debt, % of GDP.
 <!-- table:transition -->
 | Financing | 2040 | 2056 | Tax in 2027 / 2030 / 2040 / 2056 |
 |---|---|---|---|
-| Borrowing | −7.7 % / 169.2 % | −13.7 % / 241.5 % | — |
-| Standard VAT rate rise | −5.9 % / 144.4 % | −9.2 % / 183.2 % | 44.6 / 14.9 / 2.2 / 0.0 points |
-| Removing reduced VAT rates | −7.0 % / 161.6 % | −11.4 % / 218.7 % | 100.0 / 100.0 / 32.2 / 0.0 % aligned |
-| CSG rise | −6.4 % / 149.2 % | −10.4 % / 195.7 % | 19.2 / 5.1 / 0.8 / 0.0 points |
+| Borrowing | −7.6 % / 169.4 % | −13.2 % / 238.1 % | — |
+| Standard VAT rate rise | −5.8 % / 144.6 % | −8.7 % / 180.0 % | 44.6 / 14.9 / 2.2 / 0.0 points |
+| Removing reduced VAT rates | −6.9 % / 161.8 % | −10.9 % / 215.3 % | 100.0 / 100.0 / 32.2 / 0.0 % aligned |
+| CSG rise | −6.3 % / 149.4 % | −9.8 % / 192.4 % | 19.2 / 5.1 / 0.8 / 0.0 points |
 <!-- /table:transition -->
 
 "% aligned" is the way to removing every reduced rate (third option, below). No option stabilises debt in

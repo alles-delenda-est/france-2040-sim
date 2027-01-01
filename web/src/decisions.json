@@ -24,10 +24,9 @@
   {
     "date": "2026-12-17",
     "sujet": "Abattement de 10 % sur les pensions",
-    "choix": "Supprimé dans le paquet complet : 5 Md€ par an, selon le chiffrage officiel, dont 3,7 comptés ici depuis le 24 décembre.",
+    "choix": "Supprimé dans le paquet complet : 5 Md€ par an, selon le chiffrage officiel, dont 3,7 comptés ici depuis le 24 décembre. (Revu le 1er janvier 2027 : voir plus bas.)",
     "raison": "C'est le volet fiscal de la réforme Équinoxe 2025. Les 1,3 Md€ restants sont déjà dans la trajectoire sans réforme : le projet de budget 2027 plafonnait cet abattement.",
-    "doc": "METHODOLOGIE.md",
-    "parametres": { "ir_abattement_pensions_yield": 3.7 }
+    "doc": "METHODOLOGIE.md"
   },
   {
     "date": "2026-12-17",
@@ -564,5 +563,13 @@
     "choix": "Les poids des ménages ne déplacent plus les familles vers des revenus plus élevés. Chaque type de ménage, les enfants, les personnes en emploi, les propriétaires et les ménages sans revenu gardent leur nombre dans chacun des neuf premiers dixièmes de niveau de vie.",
     "raison": "Le modèle donne un peu trop d'impôt sur le revenu. Les poids corrigeaient cet écart en remplaçant des familles pauvres par des personnes seules pauvres : 18 % d'enfants pauvres au lieu de 23 % dans la population de départ (22,4 % selon l'Insee). Elle est maintenant de 22 %. Le taux de pauvreté de l'ensemble passe de 14,6 à 15,2 % (15,4 % selon l'Insee). La pauvreté des 65 ans et plus et les inégalités s'éloignent un peu des chiffres publiés.",
     "doc": "HOUSEHOLD_POPULATION.md"
+  },
+  {
+    "date": "2027-01-01",
+    "sujet": "Abattement de 10 % sur les pensions après le budget 2027",
+    "choix": "Le supprimer ne compte plus que pour 1,9 Md€ par an, au lieu de 3,7. Sans réforme, les ménages sont imposés avec le nouveau plafond de 1 000 € par foyer.",
+    "raison": "La loi de finances pour 2027, promulguée le 31 décembre 2026, a déjà pris l'essentiel : 4,0 Md€ sur 5,9, selon notre calcul. La trajectoire de la dette sans réforme attend la prochaine prévision de la Commission européenne, car le budget final a changé d'autres mesures.",
+    "doc": "OPEN_CALIBRATION_ITEMS.md",
+    "parametres": { "ir_abattement_pensions_yield": 1.9 }
   }
 ]

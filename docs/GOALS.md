@@ -33,21 +33,21 @@
 | Package | Median against 2026, % | Saved on public services, € a year per household (not in the other columns) | Median after rent or loan, % | Under 40 better off, % | The same after rent or loan, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | No reform | 6.9 | 0 | 6.0 | 0.0 | 0.0 | 13.0 | 169.8 | 5.7 | 0 | 1 | 0.0 | 0.0 | 0.0 |
-| Full package, as published | 0.7 | 2640 | 0.4 | 2.7 | 7.5 | 15.1 | 88.1 | -2.9 | 35 | 74 | 90.5 | 95.5 | 2.3 |
-| - with competition in services and work of the under-25s | 1.1 | 2640 | 1.0 | 4.9 | 9.9 | 14.8 | 87.6 | -2.9 | 38 | 76 | 88.2 | 95.3 | 3.2 |
-| Searched, debt near 100 % | 9.3 | 2860 | 10.0 | 72.6 | 82.5 | 12.6 | 98.4 | -1.6 | 24 | 55 | 8.8 | 64.7 | 6.7 |
-| Searched, debt near 108 % | 11.5 | 2860 | 12.6 | 88.9 | 92.7 | 11.8 | 107.7 | -0.8 | 14 | 42 | 5.1 | 53.7 | 7.5 |
-| - the same, prudent band | 9.8 | 2860 | 10.3 | 84.2 | 89.4 | 12.5 | 128.4 | 1.0 |  |  | 6.9 | 56.9 | 3.0 |
-| - half of the public savings | 11.5 | 1430 | 12.6 | 89.0 | 92.7 | 11.8 | 123.7 | 0.8 | 7 | 26 | 5.1 | 53.6 | 7.5 |
-| - no tax comes back from the cut in contributions | 10.5 | 2860 | 11.4 | 88.0 | 91.8 | 11.9 | 117.9 | 0.2 |  |  | 5.6 | 53.9 | 7.5 |
-| - pensions indexed as today, VAT unchanged | 11.4 | 2860 | 12.3 | 83.9 | 89.9 | 11.9 | 106.9 | -0.9 | 15 | 41 | 5.4 | 19.7 | 7.1 |
-| - corporate and flat taxes unchanged | 11.6 | 2860 | 12.7 | 89.5 | 93.0 | 11.8 | 111.5 | -0.5 | 12 | 36 | 4.9 | 52.1 | 7.9 |
-| Less extreme package | 8.5 | 1050 | 8.4 | 72.6 | 84.0 | 12.6 | 140.6 | 2.5 | 1 | 9 | 5.0 | 18.1 | 3.6 |
-| - the same, prudent band | 8.0 | 1050 | 7.6 | 63.1 | 76.8 | 12.8 | 151.4 | 3.5 |  |  | 6.1 | 18.7 | 1.7 |
-| - no tax comes back from the cut in contributions | 8.1 | 1050 | 7.8 | 67.1 | 81.1 | 12.7 | 146.9 | 3.2 |  |  | 5.6 | 18.1 | 3.6 |
-| - growth levers at half strength | 8.4 | 1050 | 8.1 | 70.2 | 81.5 | 12.6 | 143.0 | 2.7 | 1 | 7 | 5.1 | 17.7 | 3.1 |
-| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 8.0 | 1970 | 8.3 | 72.5 | 83.7 | 12.6 | 117.1 | -0.1 | 8 | 32 | 6.4 | 52.8 | 4.5 |
-| - and VAT +3 points | 7.0 | 1970 | 6.8 | 43.5 | 62.4 | 13.1 | 112.1 | -0.5 | 11 | 39 | 11.8 | 67.5 | 4.1 |
+| Full package, as published | 1.2 | 2640 | 0.8 | 2.6 | 7.4 | 14.9 | 88.3 | -2.9 | 34 | 75 | 90.5 | 94.9 | 2.2 |
+| - with competition in services and work of the under-25s | 1.6 | 2640 | 1.4 | 4.9 | 9.9 | 14.6 | 87.8 | -3.0 | 37 | 77 | 88.2 | 94.6 | 3.1 |
+| Searched, debt near 100 % | 9.4 | 2860 | 10.2 | 73.1 | 82.9 | 12.5 | 99.8 | -1.2 | 22 | 47 | 8.5 | 57.6 | 6.8 |
+| Searched, debt near 108 % | 11.6 | 2860 | 12.7 | 89.1 | 92.8 | 11.8 | 109.0 | -0.4 | 13 | 35 | 4.9 | 49.5 | 7.5 |
+| - the same, prudent band | 9.9 | 2860 | 10.5 | 84.5 | 89.6 | 12.6 | 129.7 | 1.4 |  |  | 6.7 | 52.4 | 3.0 |
+| - half of the public savings | 11.6 | 1430 | 12.7 | 89.2 | 92.8 | 11.8 | 125.0 | 1.2 | 6 | 21 | 4.9 | 49.5 | 7.6 |
+| - no tax comes back from the cut in contributions | 10.6 | 2860 | 11.6 | 88.2 | 92.0 | 11.9 | 119.2 | 0.6 |  |  | 5.4 | 49.7 | 7.5 |
+| - pensions indexed as today, VAT unchanged | 11.5 | 2860 | 12.5 | 84.2 | 90.2 | 11.9 | 108.2 | -0.4 | 13 | 34 | 5.3 | 18.4 | 7.2 |
+| - corporate and flat taxes unchanged | 11.8 | 2860 | 12.9 | 89.7 | 93.2 | 11.8 | 112.8 | -0.1 | 11 | 30 | 4.7 | 48.1 | 8.0 |
+| Less extreme package | 8.5 | 1050 | 8.5 | 72.6 | 84.0 | 12.6 | 140.3 | 2.4 | 1 | 10 | 4.9 | 15.2 | 3.5 |
+| - the same, prudent band | 7.9 | 1050 | 7.7 | 63.1 | 76.8 | 12.9 | 151.0 | 3.5 |  |  | 6.1 | 15.7 | 1.7 |
+| - no tax comes back from the cut in contributions | 8.1 | 1050 | 7.9 | 67.0 | 81.1 | 12.7 | 146.6 | 3.1 |  |  | 5.5 | 15.3 | 3.5 |
+| - growth levers at half strength | 8.4 | 1050 | 8.2 | 70.1 | 81.6 | 12.7 | 142.6 | 2.6 | 1 | 8 | 5.0 | 14.9 | 3.1 |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 7.9 | 1970 | 8.3 | 72.5 | 83.6 | 12.6 | 116.8 | -0.1 | 8 | 33 | 6.3 | 49.0 | 4.5 |
+| - and VAT +3 points | 6.8 | 1970 | 6.8 | 43.2 | 62.1 | 13.1 | 111.8 | -0.6 | 11 | 40 | 11.7 | 61.3 | 4.1 |
 <!-- end -->
 
 "Saved on public services": administration, health, education and other State services, in euros of 2026, before what the under-25s measures cost. "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
@@ -61,13 +61,13 @@ Ten draws of the population, rise of the median by 2040, %:
 <!-- table: firm -->
 | Package | Mean | Lowest to highest | Gap with no reform: mean (from draw to draw) |
 | --- | --- | --- | --- |
-| No reform | 6.9 | 5.8 to 8.1 |  |
-| Full package, as published | 0.7 | -0.1 to 1.3 | -6.2 (± 0.3) |
-| Searched, debt near 100 % | 9.3 | 8.6 to 10.1 | +2.5 (± 0.3) |
-| Searched, debt near 108 % | 11.5 | 10.7 to 12.1 | +4.6 (± 0.4) |
-| - pensions indexed as today, VAT unchanged | 11.4 | 10.3 to 12.1 | +4.5 (± 0.3) |
-| Less extreme package | 8.5 | 7.6 to 9.4 | +1.6 (± 0.2) |
-| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 8.0 | 7.1 to 8.6 | +1.1 (± 0.3) |
+| No reform | 6.9 | 5.8 to 8.0 |  |
+| Full package, as published | 1.2 | 0.4 to 1.8 | -5.7 (± 0.3) |
+| Searched, debt near 100 % | 9.4 | 8.6 to 10.2 | +2.6 (± 0.3) |
+| Searched, debt near 108 % | 11.6 | 10.9 to 12.2 | +4.7 (± 0.4) |
+| - pensions indexed as today, VAT unchanged | 11.5 | 10.6 to 12.1 | +4.6 (± 0.4) |
+| Less extreme package | 8.5 | 7.4 to 9.3 | +1.6 (± 0.2) |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 7.9 | 7.0 to 8.6 | +1.1 (± 0.3) |
 <!-- end -->
 
 **The gap between packages is firm. The level is less so:** one draw varies by 0.5 to 0.7 point, the mean of ten by about 0.2. This spread is itself poorly known from ten draws: 0.35, 0.8, 0.6, then 0.7 without reform in the last four series. All draws also start from the same population of 2026, so this is not the whole error.
