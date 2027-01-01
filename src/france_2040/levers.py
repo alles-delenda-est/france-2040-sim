@@ -500,7 +500,7 @@ LEVERS: tuple[LeverSpec, ...] = (
         is_financing_only=False,
         summary=(
             "Volet fiscal du paquet Équinoxe 2025 : supprime tout ou partie de l'abattement de 10 % "
-            "sur les pensions à l'IR (≈ 5,0 Md€ en 2026, dont 1,3 déjà dans la trajectoire sans réforme ; selon un amendement parlementaire, 90 % du coût porte sur les déciles 6 à 10). "
+            "sur les pensions à l'IR, déjà plafonné à 1 000 € par foyer depuis la loi de finances pour 2027 (≈ 1,9 Md€ de plus). "
             "Distinct des réductions progressives de pensions Équinoxe 2025 (17,7 Md€, pension_mode)."
         ),
         citation=("CGI art. 158-5-a ; PLF, annexe Voies et moyens tome II (4,96 Md€ en 2025)"),

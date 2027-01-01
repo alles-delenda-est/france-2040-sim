@@ -437,8 +437,10 @@ class Households:
                 got = setting * vat_per_point(y)
             elif lever == "travail_assurance_chomage":
                 pop = y.law.pop
+                # Under the law without reform, as ``y.base``: plain ``run()`` has other thresholds
                 o = y.run(
-                    allocation_chomage_brute=pop.allocation_chomage_brute * (1.0 + setting / 100.0)
+                    tax_reform(y, {}),
+                    allocation_chomage_brute=pop.allocation_chomage_brute * (1.0 + setting / 100.0),
                 )
                 got = y.base.income - o.income
             else:

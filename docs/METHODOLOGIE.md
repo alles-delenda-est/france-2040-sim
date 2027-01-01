@@ -19,10 +19,10 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 |---|---|---|---|---|---|
 | Statu quo | −10,3 % / 169,8 % | restructurée en 2050 | restructurée en 2053 | restructurée en 2050 | non / non |
 | Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,3 % / 214,6 % | restructurée en 2052 | non / non |
-| Choc d'offre + Réforme de l'État | −6,5 % / 141,9 % | −13,7 % / 217,3 % | −8,3 % / 166,4 % | restructurée en 2053 | non / non |
-| Paquet allégé | −3,3 % / 118,0 % | −4,4 % / 124,6 % | −2,3 % / 95,9 % | −17,5 % / 252,2 % | non / non |
-| Paquet complet France 2040 | +0,2 % / 88,8 % | +1,1 % / 46,2 % | +3,1 % / 18,3 % | −6,2 % / 146,6 % | oui / non |
-| Paquet complet — variante bascule chilienne | −1,8 % / 122,4 % | +1,1 % / 78,5 % | +3,1 % / 48,7 % | −13,7 % / 241,5 % | oui / non |
+| Choc d'offre + Réforme de l'État | −6,4 % / 141,6 % | −13,4 % / 215,2 % | −8,1 % / 164,6 % | restructurée en 2053 | non / non |
+| Paquet allégé | −3,3 % / 117,8 % | −4,2 % / 123,2 % | −2,2 % / 94,7 % | −17,2 % / 250,0 % | non / non |
+| Paquet complet France 2040 | +0,2 % / 89,3 % | +1,1 % / 47,1 % | +3,0 % / 19,1 % | −6,3 % / 148,2 % | oui / non |
+| Paquet complet — variante bascule chilienne | −1,8 % / 123,0 % | +1,1 % / 79,5 % | +3,1 % / 49,6 % | −14,0 % / 244,1 % | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -40,9 +40,9 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 | Statu quo | 2050 / 2044 | 2050 / 2044 | 2050 / 2044 | 2050 / 2044 | 2050 / 2044 |
 | Consolidation classique | 2054 / 2047 | 2055 / 2048 | 2055 / 2048 | 2052 / 2045 | 2051 / 2044 |
 | Choc d'offre + Réforme de l'État | non / 2050 | non / 2052 | non | 2053 / 2046 | 2051 / 2044 |
-| Paquet allégé | non | non | non | 2056 / 2048 | 2052 / 2045 |
-| Paquet complet France 2040 | non | non | non | non | non / 2052 |
-| Paquet complet — variante bascule chilienne | non | non | non | non / 2043 | 2050 / 2039 |
+| Paquet allégé | non | non | non | non / 2049 | 2052 / 2045 |
+| Paquet complet France 2040 | non | non | non | non | non / 2051 |
+| Paquet complet — variante bascule chilienne | non | non | non | non / 2043 | 2049 / 2039 |
 <!-- /table:restructuration -->
 
 *Très pessimiste sans économies : le scénario très pessimiste, avec zéro économie de dépenses supposée.*
@@ -69,7 +69,7 @@ L'Atlas a une section, « Les ménages jusqu'en 2056 ». Des ménages simulés v
 
 Trois points à garder en tête :
 - La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
-- Avec le paquet complet, 92 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 5 % d'ici 2030 et ne retrouve celui de 2026 que vers 2040 (6 à 7 % de plus sans réforme, ou 9 % si les seuils et les aides suivaient les salaires ; d'un tirage de la population à l'autre, ces chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent environ 3 %, avec un écart d'un point selon le calage de la population.
+- Avec le paquet complet, 92 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 4 % d'ici 2030 et ne retrouve celui de 2026 qu'entre 2035 et 2040 (6 à 7 % de plus sans réforme, ou 9 % si les seuils et les aides suivaient les salaires ; d'un tirage de la population à l'autre, ces chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent environ 3 %, avec un écart d'un point selon le calage de la population.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
 ### Effet sur les ménages (paquet complet, bande centrale, 2040)
@@ -80,17 +80,17 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 | Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
 |---|---|---|---|---|---|
 | 1er dixième (le plus modeste) | −3,5 % | −3,7 % | +0,2 % | −0,8 % | +0,7 % |
-| 2e dixième | −3,9 % | −3,6 % | −0,2 % | −0,6 % | +0,5 % |
-| 3e dixième | −4,6 % | −4,4 % | −0,2 % | −0,4 % | +0,4 % |
-| 4e dixième | −4,7 % | −4,4 % | −0,3 % | −0,4 % | +0,4 % |
-| 5e dixième | −5,2 % | −4,6 % | −0,7 % | −0,4 % | +0,5 % |
-| 6e dixième | −5,4 % | −4,5 % | −1,0 % | −0,4 % | +0,5 % |
-| 7e dixième | −5,2 % | −4,5 % | −1,1 % | −0,2 % | +0,5 % |
-| 8e dixième | −5,4 % | −4,3 % | −1,4 % | −0,2 % | +0,5 % |
-| 9e dixième | −4,7 % | −4,1 % | −1,1 % | −0,1 % | +0,6 % |
-| 10e dixième (le plus aisé) | −2,6 % | −2,7 % | −0,6 % | −0,1 % | +0,8 % |
-| 1 % les plus aisés | +0,5 % | −0,2 % | −0,4 % | 0,0 % | +1,1 % |
-| 0,1 % les plus aisés | +3,4 % | +2,2 % | −0,2 % | 0,0 % | +1,4 % |
+| 2e dixième | −3,7 % | −3,5 % | −0,2 % | −0,5 % | +0,5 % |
+| 3e dixième | −4,2 % | −4,0 % | −0,2 % | −0,4 % | +0,4 % |
+| 4e dixième | −4,6 % | −4,1 % | −0,5 % | −0,4 % | +0,4 % |
+| 5e dixième | −4,8 % | −4,2 % | −0,7 % | −0,4 % | +0,5 % |
+| 6e dixième | −5,0 % | −4,2 % | −1,0 % | −0,4 % | +0,5 % |
+| 7e dixième | −5,0 % | −4,2 % | −1,1 % | −0,2 % | +0,5 % |
+| 8e dixième | −5,1 % | −4,1 % | −1,4 % | −0,2 % | +0,5 % |
+| 9e dixième | −4,5 % | −3,9 % | −1,1 % | −0,1 % | +0,6 % |
+| 10e dixième (le plus aisé) | −2,5 % | −2,6 % | −0,6 % | −0,1 % | +0,8 % |
+| 1 % les plus aisés | +0,5 % | −0,1 % | −0,4 % | 0,0 % | +1,1 % |
+| 0,1 % les plus aisés | +3,5 % | +2,3 % | −0,2 % | 0,0 % | +1,4 % |
 <!-- /table:menages -->
 
 Moyenne de quatre tirages. La TVA est comptée pour les consommateurs, avec la hausse des pensions et des prestations qui suit les prix. Les salaires gagnés en travaillant plus longtemps sont comptés. Les 0,1 % les plus aisés représentent environ 65 000 personnes : leur résultat est le moins sûr.
@@ -178,7 +178,7 @@ Effet sur le PIB en 2040, en %, bande centrale :
 
 ### 3.5 Les retraites
 
-- **Équinoxe 2025** (paquet complet et variante) : économies sur les pensions les plus élevées, 17,7 Md€ bruts par an à terme (taux de CapiModel, appliqués à la distribution des pensions de la DREES), soit 12,0 Md€ après les impôts perdus, et suppression de l'abattement fiscal de 10 %. Cette suppression rapporte 5,0 Md€, dont 3,7 comptés ici : le reste est déjà dans la trajectoire sans réforme, car le projet de budget 2027 plafonnait l'abattement.
+- **Équinoxe 2025** (paquet complet et variante) : économies sur les pensions les plus élevées, 17,7 Md€ bruts par an à terme (taux de CapiModel, appliqués à la distribution des pensions de la DREES), soit 12,0 Md€ après les impôts perdus, et suppression de l'abattement fiscal de 10 %. Cette suppression rapporte encore 1,9 Md€ : la loi de finances pour 2027 plafonne déjà l'abattement à 1 000 € par foyer.
 - **Bascule chilienne** (variante, en plus d'Équinoxe 2025) : toutes les cotisations vont sur des comptes individuels dès 2027, tandis que l'État continue de payer les pensions déjà acquises. Le calcul reproduit les flux de CapiModel. Détail : [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) et [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md).
 
 - **L'âge légal suit l'espérance de vie, dans toutes les réformes.** L'âge du paquet (64 ans s'il n'en fixe pas) vaut pour les personnes nées en 1969. Ensuite, quand l'espérance de vie à 60 ans gagne un an, il recule de huit mois. Avec le paquet complet : 66,5 ans, puis 66,7 en 2040 et 67,7 en 2056. Sans réforme, la loi actuelle s'arrête à 64 ans. L'Atlas permet de fixer l'âge. Le recul pèse davantage sur les plus modestes, dont la retraite est plus courte d'environ cinq ans. Détail : [AGE_INDEXATION](AGE_INDEXATION.md).
@@ -245,7 +245,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2050, la dette est r
 | 2026-12-17 | **Trajectoire sans réforme** | Prévision de la Commission européenne à politique inchangée. Le plan du gouvernement n'est montré qu'en comparaison. (Complété le 24 décembre : voir plus bas.) | Aucune économie non votée n'est comptée. Les objectifs pluriannuels officiels ont été manqués à répétition. | [REFERENCE_PATH](REFERENCE_PATH.md) |
 | 2026-12-17 | **Économies de dépenses supposées (T3)** | Comptées à 50 % dans le scénario très pessimiste, et à 0 % dans une variante affichée à côté. | Aucun modèle ne les justifie : ce sont des hypothèses. | ce document |
 | 2026-12-17 | **Stabilisation de la dette** | C'est un résultat affiché, jamais une condition imposée au modèle. | La première version supposait que le paquet complet était viable, au lieu de le vérifier. | [REVIEW_2026-12-17](REVIEW_2026-12-17.md) |
-| 2026-12-17 | **Abattement de 10 % sur les pensions** | Supprimé dans le paquet complet : 5 Md€ par an, selon le chiffrage officiel, dont 3,7 comptés ici depuis le 24 décembre. | C'est le volet fiscal de la réforme Équinoxe 2025. Les 1,3 Md€ restants sont déjà dans la trajectoire sans réforme : le projet de budget 2027 plafonnait cet abattement. | ce document |
+| 2026-12-17 | **Abattement de 10 % sur les pensions** | Supprimé dans le paquet complet : 5 Md€ par an, selon le chiffrage officiel, dont 3,7 comptés ici depuis le 24 décembre. (Revu le 1er janvier 2027 : voir plus bas.) | C'est le volet fiscal de la réforme Équinoxe 2025. Les 1,3 Md€ restants sont déjà dans la trajectoire sans réforme : le projet de budget 2027 plafonnait cet abattement. | ce document |
 | 2026-12-17 | **Financement de la transition vers la capitalisation** | Emprunt par défaut. Pour la variante chilienne, le lecteur peut choisir une hausse de TVA, la fin des taux réduits (ajoutée le 18 décembre) ou une hausse de CSG. | Une hausse d'impôt évite la dette de transition, mais à des taux jamais observés : environ 45 points de TVA la première année. La fin des taux réduits ne suffit pas, le reste est emprunté. | [TRANSITION_TAX_FINANCING](TRANSITION_TAX_FINANCING.md) |
 | 2026-12-18 | **Retraites du paquet complet** | Réforme Équinoxe 2025 seule. La bascule « à la chilienne », qui s'y ajoute, devient une variante de comparaison. | Une fois corrigé un double compte dans CapiModel, la dette de transition chilienne n'est pas remboursée d'ici 2075. Elle ajoute environ 40 points de PIB de dette en 2040. (Ce calcul a été corrigé le 24 décembre : voir plus bas.) | [PENSION_TRANSITION_CALIBRATION](PENSION_TRANSITION_CALIBRATION.md) |
 | 2026-12-18 | **Prime de risque sur la dette** | 0,03 point d'intérêt par point de dette, active par défaut. Options affichées : 0, 0,02 et 0,06. (Seuil de départ et taux maximal fixés le 24 décembre : voir plus bas.) | Valeur centrale de l'étude de la Commission. Aucune source ne justifie l'ancien plafond de 4 points. | [RISK_PREMIUM](RISK_PREMIUM.md) |
@@ -318,6 +318,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2050, la dette est r
 | 2026-12-31 | **Bas salaires et pauvreté selon la famille** | Le salaire selon l'âge et les pensions de réversion suivent maintenant les chiffres publiés de l'Insee et de la Drees. Plus de personnes travaillent une partie de l'année seulement, sans aller jusqu'au chiffre publié pour les salariés du privé. Le modèle n'est pas calé sur la pauvreté : elle sert à vérifier. | Le modèle comptait trop de pauvres parmi les personnes seules et les couples sans enfant, pas assez parmi les familles. Les premiers se rapprochent nettement de l'Insee ; pour les familles, presque rien ne change. Le taux d'ensemble reste plus bas que celui de l'Insee (14,4 % contre 15,4). L'écart reste de 4 à 7 points pour les personnes seules, les couples sans enfant et les parents seuls. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2027-01-01 | **Parents sans emploi** | La part des enfants dont aucun parent n'a d'emploi est calée sur l'Insee : 11,5 % au lieu de 9,4 %. L'Insee en comptait 12,2 % en 2019 ; l'emploi a augmenté depuis, d'où un objectif de 11,3 %. | Dans le modèle, les deux parents d'un couple étaient trop rarement sans emploi en même temps, et trop de parents seuls travaillaient. Le taux de pauvreté, qui n'est pas calé, passe de 14,4 à 14,8 % (15,4 % selon l'Insee). | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2027-01-01 | **Poids des ménages** | Les poids des ménages ne déplacent plus les familles vers des revenus plus élevés. Chaque type de ménage, les enfants, les personnes en emploi, les propriétaires et les ménages sans revenu gardent leur nombre dans chacun des neuf premiers dixièmes de niveau de vie. | Le modèle donne un peu trop d'impôt sur le revenu. Les poids corrigeaient cet écart en remplaçant des familles pauvres par des personnes seules pauvres : 18 % d'enfants pauvres au lieu de 23 % dans la population de départ (22,4 % selon l'Insee). Elle est maintenant de 22 %. Le taux de pauvreté de l'ensemble passe de 14,6 à 15,2 % (15,4 % selon l'Insee). La pauvreté des 65 ans et plus et les inégalités s'éloignent un peu des chiffres publiés. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
+| 2027-01-01 | **Abattement de 10 % sur les pensions après le budget 2027** | Le supprimer ne compte plus que pour 1,9 Md€ par an, au lieu de 3,7. Sans réforme, les ménages sont imposés avec le nouveau plafond de 1 000 € par foyer. | La loi de finances pour 2027, promulguée le 31 décembre 2026, a déjà pris l'essentiel : 4,0 Md€ sur 5,9, selon notre calcul. La trajectoire de la dette sans réforme attend la prochaine prévision de la Commission européenne, car le budget final a changé d'autres mesures. | [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -383,7 +384,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 - **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 91 %.
 - **Logement** : la pleine intensité représente 100 000 logements commencés de plus par an, contre environ 320 000 aujourd'hui. Les loyers des nouveaux logements ne sont pas comptés : ils augmenteraient le PIB, mais presque pas les recettes.
 - Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 88,2 à 89,1 %.
-- **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 30 Md€ par an.
+- **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 28 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 
 **2. Après 2028, la trajectoire sans réforme est une extrapolation.** La croissance y est constante à partir de 2028. En 2036, la dette y dépasse de 5 points celle que projette la Commission (144 % du PIB, d'après sa prévision de l'automne 2025).

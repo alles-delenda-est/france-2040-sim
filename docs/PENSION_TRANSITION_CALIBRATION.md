@@ -135,14 +135,14 @@ a year of HLM sales. Transition financed by borrowing.
 <!-- table:pension-headline -->
 | Reference | Pension reform | 2040 | 2056 |
 |---|---|---|---|
-| commission | Équinoxe 2025 (flagship) | −4.1 % / 126.6 % | −6.2 % / 146.6 % |
-| commission | Chile switch (variant) | −7.7 % / 169.2 % | −13.7 % / 241.5 % |
-| officiel | Équinoxe 2025 (flagship) | +0.4 % / 86.2 % | +1.3 % / 42.1 % |
-| officiel | Chile switch (variant) | −1.6 % / 121.0 % | +1.3 % / 75.4 % |
+| commission | Équinoxe 2025 (flagship) | −4.1 % / 127.2 % | −6.3 % / 148.2 % |
+| commission | Chile switch (variant) | −7.8 % / 169.9 % | −14.0 % / 244.1 % |
+| officiel | Équinoxe 2025 (flagship) | +0.4 % / 86.8 % | +1.3 % / 43.0 % |
+| officiel | Chile switch (variant) | −1.6 % / 121.6 % | +1.3 % / 76.4 % |
 <!-- /table:pension-headline -->
 
 **In this case the Chile switch adds 35 to 43 points of GDP of debt by 2040.** In the central band it adds 34 points in 2040 and
-32 in 2056, and the package still stabilises debt. So it does in the prudent band, since tax thresholds follow prices: the 2056 deficit is 1.2 % of GDP, for a limit of 3 %, and 2.1 % without the lower premium we assume for a credible reform ([RISK_PREMIUM](RISK_PREMIUM.md)).
+32 in 2056, and the package still stabilises debt. So it does in the prudent band, since tax thresholds follow prices: the 2056 deficit is 1.2 % of GDP, for a limit of 3 %, and 2.2 % without the lower premium we assume for a credible reform ([RISK_PREMIUM](RISK_PREMIUM.md)).
 The flagship uses Équinoxe 2025 alone since 2026-12-18, and **Patrick confirmed that choice on 2026-12-24**. The first reason given, a debt
 never repaid, came from counting the State's share twice and no longer holds. This one does: the switch means a deficit of about 15 % of GDP
 in 2027, and more debt than Équinoxe 2025 alone until 2056 in every band.

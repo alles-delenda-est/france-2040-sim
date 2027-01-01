@@ -82,6 +82,16 @@ def test_yield_follows_the_number_of_people_concerned(households, full):
 
 
 @_needs_later_years
+def test_yield_of_unemployment_insurance_follows_the_benefits_paid(households, full):
+    """It was measured against another law: 0.46 in 2056 instead of about 1, then 2.9 with another cap on the
+    pension allowance, which has nothing to do with it."""
+    years = households[0].years
+    paid = {y: v.total(v.base.unemployment) / v.law.growth.wages for y, v in years.items()}
+    ratio = full.yield_ratios["travail_assurance_chomage"][14]
+    assert ratio == pytest.approx(paid[2040] / paid[2026], abs=0.1)
+
+
+@_needs_later_years
 def test_events_have_the_announced_size(households, full):
     """Jobs handed out are the jobs of the accounts; people kept at work are those of the law."""
 

@@ -215,7 +215,7 @@ move: it counts no growth gain.
 
 The last line changes conclusion again, this time clearly.
 
-Corporate tax alone, full package, 2040 debt (current model): 89.1 % with 0.04, 88.8 % with 0.10, 88.2 % with 0.20 (80 % of the effect is there in 2040). No option
+Corporate tax alone, full package, 2040 debt (model of 31 December; about half a point more since): 89.1 % with 0.04, 88.8 % with 0.10, 88.2 % with 0.20 (80 % of the effect is there in 2040). No option
 changes a conclusion.
 
 ## Choices and limits
@@ -226,8 +226,8 @@ changes a conclusion.
 - **The tax that finances the Chile transition** has the same coefficients, but its cost follows its rate year by year
   (`macro/tax_financing.py`) and has its own line in the Atlas. It also takes the high value in the prudent band and the very pessimistic case.
 - **Tax rises assumed to cost no growth:** the land tax (26.6 Md€ in the full package: the supply of land is fixed) and the
-  end of the 10 % pension allowance (3.7 Md€ on top of the draft budget: it falls on people who mostly no longer work). So even the very
-  pessimistic case leaves out about 30 Md€ of rises.
+  end of the 10 % pension allowance (1.9 Md€ on top of the cap in the 2027 budget law: it falls on people who mostly no longer work). So even the very
+  pessimistic case leaves out about 28 Md€ of rises.
 - **Not counted:** any growth effect of the flat tax on capital income, spending cuts (education and health included) or
   employment protection. Employment protection only acts through AI capture.
 - **Jobs and hours may overlap a little.** Both start from what a worker keeps after tax. `budget_fr_sim_test` adds them too.

@@ -393,7 +393,7 @@ def _make_pension_allowance_removal_reform(removal_fraction: float):
 
 
 def _make_pension_allowance_cap_reform(cap_eur: float):
-    """Cap of the 10 % pension allowance, per tax household (path without reform: 3,000 EUR)."""
+    """Cap of the 10 % pension allowance, per tax household (law without reform: 1,000 EUR)."""
     from policyengine_core.periods import period as make_period
     from policyengine_core.reforms import Reform
 
