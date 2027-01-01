@@ -208,8 +208,8 @@ def test_prudent_band_verdicts_and_weight_of_the_discount(monkeypatch, panel):
     paid = {"pension_transition_financement": "tva_assiette"}
     assert deficit_2056(chile, "prudent", **paid)[0] == pytest.approx(0.8, abs=0.06)
     monkeypatch.setattr(simulator, "CREDIBLE_DEBT_CUT_PTS", 1e9)
-    assert deficit_2056(chile, "prudent")[0] == pytest.approx(2.2, abs=0.06)
-    assert deficit_2056(chile, "prudent", **paid)[0] == pytest.approx(1.3, abs=0.06)
+    assert deficit_2056(chile, "prudent")[0] == pytest.approx(2.1, abs=0.06)
+    assert deficit_2056(chile, "prudent", **paid)[0] == pytest.approx(1.2, abs=0.06)
 
 
 def test_a_restructured_debt_is_never_called_stabilised(monkeypatch, panel):

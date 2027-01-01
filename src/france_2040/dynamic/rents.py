@@ -28,8 +28,9 @@ HOMES_2025_M = 38.4
 HOMES_MORE_PER_YEAR_M = 0.3
 YEARS_TO_BUILD = 2  # from start to moving in [assumption]
 RAMP_YEARS = 4  # before the extra starts reach their full number, as for the other levers
-# Private rents that go to people rather than companies (UNPI, April 2025, share of homes) [extract]
-RENTS_TO_PEOPLE = 0.76
+# Private homes let that belong to individuals, family companies included (SDES, main homes, 2022-2025) [read].
+# UNPI's 76 % (April 2025) counts companies apart, family ones too
+RENTS_TO_PEOPLE = 0.95
 
 
 def extra_homes_m(intensity: float, year: int) -> float:

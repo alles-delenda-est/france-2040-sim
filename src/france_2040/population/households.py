@@ -53,9 +53,12 @@ TOP_FROM = 0.7
 COUPLE_IN_WEALTH = 0.60
 WEALTH_IN_PROPERTY = 0.60
 SKILL_IN_JOB = 0.35
-SURVIVOR_PENSION_EUR = 8_500.0  # a year; provisional, to be replaced by DREES
+# Survivor's pension a year, men and women: 381 and 780 € a month at the end of 2020 for those living in France
+# (DREES, Les retraités et les retraites 2025, sheet 5, table 3), raised by 15 % to 2026 as pensions were
+SURVIVOR_PENSION_EUR = np.array([5_260.0, 10_760.0])
 # Unemployment insurance pays 2.6 million people at any time, half of whom also work (Unédic, third
-# quarter 2025). Paid here: these shares of jobseekers and of others who work part of the year.
+# quarter 2025). Paid here: these shares of jobseekers and of others who work part of the year: 1.9 million at
+# any time in the months without work, 4.2 over the year.
 # Rights run out: fewer of those out of work all year are paid (provisional).
 PAID_JOBSEEKERS = 0.88
 PAID_LONG_TERM = 0.35
@@ -69,16 +72,20 @@ IDLE_JOBSEEKERS = 0.40
 # Together with the rates above, 32 million people work in the year, as on tax returns (30.4
 # million boxes for wages in 2024, plus the self-employed).
 PART_YEAR_FROM_AGE = (0, 18, 20, 25, 50, 60)
-PART_YEAR = (0.0, 0.30, 0.15, 0.03, 0.015, 0.0)
+PART_YEAR = (0.0, 0.30, 0.15, 0.06, 0.04, 0.0)
 STUDENT_JOB_PAY = 0.12  # pay of a child at home who works part of the year, share of the mean
 # Average share of the year they work, and how many of the people employed at a given date they are:
 # the average over the year is the published employment rate
-PART_YEAR_WORKED = (0.3, 0.3, 0.3, 0.5, 0.5, 0.5)
-PART_YEAR_LOSS = (
-    0.8,
-    2.6,
-)  # how far they fall in the wage ranking: fixed part, part for months off
-CHILD_PAY = 0.5  # pay of a working adult child at home, share of the mean; provisional
+PART_YEAR_WORKED = (0.3, 0.3, 0.3, 0.6, 0.6, 0.6)
+# How far they fall in the wage ranking: fixed part, part for months off. Among private employees of 24 to 62
+# in 2019 (Insee-Dares, Emploi, chômage, revenus du travail 2024, dossier 3, table 1), 29 % worked part of the
+# year. Of those who worked 1 to 4, 4 to 8 and 8 to 12 months, 75, 66 and 22 % were in the lowest fifth of yearly
+# pay for two years, and 9 % of the others [calculated]. Here, everyone at work, public and self-employed
+# included: 20 % work part of the year; 69, 57 and 33 % of them are in the lowest fifth, and 12 % of the others
+PART_YEAR_LOSS = (0.0, 2.2)
+CHILD_PAY = 0.5  # pay of a working child of 25 or more at home, share of the mean; provisional
+# The same from 18 to 24: brings the mean of all under 25 near Insee's 0.41 (``T.PAY_BY_AGE``)
+CHILD_PAY_UNDER_25 = 0.4
 MINOR_PAY = 0.2  # the same under 18, apprentices above all; provisional
 CAPITAL_NOISE = 0.8  # spread of returns between households with the same wealth; provisional
 UNEMPLOYMENT_BENEFITS_MD = 37.2  # policyengine-fr, calibration_targets_fr.json, 2025
@@ -397,6 +404,11 @@ def family_work(
 WOMEN_PAY_SHIFT = (-0.23, -0.33, -0.49, -0.80)
 
 
+# Place in the pay ranking by age, standard deviations. Set so that mean yearly pay by age is that of
+# employees in 2023 (``T.PAY_BY_AGE``): it falls after 55, when many work less or stop during the year
+PAY_BY_AGE_SCORE = ((18, 25, 32, 45, 52, 60), (0.0, 0.50, 0.80, 1.02, 1.05, 0.85))
+
+
 def wage_rank_score(
     age: np.ndarray,
     woman: np.ndarray,
@@ -404,8 +416,7 @@ def wage_rank_score(
     luck: np.ndarray,
     minors: np.ndarray,
 ) -> np.ndarray:
-    a = np.clip(age, 18, 62)
-    profile = 1.1 * (1.0 - ((58.0 - a) / 40.0) ** 2)  # pay rises with age, then flattens
+    profile = np.interp(age, *PAY_BY_AGE_SCORE)
     shift = np.where(woman, np.array(WOMEN_PAY_SHIFT)[minors], 0.0)
     return SKILL_IN_WAGE * skill + np.sqrt(1 - SKILL_IN_WAGE**2) * luck + profile + shift
 
@@ -431,7 +442,8 @@ def new_pension(
 
 def pension_mean_eur() -> float:
     """Own pension a year, survivors' part aside."""
-    survivors = T.SURVIVORS_DESCRIBED * SURVIVOR_PENSION_EUR
+    women = T.WOMEN_AMONG_SURVIVORS
+    survivors = T.SURVIVORS_DESCRIBED * float(np.dot([1.0 - women, women], SURVIVOR_PENSION_EUR))
     return (T.PENSIONS_DESCRIBED_MD * 1e9 - survivors) / T.PENSIONERS_DESCRIBED
 
 
@@ -536,7 +548,7 @@ def set_work(
     kids, draw = pop.children, _child_draw(pop)
     kids_job = child_job_rate(kids, looking)
     kids_work = draw < kids_job + part_year_rate(kids)
-    full = np.where(kids < 18, MINOR_PAY, CHILD_PAY)
+    full = np.select([kids < 18, kids < 25], [MINOR_PAY, CHILD_PAY_UNDER_25], CHILD_PAY)
     kids_pay = np.where(draw < kids_job, full, STUDENT_JOB_PAY)
     kids_wage = kids_work * kids_pay * np.exp(0.25 * pop.skill_a)[:, None]
     mass = float(np.sum(w * wage)) + float(np.sum(pop.weight[:, None] * kids_wage))
@@ -967,7 +979,8 @@ def build_population(
             pension_mean_eur(),
         )
         setattr(pop, f"pension_{s}", np.where(getattr(pop, f"retired_{s}"), own, 0.0))
-    pop.pension_a = pop.pension_a + np.where(pop.widowed, SURVIVOR_PENSION_EUR, 0.0)
+    survivor = SURVIVOR_PENSION_EUR[pop.woman_a.astype(int)]
+    pop.pension_a = pop.pension_a + np.where(pop.widowed, survivor, 0.0)
     _set_wealth(pop, luck_in_wealth, adapter, rng)
     rows, weight = restratify(
         pop.income, pop.weight, sort_key(pop), rng, strata, force=True, apart=much_property(pop)

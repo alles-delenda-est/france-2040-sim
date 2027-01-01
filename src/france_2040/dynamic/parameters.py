@@ -32,7 +32,11 @@ SMIC_GROSS_YEAR_2025 = 21_622.0
 # (Koubi and Lhommeau, Insee-Dares 2007, after a year, same firm) [read]; almost nothing above 2. Upper end of
 # the evidence: after a year, Goarant and Muller (Insee 2011) find no effect above 1.1 [read].
 # The rest follows a common pace that keeps average pay unchanged.
-FOLLOWS_MINIMUM_WAGE = ((1.1, 1.0), (1.45, 0.5), (2.0, 0.0))
+# People who earn less than a full-year minimum wage work few hours, but not all at the minimum: among the
+# lowest-paid fifth over the year, 19 % are paid less than 1.05 times the minimum wage by the hour, 48 % from
+# there to 1.3, 22 % to 1.6 and 11 % more (Insee-Dares, Emploi, chômage, revenus du travail 2024, dossier 3,
+# table 1) [read]. With the shares above, that makes 0.75 [calculated]
+FOLLOWS_MINIMUM_WAGE = ((0.9, 0.75), (1.0, 1.0), (1.1, 1.0), (1.45, 0.5), (2.0, 0.0))
 
 # --- New jobs -----------------------------------------------------------------------------------
 # Share of the new jobs that goes to people on unemployment benefit or working part of the year; the
@@ -47,6 +51,12 @@ NEW_JOBS_FROM_UNEMPLOYMENT = {
 NEW_JOB_PAY_SMIC = (
     1.2  # full-year pay of someone without a recent job, multiple of the minimum wage
 )
+# Mean full-time pay of the months gained by people on benefit or working part of the year, multiple of the
+# minimum wage. From the mean benefit right of September 2025, 1,337 € gross a month (France Travail, quoted by
+# Unédic): with the rule of 40.4 % of daily pay plus 13.18 €, pay of 78 € a day before losing the job
+# [calculated on the mean]. The spread between people stays that of their own pay
+NEW_JOB_PAY_UNEMPLOYED_SMIC = 1.3
+NEW_JOB_PAY_SPREAD = 0.5
 BENEFIT_OF_FORMER_PAY = 0.57  # unemployment benefit, share of former gross pay (rule)
 OUTPUT_OF_NEW_JOBS = shared_value(
     "emploi.productivite_retour"

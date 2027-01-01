@@ -188,13 +188,13 @@ growth effects are worth, interest saved included.
 | Package | Its own effort in 2040, points of GDP | Debt in 2040 | Same effort, no effect on growth | Debt in 2056 | Same effort, no effect on growth |
 |---|---|---|---|---|---|
 | Classic consolidation | 1.4 | 154 | 151 | restructured | restructured |
-| Supply shock | 1.3 | 142 | 154 | 219 | restructured |
-| Lighter package | 2.0 | 118 | 149 | 126 | 240 |
-| Full package | 5.4 | 89 | 102 | 48 | 82 |
-| Full package, Chile variant | 5.0 | 123 | 153 | 80 | 165 |
+| Supply shock | 1.3 | 142 | 154 | 217 | restructured |
+| Lighter package | 2.0 | 118 | 148 | 125 | 238 |
+| Full package | 5.5 | 89 | 102 | 47 | 81 |
+| Full package, Chile variant | 5.1 | 122 | 152 | 79 | 163 |
 <!-- /table -->
 
-- **Full package:** an effort of <!-- v:own-effort -->5.4<!-- /v --> points. Debt is <!-- v:package-2040 -->89<!-- /v --> % of GDP in 2040 and <!-- v:package-2056 -->48<!-- /v --> % in 2056. The same effort without growth effects gives <!-- v:same-2040 -->102<!-- /v --> % and <!-- v:same-2056 -->82<!-- /v --> %.
+- **Full package:** an effort of <!-- v:own-effort -->5.5<!-- /v --> points. Debt is <!-- v:package-2040 -->89<!-- /v --> % of GDP in 2040 and <!-- v:package-2056 -->47<!-- /v --> % in 2056. The same effort without growth effects gives <!-- v:same-2040 -->102<!-- /v --> % and <!-- v:same-2056 -->81<!-- /v --> %.
 - **The gap is only as solid as the growth effects.** If the reforms bring no growth, the two are equal. Here they work as in the central case, all planned savings happen and there is no recession.
 - The classic consolidation does worse than the same effort without growth effects: its tax rises cost growth.
 - An orderly effort made of taxes would also cost growth. That is not counted, which flatters it.

@@ -74,7 +74,7 @@ def test_more_homes_help_private_tenants_and_cost_landlords(building):
     private, social = y.private_tenant & (y.rent > 0), y.social_tenant
     assert e.rent[private] / y.rent[private] == pytest.approx(1.0 + change)
     np.testing.assert_array_equal(e.rent[social], y.rent[social])
-    # People who let homes receive less: 76 % of what tenants save, before tax. The rest of
+    # People who let homes receive less: 95 % of what tenants save, before tax. The rest of
     # the gap is the VAT on what they no longer buy
     lost = -y.total(e.parts["loyers_recus"])
     saved = y.total(y.rent - e.rent)

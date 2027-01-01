@@ -114,7 +114,7 @@ def test_homes_that_end_are_those_of_the_simulation(pop):
     homes = D.start_care_homes(pop)
     parent = ~pop.has_partner & (pop.children.max(axis=1) >= 18)
     rng, seen = np.random.default_rng(2), []
-    for _ in range(60):
+    for _ in range(240):
         dead = D._who_dies(pop, rng, homes.trend)[0]
         enters = D._happens(D._care_home_chances(pop, homes), np.tile(pop.weight, 2), rng)[: pop.n]
         seen.append(pop.total(parent & (dead | enters)))

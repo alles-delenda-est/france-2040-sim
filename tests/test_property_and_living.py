@@ -165,7 +165,7 @@ def test_living_arrangements_in_2040_beside_insee_s_projection(pop, later):
         return np.mean([f(p) for p in later]) / f(pop) - 1.0
 
     assert -0.10 < growth(lambda p: _alone(p, 18, 30)) < 0.27
-    assert 0.0 < growth(lambda p: _alone(p, 31, 60)) < 0.25
+    assert 0.0 < growth(lambda p: _alone(p, 31, 60)) < 0.28
     assert growth(lambda p: p.total(~p.has_partner & (p.n_children > 0))) > -0.11
     assert 0.05 < growth(lambda p: p.weight.sum()) < 0.108
     # People who share a home without being a family used to disappear

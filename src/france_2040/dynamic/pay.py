@@ -22,7 +22,7 @@ PayGrowth = Callable[[object], np.ndarray]  # multiple of the minimum wage in 20
 
 def share_following(multiple: object) -> np.ndarray:
     """1: pay moves with the minimum wage; 0: not at all. Someone who earns less than a full-year minimum
-    wage works part time or part of the year; their hourly pay is unknown and taken as the minimum."""
+    wage works few hours; their hourly pay is unknown, so all get the average share of such people."""
     x, y = zip(*FOLLOWS_MINIMUM_WAGE, strict=True)
     return np.interp(np.asarray(multiple, dtype=float), x, y)
 

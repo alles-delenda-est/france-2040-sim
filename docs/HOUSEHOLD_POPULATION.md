@@ -27,9 +27,10 @@ Corrected on 26 December 2026, each from a published figure. Tests check them.
 |---|---|---|---|
 | Ninth decile of yearly pay / median | 2.7 | 2.1 (set) | 2.0 (all employees), 2.1 (men), Insee 2023 |
 | Median / first decile | 2.9 | 6.4 (set) | 6.4, Insee 2023 |
-| People on unemployment insurance, millions | 1.1 | 2.5 | 2.6, Unédic 2025 |
+| People on unemployment insurance, millions | 1.1 | 2.5 over the year; since 31 December 1.9 at any time, 4.2 over the year | 2.6 at any time, half of whom also work in the month, Unédic 2025 |
 | Pensions received, 2026, Md€ | 369 | 402 | about 401 paid to households in 2025 (COR), some of them outside this population |
 
+- **Pay by age, part of the year, survivors' pensions:** corrected on 31 December ([below](#low-pay-and-poverty-by-type-of-household-31-december-2026)).
 - **Single parents** work less often and hold fewer senior jobs. Their jobs by number and age of children: next section but one.
 - The former pay curve put too many people between 50,000 and 200,000 €, the main cause of the income-tax excess.
 
@@ -56,6 +57,40 @@ far too low.
 - **Retired people over 65** work at Insee's rate (11 % at 65-69).
 - **Still assumed,** accepted as provisional by Patrick on 27 December 2026: 40 % of jobseekers do not work at all in the calendar year (23 % have been looking for a year
   or more, Insee 2024); the share of the young who only work a few weeks; who among them receives unemployment benefit.
+- How many people of 25 and over work part of the year was assumed too, and too low: see the next section.
+
+## Low pay and poverty by type of household: 31 December 2026
+
+Too many people alone and couples without a child were poor here, too few families. Five causes, each corrected with a published figure, in part only for work during part of the year. **Poverty is not fitted: it is the test.**
+
+| | Before | Now | Published |
+|---|---|---|---|
+| Mean yearly pay, share of the mean: under 25, 25-39, 40-49, 50-54, 55 and over | 0.45 / 0.87 / 1.09 / 1.29 / 1.28 | 0.43 / 0.94 / 1.13 / 1.24 / 1.14 | 0.41 / 0.94 / 1.17 / 1.24 / 1.15 (Insee, 2023) |
+| At work all year, among those who work, 24-62 | 90 % | 80 % | 71 % of private employees, 2019; no figure read for the others, who hold steadier jobs |
+| Lowest fifth of yearly pay, among those who worked 1-4 / 4-8 / 8-12 months / all year | 97 / 87 / 65 / 13 % | 69 / 57 / 33 / 12 % | 75 / 66 / 22 / 9 % (the same source; low for two years running) |
+| Mean unemployment benefit, gross, months without work | 2,000 € | 1,600 € | 1,337 € (rights in September 2025, France Travail, quoted by [Unédic](https://www.unedic.org/publications/comprendre-le-montant-dindemnisation-chomage)). Still too high here: the same total spending goes to fewer people, because those paid while they work are not modelled |
+| Survivor's pension, women / men, a month in 2026 | 710 / 710 € | 900 / 440 € | 780 / 381 € at the end of 2020 (DREES), raised by 15 % |
+| Supplement to the disability benefit for independent living | none | 104.77 € a month | the law (policyengine-fr) |
+
+Sources: Insee, *Revenu salarial*, 2023 (8733097); Insee-Dares, *Emploi, chômage, revenus du travail* 2024, dossier 3, table 1; DREES, *Les retraités et les retraites* 2025, sheets 3 and 5.
+
+**Poor people by type of household, %** (law of 2025, base year, one draw; a small group moves by 1 to 2 points from one draw to the next):
+
+| | Before | Now | Insee, 2024 |
+|---|---|---|---|
+| Alone, under 65 | 26.7 | 24.3 | 20.2 |
+| Lone parents, under 65 | 27.2 | 27.5 | 34.0 |
+| Couples without a child, under 65 | 12.7 | 10.9 | 6.9 |
+| Couples with children | 11.2 | 11.4 | 14.3 |
+| 65 and over, no partner | 19.9 | 18.0 | 17.0 |
+| 65 and over, couples | 5.4 | 6.6 | 6.7 |
+| **Everyone** | 14.7 | 14.4 | 15.4 |
+
+People alone, childless couples and people of 65 and over are closer to Insee. Families hardly move: less than one draw varies. The total is a little further: two errors that offset each other were not the same size.
+
+**What remains.** Living standards spread too much among people alone, too little among large families: many of them are poor here, but not enough. Of the
+people alone without any work in the year, three quarters are poor here. Insee does not publish the same group. We have not found a published figure that would settle it.
+
 
 ## Families: work, pay, diploma and housing by number of children
 
@@ -691,7 +726,7 @@ no published figure for 66 or 67 to test this, so the accounts keep their value 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age in the base year, and who lives outside the households described after 80, by age.
 - Income tax: on this population's own weights, policyengine-fr's law gives about 9 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
 - Adult children who live with very old parents get an assumed pension in the exported file only.
-- Too many poor among people living alone (28 % for 20 %), and still too few among large families: about 30 % of single parents of two or more for 39 %, 18 % of couples with three or more for 26 % (policyengine-fr, §4.17).
+- Too many poor among people living alone (24 % for 20 %), and still too few among large families: about 32 % of single parents of two or more for 39 %, 20 % of couples with three or more for 26 % ([above](#low-pay-and-poverty-by-type-of-household-31-december-2026)).
 - Wealth: the national total follows output, its distribution keeps its shape and only each household's place changes. Inheritance tax is not taken off. A large part of what moves wealth between generations is fitted, not explained.
 - **Earnings of the 0.1 % with the highest income: 0.59 M€ for 0.47 in tax data**, since property left their hands. Its test is marked as an expected failure.
 - Pensions received in the base year are 1 to 3 % below the published total, and people over 80 about 5 % too few.

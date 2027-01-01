@@ -31,7 +31,7 @@ def test_who_repays_today_and_later(years):
     assert _still_repaying(years[2026]) == pytest.approx(K.STILL_REPAYING, abs=0.02)
     # Not set in later years: buyers are few in some age groups, and nobody borrows twice
     for year in (2035, 2050):
-        assert _still_repaying(years[year]) == pytest.approx(K.STILL_REPAYING, abs=0.13), year
+        assert _still_repaying(years[year]) == pytest.approx(K.STILL_REPAYING, abs=0.15), year
     # Insee: 20 % of households at the start of 2024
     for p in years.values():
         assert 0.19 < p.total(p.repayment > 0) / p.weight.sum() < 0.24

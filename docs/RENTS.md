@@ -38,7 +38,7 @@ all homes, and 2.65 million in 2056.
 - Auckland saw a larger fall (21 to 23 %) after allowing denser building on three quarters of its land. One city, disputed: not used.
 - Social rents are set by rule and do not move. No fall is counted in the very pessimistic case.
 
-**Who loses.** 76 % of private homes let belong to people (UNPI, 2025). They lose 76 % of what tenants save, in proportion to the rents they
+**Who loses.** 95 % of private homes let belong to people, family companies included ([housing ministry](https://www.statistiques.developpement-durable.gouv.fr/residences-principales-en-france-quelles-sont-les-caracteristiques-des-logements-et-de-leurs); 76 % here until 31 December). They lose 95 % of what tenants save, in proportion to the rents they
 declare, before tax. The law then lowers their taxes: they bear a little over half of the loss, and the public accounts the rest (about 1 Md€ a year in 2040).
 
 **Housing benefit hardly moves** (8 million € for rents 10 % lower), because most rents are above its ceiling. So tenants keep the gain.
@@ -49,8 +49,8 @@ Four draws, 2040, against no reform, central band:
 
 | Package | Median before rent | after rent or loan payment | Tenants' median after rent | Under 40 better off by more than 1 %, after rent or loan |
 |---|---|---|---|---|
-| Supply shock and State reform | −0.7 % | −0.2 % | +1.0 % | 57 % |
-| Full package | −5.5 % | −5.2 % | −3.2 % | 8 % |
+| Supply shock and State reform | −0.7 % | −0.3 % | +1.1 % | 55 % |
+| Full package | −5.7 % | −5.3 % | −3.4 % | 8 % |
 
 Lower rents soften the losses of tenants. They do not make the full package a gain for most of them.
 
@@ -82,5 +82,3 @@ first year had as many low-income owners as it should ([HOUSEHOLD_POPULATION](HO
 - **Mense (JPE Macroeconomics, 2025):** abstract and introduction. It measures 0.19 % off rents for 1 % more homes *built in a year*. The values used here, for 1 % more homes in all, come from its model.
 - **Turnover (Insee and SDES, 2026), housing accounts of 2025:** search extracts.
 - Read since, on 31 December 2026: Friggit (CGEDD, 2021), number of homes (Insee Focus n° 359), housing costs by income (Insee, 8242367).
-- **To correct:** the 76 % of private homes let that belong to people. UNPI's report counts companies apart, and most of these are family companies (SCI). The housing ministry's statistics office finds
-  [95 % of these homes in the hands of private individuals](https://www.statistiques.developpement-durable.gouv.fr/residences-principales-en-france-quelles-sont-les-caracteristiques-des-logements-et-de-leurs).

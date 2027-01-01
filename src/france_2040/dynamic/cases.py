@@ -255,6 +255,7 @@ def settle(pop, pay: float = 1.0, pension: float = 1.0, wage: Callable | None = 
         pension_retraite=by_person("pension_retraite", "pension"),
         revenus_capital=capital,
         handicap_aah=fixed("handicap_aah", persons, False),
+        incapacite_80=fixed("incapacite_80", persons, False),
         is_student=fixed("is_student", homes, False),
         **nothing,
         **claims,

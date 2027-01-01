@@ -18,8 +18,8 @@ from france_2040.parameters import (
     REFERENCE_LEGAL_AGE,
     VAT_HOUSEHOLD_SHARE,
     VAT_PUBLIC_BODIES_SHARE,
+    YOUTH_JOB_OUTPUT,
 )
-from france_2040.population.households import CHILD_PAY
 from france_2040.population.retirement import UNCHANGED, WORK, legal_age_change
 from france_2040.tax_benefit.household_vat import indexation_rate
 from france_2040.tax_benefit.pension_cuts import pension_losses
@@ -30,6 +30,8 @@ from .law import Outcome, Year
 from .parameters import (
     BENEFIT_OF_FORMER_PAY,
     NEW_JOB_PAY_SMIC,
+    NEW_JOB_PAY_SPREAD,
+    NEW_JOB_PAY_UNEMPLOYED_SMIC,
     PASS_THROUGH_FULL_FROM_SMIC,
     SMIC_GROSS_YEAR_2025,
 )
@@ -212,18 +214,15 @@ def compute_effects(year: Year, package: Package) -> Effects:
     # One more job in each household where someone could take one, one less where someone works
     gain, lose = _who_gains(year, adult), _who_loses(year, adult)
     former_pay = benefit * 12.0 / np.maximum(pop.mois_chomage, 1.0) / BENEFIT_OF_FORMER_PAY
-    first_pay = np.where(
-        wage > 0.0,
-        with_rise(full_year_pay, np.full(wage.size, 12.0)),
-        np.where(
-            benefit > 0.0,
-            former_pay,
-            NEW_JOB_PAY_SMIC * SMIC_GROSS_YEAR_2025 * year.pay_at(NEW_JOB_PAY_SMIC),
-        ),
+    own_pay = np.where(wage > 0.0, full_year_pay, former_pay) ** NEW_JOB_PAY_SPREAD
+    missing = np.where(wage > 0.0, 1.0 - months / 12.0, 1.0)
+    new_job = NEW_JOB_PAY_SMIC * SMIC_GROSS_YEAR_2025 * year.pay_at(NEW_JOB_PAY_SMIC)
+    new_pay = np.where(
+        own_pay > 0.0, own_pay * _to_mean_new_pay(year, own_pay, missing, gain), new_job
     )
-    first_pay = np.maximum(first_pay, 0.5 * year.smic)
+    new_pay = with_rise(np.maximum(new_pay, 0.5 * year.smic), np.full(wage.size, 12.0))
     more = run(
-        salaire_brut=np.where(gain, first_pay, raised),
+        salaire_brut=np.where(gain, raised + missing * new_pay, raised),
         mois_travailles=np.where(gain, 12.0, months),
         allocation_chomage_brute=np.where(gain, 0.0, new_benefit),
     )
@@ -235,10 +234,13 @@ def compute_effects(year: Year, package: Package) -> Effects:
 
     young, jobs_young = after, np.zeros(year.n)
     if package.young_jobs:
-        # Pay of the working children of other households: ``CHILD_PAY`` of the average
+        # Paid what the accounts suppose they produce: ``YOUTH_JOB_OUTPUT`` of the average
         who = _who_starts(year)
         first_job = (
-            CHILD_PAY * total_pay * 1e9 / float(np.sum((wage > 0) * year.weights[pop.ind_to_hh]))
+            YOUTH_JOB_OUTPUT
+            * total_pay
+            * 1e9
+            / float(np.sum((wage > 0) * year.weights[pop.ind_to_hh]))
         )
         young = run(
             salaire_brut=np.where(who, np.maximum(raised, first_job), raised),
@@ -261,7 +263,6 @@ def compute_effects(year: Year, package: Package) -> Effects:
         "salaires_emplois": after.income - before_pay.income,
     }
     unemployed = (benefit > 0.0) | (wage > 0.0)
-    missing = np.where(wage > 0.0, 1.0 - months / 12.0, 1.0)
     savings = (pop.revenus_capital + pop.revenus_capital_exoneres_ir).astype(float)
     rents = np.bincount(
         pop.ff_to_hh, weights=pop.revenus_fonciers_bruts.astype(float), minlength=year.n
@@ -301,6 +302,18 @@ def _one_per_household(year: Year, who: np.ndarray, order: np.ndarray) -> np.nda
         ranked = idx[np.lexsort((order[idx], home[idx]))]
         out[ranked[np.concatenate([[True], np.diff(home[ranked]) > 0])]] = True
     return out
+
+
+def _to_mean_new_pay(
+    year: Year, own_pay: np.ndarray, missing: np.ndarray, gain: np.ndarray
+) -> float:
+    """Factor that brings the pay of the months gained to its published mean."""
+    who = gain & (own_pay > 0.0)
+    w = np.where(who, missing * year.weights[year.law.pop.ind_to_hh], 0.0)
+    if w.sum() <= 0.0:
+        return 1.0
+    wanted = NEW_JOB_PAY_UNEMPLOYED_SMIC * SMIC_GROSS_YEAR_2025
+    return wanted * year.pay_at(NEW_JOB_PAY_UNEMPLOYED_SMIC) * w.sum() / float(np.sum(w * own_pay))
 
 
 def _who_gains(year: Year, adult: np.ndarray) -> np.ndarray:

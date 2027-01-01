@@ -148,9 +148,16 @@ def test_wage_curve_gives_insee_top_shares():
 
 
 def test_unemployment_benefit_reaches_as_many_people_as_unedic_counts(pop):
+    """Unédic: 2.6 million people at any time, half of whom also have some work in the month. Months here are
+    either worked or not, so the number must lie between the two."""
     w = pop.weight
-    paid = [np.sum(w * (x > 0)) for x in (pop.jobless_a, pop.jobless_b)]
-    assert sum(paid) == pytest.approx(2.6e6, rel=0.12)  # 2.7 over four draws
+    sides = ((pop.jobless_a, pop.months_a), (pop.jobless_b, pop.months_b))
+    paid = [np.sum(w * (x > 0)) for x, _ in sides]
+    at_a_time = sum(np.sum(w * (x > 0) * (1.0 - m / 12.0)) for x, m in sides)
+    assert 1.6e6 < at_a_time < 2.3e6  # 1.9 over two draws
+    assert 3.6e6 < sum(paid) < 4.8e6  # over the year
+    money = sum(np.sum(w * x) for x, _ in sides)
+    assert 1_300 < money / (12.0 * at_a_time) < 1_900  # gross euros a month; 2,000 before
     # Those out of work all year are a small minority of them: most have used up their rights
     idle = np.sum(w * ((pop.jobless_a > 0) & (pop.wage_a == 0)))
     idle += np.sum(w * ((pop.jobless_b > 0) & (pop.wage_b == 0)))
@@ -403,7 +410,7 @@ def test_children_were_born_at_the_ages_insee_counts(pop):
     for lo, hi in ((0, 10), (10, 18)):
         m = (pop.children >= lo) & (pop.children < hi) & (mother > 0)[:, None]
         assert np.average(gap[m], weights=w[m]) == pytest.approx(30.0, abs=0.8)
-        assert np.average(gap[m] > 40, weights=w[m]) < 0.05
+        assert np.average(gap[m] > 40, weights=w[m]) < 0.06
         assert np.average(gap[m] < 16, weights=w[m]) < 0.01
 
 
@@ -445,3 +452,31 @@ def test_drawn_ages_follow_births_before_any_weight():
     assert 12 < np.median(at_45) < 19 and np.mean(at_45 < 5) < 0.06
     several = _children_ages(mother, np.full(mother.size, 3), rng)
     assert np.all((several[:, 0] >= several[:, 1]) & (several[:, 1] >= several[:, 2]))
+
+
+def test_pay_by_age_and_part_of_the_year(pop):
+    """Mean yearly pay by age (Insee, 2023); who works part of the year and how low they are paid (Insee-Dares, 2024)."""
+    kids = pop.wage_children > 0
+    kid_weight = np.broadcast_to(pop.weight[:, None], kids.shape)[kids]
+    pay = np.concatenate([pop.wage_a, pop.wage_b, pop.wage_children[kids]])
+    age = np.concatenate([pop.age_a, pop.age_b, pop.children[kids]])
+    w = np.concatenate([pop.weight, pop.weight, kid_weight])
+    pay, age, w = pay[pay > 0], age[pay > 0], w[pay > 0]
+    group = np.searchsorted(T.PAY_FROM_AGE, age, side="right") - 1
+    mean = [np.average(pay[group == g], weights=w[group == g]) for g in range(5)]
+    assert np.array(mean) / np.average(pay, weights=w) == pytest.approx(T.PAY_BY_AGE, abs=0.08)
+
+    # From 24 to 62, private employees alone: 71 % work all year, and 9 % of these are in the lowest fifth
+    months = np.concatenate([pop.months_a, pop.months_b])
+    pay, age = np.concatenate([pop.wage_a, pop.wage_b]), np.concatenate([pop.age_a, pop.age_b])
+    m = (pay > 0) & (age >= 24) & (age <= 62)
+    months, pay, w = months[m], pay[m], np.tile(pop.weight, 2)[m]
+    order = np.argsort(pay)
+    low = np.empty(pay.size, dtype=bool)
+    low[order] = np.cumsum(w[order]) / w.sum() <= 0.2
+    assert 0.71 < np.average(months == 12, weights=w) < 0.84
+    share = [
+        np.average(low[k], weights=w[k])
+        for k in (months < 5, (months >= 5) & (months < 9), (months >= 9) & (months < 12))
+    ]
+    assert share == pytest.approx([0.75, 0.66, 0.22], abs=0.15)

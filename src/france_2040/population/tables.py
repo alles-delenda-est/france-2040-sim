@@ -225,6 +225,10 @@ WAGE_SHARE_TOP_0_1 = 0.0217
 # out, count here too: 2.1 for the ninth decile, the figure for men.
 WAGE_D9_TO_MEDIAN = 2.1
 WAGE_MEDIAN_TO_D1 = 6.4
+# Yearly pay by age (from 0, 25, 40, 50 and 55), share of the mean: 10,170, 23,480, 29,110, 31,010 and
+# 28,730 for 24,960 € (same source)
+PAY_FROM_AGE = (0, 25, 40, 50, 55)
+PAY_BY_AGE = (0.407, 0.941, 1.166, 1.242, 1.151)
 # Pensions: people with a pension of their own living in France, and mean by sex (DREES)
 PENSIONERS_IN_FRANCE = 16_400_000.0
 # Old-age pensions they receive, 2026. COR (June 2026) puts pension spending at 422 Md in 2025, of
@@ -233,6 +237,7 @@ PENSIONERS_IN_FRANCE = 16_400_000.0
 PENSIONS_DESCRIBED_MD = 402.0
 PENSIONERS_DESCRIBED = 15_800_000.0  # less some 0.6 million in care homes (DREES, 2023) [calculated]; checked by a test
 SURVIVORS_DESCRIBED = 2_800_000.0  # widowed people among them; checked by a test
+WOMEN_AMONG_SURVIVORS = 0.86  # 3.294 of 3.822 million, end of 2023 (DREES, same edition, sheet 3)
 PENSION_WOMEN_TO_MEN = 1_306.0 / 2_089.0
 
 # Activity rate, unemployment rate (% of the active) at 25-49, by family (Insee, Femmes et hommes 2022,
