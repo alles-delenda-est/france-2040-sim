@@ -156,6 +156,44 @@ Insee leaves out 4 % of children, in other households. The split by work is clos
 **Too many children of two working parents are poor here,** and too few of those whose lone parent has no work. Working couples are poor here when one of them earns very little: 6 % of people who work
 all year have less than half a minimum wage. Whether that is too many, we do not know: no figure read.
 
+## Small pensions: 1 January 2027
+
+Each sex's pensions followed one narrow curve, so very small ones hardly existed: 1.4 % of retired women had less than 500 € a month of their own. Few people could receive the minimum old-age
+benefit (ASPA). For people already retired in the base year, the shape now comes from DREES (*Les retraités et les retraites* 2025, [sheet 5](https://drees.solidarites-sante.gouv.fr/sites/default/files/2025-07/Fiche%2005%20-%20Le%20niveau%20des%20pensions.pdf)).
+
+| Own pension, gross, end of 2020, living in France | Women | Men |
+|---|---|---|
+| Under 1,000 € | 49 % | 15 % |
+| Over 3,000 € | 3 % | 14 % |
+| Under 500 €, living abroad included (DREES open data, read second-hand) | 24.4 % | 9.8 % |
+| Under 500 €, living in France [calculated, provisional] | 21 % | 4 % |
+
+The last line takes off 1.1 million people abroad: two thirds of them men, three quarters under 500 € [assumed].
+
+**Check.** The curve is set on these shares alone. It then gives four of DREES's figures on which it was not set: mean of 1,518 € (1,532), women 41 % below men (40), 3.1 % of men over 4,500 € (3.3),
+0.9 % of all over 5,150 € (1).
+
+**Who has them.** Two findings decide, apart from sex:
+
+- *Marital status* ([IPP](https://www.ipp.eu/le-systeme-de-retraite-doit-il-tenir-compte-du-couple/), pensions begun in 2020, net): married women 1,330 € a month, divorced and single ones 1,500 to 1,600; married men 2,160, divorced 1,830, single 1,360.
+- *The partner* ([COR, October 2026](https://www.cor-retraites.fr/sites/default/files/2026-10/Doc_01_Note%20pr%C3%A9sentation%20g%C3%A9n%C3%A9rale_2026_10.pdf)): whatever their own pension, 30 % of men have a wife with a small one. So a woman's short career is drawn almost apart from the skill that partners share.
+
+| In the population | Before | Now | Published |
+|---|---|---|---|
+| Women under 500 / 1,000 € (of 2020, with legal rises) | | 16 / 41 % | 21 / 49 % |
+| Men, same | | 4 / 13 % | 4 / 15 % |
+| Women / men over 3,000 € | | 5.5 / 18.6 % | 3 / 14 % |
+| Alone and not widowed against married: women / men | 1.04 / 1.02 | 1.13 / 0.79 | 1.17 / 0.76 |
+| People in couples under 922 €: partner over 3,293 € | 8 % | 14 % | 26 % |
+| People in couples over 3,293 €: partner under 922 € | 9 % | 23 % | 24 % |
+
+**Why too few small ones remain.** Pensions add up to the national total, which gives a mean a tenth above DREES's with legal rises. We do not know which is wrong: the number of pensioners described or the total. Putting the
+excess on large pensions was tried: small ones are then right, but 7 % of women are over 3,000 €, and mean income by tenth moves away from tax returns.
+
+**Not changed:** people who retire after 2026 still get a pension from their career and pay, with fewer very small ones, and no link with marital status. Small pensions therefore become rarer over time here, perhaps too fast.
+
+@@POV@@
+
 ## Families: work, pay, diploma and housing by number of children
 
 Corrected on 27 December 2026. Poverty hardly depended on the number of children here; in France it rises
