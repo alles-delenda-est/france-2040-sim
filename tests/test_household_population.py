@@ -18,6 +18,7 @@ from france_2040.population import (
     simulate,
     strata_report,
 )
+from france_2040.population import households as H
 from france_2040.population import tables as T
 from france_2040.population.dynamics import (
     _happens,
@@ -210,6 +211,35 @@ def test_single_mothers_work_less_often(pop):
 
     # 21 points at a given date (Insee, 2024); less over a whole year
     assert at_work(alone & ~child.any(axis=1)) - at_work(alone & small) > 0.10
+
+
+def test_pension_curve_gives_drees_figures_it_was_not_set_on():
+    """Set on three shares by sex. DREES, end of 2020, people living in France: mean 1,532 euros, women 40 % below
+    men, 3.3 % of men over 4,500, 1 % of all over 5,150."""
+    z = H._norm_ppf((np.arange(50_000) + 0.5) / 50_000)
+    men, women = (
+        1_000.0 * np.exp(np.where(z < at, low, high) * (z - at))
+        for at, low, high, _ in (H._pension_curve(False), H._pension_curve(True))
+    )
+    assert 0.53 * women.mean() + 0.47 * men.mean() == pytest.approx(1_532.0, rel=0.02)
+    assert women.mean() / men.mean() == pytest.approx(0.60, abs=0.02)
+    assert np.mean(men > 4_500.0) == pytest.approx(0.033, abs=0.003)
+    over = 0.53 * np.mean(women > 5_150.0) + 0.47 * np.mean(men > 5_150.0)
+    assert over == pytest.approx(0.01, abs=0.002)
+
+
+def test_small_pensions_of_wives_do_not_follow_their_husbands(pop):
+    """COR, October 2026: whatever their own pension, 30 % of men have a wife with a small one."""
+    both = pop.has_partner & pop.retired_a & pop.retired_b & (pop.woman_a != pop.woman_b)
+    man = ~pop.woman_a[both].astype(bool)
+    a, b, w = pop.pension_a[both], pop.pension_b[both], pop.weight[both]
+    husband, wife = np.where(man, a, b), np.where(man, b, a)
+    place = H.rank(husband, w)
+    small = wife < 12.0 * 950.0
+    shares = [
+        np.average(small[m], weights=w[m]) for m in (place < 0.4, (place > 0.4) & (place < 0.9))
+    ]
+    assert abs(shares[0] - shares[1]) < 0.08 and 0.25 < np.mean(shares) < 0.42
 
 
 def test_pensions_add_up_to_what_these_households_receive(pop):
