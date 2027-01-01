@@ -18,11 +18,11 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Paquet | Central, 2040 | Central, 2056 | Central avec gains de l'IA, 2056 | Très pessimiste, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
 | Statu quo | −10,3 % / 169,8 % | restructurée en 2050 | restructurée en 2053 | restructurée en 2050 | non / non |
-| Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,3 % / 214,6 % | restructurée en 2052 | non / non |
-| Choc d'offre + Réforme de l'État | −6,4 % / 141,6 % | −13,4 % / 215,2 % | −8,1 % / 164,6 % | restructurée en 2053 | non / non |
-| Paquet allégé | −3,3 % / 117,8 % | −4,2 % / 123,2 % | −2,2 % / 94,7 % | −17,2 % / 250,0 % | non / non |
-| Paquet complet France 2040 | +0,2 % / 89,3 % | +1,1 % / 47,1 % | +3,0 % / 19,1 % | −6,3 % / 148,2 % | oui / non |
-| Paquet complet — variante bascule chilienne | −1,8 % / 123,0 % | +1,1 % / 79,5 % | +3,1 % / 49,6 % | −14,0 % / 244,1 % | oui / non |
+| Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,3 % / 214,2 % | restructurée en 2052 | non / non |
+| Choc d'offre + Réforme de l'État | −6,4 % / 141,7 % | −13,5 % / 215,6 % | −8,1 % / 164,9 % | restructurée en 2053 | non / non |
+| Paquet allégé | −3,3 % / 117,9 % | −4,3 % / 123,7 % | −2,2 % / 95,1 % | −17,1 % / 249,9 % | non / non |
+| Paquet complet France 2040 | +0,1 % / 89,5 % | +1,1 % / 47,7 % | +3,0 % / 19,8 % | −6,3 % / 148,3 % | oui / non |
+| Paquet complet — variante bascule chilienne | −1,8 % / 123,2 % | +1,0 % / 80,2 % | +3,0 % / 50,3 % | −14,0 % / 244,2 % | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -79,18 +79,18 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 <!-- table:menages -->
 | Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
 |---|---|---|---|---|---|
-| 1er dixième (le plus modeste) | −3,5 % | −3,7 % | +0,2 % | −0,8 % | +0,7 % |
-| 2e dixième | −3,7 % | −3,5 % | −0,2 % | −0,5 % | +0,5 % |
-| 3e dixième | −4,2 % | −4,0 % | −0,2 % | −0,4 % | +0,4 % |
-| 4e dixième | −4,6 % | −4,1 % | −0,5 % | −0,4 % | +0,4 % |
-| 5e dixième | −4,8 % | −4,2 % | −0,7 % | −0,4 % | +0,5 % |
-| 6e dixième | −5,0 % | −4,2 % | −1,0 % | −0,4 % | +0,5 % |
-| 7e dixième | −5,0 % | −4,2 % | −1,1 % | −0,2 % | +0,5 % |
-| 8e dixième | −5,1 % | −4,1 % | −1,4 % | −0,2 % | +0,5 % |
-| 9e dixième | −4,5 % | −3,9 % | −1,1 % | −0,1 % | +0,6 % |
-| 10e dixième (le plus aisé) | −2,5 % | −2,6 % | −0,6 % | −0,1 % | +0,8 % |
-| 1 % les plus aisés | +0,5 % | −0,1 % | −0,4 % | 0,0 % | +1,1 % |
-| 0,1 % les plus aisés | +3,5 % | +2,3 % | −0,2 % | 0,0 % | +1,4 % |
+| 1er dixième (le plus modeste) | −3,5 % | −3,5 % | +0,2 % | −0,8 % | +0,7 % |
+| 2e dixième | −3,6 % | −3,4 % | −0,2 % | −0,5 % | +0,4 % |
+| 3e dixième | −4,4 % | −4,0 % | −0,5 % | −0,4 % | +0,5 % |
+| 4e dixième | −4,4 % | −4,0 % | −0,6 % | −0,4 % | +0,5 % |
+| 5e dixième | −4,7 % | −4,1 % | −0,7 % | −0,4 % | +0,5 % |
+| 6e dixième | −5,1 % | −4,2 % | −1,1 % | −0,4 % | +0,5 % |
+| 7e dixième | −5,2 % | −4,2 % | −1,3 % | −0,3 % | +0,5 % |
+| 8e dixième | −4,8 % | −4,0 % | −1,3 % | −0,1 % | +0,6 % |
+| 9e dixième | −4,4 % | −3,8 % | −1,1 % | −0,1 % | +0,6 % |
+| 10e dixième (le plus aisé) | −2,5 % | −2,6 % | −0,7 % | 0,0 % | +0,8 % |
+| 1 % les plus aisés | +0,7 % | 0,0 % | −0,4 % | 0,0 % | +1,1 % |
+| 0,1 % les plus aisés | +4,1 % | +3,0 % | −0,2 % | 0,0 % | +1,4 % |
 <!-- /table:menages -->
 
 Moyenne de quatre tirages. La TVA est comptée pour les consommateurs, avec la hausse des pensions et des prestations qui suit les prix. Les salaires gagnés en travaillant plus longtemps sont comptés. Les 0,1 % les plus aisés représentent environ 65 000 personnes : leur résultat est le moins sûr.
@@ -319,6 +319,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2050, la dette est r
 | 2027-01-01 | **Parents sans emploi** | La part des enfants dont aucun parent n'a d'emploi est calée sur l'Insee : 11,5 % au lieu de 9,4 %. L'Insee en comptait 12,2 % en 2019 ; l'emploi a augmenté depuis, d'où un objectif de 11,3 %. | Dans le modèle, les deux parents d'un couple étaient trop rarement sans emploi en même temps, et trop de parents seuls travaillaient. Le taux de pauvreté, qui n'est pas calé, passe de 14,4 à 14,8 % (15,4 % selon l'Insee). | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2027-01-01 | **Poids des ménages** | Les poids des ménages ne déplacent plus les familles vers des revenus plus élevés. Chaque type de ménage, les enfants, les personnes en emploi, les propriétaires et les ménages sans revenu gardent leur nombre dans chacun des neuf premiers dixièmes de niveau de vie. | Le modèle donne un peu trop d'impôt sur le revenu. Les poids corrigeaient cet écart en remplaçant des familles pauvres par des personnes seules pauvres : 18 % d'enfants pauvres au lieu de 23 % dans la population de départ (22,4 % selon l'Insee). Elle est maintenant de 22 %. Le taux de pauvreté de l'ensemble passe de 14,6 à 15,2 % (15,4 % selon l'Insee). La pauvreté des 65 ans et plus et les inégalités s'éloignent un peu des chiffres publiés. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2027-01-01 | **Abattement de 10 % sur les pensions après le budget 2027** | Le supprimer ne compte plus que pour 1,9 Md€ par an, au lieu de 3,7. Sans réforme, les ménages sont imposés avec le nouveau plafond de 1 000 € par foyer. | La loi de finances pour 2027, promulguée le 31 décembre 2026, a déjà pris l'essentiel : 4,0 Md€ sur 5,9, selon notre calcul. La trajectoire de la dette sans réforme attend la prochaine prévision de la Commission européenne, car le budget final a changé d'autres mesures. | [OPEN_CALIBRATION_ITEMS](OPEN_CALIBRATION_ITEMS.md) |
+| 2027-01-01 | **Petites pensions et minimum vieillesse** | Les pensions déjà versées suivent la répartition publiée par la Drees : beaucoup plus de très petites pensions, surtout chez les femmes. Le minimum vieillesse (Aspa) est demandé plus souvent quand le montant attendu est élevé. | Le modèle n'avait presque aucune pension de moins de 500 € par mois. Le minimum vieillesse coûtait 0,7 Md€, contre 4,9 versés ; il en coûte maintenant 1,5. La pauvreté n'est pas calée. Chez les 65 ans et plus, elle passe de trop basse à trop haute : 19,9 % pour ceux qui vivent sans conjoint et 8,2 % pour les couples, contre 17,0 et 6,7 % selon l'Insee. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
