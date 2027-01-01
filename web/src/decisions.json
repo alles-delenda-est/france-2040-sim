@@ -543,5 +543,12 @@
     "choix": "À côté du niveau de vie médian, l'Atlas indique combien le paquet retire aux services publics, en milliards et par ménage. Les deux montants ne sont pas additionnés.",
     "raison": "Le niveau de vie ne compte que l'argent reçu. Une économie sur l'administration, la santé ou l'école n'y apparaît donc pas, alors que les ménages y perdent quelque chose. Personne ne sait dire combien pour chacun : un service peut valoir plus ou moins que son coût.",
     "doc": "GOALS.md"
+  },
+  {
+    "date": "2026-12-31",
+    "sujet": "Bas salaires et pauvreté selon la famille",
+    "choix": "Le salaire selon l'âge, le travail sur une partie de l'année et les pensions de réversion suivent maintenant des chiffres publiés de l'Insee, de la Dares et de la Drees. La pauvreté n'est pas réglée : elle sert à vérifier.",
+    "raison": "Le modèle comptait trop de pauvres parmi les personnes seules et les couples sans enfant, pas assez parmi les familles. Chaque type de ménage se rapproche de l'Insee. L'écart reste de 4 à 7 points pour les personnes seules, les couples sans enfant et les parents seuls.",
+    "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]

@@ -9,25 +9,25 @@
    "unit": "million",
    "fixed": false,
    "start": 64710000.0,
-   "start_in_model": 63565000.0,
+   "start_in_model": 63551000.0,
    "observed": 66682000.0,
    "error_no_change": -1972200.0,
    "trend": 67242000.0,
    "error_trend": 560240.0,
    "known_in_2015": {
-    "model": 67134000.0,
-    "error": 451940.0,
-    "spread_of_one_draw": 76949.0,
+    "model": 67086000.0,
+    "error": 404160.0,
+    "spread_of_one_draw": 116080.0,
     "against_no_change": "better",
-    "error_uncorrected": -735870.0,
+    "error_uncorrected": -796850.0,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 67009000.0,
-    "error": 326730.0,
-    "spread_of_one_draw": 85197.0,
+    "model": 66933000.0,
+    "error": 251600.0,
+    "spread_of_one_draw": 82493.0,
     "against_no_change": "better",
-    "error_uncorrected": -858860.0,
+    "error_uncorrected": -946670.0,
     "against_trend": "better"
    }
   },
@@ -43,19 +43,19 @@
    "trend": 30974000.0,
    "error_trend": -301150.0,
    "known_in_2015": {
-    "model": 30680000.0,
-    "error": -595150.0,
-    "spread_of_one_draw": 73660.0,
+    "model": 30658000.0,
+    "error": -616890.0,
+    "spread_of_one_draw": 78252.0,
     "against_no_change": "better",
-    "error_uncorrected": -595150.0,
+    "error_uncorrected": -616890.0,
     "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 30883000.0,
-    "error": -391980.0,
-    "spread_of_one_draw": 75870.0,
+    "model": 30770000.0,
+    "error": -504570.0,
+    "spread_of_one_draw": 79592.0,
     "against_no_change": "better",
-    "error_uncorrected": -391980.0,
+    "error_uncorrected": -504570.0,
     "against_trend": "worse"
    }
   },
@@ -65,25 +65,25 @@
    "unit": "",
    "fixed": false,
    "start": 2.2304,
-   "start_in_model": 2.191,
+   "start_in_model": 2.1905,
    "observed": 2.1321,
    "error_no_change": 0.098316,
    "trend": 2.1641,
    "error_trend": 0.031992,
    "known_in_2015": {
     "model": 2.189,
-    "error": 0.056848,
-    "spread_of_one_draw": 0.0045683,
+    "error": 0.05685,
+    "spread_of_one_draw": 0.0048086,
     "against_no_change": "better",
-    "error_uncorrected": 0.017384,
+    "error_uncorrected": 0.016919,
     "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 2.1709,
-    "error": 0.038725,
-    "spread_of_one_draw": 0.0052045,
+    "model": 2.1763,
+    "error": 0.044137,
+    "spread_of_one_draw": 0.0048825,
     "against_no_change": "better",
-    "error_uncorrected": -0.00073858,
+    "error_uncorrected": 0.0042067,
     "against_trend": "worse"
    }
   },
@@ -93,25 +93,25 @@
    "unit": "%",
    "fixed": false,
    "start": 24.672,
-   "start_in_model": 24.694,
+   "start_in_model": 24.64,
    "observed": 23.366,
    "error_no_change": 1.3063,
    "trend": 24.502,
    "error_trend": 1.1355,
    "known_in_2015": {
-    "model": 24.617,
-    "error": 1.2511,
-    "spread_of_one_draw": 0.19874,
+    "model": 24.691,
+    "error": 1.3253,
+    "spread_of_one_draw": 0.2799,
     "against_no_change": "same",
-    "error_uncorrected": 1.2725,
-    "against_trend": "same"
+    "error_uncorrected": 1.2932,
+    "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 24.032,
-    "error": 0.66559,
-    "spread_of_one_draw": 0.16378,
+    "model": 24.12,
+    "error": 0.75368,
+    "spread_of_one_draw": 0.31732,
     "against_no_change": "better",
-    "error_uncorrected": 0.68704,
+    "error_uncorrected": 0.72161,
     "against_trend": "better"
    }
   },
@@ -121,25 +121,25 @@
    "unit": "%",
    "fixed": false,
    "start": 17.964,
-   "start_in_model": 18.019,
+   "start_in_model": 17.985,
    "observed": 20.732,
    "error_no_change": -2.7683,
    "trend": 20.131,
    "error_trend": -0.60129,
    "known_in_2015": {
-    "model": 20.917,
-    "error": 0.1852,
-    "spread_of_one_draw": 0.11716,
+    "model": 20.919,
+    "error": 0.18759,
+    "spread_of_one_draw": 0.10653,
     "against_no_change": "better",
-    "error_uncorrected": 0.24036,
+    "error_uncorrected": 0.20943,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 20.656,
-    "error": -0.075614,
-    "spread_of_one_draw": 0.12348,
+    "model": 20.699,
+    "error": -0.032345,
+    "spread_of_one_draw": 0.1758,
     "against_no_change": "better",
-    "error_uncorrected": -0.020453,
+    "error_uncorrected": -0.010506,
     "against_trend": "better"
    }
   },
@@ -149,25 +149,25 @@
    "unit": "%",
    "fixed": false,
    "start": 8.5329,
-   "start_in_model": 8.5175,
+   "start_in_model": 8.538,
    "observed": 9.4998,
    "error_no_change": -0.96683,
    "trend": 8.1712,
    "error_trend": -1.3285,
    "known_in_2015": {
-    "model": 9.8399,
-    "error": 0.34018,
-    "spread_of_one_draw": 0.090049,
+    "model": 9.7384,
+    "error": 0.23866,
+    "spread_of_one_draw": 0.16177,
     "against_no_change": "better",
-    "error_uncorrected": 0.32475,
+    "error_uncorrected": 0.24372,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 9.6275,
-    "error": 0.12775,
-    "spread_of_one_draw": 0.11867,
+    "model": 9.5762,
+    "error": 0.076388,
+    "spread_of_one_draw": 0.15406,
     "against_no_change": "better",
-    "error_uncorrected": 0.11233,
+    "error_uncorrected": 0.081446,
     "against_trend": "better"
    }
   },
@@ -177,25 +177,25 @@
    "unit": "%",
    "fixed": false,
    "start": 5.2188,
-   "start_in_model": 5.2017,
+   "start_in_model": 5.2284,
    "observed": 5.4373,
    "error_no_change": -0.21847,
    "trend": 5.2306,
    "error_trend": -0.2067,
    "known_in_2015": {
-    "model": 5.7028,
-    "error": 0.26552,
-    "spread_of_one_draw": 0.1094,
+    "model": 5.6759,
+    "error": 0.23864,
+    "spread_of_one_draw": 0.10157,
     "against_no_change": "same",
-    "error_uncorrected": 0.24843,
+    "error_uncorrected": 0.2482,
     "against_trend": "same"
    },
    "observed_flows": {
-    "model": 5.5693,
-    "error": 0.13203,
-    "spread_of_one_draw": 0.13977,
+    "model": 5.5713,
+    "error": 0.13403,
+    "spread_of_one_draw": 0.15753,
     "against_no_change": "same",
-    "error_uncorrected": 0.11493,
+    "error_uncorrected": 0.14358,
     "against_trend": "same"
    }
   },
@@ -205,25 +205,25 @@
    "unit": "million",
    "fixed": false,
    "start": 10246000.0,
-   "start_in_model": 10246000.0,
+   "start_in_model": 10248000.0,
    "observed": 12225000.0,
    "error_no_change": -1978700.0,
    "trend": 11601000.0,
    "error_trend": -624010.0,
    "known_in_2015": {
-    "model": 11790000.0,
-    "error": -434670.0,
-    "spread_of_one_draw": 84079.0,
+    "model": 11828000.0,
+    "error": -397390.0,
+    "spread_of_one_draw": 76521.0,
     "against_no_change": "better",
-    "error_uncorrected": -434410.0,
+    "error_uncorrected": -395840.0,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 12004000.0,
-    "error": -220410.0,
-    "spread_of_one_draw": 138410.0,
+    "model": 11896000.0,
+    "error": -329210.0,
+    "spread_of_one_draw": 85664.0,
     "against_no_change": "better",
-    "error_uncorrected": -220150.0,
+    "error_uncorrected": -327650.0,
     "against_trend": "better"
    }
   },
@@ -233,24 +233,24 @@
    "unit": "million",
    "fixed": false,
    "start": 2738500.0,
-   "start_in_model": 2738900.0,
+   "start_in_model": 2738800.0,
    "observed": 3343000.0,
    "error_no_change": -604590.0,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 2898000.0,
-    "error": -445020.0,
-    "spread_of_one_draw": 94931.0,
+    "model": 2878800.0,
+    "error": -464230.0,
+    "spread_of_one_draw": 81557.0,
     "against_no_change": "better",
-    "error_uncorrected": -444560.0
+    "error_uncorrected": -463820.0
    },
    "observed_flows": {
-    "model": 3115600.0,
-    "error": -227460.0,
-    "spread_of_one_draw": 103320.0,
+    "model": 3034900.0,
+    "error": -308130.0,
+    "spread_of_one_draw": 67955.0,
     "against_no_change": "better",
-    "error_uncorrected": -226970.0
+    "error_uncorrected": -307730.0
    }
   },
   {
@@ -259,24 +259,24 @@
    "unit": "million",
    "fixed": false,
    "start": 3624500.0,
-   "start_in_model": 3624700.0,
+   "start_in_model": 3624300.0,
    "observed": 4118400.0,
    "error_no_change": -493820.0,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 4100400.0,
-    "error": -17928.0,
-    "spread_of_one_draw": 90865.0,
+    "model": 4156700.0,
+    "error": 38363.0,
+    "spread_of_one_draw": 94121.0,
     "against_no_change": "better",
-    "error_uncorrected": -17709.0
+    "error_uncorrected": 38015.0
    },
    "observed_flows": {
-    "model": 4067400.0,
-    "error": -50996.0,
-    "spread_of_one_draw": 122040.0,
+    "model": 4128200.0,
+    "error": 9834.5,
+    "spread_of_one_draw": 78646.0,
     "against_no_change": "better",
-    "error_uncorrected": -50853.0
+    "error_uncorrected": 9499.6
    }
   },
   {
@@ -285,24 +285,24 @@
    "unit": "million",
    "fixed": false,
    "start": 2235800.0,
-   "start_in_model": 2234200.0,
+   "start_in_model": 2235500.0,
    "observed": 3015900.0,
    "error_no_change": -780140.0,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 3011700.0,
-    "error": -4175.4,
-    "spread_of_one_draw": 123270.0,
+    "model": 3047000.0,
+    "error": 31121.0,
+    "spread_of_one_draw": 80433.0,
     "against_no_change": "better",
-    "error_uncorrected": -6323.2
+    "error_uncorrected": 30638.0
    },
    "observed_flows": {
-    "model": 3077800.0,
-    "error": 61836.0,
-    "spread_of_one_draw": 89048.0,
+    "model": 3012800.0,
+    "error": -3132.5,
+    "spread_of_one_draw": 63567.0,
     "against_no_change": "better",
-    "error_uncorrected": 59757.0
+    "error_uncorrected": -3582.4
    }
   },
   {
@@ -311,24 +311,24 @@
    "unit": "million",
    "fixed": false,
    "start": 1647400.0,
-   "start_in_model": 1648600.0,
+   "start_in_model": 1649000.0,
    "observed": 1747600.0,
    "error_no_change": -100180.0,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 1780500.0,
-    "error": 32937.0,
-    "spread_of_one_draw": 82816.0,
+    "model": 1745200.0,
+    "error": -2353.0,
+    "spread_of_one_draw": 80070.0,
     "against_no_change": "better",
-    "error_uncorrected": 34180.0
+    "error_uncorrected": -670.95
    },
    "observed_flows": {
-    "model": 1744200.0,
-    "error": -3367.1,
-    "spread_of_one_draw": 53691.0,
+    "model": 1720100.0,
+    "error": -27500.0,
+    "spread_of_one_draw": 55023.0,
     "against_no_change": "better",
-    "error_uncorrected": -2089.3
+    "error_uncorrected": -25834.0
    }
   },
   {
@@ -337,25 +337,25 @@
    "unit": "million",
    "fixed": false,
    "start": 7685100.0,
-   "start_in_model": 7665100.0,
+   "start_in_model": 7636400.0,
    "observed": 8045300.0,
    "error_no_change": -360220.0,
    "trend": 8048000.0,
    "error_trend": 2705.4,
    "known_in_2015": {
-    "model": 7640300.0,
-    "error": -404990.0,
-    "spread_of_one_draw": 77508.0,
-    "against_no_change": "same",
-    "error_uncorrected": -424900.0,
+    "model": 7617600.0,
+    "error": -427700.0,
+    "spread_of_one_draw": 74729.0,
+    "against_no_change": "worse",
+    "error_uncorrected": -476010.0,
     "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 7818800.0,
-    "error": -226540.0,
-    "spread_of_one_draw": 98229.0,
+    "model": 7824300.0,
+    "error": -221020.0,
+    "spread_of_one_draw": 94394.0,
     "against_no_change": "better",
-    "error_uncorrected": -246930.0,
+    "error_uncorrected": -270760.0,
     "against_trend": "worse"
    }
   },
@@ -365,25 +365,25 @@
    "unit": "million",
    "fixed": false,
    "start": 7646500.0,
-   "start_in_model": 7613400.0,
+   "start_in_model": 7613100.0,
    "observed": 7368400.0,
    "error_no_change": 278080.0,
    "trend": 7571100.0,
    "error_trend": 202680.0,
    "known_in_2015": {
-    "model": 7644900.0,
-    "error": 276550.0,
-    "spread_of_one_draw": 82686.0,
+    "model": 7662700.0,
+    "error": 294300.0,
+    "spread_of_one_draw": 86609.0,
     "against_no_change": "same",
-    "error_uncorrected": 243490.0,
+    "error_uncorrected": 260930.0,
     "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 7529800.0,
-    "error": 161390.0,
-    "spread_of_one_draw": 79179.0,
+    "model": 7570600.0,
+    "error": 202180.0,
+    "spread_of_one_draw": 76646.0,
     "against_no_change": "better",
-    "error_uncorrected": 128820.0,
+    "error_uncorrected": 169200.0,
     "against_trend": "same"
    }
   },
@@ -393,25 +393,25 @@
    "unit": "million",
    "fixed": false,
    "start": 2830900.0,
-   "start_in_model": 2757000.0,
+   "start_in_model": 2754100.0,
    "observed": 3266600.0,
    "error_no_change": -435690.0,
    "trend": 3366500.0,
    "error_trend": 99891.0,
    "known_in_2015": {
-    "model": 3163500.0,
-    "error": -103120.0,
-    "spread_of_one_draw": 94679.0,
+    "model": 3148000.0,
+    "error": -118600.0,
+    "spread_of_one_draw": 81881.0,
     "against_no_change": "better",
-    "error_uncorrected": -185710.0,
+    "error_uncorrected": -203920.0,
     "against_trend": "same"
    },
    "observed_flows": {
-    "model": 3113400.0,
-    "error": -153170.0,
-    "spread_of_one_draw": 62993.0,
+    "model": 3077900.0,
+    "error": -188660.0,
+    "spread_of_one_draw": 59462.0,
     "against_no_change": "better",
-    "error_uncorrected": -234480.0,
+    "error_uncorrected": -272110.0,
     "against_trend": "worse"
    }
   },
@@ -421,25 +421,25 @@
    "unit": "million",
    "fixed": false,
    "start": 744151,
-   "start_in_model": 730070.0,
+   "start_in_model": 760740.0,
    "observed": 535030.0,
    "error_no_change": 209120.0,
    "trend": 753250.0,
    "error_trend": 218220.0,
    "known_in_2015": {
-    "model": 588270.0,
-    "error": 53233.0,
-    "spread_of_one_draw": 32151.0,
+    "model": 556800.0,
+    "error": 21770.0,
+    "spread_of_one_draw": 55683.0,
     "against_no_change": "better",
-    "error_uncorrected": 40929.0,
+    "error_uncorrected": 32501.0,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 561920.0,
-    "error": 26887.0,
-    "spread_of_one_draw": 46347.0,
+    "model": 556200.0,
+    "error": 21168.0,
+    "spread_of_one_draw": 49354.0,
     "against_no_change": "better",
-    "error_uncorrected": 15316.0,
+    "error_uncorrected": 31305.0,
     "against_trend": "better"
    }
   },
@@ -449,24 +449,24 @@
    "unit": "%",
    "fixed": false,
    "start": 47.003,
-   "start_in_model": 48.51,
+   "start_in_model": 49.192,
    "observed": 49.576,
    "error_no_change": -2.5724,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 49.691,
-    "error": 0.11493,
-    "spread_of_one_draw": 1.1561,
+    "model": 49.657,
+    "error": 0.081572,
+    "spread_of_one_draw": 1.8769,
     "against_no_change": "better",
-    "error_uncorrected": 1.6211
+    "error_uncorrected": 2.2697
    },
    "observed_flows": {
-    "model": 50.157,
-    "error": 0.58092,
-    "spread_of_one_draw": 1.4069,
+    "model": 49.94,
+    "error": 0.36403,
+    "spread_of_one_draw": 1.5554,
     "against_no_change": "better",
-    "error_uncorrected": 2.0871
+    "error_uncorrected": 2.5522
    }
   },
   {
@@ -475,24 +475,24 @@
    "unit": "%",
    "fixed": false,
    "start": 11.644,
-   "start_in_model": 11.991,
+   "start_in_model": 12.062,
    "observed": 13.601,
    "error_no_change": -1.9569,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 12.526,
-    "error": -1.0752,
-    "spread_of_one_draw": 0.69671,
-    "against_no_change": "better",
-    "error_uncorrected": -0.72873
+    "model": 12.04,
+    "error": -1.5615,
+    "spread_of_one_draw": 1.2037,
+    "against_no_change": "same",
+    "error_uncorrected": -1.1435
    },
    "observed_flows": {
-    "model": 12.156,
-    "error": -1.445,
-    "spread_of_one_draw": 0.72545,
+    "model": 12.031,
+    "error": -1.5701,
+    "spread_of_one_draw": 0.59421,
     "against_no_change": "better",
-    "error_uncorrected": -1.0985
+    "error_uncorrected": -1.1521
    }
   },
   {
@@ -501,25 +501,25 @@
    "unit": "million",
    "fixed": false,
    "start": 26689000.0,
-   "start_in_model": 26330000.0,
+   "start_in_model": 26257000.0,
    "observed": 28872000.0,
    "error_no_change": -2183000.0,
    "trend": 26958000.0,
    "error_trend": -1914200.0,
    "known_in_2015": {
-    "model": 27596000.0,
-    "error": -1276100.0,
-    "spread_of_one_draw": 229320.0,
+    "model": 27619000.0,
+    "error": -1252700.0,
+    "spread_of_one_draw": 127740.0,
     "against_no_change": "better",
-    "error_uncorrected": -1648000.0,
+    "error_uncorrected": -1699700.0,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 27983000.0,
-    "error": -889070.0,
-    "spread_of_one_draw": 163740.0,
+    "model": 27935000.0,
+    "error": -937040.0,
+    "spread_of_one_draw": 132400.0,
     "against_no_change": "better",
-    "error_uncorrected": -1266100.0,
+    "error_uncorrected": -1389200.0,
     "against_trend": "better"
    }
   },
@@ -529,25 +529,25 @@
    "unit": "%",
    "fixed": false,
    "start": 28.3,
-   "start_in_model": 30.042,
+   "start_in_model": 30.017,
    "observed": 34.9,
    "error_no_change": -6.6,
    "trend": 25.58,
    "error_trend": -9.32,
    "known_in_2015": {
-    "model": 30.016,
-    "error": -4.8842,
-    "spread_of_one_draw": 1.9077,
+    "model": 29.969,
+    "error": -4.9306,
+    "spread_of_one_draw": 2.0568,
     "against_no_change": "better",
-    "error_uncorrected": -3.1417,
+    "error_uncorrected": -3.2138,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 30.096,
-    "error": -4.8041,
-    "spread_of_one_draw": 1.2624,
+    "model": 30.251,
+    "error": -4.6488,
+    "spread_of_one_draw": 1.378,
     "against_no_change": "better",
-    "error_uncorrected": -3.0616,
+    "error_uncorrected": -2.932,
     "against_trend": "better"
    }
   },
@@ -557,25 +557,25 @@
    "unit": "%",
    "fixed": false,
    "start": 79.9,
-   "start_in_model": 79.09,
+   "start_in_model": 78.799,
    "observed": 82.4,
    "error_no_change": -2.5,
    "trend": 76.54,
    "error_trend": -5.86,
    "known_in_2015": {
-    "model": 81.82,
-    "error": -0.57997,
-    "spread_of_one_draw": 0.61393,
+    "model": 82.113,
+    "error": -0.2874,
+    "spread_of_one_draw": 0.55016,
     "against_no_change": "better",
-    "error_uncorrected": -1.3896,
+    "error_uncorrected": -1.3888,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 82.024,
-    "error": -0.37615,
-    "spread_of_one_draw": 0.32967,
+    "model": 81.847,
+    "error": -0.55291,
+    "spread_of_one_draw": 0.60292,
     "against_no_change": "better",
-    "error_uncorrected": -1.1858,
+    "error_uncorrected": -1.6543,
     "against_trend": "better"
    }
   },
@@ -585,25 +585,25 @@
    "unit": "%",
    "fixed": false,
    "start": 60.6,
-   "start_in_model": 60.281,
+   "start_in_model": 60.279,
    "observed": 66.8,
    "error_no_change": -6.2,
    "trend": 69.56,
    "error_trend": 2.76,
    "known_in_2015": {
-    "model": 65.007,
-    "error": -1.7932,
-    "spread_of_one_draw": 1.292,
+    "model": 64.785,
+    "error": -2.0148,
+    "spread_of_one_draw": 0.86377,
     "against_no_change": "better",
-    "error_uncorrected": -2.1118,
+    "error_uncorrected": -2.3358,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 64.864,
-    "error": -1.936,
-    "spread_of_one_draw": 0.99135,
+    "model": 64.665,
+    "error": -2.1355,
+    "spread_of_one_draw": 0.78968,
     "against_no_change": "better",
-    "error_uncorrected": -2.2547,
+    "error_uncorrected": -2.4565,
     "against_trend": "better"
    }
   },
@@ -613,25 +613,25 @@
    "unit": "%",
    "fixed": false,
    "start": 28.8,
-   "start_in_model": 28.9,
+   "start_in_model": 29.331,
    "observed": 38.9,
    "error_no_change": -10.1,
    "trend": 44.8,
    "error_trend": 5.9,
    "known_in_2015": {
-    "model": 38.316,
-    "error": -0.58443,
-    "spread_of_one_draw": 2.3739,
+    "model": 37.662,
+    "error": -1.2379,
+    "spread_of_one_draw": 1.3962,
     "against_no_change": "better",
-    "error_uncorrected": -0.48451,
+    "error_uncorrected": -0.70742,
     "against_trend": "better"
    },
    "observed_flows": {
-    "model": 38.263,
-    "error": -0.63733,
-    "spread_of_one_draw": 2.2364,
+    "model": 36.727,
+    "error": -2.1726,
+    "spread_of_one_draw": 1.5041,
     "against_no_change": "better",
-    "error_uncorrected": -0.53741,
+    "error_uncorrected": -1.6421,
     "against_trend": "better"
    }
   },
@@ -641,26 +641,26 @@
    "unit": "million",
    "fixed": false,
    "start": 14384000.0,
-   "start_in_model": 13618000.0,
+   "start_in_model": 13583000.0,
    "observed": 15835000.0,
    "error_no_change": -1451300.0,
    "trend": 15967000.0,
    "error_trend": 132220.0,
    "known_in_2015": {
-    "model": 16113000.0,
-    "error": 277510.0,
-    "spread_of_one_draw": 117810.0,
+    "model": 16149000.0,
+    "error": 313540.0,
+    "spread_of_one_draw": 98365.0,
     "against_no_change": "better",
-    "error_uncorrected": -580870.0,
+    "error_uncorrected": -585860.0,
     "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 15952000.0,
-    "error": 116780.0,
-    "spread_of_one_draw": 119470.0,
+    "model": 16028000.0,
+    "error": 192980.0,
+    "spread_of_one_draw": 91550.0,
     "against_no_change": "better",
-    "error_uncorrected": -733020.0,
-    "against_trend": "same"
+    "error_uncorrected": -699650.0,
+    "against_trend": "worse"
    }
   },
   {
@@ -669,25 +669,25 @@
    "unit": "%",
    "fixed": false,
    "start": 57.6,
-   "start_in_model": 58.21,
+   "start_in_model": 58.247,
    "observed": 57.5,
    "error_no_change": 0.1,
    "trend": 57.44,
    "error_trend": -0.06,
    "known_in_2015": {
-    "model": 58.163,
-    "error": 0.66318,
-    "spread_of_one_draw": 0.21898,
+    "model": 58.095,
+    "error": 0.59537,
+    "spread_of_one_draw": 0.17959,
     "against_no_change": "worse",
-    "error_uncorrected": 1.273,
+    "error_uncorrected": 1.2425,
     "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 57.98,
-    "error": 0.47955,
-    "spread_of_one_draw": 0.31645,
+    "model": 57.937,
+    "error": 0.43681,
+    "spread_of_one_draw": 0.22942,
     "against_no_change": "worse",
-    "error_uncorrected": 1.0894,
+    "error_uncorrected": 1.084,
     "against_trend": "worse"
    }
   },
@@ -697,24 +697,24 @@
    "unit": "EUR",
    "fixed": false,
    "start": 21608.0,
-   "start_in_model": 28137.0,
+   "start_in_model": 27625.0,
    "observed": 22270.0,
    "error_no_change": -661.55,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 22834.0,
-    "error": 564.34,
-    "spread_of_one_draw": 112.78,
+    "model": 22762.0,
+    "error": 492.49,
+    "spread_of_one_draw": 155.53,
     "against_no_change": "better",
-    "error_uncorrected": 7462.4
+    "error_uncorrected": 6829.0
    },
    "observed_flows": {
-    "model": 22801.0,
-    "error": 531.15,
-    "spread_of_one_draw": 133.36,
+    "model": 22704.0,
+    "error": 434.2,
+    "spread_of_one_draw": 173.39,
     "against_no_change": "better",
-    "error_uncorrected": 7419.1
+    "error_uncorrected": 6754.4
    }
   },
   {
@@ -723,24 +723,24 @@
    "unit": "",
    "fixed": true,
    "start": 2.0229,
-   "start_in_model": 2.1589,
+   "start_in_model": 2.1528,
    "observed": 2.0022,
    "error_no_change": 0.020618,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 2.0309,
-    "error": 0.028615,
-    "spread_of_one_draw": 0.027012,
-    "against_no_change": "same",
-    "error_uncorrected": 0.1647
+    "model": 2.043,
+    "error": 0.040778,
+    "spread_of_one_draw": 0.020643,
+    "against_no_change": "worse",
+    "error_uncorrected": 0.17074
    },
    "observed_flows": {
-    "model": 2.0348,
-    "error": 0.032572,
-    "spread_of_one_draw": 0.022812,
-    "against_no_change": "same",
-    "error_uncorrected": 0.16865
+    "model": 2.0468,
+    "error": 0.044548,
+    "spread_of_one_draw": 0.025954,
+    "against_no_change": "worse",
+    "error_uncorrected": 0.17451
    }
   },
   {
@@ -749,24 +749,24 @@
    "unit": "",
    "fixed": true,
    "start": 7.4372,
-   "start_in_model": 6.9116,
+   "start_in_model": 7.0683,
    "observed": 6.4179,
    "error_no_change": 1.0194,
    "trend": null,
    "error_trend": null,
    "known_in_2015": {
-    "model": 7.3578,
-    "error": 0.93989,
-    "spread_of_one_draw": 0.24734,
+    "model": 7.3166,
+    "error": 0.89872,
+    "spread_of_one_draw": 0.29187,
     "against_no_change": "same",
-    "error_uncorrected": 0.4142
+    "error_uncorrected": 0.52981
    },
    "observed_flows": {
-    "model": 7.3763,
-    "error": 0.95844,
-    "spread_of_one_draw": 0.25599,
-    "against_no_change": "same",
-    "error_uncorrected": 0.43275
+    "model": 7.2672,
+    "error": 0.84938,
+    "spread_of_one_draw": 0.23552,
+    "against_no_change": "better",
+    "error_uncorrected": 0.48048
    }
   },
   {
@@ -775,25 +775,25 @@
    "unit": "%",
    "fixed": false,
    "start": 30.126,
-   "start_in_model": 30.917,
+   "start_in_model": 30.7,
    "observed": 31.539,
    "error_no_change": -1.4134,
    "trend": 30.428,
    "error_trend": -1.1112,
    "known_in_2015": {
-    "model": 29.403,
-    "error": -2.1362,
-    "spread_of_one_draw": 0.19882,
+    "model": 29.396,
+    "error": -2.1434,
+    "spread_of_one_draw": 0.14391,
     "against_no_change": "worse",
-    "error_uncorrected": -1.3449,
+    "error_uncorrected": -1.5693,
     "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 29.46,
-    "error": -2.0795,
-    "spread_of_one_draw": 0.098534,
+    "model": 29.297,
+    "error": -2.2426,
+    "spread_of_one_draw": 0.15496,
     "against_no_change": "worse",
-    "error_uncorrected": -1.2881,
+    "error_uncorrected": -1.6684,
     "against_trend": "worse"
    }
   },
@@ -803,46 +803,46 @@
    "unit": "%",
    "fixed": false,
    "start": 8.7419,
-   "start_in_model": 9.7368,
+   "start_in_model": 9.5984,
    "observed": 10.213,
    "error_no_change": -1.4709,
    "trend": 8.9139,
    "error_trend": -1.2989,
    "known_in_2015": {
-    "model": 8.5064,
-    "error": -1.7063,
-    "spread_of_one_draw": 0.091546,
+    "model": 8.5761,
+    "error": -1.6367,
+    "spread_of_one_draw": 0.056091,
     "against_no_change": "worse",
-    "error_uncorrected": -0.71146,
+    "error_uncorrected": -0.78014,
     "against_trend": "worse"
    },
    "observed_flows": {
-    "model": 8.5691,
-    "error": -1.6437,
-    "spread_of_one_draw": 0.064901,
+    "model": 8.5274,
+    "error": -1.6854,
+    "spread_of_one_draw": 0.10074,
     "against_no_change": "worse",
-    "error_uncorrected": -0.6488,
+    "error_uncorrected": -0.82883,
     "against_trend": "worse"
    }
   }
  ],
  "error_if_unemployment_had_stayed": {
-  "in_work": -1988500.0,
-  "job_15_24": -6.8854,
-  "job_25_49": -2.8527,
-  "job_50_64": -2.8285,
-  "job_60_64": -1.5868
+  "in_work": -1940900.0,
+  "job_15_24": -7.0672,
+  "job_25_49": -2.4465,
+  "job_50_64": -3.127,
+  "job_60_64": -2.7622
  },
  "flows_2015_2022": {
   "births": {
    "observed_whole_population": 6067359,
-   "known_in_2015": 6485400.0,
-   "observed_flows": 6099700.0
+   "known_in_2015": 6468400.0,
+   "observed_flows": 6092600.0
   },
   "deaths": {
    "observed_whole_population": 5022339,
-   "known_in_2015": 4636900.0,
-   "observed_flows": 4854500.0
+   "known_in_2015": 4673500.0,
+   "observed_flows": 4897000.0
   }
  },
  "retired_share_2015_from_60": [

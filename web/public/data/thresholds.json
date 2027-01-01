@@ -13,18 +13,18 @@
    "years": {
     "2026": {
      "median_vs_2026_pct": 0.0,
-     "poverty_line_2026_pct": 14.3
+     "poverty_line_2026_pct": 14.6
     },
     "2030": {
-     "median_vs_2026_pct": 2.7,
-     "poverty_line_2026_pct": 13.0
+     "median_vs_2026_pct": 2.8,
+     "poverty_line_2026_pct": 12.8
     },
     "2040": {
-     "median_vs_2026_pct": 10.2,
-     "poverty_line_2026_pct": 9.8
+     "median_vs_2026_pct": 9.3,
+     "poverty_line_2026_pct": 10.3
     },
     "2056": {
-     "median_vs_2026_pct": 20.3,
+     "median_vs_2026_pct": 18.8,
      "poverty_line_2026_pct": 7.4
     }
    }
@@ -41,19 +41,19 @@
    "years": {
     "2026": {
      "median_vs_2026_pct": 0.0,
-     "poverty_line_2026_pct": 14.3
+     "poverty_line_2026_pct": 14.6
     },
     "2030": {
-     "median_vs_2026_pct": 2.0,
-     "poverty_line_2026_pct": 13.9
+     "median_vs_2026_pct": 2.2,
+     "poverty_line_2026_pct": 13.7
     },
     "2040": {
-     "median_vs_2026_pct": 7.4,
-     "poverty_line_2026_pct": 12.4
+     "median_vs_2026_pct": 6.7,
+     "poverty_line_2026_pct": 12.9
     },
     "2056": {
-     "median_vs_2026_pct": 14.0,
-     "poverty_line_2026_pct": 11.4
+     "median_vs_2026_pct": 12.8,
+     "poverty_line_2026_pct": 11.5
     }
    }
   },
@@ -69,19 +69,19 @@
    "years": {
     "2026": {
      "median_vs_2026_pct": 0.0,
-     "poverty_line_2026_pct": 14.3
+     "poverty_line_2026_pct": 14.6
     },
     "2030": {
-     "median_vs_2026_pct": 2.0,
-     "poverty_line_2026_pct": 13.8
+     "median_vs_2026_pct": 2.3,
+     "poverty_line_2026_pct": 13.6
     },
     "2040": {
-     "median_vs_2026_pct": 7.7,
-     "poverty_line_2026_pct": 12.1
+     "median_vs_2026_pct": 7.0,
+     "poverty_line_2026_pct": 12.7
     },
     "2056": {
-     "median_vs_2026_pct": 15.1,
-     "poverty_line_2026_pct": 10.8
+     "median_vs_2026_pct": 13.6,
+     "poverty_line_2026_pct": 11.1
     }
    }
   }

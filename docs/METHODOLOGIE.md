@@ -18,11 +18,11 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Paquet | Central, 2040 | Central, 2056 | Central avec gains de l'IA, 2056 | Très pessimiste, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
 | Statu quo | −10,3 % / 169,8 % | restructurée en 2050 | restructurée en 2053 | restructurée en 2050 | non / non |
-| Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,2 % / 214,3 % | restructurée en 2052 | non / non |
-| Choc d'offre + Réforme de l'État | −6,5 % / 142,3 % | −13,8 % / 218,8 % | −8,4 % / 167,7 % | restructurée en 2053 | non / non |
-| Paquet allégé | −3,4 % / 118,4 % | −4,5 % / 126,1 % | −2,4 % / 97,2 % | −17,6 % / 253,1 % | non / non |
-| Paquet complet France 2040 | +0,1 % / 89,2 % | +1,0 % / 47,7 % | +3,0 % / 19,7 % | −6,2 % / 146,9 % | oui / non |
-| Paquet complet — variante bascule chilienne | −1,8 % / 122,9 % | +1,0 % / 80,0 % | +3,0 % / 50,2 % | −13,8 % / 242,0 % | oui / non |
+| Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,2 % / 214,2 % | restructurée en 2052 | non / non |
+| Choc d'offre + Réforme de l'État | −6,5 % / 141,9 % | −13,7 % / 217,3 % | −8,3 % / 166,4 % | restructurée en 2053 | non / non |
+| Paquet allégé | −3,3 % / 117,9 % | −4,4 % / 124,7 % | −2,3 % / 96,0 % | −17,4 % / 251,5 % | non / non |
+| Paquet complet France 2040 | +0,2 % / 88,8 % | +1,1 % / 46,6 % | +3,1 % / 18,8 % | −6,2 % / 146,6 % | oui / non |
+| Paquet complet — variante bascule chilienne | −1,7 % / 122,5 % | +1,1 % / 79,0 % | +3,1 % / 49,2 % | −13,7 % / 241,4 % | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -40,24 +40,24 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 | Statu quo | 2050 / 2044 | 2050 / 2044 | 2050 / 2044 | 2050 / 2044 | 2050 / 2044 |
 | Consolidation classique | 2054 / 2047 | 2055 / 2048 | 2055 / 2048 | 2052 / 2045 | 2051 / 2044 |
 | Choc d'offre + Réforme de l'État | non / 2050 | non / 2052 | non | 2053 / 2046 | 2051 / 2044 |
-| Paquet allégé | non | non | non | 2056 / 2048 | 2052 / 2045 |
+| Paquet allégé | non | non | non | 2056 / 2049 | 2052 / 2045 |
 | Paquet complet France 2040 | non | non | non | non | non / 2052 |
-| Paquet complet — variante bascule chilienne | non | non | non | non / 2043 | 2049 / 2039 |
+| Paquet complet — variante bascule chilienne | non | non | non | non / 2043 | 2050 / 2039 |
 <!-- /table:restructuration -->
 
 *Très pessimiste sans économies : le scénario très pessimiste, avec zéro économie de dépenses supposée.*
 
 Ce qu'il faut en retenir :
 - **Dans ce modèle, avec des seuils que nous avons choisis, la dette sans réforme serait restructurée vers 2050, ou 2044 si les marchés paniquent.**
-- **Si toutes les économies supposées se réalisent et sans récession, le paquet complet stabilise la dette dans les trois bandes.** En bande prudente, le déficit de 2056 est de 1,0 % du PIB et la dette de 78 %. Il a besoin d'une partie des économies de dépenses supposées : environ 30 % en bande centrale, 66 % en bande prudente, aucune en bande ambitieuse. Avec 60 %, valeur centrale de notre étude d'incertitude, la bande prudente échoue de peu (déficit de 3,3 %).
+- **Si toutes les économies supposées se réalisent et sans récession, le paquet complet stabilise la dette dans les trois bandes.** En bande prudente, le déficit de 2056 est de 0,9 % du PIB et la dette de 77 %. Il a besoin d'une partie des économies de dépenses supposées : environ 30 % en bande centrale, 66 % en bande prudente, aucune en bande ambitieuse. Avec 60 %, valeur centrale de notre étude d'incertitude, la bande prudente échoue de peu (déficit de 3,3 %).
 - **Dans le scénario très pessimiste, il ne la stabilise pas** (déficit de 6,2 % du PIB en 2056), sauf si au moins 86 % des économies supposées se réalisent, alors que ce scénario n'en compte que la moitié.
-- **Ce résultat est plus favorable que celui publié jusqu'au 31 décembre 2026, et il faut savoir pourquoi.** La dette du paquet complet en 2056 passe de 72 à 48 % du PIB. Les trois quarts environ viennent de la règle des seuils (3.1) : l'impôt sur le revenu grossit sans que personne ne le décide, avec ou sans réforme. Le reste vient des impôts rendus par les ménages. Si un gouvernement relevait le barème avec les salaires, l'essentiel de ce gain disparaîtrait.
+- **Ce résultat est plus favorable que celui publié jusqu'au 31 décembre 2026, et il faut savoir pourquoi.** La dette du paquet complet en 2056 passe de 72 à 47 % du PIB. Les trois quarts environ viennent de la règle des seuils (3.1) : l'impôt sur le revenu grossit sans que personne ne le décide, avec ou sans réforme. Le reste vient des impôts rendus par les ménages. Si un gouvernement relevait le barème avec les salaires, l'essentiel de ce gain disparaîtrait.
 - **La consolidation classique et le choc d'offre ne la stabilisent dans aucune bande.** Sans les gains de l'IA et sans panique des marchés, la consolidation classique retarde la crise de quelques années (2055 en bande centrale) et le choc d'offre la repousse après 2056, mais la dette y monte toujours.
-- **Le paquet allégé** (choisi le 30 décembre 2026) ne touche ni à la santé ni à l'éducation, et ne relève ni la TVA ni la CSG. Il évite la crise dans les trois bandes, mais ne stabilise la dette qu'en bande ambitieuse : environ 118 % du PIB en 2040, puis 126 % en 2056. Quand tout varie ensemble, la dette est de 132 % en 2040 au milieu des tirages, et stabilisée en 2056 dans 12 cas sur 100. Dans le scénario très pessimiste, elle est restructurée en 2056. Le calcul par ménage et les variantes : [GOALS](GOALS.md).
+- **Le paquet allégé** (choisi le 30 décembre 2026) ne touche ni à la santé ni à l'éducation, et ne relève ni la TVA ni la CSG. Il évite la crise dans les trois bandes, mais ne stabilise la dette qu'en bande ambitieuse : environ 118 % du PIB en 2040, puis 125 % en 2056. Quand tout varie ensemble, la dette est de 132 % en 2040 au milieu des tirages, et stabilisée en 2056 dans 12 cas sur 100. Dans le scénario très pessimiste, elle est restructurée en 2056. Le calcul par ménage et les variantes : [GOALS](GOALS.md).
 - **La bascule chilienne**, ajoutée à Équinoxe 2025 et financée par l'emprunt, stabilise aussi la dette, mais à un niveau plus élevé : en bande centrale, 34 points de PIB de plus en 2040, 32 en 2056. Le déficit atteint environ 15 % du PIB la première année, et, de 2031 à 2051, l'État reprend chaque année l'équivalent de 80 à 92 % des cotisations versées sur les comptes individuels.
 - **Ce résultat de la bascule est fragile.** En bande prudente, la dette n'est stabilisée que si 78 % des économies supposées se réalisent. Quand tout varie ensemble, elle finit restructurée dans deux cas sur dix, contre un sur vingt sans la bascule. Le calcul suppose aussi que l'emploi monte à 75,9 % comme dans CapiModel.
 
-- **L'âge de la retraite compte dans ces résultats.** Dans toutes les réformes, il suit maintenant l'espérance de vie après la génération 1969 (voir 3.5). Avec un âge fixe, la dette du paquet complet serait de 52 % du PIB en 2056 au lieu de 48 %, et il faudrait réaliser 40 % des économies au lieu de 30 %.
+- **L'âge de la retraite compte dans ces résultats.** Dans toutes les réformes, il suit maintenant l'espérance de vie après la génération 1969 (voir 3.5). Avec un âge fixe, la dette du paquet complet serait de 51 % du PIB en 2056 au lieu de 47 %, et il faudrait réaliser 38 % des économies au lieu de 30 %.
 
 *(Seuils recalculés le 31 décembre 2026 : règle des seuils d'impôt, et impôts rendus par les ménages.)*
 
@@ -69,7 +69,7 @@ L'Atlas a une section, « Les ménages jusqu'en 2056 ». Des ménages simulés v
 
 Trois points à garder en tête :
 - La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
-- Avec le paquet complet, 92 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 4 % d'ici 2030, retrouve celui de 2026 vers 2036, puis le dépasse d'environ 2 % en 2040 (8 % sans réforme, ou 10 % si les seuils et les aides suivaient les salaires ; d'un tirage de la population à l'autre, ces chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent 4 à 5 %, avec un écart d'un point selon le calage de la population.
+- Avec le paquet complet, 92 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 4 % d'ici 2030, retrouve celui de 2026 vers 2038, puis le dépasse d'environ 1 % en 2040 (7 % sans réforme, ou 9 % si les seuils et les aides suivaient les salaires ; d'un tirage de la population à l'autre, ces chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent environ 4 %, avec un écart d'un point selon le calage de la population.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
 ### Effet sur les ménages (paquet complet, bande centrale, 2040)
@@ -79,18 +79,18 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 <!-- table:menages -->
 | Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
 |---|---|---|---|---|---|
-| 1er dixième (le plus modeste) | −3,2 % | −3,4 % | +0,1 % | −0,8 % | +0,9 % |
-| 2e dixième | −4,1 % | −3,5 % | −0,3 % | −0,6 % | +0,4 % |
-| 3e dixième | −4,8 % | −4,3 % | −0,4 % | −0,5 % | +0,4 % |
-| 4e dixième | −4,9 % | −4,4 % | −0,5 % | −0,4 % | +0,4 % |
-| 5e dixième | −5,2 % | −4,6 % | −0,6 % | −0,4 % | +0,4 % |
-| 6e dixième | −5,3 % | −4,6 % | −0,9 % | −0,3 % | +0,5 % |
-| 7e dixième | −5,5 % | −4,5 % | −1,2 % | −0,3 % | +0,5 % |
-| 8e dixième | −5,1 % | −4,4 % | −1,2 % | 0,0 % | +0,5 % |
-| 9e dixième | −4,8 % | −4,1 % | −1,2 % | −0,1 % | +0,6 % |
-| 10e dixième (le plus aisé) | −2,7 % | −2,7 % | −0,7 % | 0,0 % | +0,8 % |
-| 1 % les plus aisés | +0,6 % | 0,0 % | −0,5 % | 0,0 % | +1,1 % |
-| 0,1 % les plus aisés | +4,5 % | +3,3 % | −0,2 % | 0,0 % | +1,4 % |
+| 1er dixième (le plus modeste) | −3,4 % | −3,5 % | +0,3 % | −0,8 % | +0,7 % |
+| 2e dixième | −4,1 % | −3,7 % | −0,4 % | −0,5 % | +0,4 % |
+| 3e dixième | −4,8 % | −4,5 % | −0,4 % | −0,4 % | +0,4 % |
+| 4e dixième | −4,8 % | −4,4 % | −0,5 % | −0,4 % | +0,5 % |
+| 5e dixième | −5,2 % | −4,7 % | −0,7 % | −0,3 % | +0,5 % |
+| 6e dixième | −5,5 % | −4,6 % | −1,0 % | −0,4 % | +0,5 % |
+| 7e dixième | −5,3 % | −4,4 % | −1,1 % | −0,2 % | +0,6 % |
+| 8e dixième | −5,1 % | −4,3 % | −1,1 % | −0,2 % | +0,6 % |
+| 9e dixième | −4,7 % | −4,1 % | −1,1 % | −0,1 % | +0,6 % |
+| 10e dixième (le plus aisé) | −2,7 % | −2,7 % | −0,6 % | −0,1 % | +0,8 % |
+| 1 % les plus aisés | +0,6 % | +0,1 % | −0,4 % | 0,0 % | +1,0 % |
+| 0,1 % les plus aisés | +3,8 % | +2,6 % | −0,3 % | 0,0 % | +1,4 % |
 <!-- /table:menages -->
 
 Moyenne de quatre tirages. La TVA est comptée pour les consommateurs, avec la hausse des pensions et des prestations qui suit les prix. Les salaires gagnés en travaillant plus longtemps sont comptés. Les 0,1 % les plus aisés représentent environ 65 000 personnes : leur résultat est le moins sûr.
@@ -315,6 +315,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2050, la dette est r
 | 2026-12-31 | **Une seule dette sur tout le site** | La dette et le déficit affichés partout tiennent compte des impôts et des aides des ménages simulés. Avant, une partie du site gardait un calcul sans eux. | Deux chiffres de dette pour le même paquet prêtaient à confusion. Le retour des ménages est mesuré pour chaque fourchette et pour le scénario très pessimiste, sans gains de l'IA ; il est repris tel quel avec l'IA, avec un autre taux d'intérêt et dans les calculs avec imprévus. | [DYNAMIC](DYNAMIC.md) |
 | 2026-12-31 | **Salaires proches du SMIC** | Les salaires suivent le SMIC jusqu'à 1,1 fois son niveau, à moitié à 1,45 fois, plus du tout à partir de 2 fois. Les autres montent un peu plus vite, pour que le salaire moyen ne change pas. | La loi fait monter le SMIC deux fois moins vite que les salaires. Avec une même hausse pour tous, les salariés au SMIC l'auraient quitté peu à peu. Les seuils viennent d'une étude de l'Insee et de la Dares ; une autre étude de l'Insee trouve un effet plus faible. La perte des bas salaires est donc plutôt surestimée. Depuis les années 2000, le SMIC a pourtant monté plus vite que les autres salaires, grâce à des hausses décidées en plus, que nous ne supposons pas. | [DYNAMIC](DYNAMIC.md) |
 | 2026-12-31 | **Services publics et niveau de vie** | À côté du niveau de vie médian, l'Atlas indique combien le paquet retire aux services publics, en milliards et par ménage. Les deux montants ne sont pas additionnés. | Le niveau de vie ne compte que l'argent reçu. Une économie sur l'administration, la santé ou l'école n'y apparaît donc pas, alors que les ménages y perdent quelque chose. Personne ne sait dire combien pour chacun : un service peut valoir plus ou moins que son coût. | [GOALS](GOALS.md) |
+| 2026-12-31 | **Bas salaires et pauvreté selon la famille** | Le salaire selon l'âge, le travail sur une partie de l'année et les pensions de réversion suivent maintenant des chiffres publiés de l'Insee, de la Dares et de la Drees. La pauvreté n'est pas réglée : elle sert à vérifier. | Le modèle comptait trop de pauvres parmi les personnes seules et les couples sans enfant, pas assez parmi les familles. Chaque type de ménage se rapproche de l'Insee. L'écart reste de 4 à 7 points pour les personnes seules, les couples sans enfant et les parents seuls. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -376,10 +377,10 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 ## 7. Limites à connaître avant de citer un chiffre
 
-**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 102 % du PIB au lieu de 89 %. Elle serait encore stabilisée, à 80 % du PIB environ en 2056 au lieu de 48 %, si toutes les économies supposées se réalisent.
+**1. Les effets des réformes sur la croissance restent incertains.** Sans eux, la dette du paquet complet en 2040 serait d'environ 102 % du PIB au lieu de 89 %. Elle serait encore stabilisée, à 81 % du PIB environ en 2056 au lieu de 47 %, si toutes les économies supposées se réalisent.
 - **Trois valeurs sont surtout des hypothèses** : logement (un calcul où la part de ceux qui déménagent pour un emploi est supposée), énergie et permis industriels (aucune étude trouvée), immigration plus qualifiée (deux études se contredisent). Sans elles, la dette de 2040 serait d'environ 91 %.
 - **Logement** : la pleine intensité représente 100 000 logements commencés de plus par an, contre environ 320 000 aujourd'hui. Les loyers des nouveaux logements ne sont pas comptés : ils augmenteraient le PIB, mais presque pas les recettes.
-- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 88,6 à 89,6 %.
+- Pour l'impôt sur les sociétés, la fourchette retenue va de 0,04 à 0,20 % de PIB par point ; quelques études sortent de cet intervalle. L'Atlas montre trois valeurs : la dette de 2040 va de 88,2 à 89,2 %.
 - **Certaines hausses d'impôt sont supposées ne pas freiner la croissance** : la taxe sur le sol (la quantité de sol est fixe) et la suppression de l'abattement de 10 % des retraités. Dans le paquet complet, elles rapportent environ 30 Md€ par an.
 - Rien n'est compté non plus pour la fiscalité du capital (PFU) et les baisses de dépenses publiques, y compris d'éducation.
 

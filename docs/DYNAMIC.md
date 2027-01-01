@@ -33,10 +33,10 @@ Since 31 December the Atlas shows the linked figure everywhere (see "One debt fi
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Consolidation classique | 153.8 (153.8) | restructured | −0.6 | −1.4 | −1.3 | −1.2 | −1.2 | −1.4 | −1.5 | 15.7 → 16.2 | 87 / 0 |
-| Choc d'offre + Réforme de l'État | 140.8 (144.3) | 211.9 (227.1) | −0.7 | −0.6 | 0.0 | +3.0 | −1.3 | −0.4 | −0.7 | 15.7 → 16.2 | 38 / 15 |
-| Paquet allégé | 116.6 (118.6) | 120.8 (129.1) | +2.2 | +1.3 | +3.8 | +5.8 | −1.3 | +3.3 | +1.2 | 15.7 → 15.4 | 19 / 60 |
-| Paquet complet France 2040 | 88.0 (91.3) | 43.5 (54.6) | −3.3 | −5.1 | −2.6 | +3.8 | −7.5 | −3.4 | −5.6 | 15.7 → 17.9 | 92 / 3 |
-| Paquet complet — variante bascule chilienne | 121.6 (125.2) | 75.8 (87.4) | −3.3 | −5.1 | −2.6 | +3.8 | −7.5 | −3.4 | −5.6 | 15.7 → 17.9 | 92 / 3 |
+| Choc d'offre + Réforme de l'État | 141.9 (144.3) | 217.3 (227.1) | −0.8 | −0.7 | −0.1 | +3.0 | −1.3 | −0.5 | −0.7 | 15.7 → 16.2 | 38 / 15 |
+| Paquet allégé | 117.9 (118.6) | 124.7 (129.1) | +2.0 | +1.2 | +3.7 | +5.8 | −1.3 | +3.1 | +1.2 | 15.7 → 15.4 | 19 / 60 |
+| Paquet complet France 2040 | 88.8 (91.3) | 46.6 (54.6) | −3.4 | −5.2 | −2.7 | +3.8 | −7.5 | −3.5 | −5.7 | 15.7 → 17.9 | 92 / 3 |
+| Paquet complet — variante bascule chilienne | 122.5 (125.2) | 79.0 (87.4) | −3.4 | −5.2 | −2.7 | +3.8 | −7.5 | −3.5 | −5.7 | 15.7 → 17.9 | 92 / 3 |
 <!-- /table:dynamic-results -->
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
@@ -52,10 +52,10 @@ are in place in 2040, before growth and pay react (billions of euros at the GDP 
 | Package | Effort | Households | Public services | Companies | Other | Change of income per household, € |
 |---|---|---|---|---|---|---|
 | Consolidation classique | 46.2 | 18.5 | 20.9 | 0.0 | 6.8 | −651 |
-| Choc d'offre + Réforme de l'État | 32.0 | 26.9 | 33.5 | −28.8 | 0.4 | −245 |
-| Paquet allégé | 56.2 | 21.0 | 63.0 | −30.4 | 2.6 | 1,019 |
-| Paquet complet France 2040 | 168.3 | 97.4 | 84.5 | −34.1 | 20.5 | −2,206 |
-| Paquet complet — variante bascule chilienne | 168.3 | 97.4 | 84.5 | −34.1 | 20.5 | −2,206 |
+| Choc d'offre + Réforme de l'État | 32.0 | 26.9 | 33.5 | −28.8 | 0.3 | −293 |
+| Paquet allégé | 56.1 | 21.0 | 63.0 | −30.4 | 2.5 | 958 |
+| Paquet complet France 2040 | 168.2 | 97.4 | 84.5 | −34.1 | 20.4 | −2,259 |
+| Paquet complet — variante bascule chilienne | 168.2 | 97.4 | 84.5 | −34.1 | 20.4 | −2,259 |
 <!-- /table:dynamic-effort -->
 
 "Companies" is negative because they receive the cuts in contributions and corporate tax. "Other" is VAT paid by
@@ -66,7 +66,7 @@ moves some pensioners to a higher CSG rate and lowers some benefits. The losses 
 anything, overstated for pensioners.
 
 **Against today**, not against the no-reform France: with the full package the median living standard, prices taken out, falls by about 4 % by 2030,
-is back at its 2026 level around 2036, and is about 1.5 % higher in 2040 (8 % without reform).
+is back at its 2026 level around 2038, and is about 1 % higher in 2040 (7 % without reform).
 
 ## What households decide, and what they do not
 
@@ -89,11 +89,11 @@ Billions of euros at the GDP of 2025, in 2040:
 <!-- table:dynamic-receipts -->
 | Package | Growth | Later retirement | Cut in contributions | Unemployment benefit | Already in the accounts | Sent to the accounts |
 |---|---|---|---|---|---|---|
-| Consolidation classique | −5.2 | +1.9 | 0.0 | 0.0 | +3.2 | −0.1 |
-| Choc d'offre + Réforme de l'État | +17.0 | +1.9 | +10.7 | +1.2 | −20.8 | +10.1 |
-| Paquet allégé | +29.4 | +16.5 | +14.1 | +1.2 | −51.0 | +10.2 |
-| Paquet complet France 2040 | +8.3 | +14.7 | +12.5 | +1.7 | −25.2 | +12.0 |
-| Paquet complet — variante bascule chilienne | +8.3 | +14.7 | +12.5 | +1.7 | −25.2 | +12.0 |
+| Consolidation classique | −5.2 | +1.9 | 0.0 | 0.0 | +3.3 | −0.1 |
+| Choc d'offre + Réforme de l'État | +14.1 | +1.9 | +10.7 | +1.2 | −20.9 | +7.0 |
+| Paquet allégé | +25.7 | +16.5 | +14.1 | +1.2 | −51.2 | +6.3 |
+| Paquet complet France 2040 | +5.0 | +14.7 | +12.5 | +1.7 | −25.3 | +8.5 |
+| Paquet complet — variante bascule chilienne | +5.0 | +14.7 | +12.5 | +1.7 | −25.3 | +8.5 |
 <!-- /table:dynamic-receipts -->
 
 | Risk | Rule |
@@ -137,7 +137,7 @@ Decided by Patrick on 31 December 2026. Until then all of them followed pay, so 
 
 | Amount | Follows | Basis |
 |---|---|---|
-| Levy on high incomes, wealth tax, a few others | prices here; **frozen in euros by law** | Simplification: receipts slightly too low |
+| Levy on high incomes, wealth tax, a few others | prices here; **frozen in euros by law** | Simplification: receipts too low by about 1 billion a year in 2040 [rough calculation] |
 | Income-tax scale and its ceilings | prices | Practice of nearly every yearly budget; no standing law ([IPP](https://www.ipp.eu/baremes-ipp/)) |
 | Benefits, basic pensions, CSG thresholds | prices | Social security code (L161-25 for benefits) |
 | Minimum wage, and the relief thresholds set in minimum wages | prices and half of the real gain in workers' hourly pay | Labour code ([Insee](https://www.insee.fr/fr/metadonnees/definition/c1006)); discretionary rises left out |
@@ -165,7 +165,7 @@ What the choice changes without reform (`python -m france_2040.dynamic.threshold
 |---|---|---|---|---|---|---|---|---|---|
 | All follow pay (rule until 31 December 2026) | 0.00 | 173.4 | 2049 | +2.8 | +9.3 | +18.8 | 12.8 | 10.3 | 7.4 |
 | **The law's own rules (central)** | +0.04 | 169.8 | 2050 | +2.3 | +7.0 | +13.6 | 13.6 | 12.7 | 11.1 |
-| All follow prices | +0.07 | 167.1 | 2051 | +2.2 | +6.7 | +12.8 | 13.7 | 13.0 | 11.5 |
+| All follow prices | +0.07 | 167.1 | 2051 | +2.2 | +6.7 | +12.8 | 13.7 | 12.9 | 11.5 |
 <!-- /table:thresholds -->
 
 A government can decide otherwise, and often has: tax cuts in 2015–2017 and 2020, rises in benefits and the minimum wage. The British OBR lets
@@ -179,17 +179,17 @@ The path without reform is the same in every row, the first three included. Full
 <!-- table:dynamic-sensitivity -->
 | Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
-| Central | 88.4 | 44.2 | −3.6 | −5.1 | −2.5 | −0.6 |
-| Thresholds and benefits follow pay | 88.2 | 43.0 | −3.5 | −4.9 | −2.7 | −0.5 |
-| All of them follow prices, the minimum wage and the ceiling too | 88.2 | 42.9 | −3.7 | −5.1 | −2.5 | −0.5 |
-| Productivity reaches pay fast and in full | 88.2 | 43.7 | −3.6 | −5.1 | −2.5 | −0.6 |
-| Productivity reaches pay slowly, half of it | 88.6 | 44.9 | −3.7 | −5.2 | −2.6 | −0.6 |
-| Employers' contributions never reach pay | 90.3 | 50.1 | −3.7 | −5.5 | −3.0 | −0.7 |
-| No tax comes back from the cut in contributions | 92.4 | 56.5 | −3.7 | −5.5 | −3.0 | −0.7 |
-| Employers' contributions reach pay in full | 86.3 | 37.6 | −3.6 | −4.7 | −1.9 | −0.5 |
-| Fewer of those kept from retiring work | 89.3 | 47.5 | −3.8 | −5.2 | −2.5 | −0.6 |
-| More of those kept from retiring work | 88.2 | 43.1 | −3.5 | −5.0 | −2.5 | −0.6 |
-| No more capital income with growth | 88.8 | 45.4 | −3.7 | −5.2 | −3.0 | −0.6 |
+| Central | 89.4 | 47.1 | −3.7 | −5.2 | −2.6 | −0.6 |
+| Thresholds and benefits follow pay | 89.0 | 45.7 | −3.6 | −5.0 | −2.8 | −0.6 |
+| All of them follow prices, the minimum wage and the ceiling too | 89.2 | 45.9 | −3.8 | −5.2 | −2.6 | −0.5 |
+| Productivity reaches pay fast and in full | 89.2 | 46.6 | −3.7 | −5.2 | −2.6 | −0.6 |
+| Productivity reaches pay slowly, half of it | 89.6 | 47.9 | −3.7 | −5.2 | −2.6 | −0.6 |
+| Employers' contributions never reach pay | 91.2 | 53.1 | −3.8 | −5.6 | −3.1 | −0.7 |
+| No tax comes back from the cut in contributions | 93.3 | 59.5 | −3.8 | −5.6 | −3.1 | −0.7 |
+| Employers' contributions reach pay in full | 87.2 | 40.6 | −3.7 | −4.8 | −2.0 | −0.5 |
+| Fewer of those kept from retiring work | 90.3 | 50.5 | −3.9 | −5.3 | −2.6 | −0.6 |
+| More of those kept from retiring work | 89.2 | 46.1 | −3.6 | −5.1 | −2.6 | −0.6 |
+| No more capital income with growth | 89.7 | 48.4 | −3.8 | −5.3 | −3.1 | −0.6 |
 <!-- /table:dynamic-sensitivity -->
 
 ## One debt figure
