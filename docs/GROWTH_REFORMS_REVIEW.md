@@ -48,7 +48,8 @@ Most rows are results to reach, not measures. The table does not say which law w
 - **High, 1.3:** France Stratégie (2019), a model result: closing about half of the gap in regulation with the euro area. GDP can fall for up to three years first.
 - **Low, 0.2:** the OECD's 2015 estimate for the legal professions alone, after 10 years (quoted in Trésor-Éco n° 203).
 - **For:** two OECD economists (2026) find that retail and professional services reforms from 1998 to 2023 raised productivity by 1 % and 1.5 % on
-  average across the countries studied.
+  average across the countries studied. Going as far as the three least regulated countries would give about 2 % more for each, on average.
+  They name France among the countries with the most left to do, but the text gives no figure for it.
 - **Against:** an ECB paper finds direct effects on productivity that are small and not significant; gains come through firms' entry and exit. The
   Autorité de la concurrence, ten years after the 2015 law, calls its results mixed: good for opening offices, less so for fees.
 - **Ceiling:** the IMF credits all business-regulation reforms together, land planning included, with at most 0.7 % ([GROWTH_EFFECTS](GROWTH_EFFECTS.md)). With
@@ -121,7 +122,9 @@ amounts (seeds 1 and 2), one for the chances (seed 1; 1,500 draws, which use the
   DG Trésor, [Trésor-Éco n° 203](https://www.tresor.economie.gouv.fr/Articles/c4f86845-c8ea-4e2a-8159-cfa6d4560a60/files/d8fd6ded-13aa-4c54-b0b4-5aa6d5cf56ea) (2017);
   France Stratégie, [regulation and unemployment](https://www.strategie-plan.gouv.fr/files/files/Publications/Rapport/fs-2019-pmr-synthese-13-novembre-2019.pdf) (2019, summary);
   CAE, [Focus n° 110](https://cae-eco.fr/static/pdf/focus-110-plein-emploi-250307.pdf) (2025); Haut-commissariat à la stratégie et au plan, report on young people's work (December 2026), first half.
-- **Search extracts only, to be read before any value is used:** Andrews and Égert, [OECD working paper 1860](https://www.oecd.org/en/publications/regulation-and-growth-reloaded_4326cd65-en.html) (2026);
+- **Read in the authors' own summary:** Andrews and Égert ([CEPR, 2026](https://cepr.org/voxeu/columns/regulation-and-growth-reloaded-lessons-25-years-retail-trade-and-professional)), of
+  [OECD working paper 1860](https://www.oecd.org/en/publications/regulation-and-growth-reloaded_4326cd65-en.html), which could not be opened.
+- **Search extracts only, to be read before any value is used:**
   [ECB working paper 2332](https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2332~53142f69bc.en.pdf); Autorité de la concurrence, opinion 25-A-09 (2025); OFCE (April 2024) on youth employment; Cour des comptes,
   through a press article, on the six points; press on employment in 2025; Greenaway-McGrevy, [rents in Auckland](https://onlinelibrary.wiley.com/doi/full/10.1111/ecin.70075) (2026), and the critique of it;
   DG Trésor, Trésor-Éco n° 226 (2018).

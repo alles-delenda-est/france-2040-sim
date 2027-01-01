@@ -189,7 +189,7 @@ growth effects are worth, interest saved included.
 |---|---|---|---|---|---|
 | Classic consolidation | 1.4 | 154 | 151 | restructured | restructured |
 | Supply shock | 1.3 | 142 | 154 | 217 | restructured |
-| Lighter package | 2.0 | 118 | 148 | 124 | 238 |
+| Lighter package | 2.0 | 118 | 148 | 125 | 238 |
 | Full package | 5.5 | 89 | 102 | 46 | 80 |
 | Full package, Chile variant | 5.1 | 122 | 152 | 78 | 162 |
 <!-- /table -->

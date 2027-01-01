@@ -18,13 +18,13 @@ The packages replace several taxes by a land tax at equal yield. Owners stop pay
 
 | Billions of 2025 a year, households | S1 | S2 | S2 with wealth tax | S3 | S3 with wealth tax |
 |---|---|---|---|---|---|
-| Taxes abolished less land tax paid (policyengine-fr) | 1.3 | 0.4 | 1.0 | 5.4 | 6.1 |
+| Taxes abolished less land tax paid (policyengine-fr) | 1.3 | 0.4 | 1.0 | 5.3 | 5.9 |
 
 Households pay less because companies, which own 31 % of the land taxed, pay more.
 
 | Change of price after the swap | S2 with wealth tax (supply shock) | S3 with wealth tax (full package) |
 |---|---|---|
-| Land of households | −4.5 % | −1.8 % |
+| Land of households | −4.5 % | −1.9 % |
 | Buildings | +4.2 % | +4.2 % |
 | Homes, both together | +0.2 % | +1.5 % |
 

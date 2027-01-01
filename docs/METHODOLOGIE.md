@@ -18,11 +18,11 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 | Paquet | Central, 2040 | Central, 2056 | Central avec gains de l'IA, 2056 | Très pessimiste, 2056 | Dette stabilisée (central / très pessimiste) |
 |---|---|---|---|---|---|
 | Statu quo | −10,3 % / 169,8 % | restructurée en 2050 | restructurée en 2053 | restructurée en 2050 | non / non |
-| Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,3 % / 214,5 % | restructurée en 2052 | non / non |
-| Choc d'offre + Réforme de l'État | −6,5 % / 141,9 % | −13,7 % / 217,1 % | −8,3 % / 166,2 % | restructurée en 2053 | non / non |
-| Paquet allégé | −3,3 % / 117,9 % | −4,4 % / 124,5 % | −2,3 % / 95,8 % | −17,5 % / 252,1 % | non / non |
-| Paquet complet France 2040 | +0,2 % / 88,8 % | +1,1 % / 46,1 % | +3,1 % / 18,2 % | −6,2 % / 146,5 % | oui / non |
-| Paquet complet — variante bascule chilienne | −1,7 % / 122,4 % | +1,1 % / 78,4 % | +3,1 % / 48,6 % | −13,7 % / 241,4 % | oui / non |
+| Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,3 % / 214,6 % | restructurée en 2052 | non / non |
+| Choc d'offre + Réforme de l'État | −6,5 % / 141,9 % | −13,7 % / 217,3 % | −8,3 % / 166,4 % | restructurée en 2053 | non / non |
+| Paquet allégé | −3,3 % / 118,0 % | −4,4 % / 124,6 % | −2,3 % / 95,9 % | −17,5 % / 252,2 % | non / non |
+| Paquet complet France 2040 | +0,2 % / 88,8 % | +1,1 % / 46,2 % | +3,1 % / 18,3 % | −6,2 % / 146,6 % | oui / non |
+| Paquet complet — variante bascule chilienne | −1,8 % / 122,4 % | +1,1 % / 78,5 % | +3,1 % / 48,7 % | −13,7 % / 241,5 % | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -69,7 +69,7 @@ L'Atlas a une section, « Les ménages jusqu'en 2056 ». Des ménages simulés v
 
 Trois points à garder en tête :
 - La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
-- Avec le paquet complet, 92 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 5 % d'ici 2030 et ne retrouve celui de 2026 que vers 2040 (6 à 7 % de plus sans réforme, ou 9 % si les seuils et les aides suivaient les salaires ; d'un tirage de la population à l'autre, ces chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent environ 4 %, avec un écart d'un point selon le calage de la population.
+- Avec le paquet complet, 92 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 5 % d'ici 2030 et ne retrouve celui de 2026 que vers 2040 (6 à 7 % de plus sans réforme, ou 9 % si les seuils et les aides suivaient les salaires ; d'un tirage de la population à l'autre, ces chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent environ 3 %, avec un écart d'un point selon le calage de la population.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
 ### Effet sur les ménages (paquet complet, bande centrale, 2040)
@@ -79,18 +79,18 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 <!-- table:menages -->
 | Groupe | Niveau de vie | Impôts et TVA | Pensions et âge légal | Autres prestations | Salaires, emplois, revenus du patrimoine |
 |---|---|---|---|---|---|
-| 1er dixième (le plus modeste) | −3,5 % | −3,6 % | +0,2 % | −0,8 % | +0,7 % |
-| 2e dixième | −4,0 % | −3,7 % | −0,2 % | −0,6 % | +0,5 % |
-| 3e dixième | −4,6 % | −4,4 % | −0,3 % | −0,4 % | +0,4 % |
-| 4e dixième | −4,8 % | −4,4 % | −0,5 % | −0,4 % | +0,5 % |
-| 5e dixième | −5,2 % | −4,5 % | −0,8 % | −0,4 % | +0,5 % |
-| 6e dixième | −5,3 % | −4,5 % | −0,9 % | −0,4 % | +0,5 % |
-| 7e dixième | −5,2 % | −4,4 % | −1,1 % | −0,2 % | +0,5 % |
-| 8e dixième | −5,2 % | −4,3 % | −1,3 % | −0,2 % | +0,6 % |
-| 9e dixième | −4,7 % | −4,0 % | −1,1 % | −0,1 % | +0,6 % |
-| 10e dixième (le plus aisé) | −2,7 % | −2,6 % | −0,7 % | −0,1 % | +0,8 % |
-| 1 % les plus aisés | +0,5 % | −0,1 % | −0,4 % | 0,0 % | +1,1 % |
-| 0,1 % les plus aisés | +3,6 % | +2,4 % | −0,2 % | 0,0 % | +1,4 % |
+| 1er dixième (le plus modeste) | −3,5 % | −3,7 % | +0,2 % | −0,8 % | +0,7 % |
+| 2e dixième | −3,9 % | −3,6 % | −0,2 % | −0,6 % | +0,5 % |
+| 3e dixième | −4,6 % | −4,4 % | −0,2 % | −0,4 % | +0,4 % |
+| 4e dixième | −4,7 % | −4,4 % | −0,3 % | −0,4 % | +0,4 % |
+| 5e dixième | −5,2 % | −4,6 % | −0,7 % | −0,4 % | +0,5 % |
+| 6e dixième | −5,4 % | −4,5 % | −1,0 % | −0,4 % | +0,5 % |
+| 7e dixième | −5,2 % | −4,5 % | −1,1 % | −0,2 % | +0,5 % |
+| 8e dixième | −5,4 % | −4,3 % | −1,4 % | −0,2 % | +0,5 % |
+| 9e dixième | −4,7 % | −4,1 % | −1,1 % | −0,1 % | +0,6 % |
+| 10e dixième (le plus aisé) | −2,6 % | −2,7 % | −0,6 % | −0,1 % | +0,8 % |
+| 1 % les plus aisés | +0,5 % | −0,2 % | −0,4 % | 0,0 % | +1,1 % |
+| 0,1 % les plus aisés | +3,4 % | +2,2 % | −0,2 % | 0,0 % | +1,4 % |
 <!-- /table:menages -->
 
 Moyenne de quatre tirages. La TVA est comptée pour les consommateurs, avec la hausse des pensions et des prestations qui suit les prix. Les salaires gagnés en travaillant plus longtemps sont comptés. Les 0,1 % les plus aisés représentent environ 65 000 personnes : leur résultat est le moins sûr.
@@ -317,6 +317,7 @@ La trajectoire sans réforme est la même (en % du PIB). En 2050, la dette est r
 | 2026-12-31 | **Services publics et niveau de vie** | À côté du niveau de vie médian, l'Atlas indique combien le paquet retire aux services publics, en milliards et par ménage. Les deux montants ne sont pas additionnés. | Le niveau de vie ne compte que l'argent reçu. Une économie sur l'administration, la santé ou l'école n'y apparaît donc pas, alors que les ménages y perdent quelque chose. Personne ne sait dire combien pour chacun : un service peut valoir plus ou moins que son coût. | [GOALS](GOALS.md) |
 | 2026-12-31 | **Bas salaires et pauvreté selon la famille** | Le salaire selon l'âge et les pensions de réversion suivent maintenant les chiffres publiés de l'Insee et de la Drees. Plus de personnes travaillent une partie de l'année seulement, sans aller jusqu'au chiffre publié pour les salariés du privé. Le modèle n'est pas calé sur la pauvreté : elle sert à vérifier. | Le modèle comptait trop de pauvres parmi les personnes seules et les couples sans enfant, pas assez parmi les familles. Les premiers se rapprochent nettement de l'Insee ; pour les familles, presque rien ne change. Le taux d'ensemble reste plus bas que celui de l'Insee (14,4 % contre 15,4). L'écart reste de 4 à 7 points pour les personnes seules, les couples sans enfant et les parents seuls. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 | 2027-01-01 | **Parents sans emploi** | La part des enfants dont aucun parent n'a d'emploi est calée sur l'Insee : 11,5 % au lieu de 9,4 %. L'Insee en comptait 12,2 % en 2019 ; l'emploi a augmenté depuis, d'où un objectif de 11,3 %. | Dans le modèle, les deux parents d'un couple étaient trop rarement sans emploi en même temps, et trop de parents seuls travaillaient. Le taux de pauvreté, qui n'est pas calé, passe de 14,4 à 14,8 % (15,4 % selon l'Insee). | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
+| 2027-01-01 | **Poids des ménages** | Les poids des ménages ne déplacent plus les familles vers des revenus plus élevés. Chaque type de ménage, les enfants, les personnes en emploi, les propriétaires et les ménages sans revenu gardent leur nombre dans chacun des neuf premiers dixièmes de niveau de vie. | Le modèle donne un peu trop d'impôt sur le revenu. Les poids corrigeaient cet écart en remplaçant des familles pauvres par des personnes seules pauvres : 18 % d'enfants pauvres au lieu de 23 % dans la population de départ (22,4 % selon l'Insee). Elle est maintenant de 22 %. Le taux de pauvreté de l'ensemble passe de 14,6 à 15,2 % (15,4 % selon l'Insee). La pauvreté des 65 ans et plus et les inégalités s'éloignent un peu des chiffres publiés. | [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md) |
 <!-- /table:decisions -->
 
 ## 5. Ce que le lecteur peut faire varier
@@ -391,7 +392,7 @@ Aucune étude ne donne directement ces valeurs. Les autres paramètres du catalo
 
 **4. Le tableau des ménages omet la baisse des services publics.** L'Atlas en donne le montant à côté. Il omet aussi la hausse du SMIC qui suit les prix.
 
-**5. Les ménages sont synthétiques.** Ce qui est calé sur des statistiques publiées, ce qui sert de test et les écarts qui restent sont dans [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md). La pauvreté y est plus basse que celle de l'Insee (environ 14 % contre 15,4 %). La taxe sur le sol remplace les anciens impôts à recettes égales pour l'ensemble des propriétaires, entreprises comprises : les ménages seuls paient moins, et ce que paient les entreprises n'est pas réparti entre eux.
+**5. Les ménages sont synthétiques.** Ce qui est calé sur des statistiques publiées, ce qui sert de test et les écarts qui restent sont dans [HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md). La pauvreté totale y est proche de celle de l'Insee (environ 15 % contre 15,4 %) ; elle est trop élevée chez les couples sans enfant, trop basse chez les parents seuls. La taxe sur le sol remplace les anciens impôts à recettes égales pour l'ensemble des propriétaires, entreprises comprises : les ménages seuls paient moins, et ce que paient les entreprises n'est pas réparti entre eux.
 
 **6. Les retraites reproduisent une seule configuration de CapiModel.** D'autres rendements ou une autre démographie demanderaient un nouveau calage.
 

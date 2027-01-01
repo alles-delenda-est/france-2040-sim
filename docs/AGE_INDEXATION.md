@@ -41,25 +41,25 @@ It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* (count
 | Consolidation classique | prudent | −8.6 % / 157.7 % | −8.4 % / 157.2 % | restructured in 2053 | restructured in 2054 |
 | Consolidation classique | central | −8.2 % / 154.5 % | −8.0 % / 153.8 % | restructured in 2054 | restructured in 2055 |
 | Consolidation classique | high | −8.0 % / 153.1 % | −7.8 % / 152.3 % | restructured in 2055 | restructured in 2055 |
-| Choc d'offre + Réforme de l'État | prudent | −7.2 % / 147.4 % | −7.1 % / 146.8 % | −17.4 % / 247.4 % | −16.1 % / 238.7 % |
-| Choc d'offre + Réforme de l'État | central | −6.6 % / 142.5 % | −6.5 % / 141.9 % | −14.9 % / 226.3 % | −13.7 % / 217.1 % |
-| Choc d'offre + Réforme de l'État | high | −5.4 % / 133.0 % | −5.3 % / 132.3 % | −10.7 % / 187.8 % | −9.6 % / 178.9 % |
-| Paquet allégé | prudent | −4.6 % / 128.7 % | −4.5 % / 128.5 % | −8.0 % / 162.4 % | −7.3 % / 157.8 % |
-| Paquet allégé | central | −3.4 % / 118.2 % | −3.3 % / 117.9 % | −5.0 % / 129.0 % | −4.4 % / 124.5 % |
-| Paquet allégé | high | −1.6 % / 101.4 % | −1.6 % / 101.2 % | −2.0 % / 87.1 % | −1.5 % / 83.1 % |
-| Paquet complet France 2040 | prudent | −1.2 % / 102.1 % | −1.1 % / 101.9 % | −1.4 % / 81.1 % | −0.9 % / 77.0 % |
-| Paquet complet France 2040 | central | +0.1 % / 89.0 % | +0.2 % / 88.8 % | +0.6 % / 50.3 % | +1.1 % / 46.1 % |
-| Paquet complet France 2040 | high | +1.5 % / 75.4 % | +1.6 % / 75.1 % | +2.9 % / 16.8 % | +3.4 % / 12.8 % |
-| Paquet complet — variante bascule chilienne | prudent | −3.4 % / 138.2 % | −3.3 % / 138.0 % | −1.7 % / 119.0 % | −1.2 % / 114.5 % |
-| Paquet complet — variante bascule chilienne | central | −1.8 % / 122.7 % | −1.7 % / 122.4 % | +0.6 % / 82.8 % | +1.1 % / 78.4 % |
-| Paquet complet — variante bascule chilienne | high | −0.2 % / 107.1 % | −0.1 % / 106.8 % | +3.0 % / 46.5 % | +3.4 % / 42.2 % |
+| Choc d'offre + Réforme de l'État | prudent | −7.2 % / 147.4 % | −7.1 % / 146.8 % | −17.4 % / 247.5 % | −16.1 % / 238.9 % |
+| Choc d'offre + Réforme de l'État | central | −6.6 % / 142.5 % | −6.5 % / 141.9 % | −14.9 % / 226.4 % | −13.7 % / 217.3 % |
+| Choc d'offre + Réforme de l'État | high | −5.4 % / 133.1 % | −5.3 % / 132.4 % | −10.8 % / 188.0 % | −9.6 % / 179.1 % |
+| Paquet allégé | prudent | −4.6 % / 128.7 % | −4.5 % / 128.5 % | −8.0 % / 162.6 % | −7.3 % / 157.9 % |
+| Paquet allégé | central | −3.4 % / 118.2 % | −3.3 % / 118.0 % | −5.0 % / 129.2 % | −4.4 % / 124.6 % |
+| Paquet allégé | high | −1.6 % / 101.5 % | −1.6 % / 101.2 % | −2.0 % / 87.3 % | −1.5 % / 83.3 % |
+| Paquet complet France 2040 | prudent | −1.2 % / 102.1 % | −1.1 % / 101.9 % | −1.4 % / 81.2 % | −0.9 % / 77.0 % |
+| Paquet complet France 2040 | central | +0.1 % / 89.0 % | +0.2 % / 88.8 % | +0.6 % / 50.4 % | +1.1 % / 46.2 % |
+| Paquet complet France 2040 | high | +1.5 % / 75.4 % | +1.6 % / 75.1 % | +2.9 % / 17.0 % | +3.4 % / 13.0 % |
+| Paquet complet — variante bascule chilienne | prudent | −3.4 % / 138.3 % | −3.3 % / 138.0 % | −1.7 % / 119.1 % | −1.2 % / 114.6 % |
+| Paquet complet — variante bascule chilienne | central | −1.8 % / 122.8 % | −1.8 % / 122.4 % | +0.6 % / 82.9 % | +1.1 % / 78.5 % |
+| Paquet complet — variante bascule chilienne | high | −0.2 % / 107.2 % | −0.2 % / 106.8 % | +3.0 % / 46.6 % | +3.4 % / 42.4 % |
 <!-- /table:indexation -->
 
 - **Almost nothing by 2040**: the link has had six years, a quarter of a year for the full package.
 - **More by 2056.** Each year of age reached counts exactly as in the `age_legal` lever: pensions saved at the same price, the same share lost to other
   benefits (20 %), and the same effect on GDP (0.5 % in the central band). No new estimate was needed.
 - In the very pessimistic case it brings savings but no growth.
-- **With households linked to the accounts** (`docs/DYNAMIC.md`), the full package's debt in 2056 goes from 52 to 48 % of GDP (table above). Incomes in 2040 hardly change.
+- **With households linked to the accounts** (`docs/DYNAMIC.md`), the full package's debt in 2056 goes from 50 to 46 % of GDP (table above). Incomes in 2040 hardly change.
 - **Chance of stabilised debt in 2056**, full package (`docs/UNCERTAINTY.md`): 24 % instead of 19 % when it was measured, on 29 December; 44 % now, not measured again without the link.
 
 ## Who bears it
