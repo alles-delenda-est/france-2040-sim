@@ -1,6 +1,6 @@
 # Household population and its life through time
 
-**Status (26 December 2026): the base year is used by `policyengine-fr`, which keeps a copy and adjusts its weights. The path to 2056 is not used for any published result.** The Atlas still uses the older panel (`panel/`). Code: `src/france_2040/population/`. Tests: `tests/test_household_population.py`.
+**Status (26 December 2026): the base year is used by `policyengine-fr`, which keeps a copy and adjusts its weights. The path to 2056 gives the year-by-year results ([DYNAMIC](DYNAMIC.md), [GOALS](GOALS.md)).** The older panel (`panel/`) is only a cross-check. Code: `src/france_2040/population/`. Tests: `tests/test_household_population.py`.
 
 ## What it does
 
@@ -118,7 +118,43 @@ Source: Insee, *France, portrait social* 2020, [Un enfant sur huit n'a aucun par
 
 Lone parents of three or more: the change (17 points less than the first table by family) was set on the children's figures. Together, mothers alone with two or more children are at work about as often as Insee says (72 for 70 %).
 
-**What remains.** Still too few poor among lone parents and large families, too many among childless couples and people alone. The link between partners is set for parents only: no figure read for the others.
+**What remained then.** Too few poor among lone parents and large families, too many among childless couples and people alone; the next section explains part of it. The link between partners is set for parents only: no figure read for the others.
+
+## Weights that leave families where the census puts them: 1 January 2027
+
+policyengine-fr adjusts the weight of each household so that taxes and pay meet their published totals. The population gives 7.5 % too much income
+tax, and the weights absorbed it by moving families up the income scale and people alone down. **In this file 23 % of children are poor; after the
+weights, 18 % were, and 22 % are now.** Since policyengine-fr #86 the weights hold each type of household, children and people at work in each of the nine lower tenths (its `docs/ASSUMPTIONS.md` §4.24).
+
+**Poor people by type of household, %** (law of 2025, base year, mean of the same four draws; they are not the draws of the section above, so "Before" differs a little from "Now" there):
+
+| | Before | Now | Insee, 2024 |
+|---|---|---|---|
+| Alone, under 65 | 24.2 | 19.2 | 20.2 |
+| - at work or paid unemployment benefit | 16.8 | 12.8 | 13 (2021) |
+| Lone parents, under 65 | 29.7 | 30.1 | 34.0 |
+| Couples with children | 11.6 | 14.9 | 14.3 |
+| - one / two / three children or more | 7.9 / 9.6 / 19.6 | 9.1 / 11.6 / 27.3 | 7.6 / 9.0 / 25.5 |
+| Couples without a child, under 65 | 10.5 | 10.7 | 6.9 |
+| 65 and over: no partner / couples | 18.0 / 6.1 | 14.0 / 5.5 | 17.0 / 6.7 |
+| **Everyone** | 14.6 | 15.1 | 15.4 |
+| Gini | 0.303 | 0.309 | 0.302 |
+
+Worse: people of 65 and over, couples with one or two children, the Gini, and housing benefit (14.5 Md€ instead of 15.3, for 16.4 paid). Poverty now mostly tests this file, no longer the weights.
+
+**Children by work of the parents** (same four draws; the work of part-year workers counted by month), beside [Insee, 2021](https://www.insee.fr/fr/statistiques/7941395):
+
+| | Share of children, % | Insee | Poor, % | Insee |
+|---|---|---|---|---|
+| Couple, both at work | 53 | 52 | **8.3** | 4.3 |
+| Couple, one at work | 21 | 21 | 34 | 32 |
+| Couple, none | 4 | 5 | 69 | 70 |
+| Lone parent at work | 16 | 13 | 22 | 21 |
+| Lone parent without work | 7 | 6 | **66** | 80 |
+
+Insee leaves out 4 % of children, in other households. The split by work is close, with somewhat too many children of lone parents. Poverty is close in three groups of five.
+**Too many children of two working parents are poor here,** and too few of those whose lone parent has no work. Working couples are poor here when one of them earns very little: 6 % of people who work
+all year have less than half a minimum wage. Whether that is too many, we do not know: no figure read.
 
 ## Families: work, pay, diploma and housing by number of children
 
@@ -222,7 +258,7 @@ settings, on the figures marked **set**. Mean incomes here are before tax and be
 | Private tenants and people housed for free: DREES | 36 % | 29 % | 19 % | test |
 | with the close link / now | 36 / 32 % | 30 / 22 % | 13 / 15 % | |
 
-- **Housing benefit**, set nowhere: 16.1 Md€ (15.6 to 16.4 in four other draws), 16.4 paid in 2025.
+- **Housing benefit**, set nowhere: 16.1 Md€ when this was written (15.6 to 16.4 in four other draws), 14.5 since 1 January 2027; 16.4 paid in 2025.
 - **The top is as good or better:** 5.2 % of households in the top tenth both ways (5.3 published); about 4,700 tax units in the top 0.1 % both by income and by property (6,900); 15 % of the
   property wealth tax paid by the top 0.1 % by income (15). Payers' incomes: 72, 100, 137 and 236 thousand € (62, 98, 146 and 257), closer than before and not used to set anything.
 - **Couples** lead in the order of wealth by 0.60 standard deviation instead of 0.35. The closer link at the top had cut their share of the top 0.1 % of incomes from 80 to 75 % (Insee: 82 %); it is 79 % again.
@@ -753,9 +789,9 @@ no published figure for 66 or 67 to test this, so the accounts keep their value 
 ## Known gaps
 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age in the base year, and who lives outside the households described after 80, by age.
-- Income tax: on this population's own weights, policyengine-fr's law gives about 9 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
+- Income tax: on this population's own weights, policyengine-fr's law gives 7.5 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
 - Adult children who live with very old parents get an assumed pension in the exported file only.
-- Too many poor among people living alone (24 % for 20 %), and still too few among large families: about 32 % of single parents of two or more for 39 %, 20 % of couples with three or more for 26 % ([above](#low-pay-and-poverty-by-type-of-household-31-december-2026)).
+- Too many poor among childless couples (11 % for 7 %), too few among single parents of two children or more (33 % for 39 %) ([above](#weights-that-leave-families-where-the-census-puts-them-1-january-2027)).
 - Wealth: the national total follows output, its distribution keeps its shape and only each household's place changes. Inheritance tax is not taken off. A large part of what moves wealth between generations is fitted, not explained.
 - **Earnings of the 0.1 % with the highest income: 0.59 M€ for 0.47 in tax data**, since property left their hands. Its test is marked as an expected failure.
 - Pensions received in the base year are 1 to 3 % below the published total, and people over 80 about 5 % too few.

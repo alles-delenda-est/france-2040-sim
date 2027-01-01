@@ -23,7 +23,7 @@ LAND_IN_HOMES = shared_value("lvt.capi.part_sol")
 # What households pay less once the land tax replaces the other taxes, billions of 2025 a year: all the taxes abolished
 # (property tax, second homes, transfer duties, capital gains; rents in S3; wealth tax with IFI) less the land
 # tax at the national rate. policyengine-fr, microsim-snapshot.json (`lvt_scenarios`), checked by a test
-HOUSEHOLDS_PAY_LESS_MD = {0: 0.0, 1: 1.285, 2: 0.353, 3: 0.996, 4: 5.427, 5: 6.071}
+HOUSEHOLDS_PAY_LESS_MD = {0: 0.0, 1: 1.294, 2: 0.390, 3: 1.034, 4: 5.279, 5: 5.923}
 # Present property taxes paid by households, homes and other property: property tax and tax on second homes
 # (policyengine-fr, 2025)
 PRESENT_PROPERTY_TAXES_MD = 31.1 + 3.1

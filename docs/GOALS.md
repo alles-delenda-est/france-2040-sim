@@ -9,45 +9,45 @@
 |---|---|
 | Median living standard, prices taken out | 15 % above 2026 |
 | People under 40 | Most are better off than without reform |
-| Poverty | No more people than today (15.0 %) under today's line, prices taken out |
+| Poverty | No more people than today (15.1 %) under today's line, prices taken out |
 | Debt | Under 100 % of GDP and falling, in two draws out of three ([UNCERTAINTY](UNCERTAINTY.md)) |
 
 ## Answer
 
-- **15 % is missed by nearly four points.** Without reform the median rises by 7 %, and debt reaches 170 % of GDP. The mix with debt near 108 % brings it to
-  11 %: 10.3 to 12.0 % in ten draws of the population. With debt under 100 %, 9 %. No mix reaches all four goals ([how firm is this](#how-firm-is-the-median)).
+- **15 % is missed by about three and a half points.** Without reform the median rises by 7 %, and debt reaches 170 % of GDP. The mix with debt near 108 % brings it to
+  11.5 %: 10.7 to 12.1 % in ten draws of the population. With debt under 100 %, 9 %. No mix reaches all four goals ([how firm is this](#how-firm-is-the-median)).
 - **The rule for tax thresholds costs every package about 1.5 to 2 points of median, and lowers every debt.** They follow prices since 31 December ([DYNAMIC](DYNAMIC.md)). It hardly changes the gap between packages.
-- **Low pay now follows the minimum wage, which gains less than other pay** (31 December, evening): half a point less on the median of every package, debt unchanged. If anything, that loss is overstated ([DYNAMIC](DYNAMIC.md)). Better figures for low pay, work during part of the year, parents without a job and rents of companies, in the following
-  night, take 0.6 to 1 point off the median of every package before rent. After rent or loan, 1 to 1.3 point, without reform too: people of 25 to 39 are now better paid here, so they borrow more to buy, and repayments in 2040 are about 8 % higher.
+- **Low pay now follows the minimum wage, which gains less than other pay** (31 December, evening): half a point less on the median of every package, debt unchanged. If anything, that loss is overstated ([DYNAMIC](DYNAMIC.md)). Better figures for low pay, work during part of the year, parents without a job, rents of companies and weights, in the following
+  night, take 0.2 to 0.8 point off the median of every package before rent. After rent or loan, 1.1 to 1.6 point, without reform too: people of 25 to 39 are now better paid here, so they borrow more to buy, and repayments in 2040 are higher.
 - **The debt goal is the furthest away.** The best chance is a little over one in three, with the full package as published and the two new levers. The draws do not assume
   that all the planned savings are made: the central figure hides that.
 - **The goals on the median and on the under 40 go together.** So does poverty. After rent, more people under 40 gain than before it:
   more homes lower rents, and the same gain weighs more once rent is paid.
 - **People of 65 and over need not pay for it.** In the mix the search prefers, 54 % of them lose, because pensions fall by 3 points under prices to pay for a cut in VAT. Without either of the two, only 20 % lose, debt is
   the same and so is the median.
-- **The less extreme package is popular but does not hold debt.** The median rises by 8 %, seven people under 40 out of ten gain, few lose. Debt reaches 141 % of GDP and still rises by 2.5
+- **The less extreme package is popular but does not hold debt.** The median rises by 8.5 %, seven people under 40 out of ten gain, few lose. Debt reaches 141 % of GDP and still rises by 2.5
   points a year ([below](#the-less-extreme-package)). With three more measures (on the Atlas), debt stops at 117 %.
 - **The search now takes the measures for the under-25s:** they raise the median and lower poverty.
 
 <!-- table: goals -->
 | Package | Median against 2026, % | Saved on public services, € a year per household (not in the other columns) | Median after rent or loan, % | Under 40 better off, % | The same after rent or loan, % | Under the poverty line of 2026, % | Debt, % of GDP | Change in the year, points | Debt under 100 % and falling, % of draws | Debt falling, % of draws | Lose, under 65, % | Lose, 65 and over, % | GDP against no reform, % |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| No reform | 6.6 | 0 | 6.2 | 0.0 | 0.0 | 13.0 | 169.8 | 5.7 | 0 | 1 | 0.0 | 0.0 | 0.0 |
-| Full package, as published | 0.6 | 2640 | 0.7 | 2.6 | 7.7 | 14.9 | 88.1 | -2.9 | 35 | 74 | 90.3 | 95.5 | 2.3 |
-| - with competition in services and work of the under-25s | 1.0 | 2640 | 1.2 | 4.8 | 10.1 | 14.6 | 87.5 | -2.9 | 38 | 76 | 88.1 | 95.3 | 3.2 |
-| Searched, debt near 100 % | 9.1 | 2860 | 10.2 | 73.3 | 83.1 | 12.6 | 98.4 | -1.6 | 24 | 55 | 8.6 | 65.0 | 6.7 |
-| Searched, debt near 108 % | 11.2 | 2860 | 12.9 | 88.9 | 92.9 | 12.0 | 107.6 | -0.8 | 14 | 42 | 5.0 | 54.0 | 7.5 |
-| - the same, prudent band | 9.5 | 2860 | 10.7 | 84.2 | 89.6 | 12.6 | 128.3 | 1.0 |  |  | 6.7 | 57.3 | 3.0 |
-| - half of the public savings | 11.2 | 1430 | 12.9 | 88.9 | 92.9 | 12.0 | 123.7 | 0.8 | 7 | 26 | 4.9 | 54.0 | 7.5 |
-| - no tax comes back from the cut in contributions | 10.2 | 2860 | 11.7 | 87.9 | 92.0 | 12.0 | 117.8 | 0.2 |  |  | 5.5 | 54.2 | 7.5 |
-| - pensions indexed as today, VAT unchanged | 11.2 | 2860 | 12.5 | 84.1 | 90.2 | 12.0 | 106.8 | -0.9 | 15 | 42 | 5.2 | 19.6 | 7.1 |
-| - corporate and flat taxes unchanged | 11.4 | 2860 | 13.1 | 89.5 | 93.2 | 11.9 | 111.4 | -0.5 | 12 | 36 | 4.7 | 52.4 | 7.9 |
-| Less extreme package | 8.4 | 1050 | 8.8 | 73.3 | 84.7 | 12.7 | 140.6 | 2.5 | 1 | 9 | 4.7 | 18.4 | 3.6 |
-| - the same, prudent band | 7.8 | 1050 | 8.0 | 63.9 | 77.7 | 12.9 | 151.3 | 3.5 |  |  | 5.8 | 19.0 | 1.7 |
-| - no tax comes back from the cut in contributions | 7.9 | 1050 | 8.2 | 67.9 | 81.8 | 12.8 | 146.9 | 3.2 |  |  | 5.3 | 18.4 | 3.6 |
-| - growth levers at half strength | 8.3 | 1050 | 8.5 | 70.9 | 82.3 | 12.7 | 142.9 | 2.7 | 1 | 7 | 4.8 | 17.9 | 3.1 |
-| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 7.7 | 1970 | 8.5 | 73.1 | 84.3 | 12.7 | 117.0 | -0.1 | 8 | 33 | 6.3 | 53.3 | 4.5 |
-| - and VAT +3 points | 6.6 | 1970 | 7.1 | 44.0 | 63.7 | 13.1 | 112.0 | -0.5 | 11 | 39 | 11.5 | 67.8 | 4.1 |
+| No reform | 6.9 | 0 | 6.0 | 0.0 | 0.0 | 13.0 | 169.8 | 5.7 | 0 | 1 | 0.0 | 0.0 | 0.0 |
+| Full package, as published | 0.7 | 2640 | 0.4 | 2.7 | 7.4 | 15.1 | 88.1 | -2.9 | 35 | 74 | 90.6 | 95.5 | 2.3 |
+| - with competition in services and work of the under-25s | 1.2 | 2640 | 1.0 | 4.9 | 9.8 | 14.9 | 87.6 | -2.9 | 38 | 76 | 88.3 | 95.3 | 3.2 |
+| Searched, debt near 100 % | 9.4 | 2860 | 10.1 | 72.9 | 82.6 | 12.6 | 98.4 | -1.6 | 24 | 55 | 8.9 | 64.7 | 6.7 |
+| Searched, debt near 108 % | 11.5 | 2860 | 12.7 | 89.0 | 92.7 | 11.8 | 107.7 | -0.8 | 14 | 42 | 5.1 | 53.7 | 7.5 |
+| - the same, prudent band | 9.8 | 2860 | 10.4 | 84.4 | 89.5 | 12.5 | 128.4 | 1.0 |  |  | 7.0 | 57.0 | 3.0 |
+| - half of the public savings | 11.5 | 1430 | 12.7 | 89.1 | 92.7 | 11.8 | 123.8 | 0.8 | 7 | 26 | 5.1 | 53.7 | 7.5 |
+| - no tax comes back from the cut in contributions | 10.5 | 2860 | 11.5 | 88.1 | 91.9 | 11.9 | 117.9 | 0.2 |  |  | 5.6 | 53.9 | 7.5 |
+| - pensions indexed as today, VAT unchanged | 11.4 | 2860 | 12.4 | 84.1 | 90.0 | 11.9 | 106.9 | -0.8 | 15 | 41 | 5.4 | 19.7 | 7.1 |
+| - corporate and flat taxes unchanged | 11.6 | 2860 | 12.8 | 89.6 | 93.1 | 11.8 | 111.5 | -0.5 | 12 | 36 | 4.9 | 52.2 | 7.9 |
+| Less extreme package | 8.5 | 1050 | 8.5 | 72.8 | 84.1 | 12.6 | 140.6 | 2.5 | 1 | 9 | 5.0 | 18.2 | 3.6 |
+| - the same, prudent band | 8.0 | 1050 | 7.6 | 63.3 | 76.9 | 12.9 | 151.4 | 3.5 |  |  | 6.1 | 18.8 | 1.7 |
+| - no tax comes back from the cut in contributions | 8.1 | 1050 | 7.9 | 67.3 | 81.2 | 12.7 | 146.9 | 3.2 |  |  | 5.6 | 18.3 | 3.6 |
+| - growth levers at half strength | 8.4 | 1050 | 8.2 | 70.4 | 81.7 | 12.6 | 143.0 | 2.7 | 1 | 7 | 5.1 | 17.8 | 3.1 |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 8.0 | 1970 | 8.3 | 72.7 | 83.8 | 12.6 | 117.1 | -0.1 | 8 | 32 | 6.4 | 53.0 | 4.5 |
+| - and VAT +3 points | 7.0 | 1970 | 6.9 | 43.7 | 62.7 | 13.1 | 112.1 | -0.5 | 11 | 39 | 11.9 | 67.5 | 4.1 |
 <!-- end -->
 
 "Saved on public services": administration, health, education and other State services, in euros of 2026, before what the under-25s measures cost. "Lose" and "better off": more than 1 % of income, against no reform. Until the evening of 28 December any gain counted, however small: a reform that did nothing could
@@ -61,16 +61,16 @@ Ten draws of the population, rise of the median by 2040, %:
 <!-- table: firm -->
 | Package | Mean | Lowest to highest | Gap with no reform: mean (from draw to draw) |
 | --- | --- | --- | --- |
-| No reform | 6.6 | 5.7 to 7.4 |  |
-| Full package, as published | 0.6 | -0.3 to 1.1 | -6.0 (± 0.4) |
-| Searched, debt near 100 % | 9.1 | 8.3 to 9.7 | +2.5 (± 0.3) |
-| Searched, debt near 108 % | 11.2 | 10.3 to 12.0 | +4.6 (± 0.5) |
-| - pensions indexed as today, VAT unchanged | 11.2 | 10.4 to 12.0 | +4.6 (± 0.3) |
-| Less extreme package | 8.4 | 7.5 to 9.2 | +1.8 (± 0.2) |
-| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 7.7 | 6.8 to 8.5 | +1.1 (± 0.2) |
+| No reform | 6.9 | 5.8 to 8.1 |  |
+| Full package, as published | 0.7 | -0.1 to 1.3 | -6.2 (± 0.3) |
+| Searched, debt near 100 % | 9.3 | 8.6 to 10.1 | +2.5 (± 0.3) |
+| Searched, debt near 108 % | 11.5 | 10.7 to 12.1 | +4.6 (± 0.4) |
+| - pensions indexed as today, VAT unchanged | 11.4 | 10.4 to 12.1 | +4.5 (± 0.3) |
+| Less extreme package | 8.5 | 7.6 to 9.4 | +1.6 (± 0.2) |
+| - with retirement at 67, administration -15 % and Équinoxe 2025 (on the Atlas) | 8.0 | 7.1 to 8.6 | +1.1 (± 0.3) |
 <!-- end -->
 
-**The gap between packages is firm. The level is less so:** one draw varies by 0.5 to 0.6 point, the mean of ten by about 0.2. This spread is itself poorly known from ten draws: 0.35, 0.8, then 0.6 without reform in the last three series. All draws also start from the same population of 2026, so this is not the whole error.
+**The gap between packages is firm. The level is less so:** one draw varies by 0.5 to 0.7 point, the mean of ten by about 0.2. This spread is itself poorly known from ten draws: 0.35, 0.8, 0.6, then 0.7 without reform in the last four series. All draws also start from the same population of 2026, so this is not the whole error.
 
 **It depends on how families change.** On 30 December, eleven draws gave 10.9 % without reform and 15.3 % for the best mix. The first corrections of 31 December (couples became rarer faster than we had measured, mothers' ages, lone parents)
 came with a fall of 1.2 to 1.5 points in every package ([HOUSEHOLD_POPULATION](HOUSEHOLD_POPULATION.md)). The next ones (people hosted, separations after 60) changed little: 0 to +0.4 point. The rules for thresholds and low pay, the same day, are changes in the law applied, not in families. We think the main reason is that more people live alone, and one person alone needs more income for the same
@@ -101,7 +101,7 @@ Limits agreed by Patrick on 30 December: retirement at 65, then linked to life e
 points under prices, once; no cut to health or education. **Our choice for the rest:** land value tax S1 at equal yield, unemployment benefit −10 %, building, energy, immigration and competition
 levers at full strength, no rise in any tax. Code: `MODERATE` in `goals.py`.
 
-**Against the goals:** the median misses 15 % by nearly seven points; most people under 40 gain; poverty falls; debt fails in practically every draw.
+**Against the goals:** the median misses 15 % by six and a half points; most people under 40 gain; poverty falls; debt fails in practically every draw.
 
 What each part does alone, one draw, against no reform in 2040 (30 December, before the new rule for thresholds):
 
