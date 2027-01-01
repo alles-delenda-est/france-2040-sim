@@ -33,10 +33,10 @@ Since 31 December the Atlas shows the linked figure everywhere (see "One debt fi
 | Package | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Top 0.1 % | 65 and over | 30 to 49 | Median | Below a fixed line, % | Lose / gain, % |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Consolidation classique | 153.8 (153.8) | restructured | −0.8 | −1.4 | −1.3 | −1.2 | −1.2 | −1.4 | −1.4 | 16.4 → 16.9 | 86 / 0 |
-| Choc d'offre + Réforme de l'État | 141.5 (144.3) | 213.8 (227.1) | −0.9 | −0.7 | 0.0 | +3.0 | −1.2 | −0.6 | −0.7 | 16.4 → 16.7 | 38 / 15 |
-| Paquet allégé | 117.7 (118.6) | 122.3 (129.1) | +2.1 | +1.3 | +3.8 | +5.8 | −1.1 | +3.1 | +1.0 | 16.4 → 15.8 | 18 / 59 |
-| Paquet complet France 2040 | 88.8 (92.0) | 43.5 (56.5) | −3.5 | −4.8 | −2.5 | +3.4 | −6.6 | −3.6 | −5.3 | 16.4 → 18.5 | 92 / 3 |
-| Paquet complet — variante bascule chilienne | 122.6 (125.9) | 75.9 (89.3) | −3.5 | −4.8 | −2.5 | +3.4 | −6.6 | −3.6 | −5.3 | 16.4 → 18.5 | 92 / 3 |
+| Choc d'offre + Réforme de l'État | 141.6 (144.3) | 215.2 (227.1) | −0.9 | −0.7 | 0.0 | +3.0 | −1.2 | −0.6 | −0.7 | 16.4 → 16.7 | 37 / 15 |
+| Paquet allégé | 117.8 (118.6) | 123.2 (129.1) | +2.1 | +1.3 | +3.8 | +5.8 | −1.1 | +3.1 | +1.0 | 16.4 → 15.8 | 18 / 59 |
+| Paquet complet France 2040 | 89.3 (92.0) | 47.1 (56.5) | −3.5 | −4.8 | −2.5 | +3.5 | −6.6 | −3.6 | −5.3 | 16.4 → 18.5 | 92 / 3 |
+| Paquet complet — variante bascule chilienne | 123.0 (125.9) | 79.5 (89.3) | −3.5 | −4.8 | −2.5 | +3.5 | −6.6 | −3.6 | −5.3 | 16.4 → 18.5 | 92 / 3 |
 <!-- /table:dynamic-results -->
 
 "Below a fixed line": share of people under 60 % of the median living standard of the France without reform, the
@@ -52,10 +52,10 @@ are in place in 2040, before growth and pay react (billions of euros at the GDP 
 | Package | Effort | Households | Public services | Companies | Other | Change of income per household, € |
 |---|---|---|---|---|---|---|
 | Consolidation classique | 46.2 | 18.5 | 20.9 | 0.0 | 6.8 | −656 |
-| Choc d'offre + Réforme de l'État | 34.3 | 26.5 | 33.5 | −28.8 | 3.1 | −289 |
-| Paquet allégé | 58.4 | 20.1 | 63.0 | −30.4 | 5.8 | 987 |
-| Paquet complet France 2040 | 171.6 | 92.9 | 84.5 | −34.1 | 28.3 | −2,132 |
-| Paquet complet — variante bascule chilienne | 171.6 | 92.9 | 84.5 | −34.1 | 28.3 | −2,132 |
+| Choc d'offre + Réforme de l'État | 33.1 | 26.5 | 33.5 | −28.8 | 1.9 | −288 |
+| Paquet allégé | 57.2 | 20.1 | 63.0 | −30.4 | 4.5 | 988 |
+| Paquet complet France 2040 | 167.3 | 92.9 | 84.5 | −34.1 | 24.0 | −2,127 |
+| Paquet complet — variante bascule chilienne | 167.3 | 92.9 | 84.5 | −34.1 | 24.0 | −2,127 |
 <!-- /table:dynamic-effort -->
 
 "Companies" is negative because they receive the cuts in contributions and corporate tax. "Other" is VAT paid by
@@ -65,8 +65,8 @@ pension allowance: the accounts count 1.9 billion of income tax, what is left af
 moves some pensioners to a higher CSG rate and lowers some benefits. The losses of households are therefore, if
 anything, overstated for pensioners.
 
-**Against today**, not against the no-reform France: with the full package the median living standard, prices taken out, falls by about 5 % by 2030,
-and is back at its 2026 level only around 2040 (6 to 7 % higher without reform: 6.4 in these four draws, 6.9 in the ten of [GOALS](GOALS.md)).
+**Against today**, not against the no-reform France: with the full package the median living standard, prices taken out, falls by about 4 % by 2030,
+and is back at its 2026 level only between 2035 and 2040 (6 to 7 % higher without reform: 6.5 in these four draws, 6.9 in the ten of [GOALS](GOALS.md)).
 
 ## What households decide, and what they do not
 
@@ -90,10 +90,10 @@ Billions of euros at the GDP of 2025, in 2040:
 | Package | Growth | Later retirement | Cut in contributions | Unemployment benefit | Already in the accounts | Sent to the accounts |
 |---|---|---|---|---|---|---|
 | Consolidation classique | −5.2 | +1.7 | 0.0 | 0.0 | +3.2 | −0.3 |
-| Choc d'offre + Réforme de l'État | +13.9 | +1.7 | +10.7 | +1.2 | −20.6 | +6.9 |
-| Paquet allégé | +25.6 | +15.9 | +14.0 | +1.2 | −50.7 | +6.0 |
-| Paquet complet France 2040 | +4.7 | +14.3 | +12.5 | +1.8 | −24.9 | +8.3 |
-| Paquet complet — variante bascule chilienne | +4.7 | +14.3 | +12.5 | +1.8 | −24.9 | +8.3 |
+| Choc d'offre + Réforme de l'État | +14.0 | +1.7 | +10.7 | +1.2 | −20.7 | +6.9 |
+| Paquet allégé | +25.6 | +15.9 | +14.0 | +1.2 | −50.8 | +6.0 |
+| Paquet complet France 2040 | +4.9 | +14.3 | +12.5 | +1.8 | −25.2 | +8.3 |
+| Paquet complet — variante bascule chilienne | +4.9 | +14.3 | +12.5 | +1.8 | −25.2 | +8.3 |
 <!-- /table:dynamic-receipts -->
 
 | Risk | Rule |
@@ -179,17 +179,17 @@ The path without reform is the same in every row, the first three included. Full
 <!-- table:dynamic-sensitivity -->
 | Case | Debt 2040 | Debt 2056 | D1 | D5 | D10 | Official poverty rate, points |
 |---|---|---|---|---|---|---|
-| Central | 89.0 | 43.1 | −3.4 | −4.7 | −2.5 | −0.3 |
-| Thresholds and benefits follow pay | 89.7 | 46.6 | −3.3 | −4.4 | −2.7 | −0.3 |
-| All of them follow prices, the minimum wage and the ceiling too | 89.4 | 45.0 | −3.5 | −4.8 | −2.5 | −0.4 |
-| Productivity reaches pay fast and in full | 88.8 | 42.6 | −3.4 | −4.7 | −2.5 | −0.3 |
-| Productivity reaches pay slowly, half of it | 89.2 | 43.9 | −3.4 | −4.7 | −2.6 | −0.3 |
-| Employers' contributions never reach pay | 90.8 | 49.1 | −3.4 | −5.0 | −3.0 | −0.4 |
-| No tax comes back from the cut in contributions | 92.9 | 55.5 | −3.4 | −5.0 | −3.0 | −0.4 |
-| Employers' contributions reach pay in full | 86.8 | 36.6 | −3.4 | −4.3 | −1.9 | −0.2 |
-| Fewer of those kept from retiring work | 89.8 | 46.6 | −3.4 | −4.9 | −2.5 | −0.2 |
-| More of those kept from retiring work | 88.7 | 41.8 | −3.4 | −4.7 | −2.5 | −0.3 |
-| No more capital income with growth | 89.3 | 44.3 | −3.5 | −4.8 | −3.0 | −0.3 |
+| Central | 90.1 | 48.0 | −3.4 | −4.7 | −2.5 | −0.3 |
+| Thresholds and benefits follow pay | 90.0 | 47.7 | −3.3 | −4.4 | −2.7 | −0.3 |
+| All of them follow prices, the minimum wage and the ceiling too | 90.0 | 47.6 | −3.5 | −4.8 | −2.5 | −0.4 |
+| Productivity reaches pay fast and in full | 89.9 | 47.5 | −3.4 | −4.7 | −2.5 | −0.3 |
+| Productivity reaches pay slowly, half of it | 90.3 | 48.8 | −3.4 | −4.7 | −2.6 | −0.3 |
+| Employers' contributions never reach pay | 91.9 | 54.0 | −3.4 | −5.0 | −3.0 | −0.4 |
+| No tax comes back from the cut in contributions | 94.0 | 60.4 | −3.4 | −5.0 | −3.0 | −0.4 |
+| Employers' contributions reach pay in full | 87.9 | 41.5 | −3.4 | −4.3 | −1.9 | −0.2 |
+| Fewer of those kept from retiring work | 90.9 | 51.6 | −3.4 | −4.9 | −2.5 | −0.2 |
+| More of those kept from retiring work | 89.8 | 46.7 | −3.4 | −4.7 | −2.5 | −0.3 |
+| No more capital income with growth | 90.4 | 49.3 | −3.5 | −4.8 | −3.0 | −0.3 |
 <!-- /table:dynamic-sensitivity -->
 
 ## One debt figure
@@ -231,6 +231,7 @@ Four reviewers who had not written the code tried to break it. What changed:
 - Households paid 62 % of the VAT yield instead of the project's 75.8 %. Fixed.
 - The median was shown before property taxes, although the packages raise them by 32 billion. It is now after all taxes.
 - The base law now holds the cap on the pension allowance: 3,000 €, as in the draft budget, then since 1 January 2027 the 1,000 € of the law.
+- The yield of the unemployment insurance reform was measured against plain tax law, not the law without reform: in the full package it fell to 0.46 of its first value in 2056, and to zero in the supply package (found on 1 January 2027, when another cap on the pension allowance moved it to 2.9). Fixed: 0.91 in 2040 and 0.93 in 2056, close to the benefits paid without reform (0.94 and 0.98).
 - Euros of 2056 were inflated by employment growth. They now follow average pay.
 - Jobs between two calculated years were drawn as straight lines. They are now calculated every year.
 - The "rounds until convergence" proved nothing, since GDP does not depend on what households send back. Removed, with a demand

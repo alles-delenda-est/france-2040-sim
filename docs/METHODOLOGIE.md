@@ -19,10 +19,10 @@ Solde public / dette publique, en % du PIB. Transition des retraites financée p
 |---|---|---|---|---|---|
 | Statu quo | −10,3 % / 169,8 % | restructurée en 2050 | restructurée en 2053 | restructurée en 2050 | non / non |
 | Consolidation classique | −8,0 % / 153,8 % | restructurée en 2055 | −13,3 % / 214,6 % | restructurée en 2052 | non / non |
-| Choc d'offre + Réforme de l'État | −6,4 % / 141,5 % | −13,2 % / 213,9 % | −7,9 % / 163,4 % | restructurée en 2053 | non / non |
-| Paquet allégé | −3,3 % / 117,7 % | −4,1 % / 122,3 % | −2,1 % / 93,8 % | −16,9 % / 248,6 % | non / non |
-| Paquet complet France 2040 | +0,3 % / 88,8 % | +1,5 % / 43,5 % | +3,4 % / 15,7 % | −5,7 % / 143,5 % | oui / non |
-| Paquet complet — variante bascule chilienne | −1,7 % / 122,5 % | +1,4 % / 75,9 % | +3,4 % / 46,2 % | −13,2 % / 238,1 % | oui / non |
+| Choc d'offre + Réforme de l'État | −6,4 % / 141,6 % | −13,4 % / 215,2 % | −8,1 % / 164,6 % | restructurée en 2053 | non / non |
+| Paquet allégé | −3,3 % / 117,8 % | −4,2 % / 123,2 % | −2,2 % / 94,7 % | −17,2 % / 250,0 % | non / non |
+| Paquet complet France 2040 | +0,2 % / 89,3 % | +1,1 % / 47,1 % | +3,0 % / 19,1 % | −6,3 % / 148,2 % | oui / non |
+| Paquet complet — variante bascule chilienne | −1,8 % / 123,0 % | +1,1 % / 79,5 % | +3,1 % / 49,6 % | −14,0 % / 244,1 % | oui / non |
 <!-- /table:resultats -->
 
 - **Restructurée en 20XX** : cette année-là, le modèle suppose que les prêteurs s'arrêtent (voir 3.3). Il ne donne plus ni solde ni dette ensuite.
@@ -41,8 +41,8 @@ Année de restructuration forcée de la dette, puis année si les marchés paniq
 | Consolidation classique | 2054 / 2047 | 2055 / 2048 | 2055 / 2048 | 2052 / 2045 | 2051 / 2044 |
 | Choc d'offre + Réforme de l'État | non / 2050 | non / 2052 | non | 2053 / 2046 | 2051 / 2044 |
 | Paquet allégé | non | non | non | non / 2049 | 2052 / 2045 |
-| Paquet complet France 2040 | non | non | non | non | non / 2052 |
-| Paquet complet — variante bascule chilienne | non | non | non | non / 2043 | 2050 / 2039 |
+| Paquet complet France 2040 | non | non | non | non | non / 2051 |
+| Paquet complet — variante bascule chilienne | non | non | non | non / 2043 | 2049 / 2039 |
 <!-- /table:restructuration -->
 
 *Très pessimiste sans économies : le scénario très pessimiste, avec zéro économie de dépenses supposée.*
@@ -69,7 +69,7 @@ L'Atlas a une section, « Les ménages jusqu'en 2056 ». Des ménages simulés v
 
 Trois points à garder en tête :
 - La comparaison se fait avec une France sans réforme dont la dette devrait être restructurée. Cette France ne peut pas durer. Un effort ordonné, sans aucune réforme de croissance, coûterait aussi : l'Atlas le montre à côté.
-- Avec le paquet complet, 92 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 5 % d'ici 2030 et ne retrouve celui de 2026 que vers 2040 (6 à 7 % de plus sans réforme, ou 9 % si les seuils et les aides suivaient les salaires ; d'un tirage de la population à l'autre, ces chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent environ 3 %, avec un écart d'un point selon le calage de la population.
+- Avec le paquet complet, 92 % des habitants perdent plus de 1 % de niveau de vie en 2040 par rapport à cette France-là. Le niveau de vie médian baisse d'environ 4 % d'ici 2030 et ne retrouve celui de 2026 qu'entre 2035 et 2040 (6 à 7 % de plus sans réforme, ou 9 % si les seuils et les aides suivaient les salaires ; d'un tirage de la population à l'autre, ces chiffres varient ensemble d'environ un point). Les 0,1 % les plus aisés gagnent environ 3 %, avec un écart d'un point selon le calage de la population.
 - La baisse des services publics n'est pas dans ces revenus. L'Atlas en donne le montant.
 
 ### Effet sur les ménages (paquet complet, bande centrale, 2040)
@@ -90,7 +90,7 @@ Variation du niveau de vie en 2040 par rapport à l'absence de réforme, par dix
 | 9e dixième | −4,5 % | −3,9 % | −1,1 % | −0,1 % | +0,6 % |
 | 10e dixième (le plus aisé) | −2,5 % | −2,6 % | −0,6 % | −0,1 % | +0,8 % |
 | 1 % les plus aisés | +0,5 % | −0,1 % | −0,4 % | 0,0 % | +1,1 % |
-| 0,1 % les plus aisés | +3,4 % | +2,3 % | −0,2 % | 0,0 % | +1,4 % |
+| 0,1 % les plus aisés | +3,5 % | +2,3 % | −0,2 % | 0,0 % | +1,4 % |
 <!-- /table:menages -->
 
 Moyenne de quatre tirages. La TVA est comptée pour les consommateurs, avec la hausse des pensions et des prestations qui suit les prix. Les salaires gagnés en travaillant plus longtemps sont comptés. Les 0,1 % les plus aisés représentent environ 65 000 personnes : leur résultat est le moins sûr.

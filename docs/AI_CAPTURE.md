@@ -74,7 +74,7 @@ comes from an IMF estimate for Europe, which already includes some of that lag. 
 | | high | 0.84 | 2.43 | 84.1 | 47.4 |
 
 The range is lopsided: the central case is close to the high one. From "no effect" to "high", 2040 debt moves by about 1 point and 2056 debt
-by up to 6. **One conclusion depends on it** (31 December): counting AI gains, the supply shock in the high band stabilises debt with the central or high case, and misses by a hair with "no effect" (deficit of 3.05 % for a limit of 3).
+by up to 6. **No conclusion depends on it** (1 January 2027): counting AI gains, the supply shock in the high band stabilises debt in all three cases. Before a correction to the yield of the unemployment insurance reform, it missed by a hair with "no effect".
 
 **Counting AI gains at all matters more than their size.** They lower the full package's 2040 debt by about 10 points, and its need for the assumed savings from 30 % to nothing in the
 central band, from 66 to 54 % in the prudent band. They delay the restructuring without reform from 2050 to 2053. (This paragraph: 31 December. The table above: 25 December, before two changes that lower every debt.)
