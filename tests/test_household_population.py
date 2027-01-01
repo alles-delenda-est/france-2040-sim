@@ -18,6 +18,7 @@ from france_2040.population import (
     simulate,
     strata_report,
 )
+from france_2040.population import households as H
 from france_2040.population import tables as T
 from france_2040.population.dynamics import (
     _happens,
@@ -190,7 +191,8 @@ def test_employment_at_a_date_and_over_the_year(pop):
         # A five-year group is known to about 0.013 in one draw
         assert at_work((age >= low) & (age < high)) == pytest.approx(insee, abs=0.035)
     prime = (age >= 25) & (age < 50)
-    assert at_work(prime & (woman == 0)) == pytest.approx(0.862, abs=0.02)
+    # Four draws give 0.838 to 0.858, 0.844 on average (0.853 before the small pensions of 1 January 2027)
+    assert at_work(prime & (woman == 0)) == pytest.approx(0.862, abs=0.03)
     # Six draws give 0.784 to 0.809, 0.795 on average; this one is higher
     assert at_work(prime & (woman == 1)) == pytest.approx(0.795, abs=0.03)
     children = np.sum(pop.weight[:, None] * (pop.wage_children > 0))
@@ -210,6 +212,65 @@ def test_single_mothers_work_less_often(pop):
 
     # 21 points at a given date (Insee, 2024); less over a whole year
     assert at_work(alone & ~child.any(axis=1)) - at_work(alone & small) > 0.10
+
+
+def _own_pensions(pop) -> dict[bool, tuple[np.ndarray, ...]]:
+    """For men then women: own pension a month in euros of 2020, weight, married now, alone and not widowed."""
+    survivor = np.where(pop.widowed, H.SURVIVOR_PENSION_EUR[pop.woman_a.astype(int)], 0.0)
+    unit = 12.0 * H.PENSION_RISES_SINCE_2020
+    pay = np.concatenate([pop.pension_a - survivor, pop.pension_b]) / unit
+    woman = np.concatenate([pop.woman_a, pop.woman_b]).astype(bool)
+    there = np.concatenate([pop.retired_a, pop.retired_b & pop.has_partner]).astype(bool)
+    partner = np.tile(pop.has_partner, 2)
+    alone = ~partner & ~np.tile(pop.widowed, 2)
+    w = np.tile(pop.weight, 2)
+    return {
+        sex: tuple(x[there & (woman == sex)] for x in (pay, w, partner, alone))
+        for sex in (False, True)
+    }
+
+
+def test_pension_curve_gives_drees_figures_it_was_not_set_on():
+    """Set on three shares by sex. DREES, end of 2020, people living in France: mean 1,532 euros, women 40 % below
+    men, 3.3 % of men over 4,500, 1 % of all over 5,150."""
+    z = H._norm_ppf((np.arange(50_000) + 0.5) / 50_000)
+    men, women = (
+        1_000.0 * np.exp(np.where(z < at, low, high) * (z - at))
+        for at, low, high, _ in (H._pension_curve(False), H._pension_curve(True))
+    )
+    assert 0.53 * women.mean() + 0.47 * men.mean() == pytest.approx(1_532.0, rel=0.02)
+    assert women.mean() / men.mean() == pytest.approx(0.60, abs=0.02)
+    assert np.mean(men > 4_500.0) == pytest.approx(0.033, abs=0.003)
+    over = 0.53 * np.mean(women > 5_150.0) + 0.47 * np.mean(men > 5_150.0)
+    assert over == pytest.approx(0.01, abs=0.002)
+
+
+def test_small_pensions_in_the_population(pop):
+    """Share under 500 and 1,000 euros of 2020, raised by the legal rises since. Fewer than DREES counts (21 and
+    49 % of women, 4 and 15 % of men), because the national total of pensions gives a higher mean. Then the means
+    of people alone and never widowed against those with a partner (IPP: 0.76 for men, 1.17 for women)."""
+    here = {False: (0.035, 0.13, 0.19), True: (0.17, 0.42, 0.05)}
+    for sex, (pay, w, partner, alone) in _own_pensions(pop).items():
+        under_500, under_1000, over_3000 = here[sex]
+        assert np.average(pay < 500.0, weights=w) == pytest.approx(under_500, abs=0.02)
+        assert np.average(pay < 1_000.0, weights=w) == pytest.approx(under_1000, abs=0.03)
+        assert np.average(pay > 3_000.0, weights=w) == pytest.approx(over_3000, abs=0.02)
+        ratio = np.average(pay[alone], weights=w[alone]) / np.average(
+            pay[partner], weights=w[partner]
+        )
+        assert ratio == pytest.approx(1.17 if sex else 0.76, abs=0.07)
+
+
+def test_small_pensions_go_with_large_ones_in_couples(pop):
+    """COR, October 2026, pensions of 2024: 26.3 % of people in a couple under 922 euros have a partner over 3,293;
+    23.6 % of those over 3,293 have one under 922. Before, 8 and 9 % here."""
+    both = pop.has_partner & pop.retired_a & pop.retired_b & (pop.woman_a != pop.woman_b)
+    a, b, w = (x[both] for x in (pop.pension_a, pop.pension_b, pop.weight))
+    own, other, w = np.concatenate([a, b]), np.concatenate([b, a]), np.tile(w, 2)
+    low, high = (12.0 * 1.022 * 1.009 * x for x in (922.0, 3_293.0))
+    with_rich = np.average(other[own < low] > high, weights=w[own < low])
+    with_poor = np.average(other[own > high] < low, weights=w[own > high])
+    assert 0.13 < with_rich < 0.27 and 0.20 < with_poor < 0.33
 
 
 def test_pensions_add_up_to_what_these_households_receive(pop):

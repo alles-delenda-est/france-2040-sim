@@ -571,5 +571,12 @@
     "raison": "La loi de finances pour 2027, promulguée le 31 décembre 2026, a déjà pris l'essentiel : 4,0 Md€ sur 5,9, selon notre calcul. La trajectoire de la dette sans réforme attend la prochaine prévision de la Commission européenne, car le budget final a changé d'autres mesures.",
     "doc": "OPEN_CALIBRATION_ITEMS.md",
     "parametres": { "ir_abattement_pensions_yield": 1.9 }
+  },
+  {
+    "date": "2027-01-01",
+    "sujet": "Petites pensions et minimum vieillesse",
+    "choix": "Les pensions déjà versées suivent la répartition publiée par la Drees : beaucoup plus de très petites pensions, surtout chez les femmes. Le minimum vieillesse (Aspa) est demandé plus souvent quand le montant attendu est élevé.",
+    "raison": "Le modèle n'avait presque aucune pension de moins de 500 € par mois. Le minimum vieillesse coûtait 0,7 Md€, contre 4,9 versés ; il en coûte maintenant 1,5. La pauvreté n'est pas calée. Chez les 65 ans et plus, elle passe de trop basse à trop haute : 19,9 % pour ceux qui vivent sans conjoint et 8,2 % pour les couples, contre 17,0 et 6,7 % selon l'Insee.",
+    "doc": "HOUSEHOLD_POPULATION.md"
   }
 ]

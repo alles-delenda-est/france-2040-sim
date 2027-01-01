@@ -156,6 +156,82 @@ Insee leaves out 4 % of children, in other households. The split by work is clos
 **Too many children of two working parents are poor here,** and too few of those whose lone parent has no work. Working couples are poor here when one of them earns very little: 6 % of people who work
 all year have less than half a minimum wage. Whether that is too many, we do not know: no figure read.
 
+## Small pensions: 1 January 2027
+
+Each sex's pensions followed one narrow curve, so very small ones hardly existed: 1.4 % of retired women had less than 500 € a month of their own. Few people could receive the minimum old-age
+benefit (ASPA). For people already retired in the base year, the shape now comes from DREES (*Les retraités et les retraites* 2025, [sheet 5](https://drees.solidarites-sante.gouv.fr/sites/default/files/2025-07/Fiche%2005%20-%20Le%20niveau%20des%20pensions.pdf)).
+
+| Own pension, gross, end of 2020, living in France | Women | Men |
+|---|---|---|
+| Under 1,000 € | 49 % | 15 % |
+| Over 3,000 € | 3 % | 14 % |
+| Under 500 €, living abroad included (DREES open data, read second-hand) | 24.4 % | 9.8 % |
+| Under 500 €, living in France [calculated, provisional] | 21 % | 4 % |
+
+The last line takes off 1.1 million people abroad: two thirds of them men, three quarters under 500 € [assumed].
+
+**Check.** The curve is set on these shares alone. It then gives four of DREES's figures on which it was not set: mean of 1,518 € (1,532), women 41 % below men (40), 3.1 % of men over 4,500 € (3.3),
+0.9 % of all over 5,150 € (1).
+
+**Who has them.** Two findings decide, apart from sex:
+
+- *Marital status* ([IPP](https://www.ipp.eu/le-systeme-de-retraite-doit-il-tenir-compte-du-couple/), pensions begun in 2020, net): married women 1,330 € a month, divorced and single ones 1,500 to 1,600; married men 2,160, divorced 1,830, single 1,360.
+- *The partner* ([COR, October 2026](https://www.cor-retraites.fr/sites/default/files/2026-10/Doc_01_Note%20pr%C3%A9sentation%20g%C3%A9n%C3%A9rale_2026_10.pdf)): whatever their own pension, 30 % of men have a wife with a small one. So a woman's short career is drawn almost apart from the skill that partners share.
+
+| In the population | Before | Now | Published |
+|---|---|---|---|
+| Women under 500 / 1,000 € (of 2020, with legal rises) | 3 / 36 % | 16 / 41 % | 21 / 49 % |
+| Men, same | 0.2 / 9 % | 4 / 13 % | 4 / 15 % |
+| Women / men over 3,000 € | 2.6 / 17.1 % | 5.5 / 18.6 % | 3 / 14 % |
+| Alone and not widowed against married: women / men | 1.04 / 1.02 | 1.13 / 0.79 | 1.17 / 0.76 |
+| People in couples under 922 €: partner over 3,293 € (pensions of 2024, COR as quoted in the press) | 8 % | 14 % | 26 % |
+| People in couples over 3,293 €: partner under 922 € | 9 % | 23 % | 24 % |
+
+**Why too few small ones remain.** Pensions add up to the national total, which gives a mean a tenth above DREES's with legal rises. We do not know which is wrong: the number of pensioners described or the total. Putting the
+excess on large pensions was tried: small ones are then right, but 7 % of women are over 3,000 €, and mean income by tenth moves away from tax returns.
+
+**Not changed:** people who retire after 2026 still get a pension from their career and pay, with fewer very small ones, and no link with marital status. Small pensions therefore become rarer over time here, perhaps too fast.
+
+**Poor people by type of household, %** (law of 2025, base year, mean of four draws; not fitted):
+
+| | Before | Now | Insee, 2024 |
+|---|---|---|---|
+| 65 and over: no partner / couples | 14.1 / 5.5 | 19.9 / 8.2 | 17.0 / 6.7 |
+| Alone, under 65 | 19.3 | 19.3 | 20.2 |
+| Lone parents, under 65 | 30.4 | 30.7 | 34.0 |
+| Couples with children | 14.9 | 14.2 | 14.3 |
+| Couples without a child, under 65 | 10.8 | 10.7 | 6.9 |
+| **Everyone** | 15.2 | 15.8 | 15.4 |
+| Gini | 0.309 | 0.312 | 0.302 |
+| ASPA, Md€ (4.9 paid) | 0.7 | 1.5 | |
+
+Too few people of 65 and over were poor; now too many are, by about as much. The Gini is further away. We keep the change because pensions themselves are closer to DREES's figures, and because a reform of small pensions or of the ASPA
+could not be read before. Two other gaps grow: men of 25 to 49 at work at a given date, 84.4 % (85.3 before, Insee 86.2), and lone mothers of two children, 81 % (78 before, Insee 70, about 80 records a draw). The weights that restore
+income by tenth are the likely cause [not measured apart]. Measured by policyengine-fr, whose weights differ, the same file gives 16.3 and 7.1 % at 65 and over, and 15.4 % for everyone.
+
+## Poverty and number of people at work: Insee's tables for 2023
+
+Insee's file on poverty in 2023 (survey ERFS, [tables TP13 and TP19](https://www.insee.fr/fr/statistiques/8731697)) gives what was missing above. Here, somebody who works part of the year counts in part as at work. Mean of four draws:
+
+| Poor, % (people, millions) | None at work | Insee | One | Insee | Two or more | Insee |
+|---|---|---|---|---|---|---|
+| Alone | 29 (6.6) | 27 (6.6) | 10 (5.3) | 10 (5.0) | | |
+| Couples without a child | **11** (8.1) | 8 (7.9) | 11 (4.0) | 8 (2.9) | 5 (4.0) | 3 (4.7) |
+| Couples with children | **35** (2.3) | 62 (1.3) | 24 (7.7) | 30 (6.1) | 7 (18.9) | 5 (19.9) |
+| Lone parents | **46** (2.9) | 72 (1.5) | 18 (5.1) | 24 (3.5) | | 13 (1.1) |
+
+The gaps in bold for families come partly from grown children's jobs, which are not counted here: a family living on a child's pay is "none at work". By the parents' work alone, children under 18 compare better (Insee's groups put together from TP19 [calculated]):
+
+| Poor children, % | Here | Insee, 2023 |
+|---|---|---|
+| Couple, both at work | **8.7** | 5.4 |
+| Couple, one at work | 30 | 35 |
+| Couple, none | 71 | 77 |
+| Lone parent at work / without work | 22 / 70 | 25 / 83 |
+
+**Too many children of two working parents are still poor here, by 3 points** (not 4, as written above from the figures of 2021). Two thirds of them have a parent who works part of the year only. Not corrected: nothing read says how the pay of
+one partner goes with the other's months of work.
+
 ## Families: work, pay, diploma and housing by number of children
 
 Corrected on 27 December 2026. Poverty hardly depended on the number of children here; in France it rises
@@ -791,7 +867,7 @@ no published figure for 66 or 67 to test this, so the accounts keep their value 
 - **Still provisional** (marked in `population/tables.py` or beside the constant): share of couples with children by age, share retired by age in the base year, and who lives outside the households described after 80, by age.
 - Income tax: on this population's own weights, policyengine-fr's law gives 7.5 % more than the tax data, once untaxed pay is allowed for. The RSA is still too low (policyengine-fr, §4.12): adults hosted by relatives and the overseas departments, where many recipients live, are poorly described.
 - Adult children who live with very old parents get an assumed pension in the exported file only.
-- Too many poor among childless couples (11 % for 7 %), too few among single parents of two children or more (33 % for 39 %) ([above](#weights-that-leave-families-where-the-census-puts-them-1-january-2027)).
+- Too many poor among childless couples (11 % for 7 %), people of 65 and over (20 and 8 % for 17 and 7) and children of two working parents (9 % for 5), too few among single parents of two children or more (34 % for 39 %) ([above](#small-pensions-1-january-2027)).
 - Wealth: the national total follows output, its distribution keeps its shape and only each household's place changes. Inheritance tax is not taken off. A large part of what moves wealth between generations is fitted, not explained.
 - **Earnings of the 0.1 % with the highest income: 0.59 M€ for 0.47 in tax data**, since property left their hands. Its test is marked as an expected failure.
 - Pensions received in the base year are 1 to 3 % below the published total, and people over 80 about 5 % too few.
