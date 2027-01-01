@@ -22,15 +22,16 @@ projection (2026), those the simulated population uses.
 
 ## Why two thirds
 
-It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* (country notes for Italy and Norway, read as search extracts):
+It is a policy choice, not an estimate. OECD, *Pensions at a Glance 2025* ([note on Norway](https://www.oecd.org/en/publications/pensions-at-a-glance-2025-country-notes_8a53ef12-en/norway_27c024f4-en.html), read on 1 January 2027):
 
 | Share of the gain | Countries |
 |---|---|
 | Two thirds | Finland, Netherlands, Portugal, Sweden; Norway is legislating it |
 | All of it | Denmark, Estonia, Greece, Italy, Slovak Republic |
 
-- The Netherlands moved from the whole gain to two thirds in 2019, before the link was first used. In 2026 its governing parties proposed to go back
-  to the whole gain from 2033 (NOS, search extract). Denmark is discussing the opposite move after 2040. The rule is not settled anywhere.
+- The Netherlands moved from the whole gain to two thirds in 2019, before the link was first used. In January 2026 its
+  governing parties proposed to go back to the whole gain from 2033; on 26 May the government dropped the bill after an ultimatum from the unions
+  ([letter to the Senate](https://www.eerstekamer.nl/brief_in/20260526/brief_reactie_ultimatum/f=/vmxvaq4pupje.pdf)). Two thirds therefore still holds. Denmark is discussing the opposite move after 2040. The rule is not settled anywhere.
 - The Dutch age is announced five years ahead, from a forecast, and never comes down once set. Here the forecast is Insee's.
 
 ## What it changes
