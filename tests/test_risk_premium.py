@@ -195,7 +195,7 @@ def test_prudent_band_verdicts_and_weight_of_the_discount(monkeypatch, panel):
         return -result.apu_rows[-1].maastricht_balance_pct_gdp, result.is_solvent_2056
 
     flagship, chile = "paquet_complet_2040", "paquet_complet_variante_chili"
-    assert deficit_2056(flagship, "prudent") == (pytest.approx(1.0, abs=0.06), True)
+    assert deficit_2056(flagship, "prudent") == (pytest.approx(0.93, abs=0.06), True)
     assert deficit_2056(chile, "prudent") == (pytest.approx(1.2, abs=0.06), True)
     # "si environ quatre cinquièmes des économies prévues se font": 78 %
     assert "quatre cinquièmes" in PRESET_BY_ID[chile].tagline

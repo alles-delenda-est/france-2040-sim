@@ -49,8 +49,8 @@ Four draws, 2040, against no reform, central band:
 
 | Package | Median before rent | after rent or loan payment | Tenants' median after rent | Under 40 better off by more than 1 %, after rent or loan |
 |---|---|---|---|---|
-| Supply shock and State reform | −0.7 % | −0.3 % | +1.1 % | 55 % |
-| Full package | −5.7 % | −5.3 % | −3.4 % | 8 % |
+| Supply shock and State reform | −0.7 % | +0.1 % | +1.1 % | 56 % |
+| Full package | −5.6 % | −5.2 % | −3.4 % | 8 % |
 
 Lower rents soften the losses of tenants. They do not make the full package a gain for most of them.
 

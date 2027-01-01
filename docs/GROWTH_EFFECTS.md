@@ -215,7 +215,7 @@ move: it counts no growth gain.
 
 The last line changes conclusion again, this time clearly.
 
-Corporate tax alone, full package, 2040 debt (current model): 89.2 % with 0.04, 88.8 % with 0.10, 88.2 % with 0.20 (80 % of the effect is there in 2040). No option
+Corporate tax alone, full package, 2040 debt (current model): 89.1 % with 0.04, 88.8 % with 0.10, 88.2 % with 0.20 (80 % of the effect is there in 2040). No option
 changes a conclusion.
 
 ## Choices and limits

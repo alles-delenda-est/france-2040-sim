@@ -268,3 +268,26 @@ def test_pooling_draws(draws):
     assert same["pay_gap_by_children_under_18"] == pytest.approx(
         tables[0]["pay_gap_by_children_under_18"]
     )
+
+
+def test_children_whose_parents_have_no_job(draws):
+    """Insee, 2019: 12.2 % of children under 18 (6.2 % with a couple, 35.4 % with one parent; 12.3, 8.3 and 17.8 % with one,
+    two, three children at home). Taken to 2025: 11.3, 5.0, 33, 11.4, 7.7 and 16.5. It was 9.4 % until 1 January 2027."""
+    found = []
+    for p in draws:
+        out = [1.0 - getattr(p, f"months_{s}") / 12.0 * (getattr(p, f"wage_{s}") > 0) for s in "ab"]
+        none = out[0] * np.where(p.has_partner, out[1], 1.0)
+        minors = np.sum((p.children >= 0) & (p.children < 18), axis=1)
+        home = np.sum((p.children >= 0) & (p.children < 25), axis=1)
+        w = p.weight * minors
+        groups = (home > 0, p.has_partner, ~p.has_partner, home == 1, home == 2, home >= 3)
+        found.append([100.0 * np.sum(w * none * m) / np.sum(w * m) for m in groups])
+    everyone, couple, alone, one, two, more = np.mean(found, axis=0)
+    assert everyone == pytest.approx(11.3, abs=1.0)
+    assert couple == pytest.approx(5.0, abs=1.0)
+    assert alone == pytest.approx(33.0, abs=3.0)
+    assert (one, two, more) == (
+        pytest.approx(11.4, abs=1.8),
+        pytest.approx(7.7, abs=1.5),
+        pytest.approx(16.5, abs=2.5),
+    )
