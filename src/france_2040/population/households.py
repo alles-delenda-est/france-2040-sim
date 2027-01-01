@@ -460,56 +460,70 @@ def new_pension(
 
 
 # Pensions in payment at the end of 2020, people living in France, gross euros a month (DREES, Les retraités et
-# les retraites 2025, sheet 5): share under 1,000 and over 3,000. Under 500, DREES's table counts people living
-# abroad too (24.4 % of women, 9.8 % of men); without them, about 21 and 4 % [calculated, provisional]
-SMALL_PENSIONS = {"man": (0.04, 0.15, 0.14), "woman": (0.21, 0.49, 0.03)}
+# les retraites 2025, sheet 5): share under 1,000. Under 500, DREES's open data count people living abroad too
+# (24.4 % of women, 9.8 % of men): 21 and 4 % without them [calculated, provisional: 1.1 million abroad, two
+# thirds of them men, three quarters under 500]. Held here in euros of 2026: legal rises since then
+SMALL_PENSIONS = {"man": (0.04, 0.15), "woman": (0.21, 0.49)}
+PENSION_RISES_SINCE_2020 = 1.004 * 1.011 * 1.040 * 1.008 * 1.053 * 1.022 * 1.009
 
 
 @lru_cache(maxsize=2)
-def _pension_curve(woman: bool) -> tuple[float, float, float, float]:
-    """Place (in standard deviations) of 1,000 euros, slopes of log pension below and above, mean."""
+def _pension_curve(woman: bool, mean_eur: float) -> tuple[float, float, float]:
+    """Place (in standard deviations) of 1,000 euros of 2020, slopes of log pension below and above. The
+    second one gives that sex's mean, ``mean_eur`` a month."""
     inverse = NormalDist().inv_cdf
-    under_500, under_1000, over_3000 = SMALL_PENSIONS["woman" if woman else "man"]
+    under_500, under_1000 = SMALL_PENSIONS["woman" if woman else "man"]
     z = inverse(under_1000)
     low = np.log(2.0) / (z - inverse(under_500))
-    high = np.log(3.0) / (inverse(1.0 - over_3000) - z)
     place = _norm_ppf((np.arange(20_000) + 0.5) / 20_000) - z
-    return z, low, high, float(np.mean(np.exp(np.where(place < 0.0, low, high) * place)))
+    goal = mean_eur / (1_000.0 * PENSION_RISES_SINCE_2020)
+    down, up = 0.0, 2.0
+    for _ in range(40):
+        high = 0.5 * (down + up)
+        mean = np.mean(np.exp(np.where(place < 0.0, low, high) * place))
+        down, up = (high, up) if mean < goal else (down, high)
+    return z, low, high
 
 
 # Divorced and single against married: 1,550 and 1,330 euros a month for women, 1,650 and 2,160 for men (IPP,
 # Le système de retraite doit-il tenir compte du couple ?, pensions begun in 2020; men: two thirds divorced).
 # Moves their place among the pensioners of their sex; widowed people were married
 ALONE_PENSION_SHIFT = {"man": -0.50, "woman": 0.26}
+# Men have a wife with a small pension almost as often whatever their own (COR, October 2026): a woman's small
+# pension comes from a short career, drawn with this weight only on ``skill``, which partners share
+SKILL_IN_SHORT_CAREER = 0.25
 
 
 def pension_in_payment(pop: Population, side: str, mean_eur: float) -> np.ndarray:
-    """Yearly own pension of those already retired in the base year: many more very small ones than
-    ``new_pension``, above all among women, and fewer among the divorced and single ones."""
+    """Yearly own pension of those already retired in the base year. Against ``new_pension``: many more very small
+    ones, above all among women; divorced and single women have larger ones than married women, men smaller."""
     woman = getattr(pop, f"woman_{side}").astype(bool)
     retired = getattr(pop, f"retired_{side}")
     alone = ~pop.has_partner & ~pop.widowed
-    z = 0.8 * getattr(pop, f"skill_{side}") + 0.6 * getattr(pop, f"luck_{side}")
-    mean = new_pension(woman, z, z, mean_eur, 0.0)  # each sex's mean
-    shape = np.zeros_like(mean)
+    skill, luck = getattr(pop, f"skill_{side}"), getattr(pop, f"luck_{side}")
+    z = 0.8 * skill + 0.6 * luck
+    out = np.zeros(pop.n)
     for sex in (False, True):
         m = retired & (woman == sex)
         if not m.any():
             continue
         shift = ALONE_PENSION_SHIFT["woman" if sex else "man"] * alone[m]
-        p = rank(z[m] + shift, pop.weight[m])
+        w, score = pop.weight[m], z[m] + shift
+        p = rank(score, w)
         if sex:
-            # Men have a wife with a small pension as often whatever their own (COR, October 2026): a woman's
-            # small pension comes from a short career, drawn apart from ``skill``, which partners share
             under = SMALL_PENSIONS["woman"][1]
-            short = rank(getattr(pop, f"luck_{side}")[m] + shift, pop.weight[m])
+            k = SKILL_IN_SHORT_CAREER
+            short = rank(k * skill[m] + np.sqrt(1.0 - k**2) * luck[m] + shift, w)
             long = short >= under
-            p = np.where(long, 0.0, short)
-            p[long] = under + (1.0 - under) * rank((z[m] + shift)[long], pop.weight[m][long])
-        place = _norm_ppf(p)
-        at, low, high, average = _pension_curve(sex)
-        shape[m] = np.exp(np.where(place < at, low, high) * (place - at)) / average
-    return mean * shape
+            p = short.copy()
+            p[long] = under + (1.0 - under) * rank(score[long], w[long])
+        mean = float(new_pension(np.array([sex]), np.zeros(1), np.zeros(1), mean_eur, 0.0)[0])
+        at, low, high = _pension_curve(sex, round(mean / 12.0, 2))
+        place = _norm_ppf(p) - at
+        out[m] = (
+            12_000.0 * PENSION_RISES_SINCE_2020 * np.exp(np.where(place < 0.0, low, high) * place)
+        )
+    return out
 
 
 def pension_mean_eur() -> float:
